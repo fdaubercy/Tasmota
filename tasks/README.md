@@ -47,7 +47,7 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 | [facade-garage-portail-commande](plans/facade-garage-portail-commande.md) | Une façade du P4 plus fidèle (finition, cônes de la caméra et de la lampe), commandable par clic (rideau, por… | 83 % (26/30) | 1 à vous, 2 sur carte | 2026-11-15 |
 | [etiquettes-qrcode](plans/etiquettes-qrcode.md) | Composer par env un QR code stylé qui affiche l identité de la carte (hostname, IP, clés du persist), l impri… | 90 % (51/56) | 2 sur carte | 2026-11-14 |
 | [atelier-ecrans](plans/atelier-ecrans.md) | Modifier sur le PC la disposition d'un écran tactile de carte (objets, boutons, pages) et y épingler des rema… | 88 % (74/91) | 8 sur carte, 1 à vous | 2026-11-13 |
-| [facade-garage-capteurs](plans/facade-garage-capteurs.md) | Voir sur la façade de l'accueil du P4 et de la carte du rideau l'état réel des deux fins de course, dans un d… | 38 % (7/13) | 1 sur carte | 2026-11-13 |
+| [facade-garage-capteurs](plans/facade-garage-capteurs.md) | Voir sur la façade de l'accueil du P4 et de la carte du rideau l'état réel des deux fins de course, dans un d… | 43 % (9/16) | 1 à vous, 1 sur carte | 2026-11-13 |
 | [visuel-reglage-volets](plans/visuel-reglage-volets.md) | Dessiner sous les curseurs des volets une façade dont les tabliers suivent la position réelle en direct, et r… | 79 % (38/46) | 1 sur carte | 2026-11-12 |
 
 ### methode
@@ -60,8 +60,8 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [tasmesh-evolution-amont](plans/tasmesh-evolution-amont.md) | Sonder arendst/Tasmota par une discussion courte, puis proposer de petits PR isolés sur TasMesh si les mainte… | 35 % (7/20) | 1 à vous, 1 sur carte | 2026-11-27 |
-| [rgx-ethernet-uplink](plans/rgx-ethernet-uplink.md) | Faire démarrer l'AP du Range Extender quand seul l'Ethernet a une IP, en un PR propre accepté par arendst | 43 % (12/29) | 1 à vous, 6 sur carte | 2026-11-26 |
+| [rgx-ethernet-uplink](plans/rgx-ethernet-uplink.md) | Faire démarrer l'AP du Range Extender quand seul l'Ethernet a une IP, en un PR propre accepté par arendst | 89 % (43/46) | 1 sur carte | 2026-11-28 |
+| [tasmesh-evolution-amont](plans/tasmesh-evolution-amont.md) | Sonder arendst/Tasmota par une discussion courte, puis proposer de petits PR isolés sur TasMesh si les mainte… | 52 % (22/36) | 1 à vous, 1 sur carte | 2026-11-28 |
 | [voie-mqtt](plans/voie-mqtt.md) | Commander des esclaves, lire leurs capteurs et être averti de leurs changements d'état par MQTT, à côté de Mo… | 95 % (60/64) | 2 à vous, 1 sur carte | 2026-11-21 |
 | [plan-maison-echelle](plans/plan-maison-echelle.md) | Remplacer les pièces schématiques du plan de la maison par un vrai plan à l'échelle (en mètres), un étage par… | 3 % (1/25) | — | 2026-11-19 |
 | [voie-reseau-ethernet](plans/voie-reseau-ethernet.md) | Qu'une carte en voie Ethernet garde tous ses services et ses esclaves, et ne devienne jamais injoignable si l… | 47 % (18/33) | 7 sur carte, 1 à vous | 2026-11-18 |
