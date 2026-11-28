@@ -58,7 +58,7 @@
 		"mDNS": "ON",
 		"apiHTTP": "ON",
 		"log": "info",
-		"voieReseau": "wifi",
+		"voieReseau": "ethernet",
 		"IP": {
 			"IPAddress": "192.168.0.46",
 			"IPGateway": "192.168.0.254",
@@ -952,40 +952,40 @@
 			}
 		},
 		"Ethernet": {
-			"activation": "OFF",
+			"activation": "ON",
 			"name": "Bus Ethernet",
 			"environnement": {
 				"pinsEthernets": {
 					"pinsEthernet1": {
-						"activation": "OFF",
+						"activation": "ON",
 						"nom": "ETH CS (MDC)",
 						"pin": 16,
 						"id": 1,
 						"type": 5568
 					},
 					"pinsEthernet2": {
-						"activation": "OFF",
+						"activation": "ON",
 						"nom": "ETH INT (MDIO)",
 						"pin": 12,
 						"id": 1,
 						"type": 5600
 					},
 					"pinsEthernet3": {
-						"activation": "OFF",
+						"activation": "ON",
 						"nom": "ETH MOSI",
 						"pin": 13,
 						"id": 1,
 						"type": 704
 					},
 					"pinsEthernet4": {
-						"activation": "OFF",
+						"activation": "ON",
 						"nom": "ETH MISO",
 						"pin": 14,
 						"id": 1,
 						"type": 672
 					},
 					"pinsEthernet5": {
-						"activation": "OFF",
+						"activation": "ON",
 						"nom": "ETH SCLK",
 						"pin": 15,
 						"id": 1,

@@ -7,7 +7,7 @@
 import demarrage
 if demarrage.prologue()
     # Modules solidifies appeles par leur nom GLOBAL (GETNGBL) : leur globale n'existe que par import
-    demarrage.importe(["configGlobal", "globalFonctions", "webFonctions", "modbusFonctions", "historiqueFonctions", "historiqueSeries", "graphiquesFonctions"])
+    demarrage.importe(["configGlobal", "globalFonctions", "webFonctions", "modbusFonctions", "historiqueFonctions", "historiqueSeries", "graphiquesFonctions", "ledsFonctions"])
     demarrage.compileSocle()
     demarrage.compile(["udpFonctions"], "serveur.udp")
     demarrage.compile(["tcpFonctions"], "serveur.tcp")
