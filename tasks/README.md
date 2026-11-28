@@ -13,7 +13,7 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-63 plans : 24 actif, 0 en-pause, 39 clos.
+64 plans : 25 actif, 0 en-pause, 39 clos.
 
 ### build
 
@@ -60,7 +60,8 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [rgx-ethernet-uplink](plans/rgx-ethernet-uplink.md) | Faire démarrer l'AP du Range Extender quand seul l'Ethernet a une IP, en un PR propre accepté par arendst | 94 % (44/46) | 1 sur carte | 2026-11-28 |
+| [rgx-ethernet-commande](plans/rgx-ethernet-commande.md) | Couper par une commande la bascule du Range Extender sur Ethernet, en un second PR amont après la fusion du p… | 0 % (0/29) | 2 sur carte | 2026-11-28 |
+| [rgx-ethernet-uplink](plans/rgx-ethernet-uplink.md) | Faire démarrer l'AP du Range Extender quand seul l'Ethernet a une IP, en un PR propre accepté par arendst | 99 % (45/46) | 1 sur carte | 2026-11-28 |
 | [tasmesh-evolution-amont](plans/tasmesh-evolution-amont.md) | Sonder arendst/Tasmota par une discussion courte, puis proposer de petits PR isolés sur TasMesh si les mainte… | 52 % (22/36) | 1 à vous, 1 sur carte | 2026-11-28 |
 | [voie-reseau-ethernet](plans/voie-reseau-ethernet.md) | Qu'une carte en voie Ethernet garde tous ses services et ses esclaves, et ne devienne jamais injoignable si l… | 50 % (19/33) | 7 sur carte | 2026-11-28 |
 | [voie-mqtt](plans/voie-mqtt.md) | Commander des esclaves, lire leurs capteurs et être averti de leurs changements d'état par MQTT, à côté de Mo… | 95 % (60/64) | 2 à vous, 1 sur carte | 2026-11-21 |
