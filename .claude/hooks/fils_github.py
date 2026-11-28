@@ -4,7 +4,8 @@
 Hook SessionStart (sans argument) : releve les fils de `.claude/fils_github.json` par `gh`, compare au nombre de
 reponses deja vues (`%LOCALAPPDATA%\\outils_tasmota\\fils_github\\etat.json`, hors depot), et pour chaque nouveaute :
 une ligne dans la conversation + une notification Windows (resume, debut de la derniere reponse en VO ; clic = ouvre le fil). Seules les reponses des AUTRES
-comptent. Bride a un releve par 15 min. Hors ligne, gh absent ou non connecte : silence, code 0 (ne bloque jamais
+comptent. Pour une pull request (suivie sous .../issues/N), les relectures et les remarques sur le code comptent aussi.
+Bride a un releve par 15 min. Hors ligne, gh absent ou non connecte : silence, code 0 (ne bloque jamais
 un demarrage). Premier releve d'un fil : memorise sans notifier.
 
 Commandes (aussi par /fils-github) :
@@ -20,6 +21,7 @@ import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 DEPOT = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LISTE = os.path.join(DEPOT, ".claude", "fils_github.json")
@@ -55,15 +57,45 @@ def gh(args):
         return None
 
 
+def auteur_de(x):
+    return (x.get("user") or {}).get("login", "?")
+
+
+# Vocabulaire FIXE : la nature est affichee dans la ligne lue par Claude, jamais un texte libre venu de GitHub.
+ETATS_RELECTURE = {"APPROVED": "relecture : approuvee", "CHANGES_REQUESTED": "relecture : changements demandes",
+                   "DISMISSED": "relecture annulee"}
+
+
+def retours_pr(chemin, appel):
+    """Relectures et remarques sur le code d'une pull request [(auteur, date, texte, nature)] ; None si illisible."""
+    relectures = appel([chemin + "/reviews?per_page=100"])
+    remarques = appel([chemin + "/comments?per_page=100"])
+    if not isinstance(relectures, list) or not isinstance(remarques, list):
+        return None
+    liste = []
+    for x in relectures:
+        etat, corps = x.get("state"), x.get("body") or ""
+        # PENDING = brouillon ; COMMENTED sans texte = simple enveloppe des remarques sur le code, comptees plus bas.
+        if etat != "PENDING" and (corps or etat != "COMMENTED"):
+            liste.append((auteur_de(x), x.get("submitted_at") or "", corps, ETATS_RELECTURE.get(etat, "relecture")))
+    return liste + [(auteur_de(x), x.get("created_at", ""), x.get("body") or "", "remarque sur le code")
+                    for x in remarques]
+
+
 def reponses(fil, moi, appel=gh):
-    """(liste des reponses des autres [(auteur, date, texte)], ferme) ; None si le releve a echoue."""
+    """(liste des reponses des autres [(auteur, date, texte, nature)], ferme) ; None si le releve a echoue."""
     o, r = fil["depot"].split("/")
     if fil["type"] == "issues":
         infos = appel([f"repos/{o}/{r}/issues/{fil['numero']}"])
         coms = appel([f"repos/{o}/{r}/issues/{fil['numero']}/comments?per_page=100"])
         if not isinstance(infos, dict) or not isinstance(coms, list):
             return None
-        liste = [((c.get("user") or {}).get("login", "?"), c.get("created_at", ""), c.get("body") or "") for c in coms]
+        liste = [(auteur_de(c), c.get("created_at", ""), c.get("body") or "", "") for c in coms]
+        if "pull_request" in infos:
+            retours = retours_pr(f"repos/{o}/{r}/pulls/{fil['numero']}", appel)
+            if retours is None:
+                return None
+            liste += retours
         ferme = infos.get("state") == "closed"
     else:
         q = ('{repository(owner:"%s",name:"%s"){discussion(number:%d){closed answer{id} comments(first:100){nodes{'
@@ -73,8 +105,9 @@ def reponses(fil, moi, appel=gh):
             disc = d["data"]["repository"]["discussion"]
             liste = []
             for c in disc["comments"]["nodes"]:
-                liste.append(((c.get("author") or {}).get("login", "?"), c["createdAt"], c.get("body") or ""))
-                liste += [((x.get("author") or {}).get("login", "?"), x["createdAt"], x.get("body") or "") for x in c["replies"]["nodes"]]
+                liste.append(((c.get("author") or {}).get("login", "?"), c["createdAt"], c.get("body") or "", ""))
+                liste += [((x.get("author") or {}).get("login", "?"), x["createdAt"], x.get("body") or "", "")
+                          for x in c["replies"]["nodes"]]
             ferme = bool(disc["closed"] or disc["answer"])
         except (TypeError, KeyError):
             return None
@@ -98,8 +131,9 @@ def releve(fils, etat, moi, appel=gh):
     """Met etat a jour, rend les messages a afficher (une ligne par fil qui a du nouveau)."""
     messages = []
     vus = etat.setdefault("fils", {})
-    for fil in fils:
-        res = reponses(fil, moi, appel)
+    with ThreadPoolExecutor(max_workers=6) as pool:     # en file, 10 fils prenaient 30 s au demarrage
+        resultats = list(pool.map(lambda f: reponses(f, moi, appel), fils))
+    for fil, res in zip(fils, resultats):
         if res is None:
             continue
         autres, ferme = res
@@ -108,9 +142,9 @@ def releve(fils, etat, moi, appel=gh):
         if avant is not None:
             nouvelles = len(autres) - avant.get("vues", 0)
             if nouvelles > 0:
-                auteur, date, corps = max(autres, key=lambda x: x[1])
-                messages.append((fil, f"{nouvelles} nouvelle(s) reponse(s), la derniere de {auteur} le {date[:10]}",
-                                 extrait(corps)))
+                auteur, date, corps, nature = max(autres, key=lambda x: x[1])
+                messages.append((fil, f"{nouvelles} nouvelle(s) reponse(s), la derniere de {auteur} le {date[:10]}"
+                                 + (f" ({nature})" if nature else ""), extrait(corps)))
             if ferme and not avant.get("ferme"):
                 messages.append((fil, "fil ferme ou reponse marquee comme solution", ""))
         vus[cle] = {"vues": len(autres), "ferme": ferme}
