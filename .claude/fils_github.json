@@ -52,5 +52,11 @@
     "type": "issues",
     "numero": 25352,
     "sujet": "PR amont TasMesh : noeuds connus joignables apres relance de MeshBroker (bogue 4)"
+  },
+  {
+    "depot": "arendst/Tasmota",
+    "type": "issues",
+    "numero": 25354,
+    "sujet": "PR Range Extender : Ethernet comme liaison montante (ESP32)"
   }
 ]
