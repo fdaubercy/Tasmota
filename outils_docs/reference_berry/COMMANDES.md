@@ -9,7 +9,7 @@ Toute commande ci-dessous accepte `help` (ou `aide`, `?`) : `<Commande> help` li
 - `ReglageGlobal afficheMemoire` : affiche l'utilisation des mémoires ROM, RAM et du garbage collector du module.
 - `ReglageGlobal nbLogsFiles 14` : nombre de fichiers de logs gardés.
 - `ReglageGlobal heureReboot 03:30 | OFF` : redémarrage quotidien à heure fixe, ou désactivé (sans valeur : état).
-- `ReglageGlobal VoieReseau wifi | ethernet` : choisit la voie réseau (`serveur.voieReseau` du persist), puis redémarre. Les deux voies s'excluent et gardent l'IP de `serveur.IP` ; en Ethernet, la surveillance du Wi-Fi et le Range Extender sont désactivés. Sans lien Ethernet, la carte ne répond plus que sur sa console série (sans valeur : état).
+- `ReglageGlobal VoieReseau wifi | ethernet` : choisit la voie réseau (`serveur.voieReseau` du persist), puis redémarre. Les deux voies s'excluent et gardent l'IP de `serveur.IP` ; en Ethernet, la surveillance du Wi-Fi est désactivée et le Range Extender garde son état (son point d'accès sort par le câble, `xdrv_58_range_extender.ino::RgxUplinkUp`). Sans lien Ethernet pendant `serveur.delaiRepliWifi` secondes (défaut 60), la carte revient sur le Wi-Fi (`controleGeneral.be::surveilleEthernet`). Sans valeur : état.
 - `ReglageGlobal timerRebootSansWifi 300 | OFF` : redémarrage après N s sans Wi-Fi d'affilée (60 s minimum), ou désactivé.
 
 ## ReglageLog (`data/fs/controleGeneral.be`)

@@ -50,7 +50,7 @@ configGlobal.testeParam = configGlobal_testeParam
 # Voie reseau de la carte : serveur.voieReseau = "wifi" ou "ethernet" (2026-11-02) ; cle absente : rien ne change.
 # Les deux voies s'excluent, car elles portent la meme IP (serveur.IP). Appliquee a chaque demarrage : le persist
 # prime sur les Settings qu'un nouveau CFG_HOLDER remet a zero. 'Ethernet x' redemarre la carte si l'etat change.
-# En Ethernet, le Range Extender est desactive (il n'a de sens qu'en Wi-Fi) et retrouve son etat au retour en Wi-Fi.
+# Le Range Extender garde son etat sur les deux voies : son point d'acces sort aussi par le cable (xdrv_58).
 def configGlobal_voieReseau()
 	import persist
 
@@ -67,17 +67,12 @@ def configGlobal_voieReseau()
 	end
 	var ethernet = (voie == "ethernet")
 
+	# La voie Ethernet coupait le Range Extender jusqu'au 2026-11-28 : une carte qui l'a subi retrouve son etat
 	var rgx = serveur.find("rangeExtender")
-	if (isinstance(rgx, map))
-		if (ethernet && rgx.find("activation", "OFF") == "ON")
-			rgx["activationAvantEthernet"] = "ON"
-			rgx["activation"] = "OFF"
-			enregistre = true
-		elif (!ethernet && rgx.contains("activationAvantEthernet"))
-			rgx["activation"] = rgx["activationAvantEthernet"]
-			rgx.remove("activationAvantEthernet")
-			enregistre = true
-		end
+	if (isinstance(rgx, map) && rgx.contains("activationAvantEthernet"))
+		rgx["activation"] = rgx["activationAvantEthernet"]
+		rgx.remove("activationAvantEthernet")
+		enregistre = true
 	end
 	if (enregistre)
 		persist.serveur = serveur

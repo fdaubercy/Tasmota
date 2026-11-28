@@ -708,8 +708,8 @@ if CAS >= 6
     controle("IP Ethernet = serveur.IP en voie ethernet seulement",
              tasmota.envoyees("EthIPAddress ") == (ethernet ? ["EthIPAddress " + srv["IP"]["IPAddress"]] : []))
     var driverRE = classesDrivers().find("CONTROLE_RANGE_EXTENDER") != nil
-    controle("Range Extender " + (ethernet ? "desactive" : "actif"), driverRE == !ethernet && srv["rangeExtender"]["activation"] == (ethernet ? "OFF" : "ON"))
-    controle("etat d'avant le Range Extender : memorise en ethernet, efface en wifi", srv["rangeExtender"].contains("activationAvantEthernet") == ethernet)
+    controle("Range Extender actif sur les deux voies", driverRE && srv["rangeExtender"]["activation"] == "ON")
+    controle("cle de l'ancienne coupure du Range Extender absente (cas 7 : rendue puis retiree)", !srv["rangeExtender"].contains("activationAvantEthernet"))
     if CAS == 8    controle("sans bloc Ethernet actif : retour au Wi-Fi", srv["voieReseau"] == "wifi")    end
 
     # surveilleWifi : pas de redemarrage en Ethernet ; temoin : redemarrage en Wi-Fi

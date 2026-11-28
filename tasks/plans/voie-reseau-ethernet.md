@@ -4,7 +4,7 @@ titre: Voie Ethernet complète — FTP, UDP, esclaves par le point d'accès, rep
 objectif: Qu'une carte en voie Ethernet garde tous ses services et ses esclaves, et ne devienne jamais injoignable si le câble tombe
 statut: actif
 cree: 2026-11-02
-maj: 2026-11-18
+maj: 2026-11-28
 famille: modbus-reseau
 liens: relais-cave-s3, rgx-ethernet-uplink
 ---
@@ -57,7 +57,7 @@ en-têtes sont périmés). Les vrais trous sont les suivants.
 ## A3 — Esclaves en Wi-Fi quand le maître est en Ethernet
 - [ ] Mené par le plan `tasks/plans/rgx-ethernet-uplink.md` (PR amont, worktree `Tasmota-pr-rgx`) : ne pas le refaire ici, cocher quand ce plan l'aura fusionné. `xdrv_58_range_extender.ino` : montage du point d'accès si `WL_CONNECTED` OU `EthernetHasIP()` ; DNS pris sur l'Ethernet ; `RgxPort` sur l'IP Ethernet si la STA est absente ; modification minimale (fichier de l'amont, conflit possible à la synchro)
 - [ ] Mené par le plan `rgx-ethernet-uplink` (à vérifier qu'il le couvre). Ordre au démarrage : `WifiDisable` ne doit pas couper un point d'accès déjà monté (`WifiSetMode(WIFI_OFF)`, garde `wifi_down`)
-- [ ] `configGlobal_voieReseau` : ne plus forcer le Range Extender à OFF, retirer `activationAvantEthernet` (annule la décision du 2026-11-02, à la demande de l'utilisateur) ; banc_boot cas 6-7 adaptés
+- [x] `configGlobal_voieReseau` : ne plus forcer le Range Extender à OFF, retirer `activationAvantEthernet` (annule la décision du 2026-11-02, à la demande de l'utilisateur) ; banc_boot cas 6-7 adaptés — preuve : 28/11/2026, banc_boot rouge sur l'ancien code (cas 6, 2 echecs) puis BANC_BOOT: OK ; banc_demarrage VERT ; le retour a l'etat d'origine est garde, sans condition de voie, pour les cartes deja coupees (cas 7) ; compilation et essai sur carte suivis par rgx-ethernet-uplink
 - [ ] Compilation de la cave S3 et du P4 par la page Build
 - [ ] Essai sur carte : un esclave sur le point d'accès joint le broker MQTT par le câble (trafic vu sortir par l'Ethernet, câble seul branché) ; `RgxPort` joignable depuis le LAN
 - [ ] Essai P4 : le C6 tient-il le point d'accès avec le Wi-Fi client coupé ?
