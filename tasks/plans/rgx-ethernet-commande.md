@@ -121,8 +121,13 @@ Elle est en voie Ethernet avec l'AP `-GATEWAY`. Relever avant : `BootCount`, `Wi
 - [x] Remise en état : `Wifi 0`, `IPAddress1` d'origine, `RgxEthernet 1`, `Restart 1` ; valeurs relevées au départ relues — preuve : 29/11 04:18:49-04:19:30 ; le redémarrage est venu du pilote (`RGX: WiFi mode is 0 not 3. Restart...` 04:18:51, juste après `Wifi 0` avec l'AP ouverte par la station : test de `Xdrv58` cas `RGX_CONFIGURED`, qui ne lit pas le bit de `RgxEthernet`), `Restart 1` arrivé pendant le redémarrage ; BootCount 188, `RgxEthernet` ON, `Wifi` OFF, `Ethernet` ON, `IPAddress1` 192.168.0.46, `WebLog` 2, `WifiConfig` 2, `RgxState` et `RgxNAPT` ON, `RuleTimer` à 0 ; AP rouverte sur l'Ethernet (`RGX: NAPT Enabled` 04:18:56.945 au tampon de console, avant que le syslog soit prêt ; `-GATEWAY` au scan à 04:21:38) ; stable à 04:22 (uptime 3:07). Wemos laissée sur le réseau de la maison (emplacement 1), son état d'avant A4. Firmware du PR 2 laissé sur la carte
 
 ## A5 — Publication (après la fusion du PR 1, sur accord explicite)
+Décidé par l'utilisateur le 29/11 (« Préparer, publier après ») : tout préparer maintenant, push et PR seulement après la
+fusion du PR 1 et un « oui ». Relevé du 29/11 04:58 : amont inchangé depuis la base du PR 1 (`upstream/development` =
+4b7991798, vérifié par `git ls-remote`), bit 16 encore `spare16`, version 16.0.0.7 ; les compilations de A3 portent donc
+sur ce même code, à refaire seulement si l'amont change avant la fusion. Le PR 25354 avait 0 commentaire, 0 relecture,
+68 contrôles verts. Brouillon du texte : section « Brouillon du texte du PR 2 », en fin de plan.
 - [ ] `git fetch upstream`, rebase de la branche sur `upstream/development` sans les commits du PR 1 déjà fusionnés ; bit 16 encore libre, version du commentaire à jour ; compilations de A3 refaites
-- [ ] Texte du PR en anglais avec traduction (skill `poste-message-github`), demandant à Theo si le bit 16 de `sbflag1` convient ; validé par l'utilisateur
+- [x] Texte du PR en anglais avec traduction (skill `poste-message-github`), demandant à Theo si le bit 16 de `sbflag1` convient ; validé par l'utilisateur — preuve : 29/11, section « Brouillon du texte du PR 2 » en fin de plan (aucun doublon trouvé dans les PR et issues de l'amont, 3 jeux de mots) ; traduction montrée, réponse « Oui, texte validé » le 29/11 ; à relire avant publication (version du bit, ligne du core ESP32 du modèle, retours du PR 1)
 - [ ] `controleur-secrets` puis `preparateur-push` ; push puis PR après « oui » ; la case CLA est à l'utilisateur
 - [ ] Fil ajouté au suivi (`fils-github`) ; aucun dièse devant un PR amont dans les messages de commit du fork
 
@@ -134,3 +139,54 @@ Elle est en voie Ethernet avec l'AP `-GATEWAY`. Relever avant : `BootCount`, `Wi
 ## Vérification
 Compilations de A3 et essais de A4, journaux `RGX:` de la carte. Si le PR 1 change à la relecture, rebaser d'abord cette
 branche sur sa nouvelle version.
+
+## Brouillon du texte du PR 2 (29/11, à valider ; publié seulement après la fusion du PR 1)
+À relire avant publication : la version du commentaire du bit (16.0.0.7), le numéro du PR 1, la case CLA (à
+l'utilisateur), et tout ce qui aurait changé à la relecture du PR 1.
+
+Titre : `Range Extender: add command RgxEthernet to disable the Ethernet uplink`
+
+```markdown
+## Description:
+
+Follow-up to #25354. On ESP32 built with `USE_ETHERNET`, the new command `RgxEthernet 0|1` turns off (0) or back on (1, default) the use of Ethernet as the Range Extender uplink. With 0, the AP waits for a connected WiFi station again, as before #25354.
+
+In #25354 I asked where you would like this setting to be stored. I used bit 16 of `Settings->sbflag1` (`spare16`, renamed `range_extender_no_eth`). It is stored inverted, so a device that never ran the command keeps the behaviour of #25354. Theo, is this bit fine with you, or would you rather have it somewhere else?
+
+What changes (2 files):
+- `tasmota_types.h`: the bit.
+- `xdrv_58_range_extender.ino`: the command, added at the end of the command table, and the bit checked in `RgxEthernetUp()` and `RgxUplinkIP()`. With the bit at 0, both return what they returned before. The command and its table entry are compiled only on ESP32 with `USE_ETHERNET`.
+- `RgxEthernet 0` restarts the device when the value changes, as `RgxState` does, because the AP may be running on Ethernet. Sending 0 again does not restart. `RgxEthernet 1` does not restart: when the station is not connected, the AP starts on Ethernet within 2 seconds.
+- Header comment.
+
+`RgxEthernet 0` does not change routing: with the station and Ethernet both up, AP client traffic is still routed by lwIP as described in #25354. This is read in the code, not tested.
+
+**How it was checked, on hardware** (ESP32-S3 with W5500, core 3.3.12, Platform 2026.11.51; an ESP8266 board as the AP client). The firmware was built from my fork, which has this change without the header comment, plus the IPv6 DNS block mentioned in #25354.
+
+<details><summary>Tests</summary>
+
+- Device that never ran the command: `RgxEthernet` answers `ON` and the AP starts on Ethernet.
+- `RgxEthernet 0` from the LAN: `OFF`, one restart, no AP after the restart, and the device stays reachable over Ethernet.
+- `RgxEthernet 0` sent again: no restart.
+- `RgxEthernet 0` sent by the AP client (`WebSend` to the AP address): the client got `OFF`, then the device restarted once, the AP was gone and the client moved to its other network.
+- `RgxEthernet 1`: `ON`, no restart, and the AP is back on Ethernet within 2 seconds. The client gets an address, the AP as gateway and the DNS server of the Ethernet link, and its traffic leaves through Ethernet.
+- With 0, then a DHCP station turned on with `Wifi 1`: the AP starts once the station connects, without a restart, and `RgxPort` maps on the station address.
+
+</details>
+
+Compile tested: ESP32-S3 and ESP32 with Range Extender and Ethernet (the command is in the map), ESP32 with Range Extender without Ethernet, and ESP8266 with Range Extender (the command is absent; the ESP8266 binary has the same size as with #25354). No new warning.
+
+**Related issue (if applicable):** none (follow-up to #25354, discussion #25280)
+
+## Checklist:
+  - [x] The pull request is done against the latest development branch
+  - [x] Only relevant files were touched
+  - [x] Only one feature/fix was added per PR and the code change compiles without warnings
+  - [ ] The code change is tested and works with Tasmota core ESP8266 V.2.7.8
+  - [x] The code change is tested and works with Tasmota core ESP32 V.3.3.12-3 from Platform 2026.11.51
+  - [ ] I accept the [CLA](https://github.com/arendst/Tasmota/blob/development/CONTRIBUTING.md#contributor-license-agreement-cla).
+
+_NOTE: The code change must pass CI tests. **Your PR cannot be merged unless tests pass**_
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+```
