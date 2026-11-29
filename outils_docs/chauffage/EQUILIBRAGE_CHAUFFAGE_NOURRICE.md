@@ -79,12 +79,24 @@ installateur). Sinon, régler un jour froid, PAC en chauffe continue, et raisonn
 
 ### 2.1 ter Lire les données de la PAC avec un ESP32 (recherche du 2026-11-08)
 
-**Modèle probable, d'après la photo** : une colonne grise de trois modules empilés, soit la **première génération
-Altherma HT** (2008-2018). Elle comprend un module intérieur **`EKHBRD011/014/016`** (`ADV1`/`ADY1`, ou `ADV17`/`ADY17`
-pour la version « R HT »), un ballon d'eau chaude `EKHTS` posé dessus et un groupe extérieur `ERRQ`/`ERSQ`. **À
-confirmer sur la plaque signalétique** du module intérieur. Attention : les valeurs du § 2.1 bis (12 L/min, `7H`,
-`[2-0C]`) viennent des manuels de l'**Altherma 3 H HT**. Sur une EKHBRD, relire le débit minimal et le ΔT dans le
-manuel de *ce* modèle.
+**Modèle, d'après les photos de la documentation (2026-11-29)** : **première génération Altherma HT** (2008-2018), module
+intérieur **`EKHBRD011/014/016AAV1`** (230 V mono) ou **`AAY1`** (400 V tri), ballon d'eau chaude `EKHTS200A`/`260A` posé
+dessus, groupe extérieur `ERRQ`/`ERSQ` probable. La puissance (011, 014 ou 016) et la phase restent **à lire sur la
+plaque signalétique** du module intérieur. Attention : les valeurs du § 2.1 bis (12 L/min, `7H`, `[2-0C]`) viennent des
+manuels de l'**Altherma 3 H HT** et ne valent pas pour l'EKHBRD.
+
+**Ce que dit la notice d'installation de l'EKHBRD** (`EKHBRD011~016ABV1+Y1`, réf. 4PW60970-1B, lue le 2026-11-29 ; révision
+ABV1, voisine de l'AAV1 de la documentation ; copie locale dans `outils_docs/chauffage/notices_daikin/`, hors dépôt) :
+
+- pompe à moteur DC à vitesse variable : elle « ajuste sa vitesse pour tenir un ΔT fixe entre le retour et le départ » ;
+- ΔT réglé par `[A-02]`, **10 °C** conseillé pour des radiateurs (départ 65 °C, retour vers 55 °C) ;
+- **aucun débit minimal chiffré** : la courbe de pression disponible de la pompe va de 15 à 47 L/min ; le défaut de
+  pompe ou de circulation s'affiche en `A6` (pas de `7H` dans la liste des erreurs) ;
+- volume d'eau minimal de l'installation 20 L, plage d'eau 25 à 80 °C, puissances nominales 11,2, 14 et 16 kW.
+
+Débit total attendu à pleine puissance, ΔT 10 °C : P / (4,18 × ΔT), soit environ **16, 20 ou 23 L/min** selon le modèle.
+Comme la pompe tient le ΔT, le débit baisse avec la puissance demandée : un jour doux, il peut tomber nettement sous ces
+valeurs, et la part d'un petit radiateur sous 1 L/min (bas de plage du YF-B2).
 
 | Voie | Branchement | EKHBRD : ce qu'on sait | Avec Tasmota | Avis |
 |---|---|---|---|---|

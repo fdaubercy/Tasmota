@@ -33,7 +33,7 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [debits-pac-deux-cartes](plans/debits-pac-deux-cartes.md) | Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B… | 10 % (4/34) | 4 à vous, 7 sur carte | 2026-11-29 |
+| [debits-pac-deux-cartes](plans/debits-pac-deux-cartes.md) | Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B… | 53 % (42/80) | 6 à vous, 7 sur carte | 2026-11-29 |
 | [equilibrage-par-la-carte](plans/equilibrage-par-la-carte.md) | Ouvrir le guide d'équilibrage depuis la carte des débits et y lire les 6 débits mesurés, sans les taper à la… | 83 % (20/22) | 1 sur carte | 2026-11-28 |
 | [historique-debits](plans/historique-debits.md) | Garder en flash l'historique des 6 débits et du total, et les voir en courbes sur la page /graphiques de la c… | 75 % (8/10) | — | 2026-11-28 |
 

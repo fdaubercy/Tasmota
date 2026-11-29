@@ -12,9 +12,10 @@ Sources : wiki Waveshare `ESP32-S3-Touch-LCD-7B`, schéma et démo Arduino offic
 | Dalle | 7″ IPS 1024 × 600, RGB parallèle 16 bits (RGB565), contrôleur ST7262, 235 cd/m² |
 | Tactile | Capacitif 5 points, GT911 en I2C, adresse 0x5D, interruption GPIO4, reset par l'expandeur (EXIO1) |
 | Expandeur d'E/S | Microcontrôleur Waveshare « IO EXTENSION » en I2C, adresse **0x24** (ce n'est PAS un CH422G : protocole à registres) |
-| RS485 | SP3485, sens d'émission automatique (pas de broche DE), bornier, interrupteur de terminaison 120 Ω |
+| RS485 | SP3485, sens d'émission automatique (pas de broche DE), non isolé ; connecteur J7 « RS-485 » : broche 1 = A (TX+), broche 2 = B (TX-), **pas de GND** ; fusibles F1/F2 et TVS. Terminaison : inverseur « RS-485 » de SW2 (« 120R », R70 de 120 Ω entre A et B) ; l'autre inverseur, « CAN », met R75 entre CANH et CANL |
 | CAN | TJA1051, partage GPIO19/20 avec l'USB (choix par EXIO5) |
-| Alimentation | USB-C 5 V, 350 mA annoncés ; prise batterie Li-ion 3,7 V (PH2.0, CS8501). Pas d'entrée 7-36 V |
+| Alimentation | USB-C 5 V, 350 mA annoncés, ou connecteur J9 « POWER » (broche 1 GND, broche 2 5V) relié directement au rail 5 V, en aval des diodes 1N5819 de l'USB (D11) et du chargeur (D12) : sans protection côté J9 ; prise batterie Li-ion 3,7 V (PH2.0, CS8501). Pas d'entrée 7-36 V. Schéma lu le 2026-11-29 |
+| Connecteurs | Côté gauche, vus de derrière (plan d'implantation, page 2 du schéma), de haut en bas : POWER (GND, 5V), RS-485 (A, B), CAN (L, H), GPIO (3V3, GND, GPIO6), I2C (3V3, GND, SDA, SCL), UART2 (3V3, GND, RX, TX). USB-C « UART1 » (CH343) et « USB » (natif) ; inverseur SW1 UART1/UART2 |
 
 ## 2. GPIO de l'ESP32-S3
 
@@ -72,6 +73,34 @@ initialise la dalle. Chaque écriture est contrôlée (pas d'ACK : erreur au jou
 
 PWM (registre 0x05) : la démo plafonne la valeur à 97 « pour ne pas éteindre l'écran » (`io_extension.cpp::IO_EXTENSION_Pwm_Output`) ;
 le registre serait donc inversé (valeur haute = écran sombre). À vérifier sur la carte avant d'écrire la veille.
+Schéma, bloc « Backlight » (lu le 2026-11-29) : régulateur AP3032, EN = DISP (EXIO2) ; EXIO_PWM filtré (R50 10 kΩ, C34 100 nF)
+puis injecté dans FB par R51 68 kΩ : une tension plus haute sur FB baisse le courant des LED, donc PWM haut = sombre, ce qui
+explique le plafond à 97. Le schéma prévoit aussi le PWM sur EN par R52 (« NC/0R », sens normal) : variante montée non
+vérifiée, l'essai sur la dalle tranche (`ReglageEcranDebits pwmInverse`). Programme d'usine (démo `14_lvgl_ui` du 9 mai 2025,
+sauvegarde du 2026-11-29) : curseur « Sliding to change brightness », commandes `DEV_SET_PWM`.
+
+Vérifié sur la dalle le 2026-11-29 : PWM haut = sombre (`pwmInverse` ON est juste), 0x00 = plein éclairage, 0xF7 = le plus
+sombre de l'usine ; EXIO2 à 0 éteint le rétroéclairage. Ce que fait le programme d'usine, d'après son binaire : pilote
+`i2c_master` à 400 kHz (Tasmota : 100 kHz, sans effet constaté), trames de 2 octets `{reg, valeur}` comme `wire.write`, octet
+PWM = `floor(min(100 - curseur, 97) × 2,55)`, 0x7F écrit au démarrage ; il ne lit jamais les registres 0x00 à 0x05 (seulement
+l'ADC 0x06, sur 2 octets). `DEV_SET_PWM` est une PWM LEDC sur GPIO6 (bornier « GPIO »), sans rapport avec le rétroéclairage.
+
+Piège 1 : toute écriture du registre 0x03 (sorties) annule le PWM et rend le plein éclairage (vu sur la dalle le 2026-11-29 :
+PWM 229 puis `03 ← 0xDF` seul, l'écran remonte d'un coup). Le PWM s'écrit donc en DERNIER (`ecranFonctions::lumiere`). Le
+programme d'usine ne l'évite qu'en n'écrivant jamais 0x03 après son curseur.
+
+Piège 2 : une trame collée à la précédente se perd souvent. Sonde de `wire_scan` (écriture vide) comprise. Mesuré le 2026-11-29
+par EXIO1 (le GT911 doit disparaître du bus) : 16 pertes sur 20 avec deux écritures enchaînées, 0 sur 40 avec 5 ms entre
+elles. Symptôme vu : réveil de la veille sans effet (« sorties allumées » perdue, seul le PWM passe). D'où une pause de 10 ms
+avant chaque trame (`ecranFonctions.PAUSE_I2C`, `preinit.be`). Le programme d'usine espace toujours ses trames. Une trame mal
+découpée explique sans doute aussi le GT911 trouvé en 0x14 sans aucune écriture d'EXIO1 à 0 (non prouvé).
+
+Piège 3 : le CH32V003 peut se bloquer. Il acquitte alors toutes les écritures sans rien appliquer : la luminosité ne change
+pas, EXIO2 n'éteint rien. Un redémarrage de l'ESP32 n'y fait rien : seule une coupure complète de l'alimentation le
+débloque. Constaté le 2026-11-29 après une série de plantages de la carte à 30 MHz, cause exacte non prouvée. Contrôle sans
+regarder la dalle : `03 ← 0xDD` (EXIO1, reset du tactile) doit faire disparaître le GT911 de `I2CScan` ; si 0x5D répond
+toujours, le CH32 est bloqué (`03 ← 0xDF` relâche ; le GT911 revient alors en 0x14 : un `Restart 1` le remet en 0x5D).
+Les lectures d'un octet des registres 0x00 à 0x05 donnent des valeurs incohérentes : elles ne prouvent rien.
 
 Moment de l'écriture : dans `preinit.be`, avant l'initialisation de l'écran. Ordre lu dans `tasmota/tasmota.ino` : `GpioInit()`
 (démarre l'I2C, `support_tasmota.ino`), puis `BerryInit()` (exécute `preinit.be`), puis `XdrvXsnsCall(FUNC_PRE_INIT)`, où
@@ -96,7 +125,7 @@ données 8 à 15, puis 0 à 7, puis la fréquence pixel en MHz. Données Wavesha
 ```
 
 `:V` = polarité HSYNC, porche avant 48, impulsion 162, porche arrière 152, polarité VSYNC, 3, 45, 13, horloge active sur front
-descendant (valeurs de la démo Waveshare). À valider sur la carte : polarités, fréquence (30 MHz ; descendre vers 16-21 MHz si
+descendant (valeurs de la démo Waveshare, gardées sur la carte ; des marges réduites ont échoué le 2026-11-29, § 6). À valider sur la carte : polarités, fréquence (30 MHz ; descendre vers 16-21 MHz si
 l'image glisse quand le Wi-Fi travaille), rotation et inversion des axes du tactile.
 
 ## 5. HASPmota ou LVGL pur dans Tasmota
@@ -130,9 +159,26 @@ Corrections à la conversation Gemini du 2026-11-10 :
 
 - Le persist actuel de l'affichage décrit un S3 DevKit + ILI9488 en SPI + XY-017 sur 17/18 : sur le 7B, les GPIO 10 à 14, 17, 18,
   21 et 40 à 42 sont pris par la dalle. Tout le bloc `drivers.ecran`, le RS485 et la section `.h` sont à refaire (plan A8).
-- RS485 : le bornier du 7B remplace le XY-017 côté affichage. Terminaison 120 Ω à mettre sur ON (l'affichage est en bout de bus).
-- Alimentation : 5 V par USB-C seulement. Prévoir un bloc 5 V ≥ 1 A près de la nourrice, ou le 5 V de l'acquisition s'il est assez
-  costaud (rétroéclairage 7″ + Wi-Fi + Range Extender).
+- RS485 : le bornier du 7B remplace le XY-017 côté affichage. Inverseur « RS-485 » de SW2 sur ON (l'affichage est en bout de
+  bus), « CAN » laissé sur OFF. J7 n'a pas de GND : la masse de référence du bus se prend sur une autre borne GND du 7B (POWER,
+  GPIO, I2C ou UART2).
+- Port série par l'USB-C « UART1 » (CH343) : l'inverseur SW1 aiguille l'UART0 de la puce (GPIO43/44, commutateur FSUSB42) vers
+  ce port ou vers le bornier « UART2 » ; dans la mauvaise position, le port COM existe mais ne reçoit rien (« No serial data
+  received »). Le 2026-11-29, la bonne position a été trouvée en basculant SW1 la puce en attente : se fier à l'essai plutôt qu'à
+  la sérigraphie. Le redémarrage automatique (DTR/RTS) marche. esptool : `PYTHONIOENCODING=utf-8` si la sortie est redirigée.
+- Premier démarrage sous Tasmota (2026-11-29) : sans broche « Option A3 » au gabarit, le pilote uDisplay ne lit pas `display.ini`
+  et ne journalise rien (`xdsp_17_universal.ino::Init_uDisplay` : `gpio_optiona.udisplay_driver || desc`) ; elle est posée par
+  `drivers.ecran.environnement.pinsEcrans.pinsEcran3` (GPIO0, type 6208, id 3 = 6210 ; drapeau seul, la broche reste à la dalle).
+  Horloge pixel de la démo (30 MHz, dernier champ de `:H`) : plantages de Berry à des endroits différents 2 s après l'init de
+  LVGL, trois fois de suite ; à 16 MHz, démarrage complet (HASPmota, modules, Wi-Fi, point d'accès). Avec les marges de la
+  démo (1386 × 661 points par image), 16 MHz ne donne que 17,5 Hz : scintillement continu, vu sur la dalle le 2026-11-29.
+  Essai du même jour, marges réduites à `:V,1,16,4,16,1,3,2,13,1` (1060 × 618, 24,4 Hz à 16 MHz) : plus de scintillement
+  pendant 2 à 3 minutes, puis écran noir, et image décalée (bande noire à gauche, voile sombre) au redémarrage suivant.
+  Abandonné : à horloge égale, des marges courtes font lire la PSRAM 40 % plus vite (30 Mo/s contre 21,5), autant qu'à
+  22 MHz. Retenu : marges de la démo à 16 MHz, léger scintillement jugé tolérable par l'utilisateur. uDisplay ne pose pas de
+  tampon de rebond (`uDisplay.cpp`, configuration RGB) : le DMA lit l'image en PSRAM, ce qui limite l'horloge.
+- Alimentation : 5 V par USB-C ou par J9 « POWER » (rail 5 V direct, sans diode ni fusible côté J9 : polarité à respecter). Prévoir un
+  bloc 5 V ≥ 1 A près de la nourrice, ou le 5 V de l'acquisition s'il est assez costaud (rétroéclairage 7″ + Wi-Fi + Range Extender).
 - Mémoire : une image 1024 × 600 en RGB565 fait 1,2 Mo, placée en PSRAM ; avec LVGL et HASPmota le firmware approche 3,5 Mo, la
   flash de 16 Mo laisse l'OTA possible.
 - Le rétroéclairage dépend de l'expandeur : tant que son pilote Berry n'a pas tourné, l'écran reste noir. Un plantage Berry au
