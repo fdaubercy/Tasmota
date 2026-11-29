@@ -257,32 +257,17 @@ def debitsFonctions_json()
 end
 debitsFonctions.json = debitsFonctions_json
 
-# Lignes de la page d'accueil : nom, debit, part du total (l'equilibrage se regle en proportions)
+# Lignes de la page d'accueil : vue A (debitsVue.be, copie identique sur l'ecran 7B) ; l'equilibrage se regle en proportions
 def debitsFonctions_lignesWeb()
     import debitsFonctions
-    import string
+    import debitsVue
     var d = debitsFonctions.debits
-    var tot = debitsFonctions.total(d)
-    var lignes = []
+    var voies = []
     for i: 0 .. size(d) - 1
-        var q = d[i]
-        var v
-        if (q == nil)
-            v = "-,--"
-        elif debitsFonctions.muets[i]
-            v = "0.00 L/min (capteur muet ?)"
-        elif debitsFonctions.imprecis(q)
-            v = string.format("%.2f L/min (&lt; 1 : imprécis)", q)    # sous la plage du YF-B2 (1-25 L/min)
-        else
-            v = string.format("%.2f L/min", q)
-        end
-        if (q != nil && tot != nil && tot > 0)    v += string.format(" · %d %%", int(q * 100 / tot + 0.5))    end
-        # Nom saisi par ReglageDebits : echappe, sinon un '<' ou un '{m}' casserait le tableau de l'accueil
-        var nom = string.replace(string.replace(string.replace(debitsFonctions.voie(i)["nom"], "&", "&amp;"), "<", "&lt;"), "{", "&#123;")
-        lignes.push(string.format("{s}%s{m}%s{e}", nom, v))
+        voies.push({"nom": debitsFonctions.voie(i)["nom"], "q": d[i], "muet": debitsFonctions.muets[i], "imprecis": debitsFonctions.imprecis(d[i])})
     end
-    lignes.push(string.format("{s}Total{m}%s{e}", tot == nil ? "-,--" : string.format("%.2f L/min", tot)))
-    return lignes
+    var r = debitsFonctions.releve
+    return debitsVue.lignes(voies, debitsFonctions.fenetre(), r == nil ? nil : (tasmota.millis() - r["t"]) / 1000)
 end
 debitsFonctions.lignesWeb = debitsFonctions_lignesWeb
 

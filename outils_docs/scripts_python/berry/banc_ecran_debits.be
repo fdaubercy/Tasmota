@@ -37,6 +37,7 @@ os.mkdir(SORTIE + "/modules")
 ecris(SORTIE + "/modules/persist.be", "import global\nvar p = module('persist')\np.save = def (x) global.SAUVES += 1 end\nreturn p\n")
 ecris(SORTIE + "/modules/diversFonctions.be", "import global\nvar d = module('diversFonctions')\nd.traiteAide = def (c, p, f, v) return false end\nd.ipLAN = def () return global.IP_LAN end\nreturn d\n")
 ecris(SORTIE + "/modules/ecranDebitsFonctions.be", lis(SOURCE))
+ecris(SORTIE + "/modules/debitsVue.be", lis(CARTE + "debitsVue.be"))      # vue A de la page d'accueil (banc_debits_vue.py)
 ecris(SORTIE + "/modules/ecranHaspmota.be", lis(INTERFACE))
 ecris(SORTIE + "/modules/ecranFonctions.be", lis(GENERIQUE))
 # demarrage.importeUn : meme code que data/fs/demarrage.be (import par le nom)
@@ -53,7 +54,7 @@ ecris(SORTIE + "/modules/gestionFileFolder.be", "import global\nimport string\nv
       "  if i == nil || global.DOSSIERS.find(d[0 .. -(size(n) + 2)]) == nil return false end global.FICHIERS[i] = d global.DEPLACES.push([s, d]) return true end\nreturn g\n")
 ecris(SORTIE + "/modules/display.be", "import global\nvar d = module('display')\nd.started = def () return global.ECRAN_DEMARRE end\nreturn d\n")
 ecris(SORTIE + "/modules/modbusFonctions.be", "var m = module('modbusFonctions')\nm.SENTINELLE_UINT32 = 0x7FFFFFFF\nreturn m\n")
-ecris(SORTIE + "/modules/haspmota.be", "import global\nvar h = module('haspmota')\nh.start = def (f) global.HASP_DEMARRE = f global.creeObjets() end\nh.lvh_page_cur_idx = 1\nreturn h\n")
+ecris(SORTIE + "/modules/haspmota.be", "import global\nvar h = module('haspmota')\nh.start = def (f) global.HASP_DEMARRE = f global.creeObjets() end\nh.lvh_page_cur_idx = 1\nh.page_show = def (a, an, d) global.PAGE_SHOW = [a, an, d] end\nreturn h\n")
 ecris(SORTIE + "/modules/lv.be", "import global\nvar l = module('lv')\nl.CHART_AXIS_PRIMARY_Y = 1\nl.CHART_POINT_NONE = 0x7FFFFFFF\n" +
       "l.PART_INDICATOR = 0x20000\nl.PART_ITEMS = 0x50000\nl.disp = def () return global.FauxDisp() end\nl.layer_sys = def () return 'sys' end\n" +
       "l.get_hor_res = def () return 1024 end\nl.get_ver_res = def () return 600 end\nl.obj = def (p) return global.FauxVoile(p) end\nreturn l\n")
@@ -84,8 +85,17 @@ global.INACTIF = 0                       # ms sans toucher l'ecran (lv.disp().ge
 global.FICHIERS = []                     # fichiers presents sur le FS (path.exists)
 global.DOSSIERS = []                     # dossiers presents (path.mkdir) ; "/sd" = carte SD montee
 global.DEPLACES = []                     # [source, destination] de gestionFileFolder.deplaceFichier
+# Trames collees : le CH32 du 7B perd une trame qui suit la precedente de trop pres (essai du 2026-11-29). Une ecriture
+# doit suivre un tasmota.delay >= 10 ms ; la sonde de wire_scan compte comme une trame.
+global.COLLEES = 0                       # ecritures sans pause >= 10 ms juste avant
+global.PAUSE_OK = false
 class FauxBus
-    def write(a, r, v, n)    global.I2C.push([a, r, v])    return global.ACK    end
+    def write(a, r, v, n)
+        if !global.PAUSE_OK    global.COLLEES += 1    end
+        global.PAUSE_OK = false
+        global.I2C.push([a, r, v])
+        return global.ACK
+    end
 end
 var fauxTasmota = module("tasmota")
 fauxTasmota.rtc = def () return {"local": global.T} end
@@ -97,11 +107,14 @@ fauxTasmota.add_rule = def (p, f, id) global.REGLES.push([p, f, id]) end
 # comme tasmota_class.be::set_timer, un second appel du meme identifiant EMPILE un timer (cle id, id+"+", ...) ; remove_timer les retire tous
 fauxTasmota.set_timer = def (ms, f, id) var k = id  while global.TIMERS.contains(k)  k = str(k) + "+"  end  global.TIMERS[k] = [ms, f] end
 fauxTasmota.remove_timer = def (id) var k = id  while global.TIMERS.contains(k)  global.TIMERS.remove(k)  k = str(k) + "+"  end end
-fauxTasmota.wire_scan = def (a) return (a == 0x24 && global.EXPANDEUR) ? FauxBus() : nil end
+fauxTasmota.wire_scan = def (a) global.PAUSE_OK = false return (a == 0x24 && global.EXPANDEUR) ? FauxBus() : nil end
+fauxTasmota.delay = def (ms) global.PAUSE_OK = ms >= 10 end
 global.IP_LAN = "192.168.0.51"            # diversFonctions.ipLAN() : "" tant que le Wi-Fi n'est pas monte
 global.STATUS5 = {"StatusNET": {"Hostname": "ECRAN-DEBITS-PAC"}}
 global.COMMANDES_LUES = []                # commandes passees a tasmota.cmd
 fauxTasmota.cmd = def (c, m) global.COMMANDES_LUES.push(c) return global.STATUS5 end
+global.WEB = []
+fauxTasmota.web_send = def (s) global.WEB.push(s) end
 global.tasmota = fauxTasmota
 class FauxDisp    def get_inactive_time()    return global.INACTIF    end    end
 global.FauxDisp = FauxDisp
@@ -222,8 +235,8 @@ for i: 1 .. 7
 end
 verifie("analogique1-7 actives, type 4704, id et idModBus 1 a 7, virtuel de l'esclave 1", aligne)
 var ed = persist["modules"]["ecranDebits"]
-verifie("reglages de l'ecran au persist : fenetre 10, veille 5, extinction 30, luminosite 80, pwmInverse ON", ed["fenetre"] == 10 && ed["veille"] == 5
-        && ed["extinction"] == 30 && ed["luminosite"] == 80 && ed["pwmInverse"] == "ON")
+verifie("reglages de l'ecran au persist : fenetre 10, veille 5, extinction 30, luminosite 100 (demande du 2026-11-29), pwmInverse ON", ed["fenetre"] == 10 && ed["veille"] == 5
+        && ed["extinction"] == 30 && ed["luminosite"] == 100 && ed["pwmInverse"] == "ON")
 var mb = persist["drivers"]["ModBus"]
 verifie("maitre : id 0, RS485 du Waveshare 7B (RX 16, TX 15), 19200 8N1, periodeReleve 10, Serial et UDP", mb["id"] == 0 && mb["debit"] == 19200 && mb["mode"] == "8N1"
         && mb["environnement"]["pinsModBus"]["RX"]["pin"] == 16 && mb["environnement"]["pinsModBus"]["TX"]["pin"] == 15
@@ -245,12 +258,15 @@ def brochesActives(o, chemin, actif)
     if !isinstance(o, map)    return    end
     var a = actif && o.find("activation", "ON") != "OFF"
     var p = o.find("pin")
-    if a && type(p) == "int" && p >= 0 && LIBRES_7B.find(p) == nil    horsCarte.push(chemin + "=" + str(p))    end
+    # Option A (type 6208) : drapeau du gabarit seul, la broche reste a la dalle (support_tasmota.ino::GpioInit)
+    if a && type(p) == "int" && p >= 0 && LIBRES_7B.find(p) == nil && o.find("type") != 6208    horsCarte.push(chemin + "=" + str(p))    end
     for k: o.keys()    brochesActives(o[k], chemin + "." + k, a)    end
 end
 brochesActives(persist["drivers"], "drivers", true)
 brochesActives(persist["modules"], "modules", true)
 verifie("aucune broche active hors de GPIO 6, 8, 9, 15, 16 (les autres sont a la dalle du 7B) : " + str(horsCarte), size(horsCarte) == 0)
+var optA = persist["drivers"]["ecran"]["environnement"]["pinsEcrans"].find("pinsEcran3", {})
+verifie("Option A3 au gabarit (type 6208, id 3, active) : sans elle uDisplay ne lit pas display.ini (xdsp_17_universal.ino::Init_uDisplay)", optA.find("activation") == "ON" && optA.find("type") == 6208 && optA.find("id") == 3 && optA.find("pin", -1) >= 0)
 verifie("ecran actif (ST7262 1024x600 par display.ini)", persist["drivers"]["ecran"]["activation"] == "ON")
 
 print("--- pages.jsonl (1024 x 600)")
@@ -334,9 +350,21 @@ verifie("barre : la plus forte (voie 5, 200 L/min) a 100, voie 1 a 62", v[4]["ba
 verifie("voie 2 muette (bit 1) : « muet », sans unite ni barre", v[1]["debit"] == "muet" && v[1]["unite"] == "" && v[1]["barre"] == 0 && v[1]["etat"] == "muet")
 verifie("voie 3 imprecise (bit 8)", v[2]["etat"] == "imprecis" && v[2]["debit"] == "0,50")
 verifie("voie 4 a 0 : « 0,00 », « arrêt »", v[3]["debit"] == "0,00" && v[3]["part"] == "arrêt" && v[3]["etat"] == "arret")
-verifie("nom des departs lu du persist", v[0]["nom"] == "Débit 1" && v[5]["nom"] == "Débit 6")
+verifie("nom des departs lu du persist, piece seule sur la dalle", v[0]["nom"] == "Cuisine + WC" && v[5]["nom"] == "Chambre Axel & Gaël")
+var e3 = edf.entree(3)
+var nom3 = e3["nom"]
+e3.remove("nom")
+verifie("voie sans nom : « Débit 3 » garde sur la dalle (pas un numero seul)", edf.nomDalle(3) == "Débit 3" && edf.nomVoie(3) == "Débit 3")
+e3["nom"] = "Débit "
+verifie("nom « Débit » seul : garde tel quel, pas de libelle vide", edf.nomDalle(3) == "Débit ")
+e3["nom"] = nom3
 verifie("total de 6 voies valides : « Total 324,0 L/min » sans « partiel »", m["total"] == "Total 324,0 L/min")
 verifie("releve recu a l'instant : « relevé il y a 0 s », pastille verte", m["age"] == 0 && m["releve"] == "relevé il y a 0 s" && m["liaison"] == "vert")
+var lw = edf.lignesWeb(global.T)
+verifie("lignesWeb (vue A) : 7 lignes, 123,45 en voie 1, voie 2 muette, voie 3 imprecise, releve il y a 0 s",
+        size(lw) == 7 && string.find(lw[0], ">123,45<") >= 0 && string.find(lw[1], "capteur muet ?") >= 0
+        && string.find(lw[2], "imprécis") >= 0 && string.find(lw[6], "il y a 0 s") >= 0)
+verifie("lignesWeb : nom complet du persist (« Débit » garde sur la page web)", string.find(lw[0], "Débit Cuisine + WC") >= 0)
 verifie("reglages en texte : 10 s, 5 min, 80 %", m["reglages"]["fenetre"] == "10 s" && m["reglages"]["veille"] == "5 min" && m["reglages"]["luminosite"] == "80 %" && size(m["reglages"]) == 3)
 # Page « QR code » : sous-map `qr` du modele, lue du fichier /json/qrcode.json et de la box, pas a chaque seconde
 print("--- page QR code")
@@ -473,8 +501,19 @@ verifie("courbe : 6 series de la maquette sur l'axe principal, points sans pasti
 var regles = []
 for r: global.REGLES    regles.push(r[0])    end
 var ids = true
-for r: global.REGLES    ids = ids && r[2] == "ecranHaspmota" && r[1] == ecranHaspmota.bouton    end
-verifie("6 regles des boutons - / + (hasp#p3bNN#event), un id commun", size(regles) == 6 && regles.find("hasp#p3b22#event") != nil && regles.find("hasp#p3b44#event") != nil && ids)
+var nBoutons = 0
+var nNav = 0
+for r: global.REGLES
+    ids = ids && r[2] == "ecranHaspmota"
+    if (r[1] == ecranHaspmota.bouton)    nBoutons += 1    elif (r[1] == ecranHaspmota.navigue)    nNav += 1    end
+end
+verifie("6 regles des boutons - / + et 5 de la barre de navigation (hasp#pNbNN#event), un id commun", nBoutons == 6 && nNav == 5 && size(regles) == 11 && regles.find("hasp#p3b22#event") != nil && regles.find("hasp#p0b205#event") != nil && ids)
+verifie("navigation : actions videes (sinon HASPmota anime aussi), pages retenues", global.p0b201.action == "" && global.p0b205.action == "" && ecranHaspmota.NAV.find("p0b201") == "p1" && ecranHaspmota.NAV.find("p0b205") == "p5")
+global.PAGE_SHOW = nil
+ecranHaspmota.navigue("down", "hasp#p0b203#event")
+verifie("navigation : rien a l'appui (down)", global.PAGE_SHOW == nil)
+ecranHaspmota.navigue("up", "hasp#p0b203#event")
+verifie("navigation : page 3 sans animation (page_show(\"p3\", 0, 0))", global.PAGE_SHOW == ["p3", 0, 0])
 var manquants = []
 for k: ecranHaspmota.BOUTONS.keys()    if (global.(k) == nil || global.(k).text == nil)    manquants.push(k)    end    end
 verifie("chaque bouton des regles existe dans pages.jsonl : " + str(manquants), size(manquants) == 0 && global.p3b22.text == "-" && global.p3b24.text == "+")
@@ -487,7 +526,7 @@ verifie("barres : voie 5 a 100, voie 1 a 62, bleu", global.p1b52.val == 100 && g
 verifie("voie 2 muette : « muet » rouge #FF5A5A, nom rouge, sans unite", texte("p1b23") == "muet" && global.p1b23.text_color == "#FF5A5A" && global.p1b21.text_color == "#FF5A5A" && texte("p1b24") == "")
 verifie("voie 3 imprecise : orange #FFA53F (debit, barre, nom)", global.p1b33.text_color == "#FFA53F" && global.p1b32.bg_color10 == "#FFA53F" && global.p1b31.text_color == "#FFA53F")
 verifie("voie 4 a l'arret : « 0,00 », « arrêt », nom normal", texte("p1b43") == "0,00" && texte("p1b45") == "arrêt" && global.p1b41.text_color == C["normal"])
-verifie("page Courbes : memes valeurs et couleurs", texte("p2b13") == "123,45" && texte("p2b23") == "muet" && global.p2b33.text_color == "#FFA53F" && texte("p2b12") == "Débit 1")
+verifie("page Courbes : memes valeurs et couleurs", texte("p2b13") == "123,45" && texte("p2b23") == "muet" && global.p2b33.text_color == "#FFA53F" && texte("p2b12") == "Cuisine + WC")
 verifie("en-tete : total, releve, pastille verte", texte("p0b4") == "Total 324,0 L/min" && texte("p0b3") == "relevé il y a 0 s" && global.p0b2.bg_color == "#3FD08A")
 verifie("pied de page : « Débits » (page 1) en bleu, les autres en gris", global.p0b201.bg_color == "#3FA7FF" && global.p0b202.bg_color == "#1F2B38" && global.p0b203.bg_color == "#1F2B38")
 verifie("page Reglages : 10 s, 5 min, 80 %", texte("p3b23") == "10 s" && texte("p3b33") == "5 min" && texte("p3b43") == "80 %")
@@ -509,6 +548,13 @@ import haspmota
 haspmota.lvh_page_cur_idx = 3
 edf.ecran()
 verifie("page Reglages affichee : son bouton passe en bleu, « Débits » en gris", global.p0b203.bg_color == "#3FA7FF" && global.p0b201.bg_color == "#1F2B38")
+haspmota.lvh_page_cur_idx = 5
+edf.ecran()
+verifie("page QR code affichee : son bouton (5e de la barre) passe en bleu, « Réglages » en gris (signale le 2026-11-29)",
+        global.p0b205.bg_color == "#3FA7FF" && global.p0b205.text_color == "#06121F" && global.p0b203.bg_color == "#1F2B38" && global.p0b204.bg_color == "#1F2B38")
+haspmota.lvh_page_cur_idx = 4
+edf.ecran()
+verifie("page Systeme affichee : son bouton (4e) passe en bleu, « QR code » en gris", global.p0b204.bg_color == "#3FA7FF" && global.p0b205.bg_color == "#1F2B38")
 haspmota.lvh_page_cur_idx = 1
 global.T += 30
 edf.ecran()
@@ -560,10 +606,12 @@ global.modules["ecranDebits"]["luminosite"] = 80
 print("--- veille et luminosite (expandeur 0x24 simule)")
 global.JOURNAL = []
 global.I2C = []
+global.COLLEES = 0
 ecf.etatVeille = nil
 global.INACTIF = 0
 ecf.suitVeille()
-verifie("demarrage : luminosite 80 % en PWM inverse (registre 0x05 = 51), puis EXIO2 allume (0x03 = 0xDF)", global.I2C == [[0x24, 5, 51], [0x24, 3, 0xDF]] && voileActif() == 0)
+# Ordre impose par le CH32 de la carte (essai sur la dalle du 2026-11-29) : une ecriture de 0x03 annule le PWM, donc 0x05 en dernier
+verifie("demarrage : EXIO2 allume (0x03 = 0xDF), puis luminosite 80 % en PWM inverse (0x05 = 51)", global.I2C == [[0x24, 3, 0xDF], [0x24, 5, 51]] && voileActif() == 0)
 global.I2C = []
 ecf.suitVeille()
 verifie("rien de change : aucune ecriture I2C", size(global.I2C) == 0)
@@ -572,7 +620,7 @@ ecf.suitVeille()
 verifie("4 min 59 sans toucher : toujours allume", size(global.I2C) == 0)
 global.INACTIF = 5 * 60000
 ecf.suitVeille()
-verifie("5 min sans toucher : gradation 10 % (0x05 = 229), voile pose sur layer_sys", global.I2C == [[0x24, 5, 229], [0x24, 3, 0xDF]] && voileActif() == 1)
+verifie("5 min sans toucher : gradation 10 % (0x05 = 229), voile pose sur layer_sys", global.I2C == [[0x24, 3, 0xDF], [0x24, 5, 229]] && voileActif() == 1)
 global.I2C = []
 global.INACTIF = 35 * 60000 - 1
 ecf.suitVeille()
@@ -583,24 +631,24 @@ verifie("veille + 30 min : retroeclairage eteint par EXIO2 seul (0x03 = 0xDB), v
 global.I2C = []
 global.INACTIF = 100
 ecf.suitVeille()
-verifie("toucher : luminosite reglee rendue, voile retire", global.I2C == [[0x24, 5, 51], [0x24, 3, 0xDF]] && voileActif() == 0)
+verifie("toucher : luminosite reglee rendue, voile retire", global.I2C == [[0x24, 3, 0xDF], [0x24, 5, 51]] && voileActif() == 0)
 global.modules["ecranDebits"]["extinction"] = 0
 global.INACTIF = 600 * 60000
 global.I2C = []
 ecf.suitVeille()
-verifie("extinction 0 : reste a 10 % meme apres 10 h", global.I2C == [[0x24, 5, 229], [0x24, 3, 0xDF]])
+verifie("extinction 0 : reste a 10 % meme apres 10 h", global.I2C == [[0x24, 3, 0xDF], [0x24, 5, 229]])
 global.modules["ecranDebits"]["extinction"] = 30
 global.modules["ecranDebits"]["veille"] = 0
 global.I2C = []
 ecf.suitVeille()
-verifie("veille 0 : jamais assombri, luminosite reglee rendue", global.I2C == [[0x24, 5, 51], [0x24, 3, 0xDF]] && voileActif() == 0)
+verifie("veille 0 : jamais assombri, luminosite reglee rendue", global.I2C == [[0x24, 3, 0xDF], [0x24, 5, 51]] && voileActif() == 0)
 global.modules["ecranDebits"]["veille"] = 5
 global.INACTIF = 0
 global.modules["ecranDebits"]["pwmInverse"] = "OFF"
 ecf.etatVeille = nil
 global.I2C = []
 ecf.suitVeille()
-verifie("pwmInverse OFF : 80 % -> 0x05 = 204", global.I2C == [[0x24, 5, 204], [0x24, 3, 0xDF]])
+verifie("pwmInverse OFF : 80 % -> 0x05 = 204", global.I2C == [[0x24, 3, 0xDF], [0x24, 5, 204]])
 global.modules["ecranDebits"].remove("pwmInverse")
 verifie("pwmInverse absent du persist : ON (sens de la demo Waveshare)", ecf.pwmInverse())
 global.modules["ecranDebits"]["pwmInverse"] = "ON"
@@ -608,7 +656,9 @@ global.modules["ecranDebits"]["luminosite"] = 100
 ecf.etatVeille = nil
 global.I2C = []
 ecf.suitVeille()
-verifie("100 % en inverse : rapport borne a 5 % (0x05 = 12), jamais un extreme", global.I2C == [[0x24, 5, 12], [0x24, 3, 0xDF]])
+verifie("100 % en inverse : plein eclairage (0x05 = 0), comme le programme d'usine", global.I2C == [[0x24, 3, 0xDF], [0x24, 5, 0]])
+ecf.lumiere(1)
+verifie("1 % en inverse : rapport borne a 97 % (0x05 = 247), jamais noir", global.I2C[-1] == [0x24, 5, 247])
 global.modules["ecranDebits"]["luminosite"] = 80
 global.EXPANDEUR = false
 ecf.etatVeille = nil
@@ -625,7 +675,7 @@ global.T += 1
 global.I2C = []
 ecf.suitVeille()
 verifie("10 s apres : nouvel essai, luminosite appliquee (0x05 = 51), etat memorise, retablissement en debug seulement, pas d'autre erreur",
-        global.I2C == [[0x24, 5, 51], [0x24, 3, 0xDF]] && ecf.etatVeille == 100 && erreurs() == 1 && infos() == 0 && retablies() == 1)
+        global.I2C == [[0x24, 3, 0xDF], [0x24, 5, 51]] && ecf.etatVeille == 100 && erreurs() == 1 && infos() == 0 && retablies() == 1)
 global.I2C = []
 ecf.suitVeille()
 verifie("applique : plus d'ecriture", size(global.I2C) == 0)
@@ -656,6 +706,7 @@ ecf.suitVeille()
 verifie("sans ecran demarre : pas de veille (inactivite LVGL ignoree)", size(global.I2C) == 0)
 ecf.interface = itf
 global.INACTIF = 0
+verifie("aucune trame collee vers le CH32 sur toute la veille (pause >= 10 ms avant chaque ecriture, sonde comprise)", global.COLLEES == 0)
 
 print("--- ReglageEcranDebits")
 global.TIMERS = {}
@@ -680,7 +731,7 @@ verifie("veille 121, extinction 241 : refusees", erreurs() == 6 && edf.reglage("
 global.I2C = []
 r("ReglageEcranDebits", 0, "LUMINOSITE 50", nil)
 ecf.suitVeille()
-verifie("luminosite 50 : sauvee et appliquee au prochain passage (0x05 = 127)", edf.reglage("luminosite") == 50 && global.I2C == [[0x24, 5, 127], [0x24, 3, 0xDF]])
+verifie("luminosite 50 : sauvee et appliquee au prochain passage (0x05 = 127)", edf.reglage("luminosite") == 50 && global.I2C == [[0x24, 3, 0xDF], [0x24, 5, 127]])
 r("ReglageEcranDebits", 0, "luminosite 9", nil)
 r("ReglageEcranDebits", 0, "luminosite 101", nil)
 verifie("luminosite 9 et 101 : refusees", erreurs() == 8 && edf.reglage("luminosite") == 50)
@@ -783,6 +834,9 @@ poseTout([54321, 100, 100, 100, 100, 100], 4096, 0)
 global.JOURNAL = []
 pilote.every_second()
 verifie("every_second : l'ecran est rafraichi, aucun log dans ce callback frequent", texte("p1b13") == "543,21" && size(global.JOURNAL) == 0)
+global.WEB = []
+pilote.web_sensor()
+verifie("web_sensor : 7 lignes de la vue A envoyees, aucun log", size(global.WEB) == 7 && string.find(global.WEB[0], ">543,21<") >= 0 && size(global.JOURNAL) == 0)
 global.T += 25
 pilote.every_second()
 verifie("25 s sans nouvelle mesure : la voie passe a « -,-- »", texte("p1b13") == "-,--")
@@ -791,7 +845,7 @@ ecf.etatVeille = nil
 global.INACTIF = 6 * 60000
 global.JOURNAL = []
 pilote.every_250ms()
-verifie("every_250ms : veille suivie (gradation), aucun log", global.I2C == [[0x24, 5, 229], [0x24, 3, 0xDF]] && size(global.JOURNAL) == 0)
+verifie("every_250ms : veille suivie (gradation), aucun log", global.I2C == [[0x24, 3, 0xDF], [0x24, 5, 229]] && size(global.JOURNAL) == 0)
 global.INACTIF = 0
 
 print("--- persist edite a la main : une ligne d'erreur par changement de message, pas par tic")
@@ -805,6 +859,10 @@ verifie("every_second : 4 tics, une seule erreur de plus (message propre a l'ecr
 global.modules["ecranDebits"] = "texte"
 pilote.every_second()
 verifie("every_second : le message change (autre type de persist) : une nouvelle ligne", erreurs() == 3)
+global.JOURNAL = []
+pilote.web_sensor()
+pilote.web_sensor()
+verifie("web_sensor : persist illisible, aucune exception remontee, une seule erreur sur deux appels", erreurs() == 1)
 global.modules["ecranDebits"] = sain
 global.JOURNAL = []
 pilote.every_second()

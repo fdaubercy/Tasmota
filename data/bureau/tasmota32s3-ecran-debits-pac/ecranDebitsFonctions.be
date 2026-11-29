@@ -27,7 +27,7 @@
 # Veille, luminosite et voile anti-clic du reveil sont faits par ecranFonctions (lv.disp().get_inactive_time()) : rien a faire
 # dans l'interface.
 # Modele (ecranDebitsFonctions.modele(now)), une map :
-#   "voies"      : 6 maps {"nom", "debit" (texte sans unite : "4,20", "-,--", "muet"), "unite" ("L/min" ou ""),
+#   "voies"      : 6 maps {"nom" (piece seule, nomDalle), "debit" (texte sans unite : "4,20", "-,--", "muet"), "unite" ("L/min" ou ""),
 #                  "part" ("23 %", "arrêt" ou ""), "barre" (0-100, relative a la plus forte voie), "etat"}
 #                  etat : "normal", "imprecis", "muet", "arret", "inconnu" ; couleur = COULEURS[etat]
 #   "total"      : texte ("Total 17,9 L/min", "Total 17,9 L/min (partiel)", "Total inconnu")
@@ -201,6 +201,26 @@ def ecranDebitsFonctions_suitFenetre(d)
 end
 ecranDebitsFonctions.suitFenetre = ecranDebitsFonctions_suitFenetre
 
+# Nom de la voie n (1 a 6) : celui de son entree, « Débit n » sinon (modele et page d'accueil)
+def ecranDebitsFonctions_nomVoie(n)
+    import ecranDebitsFonctions
+    var ent = ecranDebitsFonctions.entree(n)
+    return ent == nil ? "Débit " + str(n) : str(ent.find("nom", "Débit " + str(n)))
+end
+ecranDebitsFonctions.nomVoie = ecranDebitsFonctions_nomVoie
+
+# Nom de la voie n sur la dalle : sans le « Débit » de tete (le titre « Débits nourrice » le dit deja, et la colonne n'a
+# que 260 px), sauf s'il ne reste rien ou qu'un numero (« Débit 3 » par defaut). La page web garde le nom complet
+def ecranDebitsFonctions_nomDalle(n)
+    import ecranDebitsFonctions
+    import string
+    var nom = ecranDebitsFonctions.nomVoie(n)
+    if (!string.startswith(nom, "Débit "))    return nom    end
+    var reste = nom[size("Débit ") ..]
+    return (size(reste) > 0 && str(int(reste)) != reste) ? reste : nom
+end
+ecranDebitsFonctions.nomDalle = ecranDebitsFonctions_nomDalle
+
 # Modele d'ecran (voir l'API en tete) a l'instant `now` ; met aussi a jour l'historique et le message « fenetre ? »
 def ecranDebitsFonctions_modele(now)
     import ecranFonctions
@@ -226,8 +246,7 @@ def ecranDebitsFonctions_modele(now)
     for i: 0 .. ecranDebitsFonctions.NB_VOIES - 1
         var imp = w["frais"] ? w["imprecis"][i] : ecranDebitsFonctions.imprecis(d[i])
         var v = ecranDebitsFonctions.etatVoie(d[i], tot, max, w["muets"][i], imp)
-        var ent = ecranDebitsFonctions.entree(i + 1)
-        v["nom"] = ent == nil ? "Débit " + str(i + 1) : str(ent.find("nom", "Débit " + str(i + 1)))
+        v["nom"] = ecranDebitsFonctions.nomDalle(i + 1)
         voies.push(v)
     end
     var total = "Total inconnu"
@@ -247,6 +266,21 @@ def ecranDebitsFonctions_modele(now)
                          "luminosite": str(ecranDebitsFonctions.reglage("luminosite")) + " %"}}
 end
 ecranDebitsFonctions.modele = ecranDebitsFonctions_modele
+
+# Lignes de la page d'accueil a l'instant `now` : vue A (debitsVue.be, copie identique sur l'acquisition), memes regles que modele
+def ecranDebitsFonctions_lignesWeb(now)
+    import ecranDebitsFonctions
+    import debitsVue
+    var d = ecranDebitsFonctions.debits(now)
+    var w = ecranDebitsFonctions.etats(now)
+    var voies = []
+    for i: 0 .. ecranDebitsFonctions.NB_VOIES - 1
+        voies.push({"nom": ecranDebitsFonctions.nomVoie(i + 1), "q": d[i], "muet": w["muets"][i],
+                    "imprecis": w["frais"] ? w["imprecis"][i] : ecranDebitsFonctions.imprecis(d[i])})
+    end
+    return debitsVue.lignes(voies, ecranDebitsFonctions.reglage("fenetre"), ecranDebitsFonctions.age(now))
+end
+ecranDebitsFonctions.lignesWeb = ecranDebitsFonctions_lignesWeb
 
 # ===== Page « QR code » : meme contenu que la page web /qrcode (qrcodePage.be) =====
 # Texte et IP inscrite : /json/qrcode.json, ecrit par l'outil des etiquettes (7970). IP reelle : diversFonctions.ipLAN. Lu une fois,

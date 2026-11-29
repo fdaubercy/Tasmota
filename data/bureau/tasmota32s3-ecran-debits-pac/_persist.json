@@ -43,7 +43,7 @@
 		"telePeriod": 300,
 		"heureReboot": "00:00",
 		"eviteResetBTN": "ON",
-		"affichageTempESP32": "ON",
+		"affichageTempESP32": "OFF",
 		"affichageNomModele": "OFF",
 		"localisation": {
 			"latitude": "50.410931",
@@ -139,7 +139,7 @@
 			"log": "info"
 		},
 		"discovery": {
-			"activation": "OFF",
+			"activation": "ON",
 			"log": "info"
 		},
 		"voieReseau": "wifi"
@@ -207,7 +207,7 @@
 			"fenetre": 10,
 			"veille": 5,
 			"extinction": 30,
-			"luminosite": 80,
+			"luminosite": 100,
 			"pwmInverse": "ON",
 			"logs": {
 				"nbLogsFiles": 15,
@@ -225,7 +225,7 @@
 					"valeurMax": 0,
 					"analogique1": {
 						"activation": "ON",
-						"nom": "Débit 1",
+						"nom": "Débit Cuisine + WC",
 						"id": 1,
 						"pin": -1,
 						"type": 4704,
@@ -244,7 +244,7 @@
 					},
 					"analogique2": {
 						"activation": "ON",
-						"nom": "Débit 2",
+						"nom": "Débit Salon + Salle à manger",
 						"id": 2,
 						"pin": -1,
 						"type": 4704,
@@ -263,7 +263,7 @@
 					},
 					"analogique3": {
 						"activation": "ON",
-						"nom": "Débit 3",
+						"nom": "Débit Salle de bain",
 						"id": 3,
 						"pin": -1,
 						"type": 4704,
@@ -282,7 +282,7 @@
 					},
 					"analogique4": {
 						"activation": "ON",
-						"nom": "Débit 4",
+						"nom": "Débit Chambre parentale",
 						"id": 4,
 						"pin": -1,
 						"type": 4704,
@@ -301,7 +301,7 @@
 					},
 					"analogique5": {
 						"activation": "ON",
-						"nom": "Débit 5",
+						"nom": "Débit Chambre Camille",
 						"id": 5,
 						"pin": -1,
 						"type": 4704,
@@ -320,7 +320,7 @@
 					},
 					"analogique6": {
 						"activation": "ON",
-						"nom": "Débit 6",
+						"nom": "Débit Chambre Axel & Gaël",
 						"id": 6,
 						"pin": -1,
 						"type": 4704,
@@ -530,6 +530,13 @@
 						"pin": 4,
 						"id": 1,
 						"type": 0
+					},
+					"pinsEcran3": {
+						"activation": "ON",
+						"nom": "Option A3 : active le pilote uDisplay (display.ini) ; drapeau seul, GPIO0 reste a la dalle",
+						"pin": 0,
+						"id": 3,
+						"type": 6208
 					}
 				}
 			}

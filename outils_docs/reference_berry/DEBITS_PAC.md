@@ -53,7 +53,10 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   `debitmetre1-2`) ; voies 3-6 = compteurs `Counter1-4` (GPIO6 à 9 ; groupe `compteurs`), débit calculé en Berry
   sur une fenêtre glissante (10 s par défaut). Nom et K de chaque voie dans son entrée du persist (`nom`, `k`).
 - **Sorties** : bloc `DEBITS` du JSON SENSOR (`D1` à `D6` et `Total` en L/min, `Imprecis` = voies entre 0 et 1 L/min, sous
-  la plage du YF-B2 (1 à 25 L/min), en orange sur l'écran ; `Muets`) ; une ligne par départ sur la page d'accueil ; écran : page 1 = 6 barres, débit
+  la plage du YF-B2 (1 à 25 L/min), en orange sur l'écran ; `Muets`) ; page d'accueil en vue A (une ligne par départ avec
+  pastille d'état, débit, barre et part, puis total et âge de la mesure), rendue par `debitsVue.be`, copié à l'identique
+  sur l'écran 7B (banc `banc_debits_vue.py`) ; lignes natives masquées par le persist : `diverses.affichageTempESP32` et
+  `modules.debits.environnement.debitmetres.affichageWebSensor` à `OFF` (`WebSensor96`, absente = affichées) ; écran : page 1 = 6 barres, débit
   et part du total, page 2 = K de chaque voie (bouton « Détails »). Description de l'écran : `pages.jsonl` de la carte,
   lancée par le module (`haspmota.start("/json/pages.jsonl")`).
 - **Capteur muet** : une voie à 0 L/min pendant 10 min (`modules.debits.muet`, en min) est signalée « muet » en rouge sur

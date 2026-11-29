@@ -5,6 +5,7 @@
 
 class CONTROLE_Debits : Driver
     var secondes        # secondes depuis la derniere mesure
+    var echecWeb        # dernier message d'erreur de la page d'accueil : une ligne par changement, pas une par rafraichissement
 
     def init()
         import debitsFonctions
@@ -14,6 +15,8 @@ class CONTROLE_Debits : Driver
         tasmota.cmd("Sensor96 0 0", boolMute)
         tasmota.cmd("Sensor96 1 1000", boolMute)
         tasmota.cmd("Sensor96 2 1000", boolMute)
+        # Lignes natives du FlowRateMeter sur la page d'accueil (la vue A les remplace) ; absente = affichees, comme avant
+        tasmota.cmd("WebSensor96 " + str(modules["debits"].find("environnement", {}).find("debitmetres", {}).find("affichageWebSensor", "ON")), boolMute)
         tasmota.add_cmd("ReglageDebits", debitsFonctions.reglageDebits)
         if (modules["debits"].find("modbus", "OFF") == "ON")    debitsFonctions.declareModbus()    end   # registres non frais avant la 1re mesure
         debitsFonctions.demarreEcran()
@@ -56,10 +59,19 @@ class CONTROLE_Debits : Driver
         webserver.content_send("<p></p><form action='/equilibrage' method='get'><button>Équilibrage</button></form>")
     end
 
-    # Lignes de la page d'accueil : un depart par ligne, debit et part du total
+    # Page d'accueil : vue A des debits (callback de chaque rafraichissement de la page : jamais de log info ici) ;
+    # lignes construites avant le premier envoi, donc rien de partiel si debitsVue manque sur le LittleFS
     def web_sensor()
         import debitsFonctions
-        for l: debitsFonctions.lignesWeb()    tasmota.web_send(l)    end
+        try
+            for l: debitsFonctions.lignesWeb()    tasmota.web_send(l)    end
+            self.echecWeb = nil
+        except .. as e, m
+            var msg = str(e) + " " + str(m)
+            if (msg == self.echecWeb)    return    end
+            self.echecWeb = msg
+            debitsFonctions.log("CONTROLE_DEBITS_ERREUR: page d'accueil sans debits : " + msg + " !", LOG_LEVEL_ERREUR)
+        end
     end
 
     # Telemetrie (JSON SENSOR) : bloc DEBITS
@@ -70,7 +82,7 @@ class CONTROLE_Debits : Driver
 end
 
 # Active le driver du module
-controleDebits = CONTROLE_Debits()
+var controleDebits = CONTROLE_Debits()   # var : tasmota.compile compile en mode local + strict
 tasmota.add_driver(controleDebits)
 
 # Valeur du fichier charge (controle P3.3 de banc_demarrage : un controleXxx.be finit par son return)

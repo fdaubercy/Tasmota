@@ -33,7 +33,6 @@ MUTANTS = [
     ("voie sans mesure a 0", 'd[i] == nil ? "null"', 'd[i] == nil ? "0"'),
     ("virgule francaise ignoree", 's = string.replace(str(s), ",", ".")', 's = str(s)'),
     ("texte non numerique accepte", 'if (s[i] < "0" || s[i] > "9")    return nil    end', ''),
-    ("nom non echappe", '"<", "&lt;"', '"<", "<"'),
     ("espaces doubles gardes", 'while string.find(texte, "  ") >= 0', 'while false'),
     ("imprecis non signale", "if debitsFonctions.imprecis(d[i])    imprecis.push(i + 1)    end", ""),
     ("ecran non ecrit apres la mesure", "    var e = tasmota.millis()\n    debitsFonctions.ecran()\n", "    var e = tasmota.millis()\n"),

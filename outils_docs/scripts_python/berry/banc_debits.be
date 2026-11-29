@@ -31,6 +31,7 @@ ecris(SORTIE + "/modules/persist.be", "import global\nvar p = module('persist')\
 ecris(SORTIE + "/modules/diversFonctions.be", "var d = module('diversFonctions')\nd.traiteAide = def (c, p, f, v) return false end\nreturn d\n")
 ecris(SORTIE + "/modules/debitsFonctions.be", lis(SOURCE))
 ecris(SORTIE + "/modules/equilibragePage.be", lis(SOURCE_PAGE))
+ecris(SORTIE + "/modules/debitsVue.be", lis(CARTE + "debitsVue.be"))      # vue A de la page d'accueil (banc_debits_vue.py)
 ecris(SORTIE + "/modules/path.be", "import global\nimport os\nvar p = module('path')\np.exists = def (f) return (f == '/json/pages.jsonl' && global.PAGE_PRESENTE) || (f == '/sd/html/equilibrage.html' && global.PAGE_EQ) || (f == '/sd/js/equilibrage_carte.js' && global.CODE_EQ) || (f == global.REGLAGES_BANC && os.path.exists(f)) end\nreturn p\n")
 # Faux serveur web : reponse gardee dans global.HTTP (code, type, corps, fermee) ; routes et arguments de la requete
 ecris(SORTIE + "/modules/webserver.be", "import global\nvar w = module('webserver')\nw.HTTP_GET = 1\nw.HTTP_POST = 2\nw.header = def (n) return global.ENTETES.find(n) end\n"
@@ -169,9 +170,12 @@ j = json.load("{" + debitsFonctions.json()[1..] + "}")
 verifie("JSON SENSOR : voie sans mesure = null", j != nil && j["DEBITS"].contains("D2") && j["DEBITS"]["D2"] == nil)
 var w = debitsFonctions.lignesWeb()
 verifie("page : 7 lignes (6 departs + total)", size(w) == 7)
-verifie("page : nom par defaut, debit et part", string.find(w[0], "Départ 1") >= 0 && string.find(w[0], "1.00 L/min") >= 0 && string.find(w[0], "67 %") >= 0)
+verifie("page (vue A) : nom par defaut, debit a virgule et part", string.find(w[0], "Départ 1") >= 0 && string.find(w[0], ">1,00<") >= 0 && string.find(w[0], ">67 %<") >= 0)
 verifie("page : moins de 1 L/min signale", string.find(w[2], "imprécis") >= 0)
 verifie("page : voie sans mesure", string.find(w[1], "-,--") >= 0)
+global.MS = debitsFonctions.releve["t"] + 4000
+verifie("page : age du pied, releve il y a 4 s", string.find(debitsFonctions.lignesWeb()[6], "il y a 4 s") >= 0)
+global.MS = debitsFonctions.releve["t"]
 verifie("JSON SENSOR : voie 3 a 0,5 L/min signalee imprecise", j["DEBITS"]["Imprecis"] == [3])
 
 print("--- ecran (HASPmota, modele B)")
@@ -321,11 +325,13 @@ verifie("vrai persist : analogique1-7 actives, type 4704, id 1 a 7 dans l'ordre 
 print("--- ReglageDebits")
 # Bloc debits du vrai persist de la carte : nom et K dans environnement.debitmetres et compteurs
 global.modules["debits"] = json.load(lis(CARTE + "_persist.json"))["modules"]["debits"]
+verifie("vrai persist : debitmetres.affichageWebSensor OFF (lignes FlowRateMeter masquees, vue A)",
+        global.modules["debits"]["environnement"]["debitmetres"].find("affichageWebSensor") == "OFF")
 def entree(i)
     var env = global.modules["debits"]["environnement"]
     return i < 2 ? env["debitmetres"]["debitmetre" + str(i + 1)] : env["compteurs"]["compteur" + str(i - 1)]
 end
-verifie("persist : noms et K des 6 voies lus", debitsFonctions.voie(0)["nom"] == "Debit 1" && debitsFonctions.voie(5)["nom"] == "Debit 6"
+verifie("persist : noms et K des 6 voies lus", debitsFonctions.voie(0)["nom"] == "Débit Cuisine + WC" && debitsFonctions.voie(5)["nom"] == "Débit Chambre Axel & Gaël"
         && proche(debitsFonctions.voie(2)["k"], 11.0))
 var r = debitsFonctions.reglageDebits
 global.JOURNAL = []
@@ -515,6 +521,7 @@ global.CMDS = []
 global.MB = {"notes": [], "limites": [], "push": []}
 debitsFonctions.fenetreModbus = nil                      # carte qui demarre : aucune limite declaree
 global.JOURNAL = []
+global.modules["debits"]["environnement"]["debitmetres"].remove("affichageWebSensor")   # cas « cle absente » (OFF rejoue en fin de banc)
 var pilote = compile(lis(CARTE + "controleDebits.be"))()
 verifie("driver enregistre et commande ajoutee", size(global.DRIVERS) == 1 && global.COMMANDES.contains("ReglageDebits"))
 verifie("cible de log declaree : debits -> modules.debits", global.DECLAREES == [["debits", "modules.debits"]])
@@ -524,7 +531,8 @@ verifie("logs du binome sous la cible debits", sousDebits)
 # Sans limite declaree, la grace du demarrage servirait la 'value' du persist (vieux debits) comme une mesure fraiche
 verifie("modbus ON : limites declarees au chargement, avant toute mesure (2 fenetres de 15 s)", global.MB["notes"] == [] && global.MB["push"] == []
         && global.MB["limites"] == [[4704, 30000], [4705, 30000], [4706, 30000], [4707, 30000], [4708, 30000], [4709, 30000], [4710, 30000]])
-verifie("calibrage du FlowRateMeter neutralise", global.CMDS == ["Sensor96 0 0", "Sensor96 1 1000", "Sensor96 2 1000"])
+verifie("calibrage du FlowRateMeter neutralise ; lignes FlowRateMeter de la page gardees (cle affichageWebSensor absente)",
+        global.CMDS == ["Sensor96 0 0", "Sensor96 1 1000", "Sensor96 2 1000", "WebSensor96 ON"])
 pilote.web_add_handler()
 verifie("route /equilibrage declaree en GET et en POST", global.ROUTES.contains("/equilibrage:1") && global.ROUTES.contains("/equilibrage:2"))
 global.ARGS = {"f": "debits"}
@@ -552,5 +560,26 @@ global.MS = 115000
 for i: 1 .. 15    pilote.every_second()    end
 verifie("JSON illisible : mesure faite, voies 1-2 sans mesure", debitsFonctions.releve["t"] == 115000 && debitsFonctions.debits[0] == nil
         && proche(debitsFonctions.debits[2], 0.0))
+
+var lignesWebVraie = debitsFonctions.lignesWeb
+debitsFonctions.lignesWeb = def () raise "import_error", "module 'debitsVue' not found" end
+global.JOURNAL = []
+global.WEB = []
+pilote.web_sensor()
+pilote.web_sensor()
+verifie("web_sensor : exception de lignesWeb rattrapee, une seule erreur sur deux appels, rien envoye", erreurs() == 1 && size(global.WEB) == 0)
+debitsFonctions.lignesWeb = lignesWebVraie
+global.JOURNAL = []
+pilote.web_sensor()
+pilote.web_sensor()
+verifie("web_sensor : retabli, 7 lignes par appel, aucune erreur", size(global.WEB) == 14 && erreurs() == 0)
+
+# Lignes natives du FlowRateMeter masquees (vue A, plan debits-pac-deux-cartes A6e) : en dernier, l'init rejouee
+# redeclare la cible de log et les limites ModBus
+global.CMDS = []
+global.modules["debits"]["environnement"]["debitmetres"]["affichageWebSensor"] = "OFF"
+pilote.init()
+verifie("debitmetres.affichageWebSensor OFF : WebSensor96 OFF a l'init", global.CMDS.find("WebSensor96 OFF") != nil)
+global.modules["debits"]["environnement"]["debitmetres"].remove("affichageWebSensor")
 
 print(ok ? "BANC_DEBITS: OK" : "BANC_DEBITS: ECHEC")

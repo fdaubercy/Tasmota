@@ -8,13 +8,14 @@ if demarrage.prologue()
     demarrage.compileSocle()
     demarrage.compile(["udpFonctions"], "serveur.udp")
     demarrage.compile(["rangeExtenderFonctions"], "serveur.rangeExtender")
-    demarrage.compile(["ecranDebitsFonctions"], "modules.ecranDebits")   # ecranFonctions est solidifie
+    demarrage.compile(["ecranDebitsFonctions", "debitsVue"], "modules.ecranDebits")   # ecranFonctions est solidifie ; debitsVue : vue A de la page
     demarrage.compile(["ecranHaspmota", "ecranLvgl"], "modules.ecranDebits")   # interface : une seule sur le FS, l'absente est ignoree
     demarrage.compile(["ecranSysteme"], "modules.ecranSysteme")   # page Systeme de l'ecran
 
     demarrage.charge(["controleGeneral", "controleLedTemoin", "i2c_ads1115", "i2c_mcp23017", "modBus_Conn16channels", "modBus_TasmotaSlaveModBus", "controleWeb", "fsMqtt"])
     demarrage.charge(["controleUDP"], "serveur.udp")
     demarrage.charge(["controleModbus"])
+    demarrage.charge(["controleDiscovery"], "serveur.discovery")            # fiche ImAlive de l'acquisition rangee (routage :8080, IP et voie des commandes ModBus), page /discovery
     demarrage.charge(["controleRangeExtender"], "serveur.rangeExtender")
     demarrage.chargeFichier("controleEcranDebits", "modules.ecranDebits")
     demarrage.chargeFichier("controleEcranSysteme", "modules.ecranSysteme")   # apres l'ecran : interface demarree

@@ -43,7 +43,7 @@
 		"telePeriod": 300,
 		"heureReboot": "00:00",
 		"eviteResetBTN": "ON",
-		"affichageTempESP32": "ON",
+		"affichageTempESP32": "OFF",
 		"affichageNomModele": "OFF",
 		"localisation": {
 			"latitude": "50.410931",
@@ -213,7 +213,7 @@
 					"valeurMax": 0,
 					"analogique1": {
 						"activation": "ON",
-						"nom": "Debit 1",
+						"nom": "Débit Cuisine + WC",
 						"id": 1,
 						"pin": -1,
 						"type": 4704,
@@ -231,7 +231,7 @@
 					},
 					"analogique2": {
 						"activation": "ON",
-						"nom": "Debit 2",
+						"nom": "Débit Salon + Salle à manger",
 						"id": 2,
 						"pin": -1,
 						"type": 4704,
@@ -249,7 +249,7 @@
 					},
 					"analogique3": {
 						"activation": "ON",
-						"nom": "Debit 3",
+						"nom": "Débit Salle de bain",
 						"id": 3,
 						"pin": -1,
 						"type": 4704,
@@ -267,7 +267,7 @@
 					},
 					"analogique4": {
 						"activation": "ON",
-						"nom": "Debit 4",
+						"nom": "Débit Chambre parentale",
 						"id": 4,
 						"pin": -1,
 						"type": 4704,
@@ -285,7 +285,7 @@
 					},
 					"analogique5": {
 						"activation": "ON",
-						"nom": "Debit 5",
+						"nom": "Débit Chambre Camille",
 						"id": 5,
 						"pin": -1,
 						"type": 4704,
@@ -303,7 +303,7 @@
 					},
 					"analogique6": {
 						"activation": "ON",
-						"nom": "Debit 6",
+						"nom": "Débit Chambre Axel & Gaël",
 						"id": 6,
 						"pin": -1,
 						"type": 4704,
@@ -343,7 +343,7 @@
 					"affichageWebSensor": "OFF",
 					"compteur1": {
 						"activation": "ON",
-						"nom": "Debit 3",
+						"nom": "Débit Salle de bain",
 						"k": 11.0,
 						"id": 1,
 						"pin": 6,
@@ -359,7 +359,7 @@
 					},
 					"compteur2": {
 						"activation": "ON",
-						"nom": "Debit 4",
+						"nom": "Débit Chambre parentale",
 						"k": 11.0,
 						"id": 2,
 						"pin": 7,
@@ -375,7 +375,7 @@
 					},
 					"compteur3": {
 						"activation": "ON",
-						"nom": "Debit 5",
+						"nom": "Débit Chambre Camille",
 						"k": 11.0,
 						"id": 3,
 						"pin": 8,
@@ -391,7 +391,7 @@
 					},
 					"compteur4": {
 						"activation": "ON",
-						"nom": "Debit 6",
+						"nom": "Débit Chambre Axel & Gaël",
 						"k": 11.0,
 						"id": 4,
 						"pin": 9,
@@ -425,9 +425,10 @@
 					}
 				},
 				"debitmetres": {
+					"affichageWebSensor": "OFF",
 					"debitmetre1": {
 						"activation": "ON",
-						"nom": "Debit 1",
+						"nom": "Débit Cuisine + WC",
 						"k": 11.0,
 						"pin": 4,
 						"id": 1,
@@ -435,7 +436,7 @@
 					},
 					"debitmetre2": {
 						"activation": "ON",
-						"nom": "Debit 2",
+						"nom": "Débit Salon + Salle à manger",
 						"k": 11.0,
 						"pin": 5,
 						"id": 2,
@@ -799,7 +800,7 @@
 			"debit": 19200,
 			"mode": "8N1",
 			"timeoutReponse": 5000,
-			"voieCommandes": "Serial",
+			"voieCommandes": "UDP",
 			"timeoutReponseUDP": 2000,
 			"log": "info",
 			"activationReponseCMD": "ON",

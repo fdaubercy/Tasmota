@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Débits : maquettes de la page web de l'acquisition</title>
+<!--
+  Maquettes du 2026-11-29 (plan tasks/plans/debits-pac-deux-cartes.md, A6) : zone des capteurs de la page d'accueil
+  Tasmota de l'acquisition, reproduite ensuite sur la page web de l'écran 7B. Ouvrir dans un navigateur ; ?m=A, ?m=B
+  ou ?m=C pour une seule maquette (rendu des images). Le script ne sert qu'à la maquette : chaque fonction modeleX()
+  rend le fragment HTML, SANS script, que la carte enverrait à chaque rafraîchissement de la page (toutes les 2 s).
+-->
+<style>
+  /* Couleurs et styles relevés sur la page de la carte le 2026-11-29 (variables --c_* de Tasmota) */
+  :root { --c_bg: #252525; --c_txt: #eaeaea; --c_btn: #1fa3ec; --c_btntxt: #faffff; --c_frm: #4f4f4f; }
+  body { text-align: center; font-family: verdana, sans-serif; background: var(--c_bg); color: var(--c_txt); margin: 0; padding: 14px; }
+  .modeles { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+  .titre { font-size: 14px; margin: 0 0 4px; color: #9fb3c8; }
+  .poids { font-size: 11px; color: #888; margin: 6px 0 0; }
+  .legende { font-size: 12px; color: #bbb; margin: 0 0 14px; }
+  .legende span { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 12px; }
+  /* Cadre de la page d'accueil Tasmota : bloc gauche de 340 px minimum, tableau des capteurs pleine largeur */
+  .tas { text-align: left; display: inline-block; color: var(--c_txt); min-width: 340px; width: 380px; padding: 5px; }
+  .tas h2, .tas h3 { text-align: center; margin: .3em 0; }
+  .tas h3 { font-size: 1.05em; color: #bbb; }
+  .tas h2 { font-size: 1.45em; }
+  .tas table { width: 100%; border-collapse: collapse; }
+  .tas td { padding: 0; }
+  .tas button { border: 0; border-radius: .3rem; background: var(--c_btn); color: var(--c_btntxt); line-height: 2.4rem;
+                font-size: 1.2rem; width: 100%; margin: 4px 0; font-family: verdana, sans-serif; }
+</style>
+</head>
+<body>
+<p class="legende" id="legende"></p>
+<div class="modeles" id="modeles"></div>
+<script>
+// Jeu de données commun aux trois maquettes : tous les états d'une voie y figurent
+const VOIES = [
+  { nom: "Débit 1", q: 3.42 }, { nom: "Débit 2", q: 2.86 }, { nom: "Débit 3", q: 0.64 },
+  { nom: "Débit 4", q: 4.18 }, { nom: "Débit 5", q: 0, muet: true }, { nom: "Débit 6", q: 2.40 }
+];
+const FENETRE = 10, AGE = 4;          // s : fenêtre de mesure, âge de la dernière mesure
+const ECHELLE = 10;                   // L/min en bout d'arc (maquette C), comme le modèle C de l'écran 7B
+// Palette de l'écran 7B (ecranDebitsFonctions.COULEURS) : la page et la dalle disent la même chose
+const C = { normal: "#E8EDF2", imprecis: "#FFA53F", muet: "#FF5A5A", inconnu: "#5B6B7C", arret: "#9FB3C8",
+            bleu: "#3FA7FF", bleu2: "#2B7BBF", gris: "#999", fond: "#3a3a3a", tuile: "#2f2f2f" };
+
+// Même règle que debitsFonctions::etatVoie : sans mesure, muet, arrêt, imprécis (< 1 L/min, sous la plage du YF-B2)
+function etat(v) {
+  if (v.q == null) return "inconnu";
+  if (v.muet) return "muet";
+  if (v.q <= 0) return "arret";
+  return v.q < 1 ? "imprecis" : "normal";
+}
+const NOTE = { muet: "capteur muet ?", imprecis: "imprécis", arret: "arrêt", inconnu: "pas de mesure" };
+const virgule = (x, n) => x.toFixed(n).replace(".", ",");
+const TOTAL = VOIES.reduce((s, v) => s + (v.q || 0), 0);
+const MAX = Math.max(...VOIES.map(v => v.q || 0));
+const part = v => (TOTAL > 0 && v.q > 0) ? Math.round(v.q * 100 / TOTAL) + " %" : "";
+const valeur = (v, n) => v.q == null ? "-,--" : virgule(v.q, n);
+// Couleur du chiffre : neutre si tout va bien, celle de l'état sinon
+const teinte = e => e === "normal" ? C.normal : C[e];
+// Texte sous la valeur : part du total, ou ce qui ne va pas
+function sous(v, e) {
+  if (e === "normal") return part(v);
+  if (e === "imprecis") return part(v) + " · " + NOTE.imprecis;
+  return NOTE[e];
+}
+
+// Pied commun : total, fenêtre et âge de la mesure (la pastille de liaison de l'écran dit la même chose)
+function pied() {
+  return `<tr><td colspan=2 style="padding-top:6px;border-top:1px solid #4f4f4f">` +
+    `<div style="display:flex;align-items:baseline"><b style="flex:1">Total</b>` +
+    `<b style="font-size:1.3em">${virgule(TOTAL, 2)}</b>&nbsp;<span style="color:${C.gris};font-size:.8em">L/min</span></div>` +
+    `<div style="font-size:.72em;color:${C.gris};text-align:right">mesure toutes les ${FENETRE} s · il y a ${AGE} s</div></td></tr>`;
+}
+
+// A : six lignes, pastille d'état, nom, débit, barre relative à la plus forte voie, part du total
+// (la page « Débits » de l'écran 7B, modèle A retenu le 2026-11-11)
+function modeleA() {
+  let h = "";
+  for (const v of VOIES) {
+    const e = etat(v);
+    const larg = (MAX > 0 && v.q > 0) ? Math.round(v.q * 100 / MAX) : 0;
+    h += `<tr><td colspan=2 style="padding:5px 0 3px">` +
+      `<div style="display:flex;align-items:baseline;gap:6px">` +
+      `<span style="width:9px;height:9px;border-radius:50%;background:${e === "normal" ? C.bleu : C[e]};flex:none;align-self:center"></span>` +
+      `<span style="flex:1">${v.nom}</span>` +
+      `<b style="font-size:1.2em;color:${teinte(e)}">${valeur(v, 2)}</b><span style="color:${C.gris};font-size:.8em">L/min</span></div>` +
+      `<div style="display:flex;align-items:center;gap:6px;margin-left:15px">` +
+      `<div style="flex:1;height:5px;background:${C.fond};border-radius:3px">` +
+      `<div style="height:5px;width:${larg}%;background:${e === "imprecis" ? C.imprecis : C.bleu};border-radius:3px"></div></div>` +
+      `<span style="font-size:.72em;color:${e === "normal" ? C.gris : C[e]};min-width:6.5em;text-align:right">${sous(v, e)}</span>` +
+      `</div></td></tr>`;
+  }
+  return h + pied();
+}
+
+// B : six tuiles 3 × 2, gros chiffre, liseré de la couleur de l'état (modèle B de l'écran 7B)
+function modeleB() {
+  let h = `<tr><td colspan=2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px 0 8px">`;
+  for (const v of VOIES) {
+    const e = etat(v);
+    h += `<div style="background:${C.tuile};border-radius:6px;border-top:3px solid ${e === "normal" ? C.bleu : C[e]};padding:5px 3px;text-align:center">` +
+      `<div style="font-size:.78em;color:#bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.nom}</div>` +
+      `<div style="font-size:1.55em;font-weight:bold;color:${teinte(e)};line-height:1.3">${valeur(v, 2)}</div>` +
+      `<div style="font-size:.68em;color:${e === "normal" ? C.gris : C[e]}">${e === "normal" ? "L/min · " : ""}${sous(v, e)}</div></div>`;
+  }
+  return h + `</div></td></tr>` + pied();
+}
+
+// C : six demi-cercles 0 à ECHELLE L/min (jauge H du catalogue outils_docs/jauges/, un seul arc SVG)
+// et une barre de répartition du total, l'équilibrage se réglant en proportions
+function arc(v, e) {
+  const L = 125.66;                                     // longueur du demi-cercle de rayon 40
+  const r = v.q > 0 ? Math.min(v.q / ECHELLE, 1) : 0;
+  const trace = `d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke-width="9" stroke-linecap="round"`;
+  return `<svg viewBox="0 0 100 56" width="100%" style="display:block">` +
+    `<path ${trace} stroke="${C.fond}"/>` +
+    (r > 0 ? `<path ${trace} stroke="${e === "normal" ? C.bleu : C[e]}" stroke-dasharray="${(L * r).toFixed(1)} ${L}"/>` : "") +
+    `<text x="50" y="47" text-anchor="middle" font-size="17" font-weight="bold" font-family="verdana" fill="${teinte(e)}">${valeur(v, 1)}</text></svg>`;
+}
+function modeleC() {
+  let h = `<tr><td colspan=2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px;padding:4px 0">`;
+  for (const v of VOIES) {
+    const e = etat(v);
+    h += `<div style="text-align:center">${arc(v, e)}` +
+      `<div style="font-size:.78em;color:#bbb">${v.nom}</div>` +
+      `<div style="font-size:.68em;color:${e === "normal" ? C.gris : C[e]}">${e === "normal" ? "L/min · " : ""}${sous(v, e)}</div></div>`;
+  }
+  h += `</div></td></tr>`;
+  let seg = "";
+  VOIES.forEach((v, k) => {
+    if (!(v.q > 0)) return;
+    const fond = etat(v) === "imprecis" ? C.imprecis : (k % 2 ? C.bleu2 : C.bleu);
+    seg += `<div style="width:${(v.q * 100 / TOTAL).toFixed(1)}%;background:${fond};color:#06121F;font-size:.7em;` +
+      `text-align:center;line-height:16px;overflow:hidden;white-space:nowrap">${k + 1}</div>`;
+  });
+  h += `<tr><td colspan=2 style="padding:6px 0 8px"><div style="font-size:.72em;color:${C.gris};margin-bottom:3px">Répartition du total (n° de voie)</div>` +
+    `<div style="display:flex;height:16px;border-radius:3px;overflow:hidden;background:${C.fond}">${seg}</div></td></tr>`;
+  return h + pied();
+}
+
+const MODELES = {
+  A: ["A : lignes à barre", modeleA],
+  B: ["B : tuiles 3 × 2", modeleB],
+  C: ["C : demi-cercles et répartition", modeleC]
+};
+function cadre(cle) {
+  const [titre, f] = MODELES[cle];
+  const html = f();
+  const octets = new TextEncoder().encode(html).length;
+  return `<div><p class="titre">${titre}</p><div class="tas">` +
+    `<div style="text-align:center"><h3>ESP32-S3</h3><h2>Serveur Débits de PAC</h2></div>` +
+    `<table>${html}</table>` +
+    `<div style="margin-top:10px"><button>Équilibrage</button><button>Graphiques</button><button>Configuration</button><button>Console</button></div>` +
+    `</div><p class="poids">≈ ${octets} octets envoyés par la carte à chaque rafraîchissement</p></div>`;
+}
+
+const choix = new URLSearchParams(location.search).get("m");
+document.getElementById("modeles").innerHTML = (choix && MODELES[choix] ? [choix] : Object.keys(MODELES)).map(cadre).join("");
+document.getElementById("legende").innerHTML = ["normal", "imprecis", "muet", "arret", "inconnu"]
+  .map(e => `<span style="background:${e === "normal" ? C.bleu : C[e]}"></span>${e === "normal" ? "normal" : NOTE[e]}`).join("") +
+  " &nbsp;·&nbsp; lignes natives du firmware masquées (température de l'ESP32, FlowRateMeter)";
+</script>
+</body>
+</html>

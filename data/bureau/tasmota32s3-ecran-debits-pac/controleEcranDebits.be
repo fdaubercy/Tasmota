@@ -62,10 +62,21 @@ class CONTROLE_EcranDebits : Driver
             self.echec("ecran", "ecran non rafraichi", e, m)
         end
     end
+
+    # Page d'accueil : vue A des debits (callback de chaque rafraichissement de la page : jamais de log info ici)
+    def web_sensor()
+        import ecranDebitsFonctions
+        try
+            for l: ecranDebitsFonctions.lignesWeb(tasmota.rtc()["local"])    tasmota.web_send(l)    end
+            self.retabli("web", "page d'accueil")
+        except .. as e, m
+            self.echec("web", "page d'accueil sans debits", e, m)
+        end
+    end
 end
 
 # Active le driver du module
-controleEcranDebits = CONTROLE_EcranDebits()
+var controleEcranDebits = CONTROLE_EcranDebits()   # var : tasmota.compile compile en mode local + strict
 tasmota.add_driver(controleEcranDebits)
 
 # Valeur du fichier charge (controle P3.3 de banc_demarrage : un controleXxx.be finit par son return)

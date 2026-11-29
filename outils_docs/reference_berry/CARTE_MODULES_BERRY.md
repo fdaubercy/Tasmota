@@ -4,7 +4,7 @@
 > Sortie deterministe (ni date, ni ordre de hachage) : regeneree sans changement de fond, elle ne
 > donne aucun diff. La date de generation est celle du commit.
 
-77 modules (56 dans `data/fs`, 21 propres a une carte), 16 cartes.
+78 modules (56 dans `data/fs`, 22 propres a une carte), 16 cartes.
 
 ## Tableau
 
@@ -15,7 +15,7 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | `configDevices` | Socle |  | 9,8 / 11,8 | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON |
 | `configGlobal` | Socle |  | 7,1 / 11,4 | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON |
 | `configModules` | Socle |  | 2,7 / 3,8 | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON |
-| `controleGeneral` | Socle |  | 13,4 / 19,3 | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I |
+| `controleGeneral` | Socle |  | 12,0 / 19,2 | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I |
 | `controleLedTemoin` | Socle |  | 2,4 / 3,0 | S | S I | S I | S I | S I | S I | S I | S | S I | S I | S I | S I | S I | S | S | S I |
 | `controleWeb` | Socle |  | 6,4 / 9,7 | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I |
 | `diversFonctions` | Socle |  | 5,9 / 8,1 | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON |
@@ -23,7 +23,7 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | `globalFonctions` | Socle |  | 14,9 / 23,3 | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON |
 | `logFonctions` | Socle |  | 10,9 / 15,9 | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON |
 | `webFonctions` | Socle |  | 1,1 / 1,9 | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON |
-| `controleDiscovery` | Reseau | discovery | 2,0 / 2,9 | S I OFF | S | S I ON | S I OFF | S I ON | S I ON | S I ON | S I ON | S I ON | S I ON | S I ON | S I ON | S I ON | S I ON | S I ON | S I ON |
+| `controleDiscovery` | Reseau | discovery | 2,0 / 2,9 | S I OFF | S I ON | S I ON | S I OFF | S I ON | S I ON | S I ON | S I ON | S I ON | S I ON | S I ON | S I ON | S I ON | S I ON | S I ON | S I ON |
 | `controleRangeExtender` | Reseau | rangeExtender | 1,3 / 1,9 | S | S I ON | S I ON | S I OFF | S I ON | S I ON | S I ON | S | S I ON | S | S | S | S I ON | S I ON | S I ON | S I ON |
 | `controleTCP` | Reseau | tcp | 1,3 / 1,5 | S | S | S | S I OFF | S | S I OFF | S I OFF | S | S | S | S | S | S I ON | S | S | S I OFF |
 | `controleUDP` | Reseau | udp | 1,7 / 2,2 | S | S I ON | S I ON | S I OFF | S I ON | S I ON | S I OFF | S | S I ON | S I ON | S I ON | S I ON | S I ON | S | S | S I ON |
@@ -31,17 +31,17 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | `rangeExtenderFonctions` | Reseau | rangeExtender | 5,7 / 8,9 | S D | S C ON | S D | S C OFF | S C ON | S C ON | S C ON | S D | S D | S D | S D | S D | S C ON | S C ON | S C ON | S C ON |
 | `tcpFonctions` | Reseau | tcp | 3,2 / 4,6 | S D | S D | S D | S C OFF | S D | S C OFF | S C OFF | S D | S D | S D | S D | S D | S C ON | S D | S D | S C OFF |
 | `udpFonctions` | Reseau | udp | 13,4 / 20,5 | S D | S C ON | S C ON | S C OFF | S C ON | S C ON | S C OFF | S D | S C ON | S C ON | S C ON | S C ON | S C ON | S D | S D | S C ON |
-| `controleModbus` | ModBus | modbus | 3,2 / 5,1 |  | S I ON | S I ON |  | S I ON | S I ON |  | S | S I ON | S I ON | S I ON | S I ON | S I ON |  |  | S I ON |
+| `controleModbus` | ModBus | modbus | 3,3 / 5,2 |  | S I ON | S I ON |  | S I ON | S I ON |  | S | S I ON | S I ON | S I ON | S I ON | S I ON |  |  | S I ON |
 | `modBus_Conn16channels` | ModBus | modbus | 7,4 / 11,2 |  | S I ON | S I ON |  | S I ON | S I ON |  | S | S I ON | S I ON | S I ON | S I ON | S I ON |  |  | S I ON |
 | `modBus_TasmotaSlaveModBus` | ModBus | modbus | 27,4 / 36,9 |  | S I ON | S I ON |  | S I ON | S I ON |  | S | S I ON | S I ON | S I ON | S I ON | S I ON |  |  | S I ON |
-| `modbusFonctions` | ModBus | modbus | 56,0 / 82,7 | D | S I | S I | D | S I | S I | D | S D | S I | S I | S I | S I | S I C ON | D | D | S I |
+| `modbusFonctions` | ModBus | modbus | 56,8 / 83,7 | D | S I | S I | D | S I | S I | D | S D | S I | S I | S I | S I | S I C ON | D | D | S I |
 | `controleES8311` | Peripheriques | i2s | 15,6 / 11,0 |  |  |  |  |  |  |  |  | S I ON |  |  |  |  |  |  |  |
-| `controleLeds` | Peripheriques | ruban, ledRGB | 1,6 / 2,1 |  |  |  |  |  | S I C OFF | S I C OFF | S |  | S I C ? | S I C OFF | S I C OFF | S I C OFF |  |  | S I C ? |
+| `controleLeds` | Peripheriques | ruban, ledRGB | 1,6 / 2,1 |  |  | S I C ? |  |  | S I C OFF | S I C OFF | S |  | S I C ? | S I C OFF | S I C OFF | S I C OFF |  |  | S I C ? |
 | `controleLoRaWan` | Peripheriques | lorawan | 0,8 / 1,0 |  |  |  |  |  |  | S I OFF |  |  |  |  |  | S I ON |  |  |  |
 | `controleVoletRoulants` | Peripheriques | voletRoulants | 3,0 / 3,8 |  |  |  |  |  |  | S I ON |  | S I ON |  |  |  | S I OFF |  |  | S I ON |
 | `i2c_ads1115` | Peripheriques | ads1115 | 4,9 / 6,6 |  | S I ON | S I ON |  | S I ON | S I ON |  | S | S I ON | S I ON | S I OFF | S I OFF | S I ON |  |  | S I ON |
 | `i2c_mcp23017` | Peripheriques | modbus | 1,9 / 2,6 |  | S I ON | S I ON |  | S I ON | S I ON |  | S | S I ON | S I ON | S I OFF | S I OFF | S I ON |  |  | S I ON |
-| `ledsFonctions` | Peripheriques | ruban, ledRGB | 14,2 / 19,3 | D | D | D | D | D | S D C OFF | S D C OFF | S D | D | S I C ON | S D C OFF | S D C OFF | S D C OFF | D | D | S C ON |
+| `ledsFonctions` | Peripheriques | ruban, ledRGB | 14,2 / 19,3 | D | D | S I C ON | D | D | S D C OFF | S D C OFF | S D | D | S I C ON | S D C OFF | S D C OFF | S D C OFF | D | D | S I C ON |
 | `ledsPanelFonctions` | Peripheriques |  | 4,0 / 10,9 | S D | S D | S D | S D | S D | S D | S D | S D | S D | S D | S D | S D | S D | S D | S D | S D |
 | `loRaWanFonctions` | Peripheriques | lorawan | 1,9 / 2,9 |  |  |  |  |  |  | S C OFF |  |  |  |  |  | S C ON |  |  |  |
 | `vrFonctions` | Peripheriques | voletRoulants | 19,2 / 27,5 |  |  |  |  |  |  | S C ON |  | S D |  |  |  | S C OFF |  |  | S D |
@@ -60,6 +60,7 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | `controleRideau` | Carte |  |  |  |  |  |  |  |  |  |  |  |  |  | S P I ON |  |  |  |  |
 | `cuveFonctions` | Carte |  |  |  |  |  |  |  |  |  |  |  | P C ON |  |  |  |  |  |  |
 | `debitsFonctions` | Carte |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `debitsVue` | Carte |  |  |  | P C ON | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `ecranCaveFonctions` | Carte |  |  |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |
 | `ecranCaveHaspmota` | Carte |  |  |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |
 | `ecranDebitsFonctions` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -72,7 +73,7 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | `controleEcranSysteme` | Autres | ecranSysteme | non solid. / 1,1 |  | C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `controleEnergie` | Autres | energie | 2,4 / 3,1 | S I ON |  |  |  |  |  |  |  |  |  |  |  |  | S I ON | S I ON |  |
 | `controleHue` | Autres | emulationHue | 3,9 / 5,0 |  |  |  |  |  | S I | S I |  | S I |  |  |  |  |  |  | S I |
-| `controleMqttLiaison` | Autres | liaisonMqtt | 8,5 / 11,1 |  |  |  |  |  |  |  |  | S I ON |  |  |  |  |  |  |  |
+| `controleMqttLiaison` | Autres | liaisonMqtt | 8,8 / 11,4 |  |  |  |  |  |  |  |  | S I ON |  |  |  |  |  |  |  |
 | `controleVisuel` | Autres | visuel | 0,7 / 1,0 |  |  |  |  |  |  |  |  |  | S I |  |  |  |  |  |  |
 | `cuvePageFonctions` | Autres | page_cuve | 1,7 / 2,4 |  |  |  |  |  |  |  |  | S D | S D |  |  |  |  |  |  |
 | `demarrage` | Autres |  | 3,2 / 4,6 | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S | S I | S I | S I |
@@ -102,7 +103,6 @@ Constats factuels, sans jugement : un module peut etre volontairement dans cet e
 - `bureau/tasmota32-interrupteur-energie` : `controleTCP` solidifie, jamais importe ni charge par l'autoexec.
 - `bureau/tasmota32-interrupteur-energie` : `controleUDP` solidifie, jamais importe ni charge par l'autoexec.
 - `bureau/tasmota32-interrupteur-energie` : `fsMqtt` solidifie, jamais importe ni charge par l'autoexec.
-- `bureau/tasmota32s3-ecran-debits-pac` : `controleDiscovery` solidifie, jamais importe ni charge par l'autoexec.
 - `bureau/tasmota32s3-ecran-debits-pac` : `controleTCP` solidifie, jamais importe ni charge par l'autoexec.
 - `bureau/tasmota32s3-ecran-debits-pac` : `preinit.be` est dans le dossier de la carte mais l'autoexec ne le charge pas.
 - `bureau/tasmota32s3-serveur-debits-pac` : `controleTCP` solidifie, jamais importe ni charge par l'autoexec.
@@ -275,6 +275,7 @@ flowchart LR
         m_webFonctions["webFonctions"]
     end
     subgraph g_Reseau["Reseau"]
+        m_controleDiscovery["controleDiscovery"]
         m_controleRangeExtender["controleRangeExtender"]
         m_controleUDP["controleUDP"]
         m_discoveryFonctions["discoveryFonctions"]
@@ -296,6 +297,7 @@ flowchart LR
     end
     subgraph g_Carte["Carte"]
         m_controleEcranDebits["controleEcranDebits"]
+        m_debitsVue["debitsVue"]
         m_ecranDebitsFonctions["ecranDebitsFonctions"]
         m_ecranHaspmota["ecranHaspmota"]
         m_ecranLvgl["ecranLvgl"]
@@ -319,8 +321,10 @@ flowchart LR
     CARTE --> m_globalFonctions
     CARTE --> m_logFonctions
     CARTE --> m_webFonctions
+    CARTE --> m_controleDiscovery
     CARTE --> m_controleRangeExtender
     CARTE --> m_controleUDP
+    m_controleDiscovery -.->|import| m_discoveryFonctions
     m_udpFonctions -.->|import| m_discoveryFonctions
     CARTE --> m_rangeExtenderFonctions
     m_modbusFonctions -.->|import| m_tcpFonctions
@@ -336,6 +340,7 @@ flowchart LR
     m_ledsFonctions -.->|import| m_ledsPanelFonctions
     m_rangeExtenderFonctions -.->|import| m_ledsPanelFonctions
     CARTE --> m_controleEcranDebits
+    CARTE --> m_debitsVue
     CARTE --> m_ecranDebitsFonctions
     CARTE --> m_ecranHaspmota
     CARTE --> m_ecranLvgl
@@ -383,6 +388,7 @@ flowchart LR
         m_modbusFonctions["modbusFonctions"]
     end
     subgraph g_Peripheriques["Peripheriques"]
+        m_controleLeds["controleLeds"]
         m_i2c_ads1115["i2c_ads1115"]
         m_i2c_mcp23017["i2c_mcp23017"]
         m_ledsFonctions["ledsFonctions"]
@@ -391,6 +397,7 @@ flowchart LR
     subgraph g_Carte["Carte"]
         m_controleDebits["controleDebits"]
         m_debitsFonctions["debitsFonctions"]
+        m_debitsVue["debitsVue"]
         m_equilibragePage["equilibragePage"]
     end
     subgraph g_Autres["Autres"]
@@ -427,14 +434,16 @@ flowchart LR
     CARTE --> m_modBus_Conn16channels
     CARTE --> m_modBus_TasmotaSlaveModBus
     CARTE --> m_modbusFonctions
+    CARTE -.-> m_controleLeds
     CARTE --> m_i2c_ads1115
     CARTE --> m_i2c_mcp23017
-    m_modbusFonctions -.->|import| m_ledsFonctions
+    CARTE --> m_ledsFonctions
     m_controleWeb -.->|import| m_ledsPanelFonctions
     m_ledsFonctions -.->|import| m_ledsPanelFonctions
     m_rangeExtenderFonctions -.->|import| m_ledsPanelFonctions
     CARTE --> m_controleDebits
     CARTE --> m_debitsFonctions
+    CARTE --> m_debitsVue
     CARTE --> m_equilibragePage
     CARTE --> m_demarrage
     CARTE --> m_fsMqtt
