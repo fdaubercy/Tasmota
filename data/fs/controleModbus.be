@@ -1,8 +1,8 @@
 #- TAILLE DU BINOME (genere par outils_docs/scripts_python/berry/mesure_binomes.py --ecrire, ne pas editer)
    fichier                                .be      .bec  solidifie
    controleModbus.be                  23,3 Ko    5,2 Ko     3,3 Ko
-   modbusFonctions.be                201,6 Ko   83,7 Ko    56,8 Ko
-   total                             224,9 Ko   88,9 Ko    60,1 Ko  + 862 chaines
+   modbusFonctions.be                201,9 Ko   83,7 Ko    56,8 Ko
+   total                             225,2 Ko   88,9 Ko    60,1 Ko  + 862 chaines
    .be : LittleFS si non solidifie (hors ce bloc). .bec : LittleFS, et ordre de grandeur de la RAM du code charge
    (berry.exe du PC). solidifie : partition app (objet xtensa -Os), pas de RAM pour le code ; chaines dans la
    table globale du firmware, en partie partagees. RAM reelle : tasmota.gc() sur une carte.

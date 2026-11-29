@@ -1675,6 +1675,13 @@ raz31()
 verifie("voieDe : la cuve annonce UDP dans sa fiche", "UDP", modbusFonctions.voieDe(2))
 verifie("temoin voieCommandes absente (rideau) -> Serial", "Serial", modbusFonctions.voieDe(3))
 verifie("carte 16 relais (id 1) : Serial, meme si une fiche annonce UDP", "Serial", modbusFonctions.voieDe(1))
+# Carte 16 relais declaree mais INACTIVE avec l'id 1 (persist de l'ecran des debits, 2026-11-29) : elle ne reserve
+# plus l'adresse, la fiche de l'esclave 1 decide de la voie, et la route est annoncee
+drivers["ModBus"]["environnement"]["Conn16channels"]["Conn16channel1"]["activation"] = "OFF"
+verifie("carte 16 relais INACTIVE (id 1) : la fiche de l'esclave 1 decide (UDP)", "UDP", modbusFonctions.voieDe(1))
+modbusFonctions.annonceRoute(1, "UDP")
+verifie("... et sa route est annoncee (ROUTE_ESCLAVE)", 1, compte31("ROUTE_ESCLAVE: esclave d'ID=1"))
+drivers["ModBus"]["environnement"]["Conn16channels"]["Conn16channel1"]["activation"] = "ON"
 verifie("esclave sans fiche (id 4) -> Serial", "Serial", modbusFonctions.voieDe(4))
 verifie("temoin diffusion (0) et hors plage (255) -> Serial", "Serial/Serial", modbusFonctions.voieDe(0) + "/" + modbusFonctions.voieDe(255))
 disc31("Serial", "192.168.4.2")

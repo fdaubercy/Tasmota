@@ -1730,7 +1730,10 @@ def modbusFonctions_estConn16(adresse)
     var cartes = drivers["ModBus"].find("environnement", {}).find("Conn16channels", {})
     if (!isinstance(cartes, map))    return false    end
     for cle: cartes.keys()
-        if (isinstance(cartes[cle], map) && cartes[cle].find("id") != nil && int(cartes[cle]["id"]) == int(adresse))    return true    end
+        # Carte INACTIVE ignoree (2026-11-29) : declaree OFF avec l'id 1 dans le persist de l'ecran des debits, elle forcait
+        # l'esclave 1 en serie (voieDe) et taisait sa route (annonceRoute), alors que sa fiche annoncait l'UDP
+        var c = cartes[cle]
+        if (isinstance(c, map) && c.find("activation", "OFF") == "ON" && c.find("id") != nil && int(c["id"]) == int(adresse))    return true    end
     end
     return false
 end
