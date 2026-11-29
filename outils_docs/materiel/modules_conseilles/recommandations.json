@@ -307,27 +307,30 @@
       "envs": [
         "tasmota32s3-bureau-serveur-debits-pac"
       ],
-      "statut": "Pas encore essayée sur carte. Besoins : 6 entrées d'impulsions (débitmètres à effet Hall, 2 FlowRateMeter, 4 Counter), RS485 esclave, pas de relais.",
+      "statut": "Carte déjà choisie le 29/11 (Waveshare 8DI-8RO) ; pas encore essayée sur carte. Besoins : 6 entrées d'impulsions (débitmètres à effet Hall, 2 FlowRateMeter, 4 Counter), RS485 esclave de l'écran des débits, pas de relais.",
       "voie_a": [
         {
           "ref": "C:Waveshare ESP32-S3-ETH-8DI-8RO",
-          "role": "8 entrées isolées sur GPIO directs (Counter possible), RS485",
-          "remarque": "Relais inutilisés. Fréquence maximale des entrées optocouplées non vérifiée face aux impulsions des débitmètres."
+          "role": "Carte prévue : 6 débitmètres sur les entrées isolées DI1-DI6 (GPIO4-9), RS485 isolé (RX18/TX17), LED WS2812 en voyant d'état",
+          "remarque": "Relais et Ethernet inutilisés (l'écran maître porte le lien avec la box). Fréquence maximale des entrées optocouplées et raccordement des YF-B2 non vérifiés (plan debits-pac-deux-cartes, A1 et A2)."
         },
         {
-          "ref": "C:Waveshare ESP32-S3-POE-ETH-8DI-8DO",
-          "role": "Variante sans relais (8 sorties transistor), PoE",
-          "remarque": "Aucun support Tasmota trouvé."
+          "ref": "P:Debitmetre a effet Hall YF-B2",
+          "role": "6 capteurs de débit à impulsions, un par départ de radiateur (en acheter 1 d'abord pour l'essai de charge)"
         }
       ],
       "voie_b": [
         {
           "ref": "P:Espressif ESP32-S3-DevKitC-1",
-          "role": "Dev-kit actuel"
+          "role": "Dev-kit (choix d'origine, remplacé par la Waveshare le 29/11)"
         },
         {
           "ref": "P:eletechsup DNS3485",
           "role": "Carte porteuse RS485 et alimentation"
+        },
+        {
+          "ref": "P:Debitmetre a effet Hall YF-B2",
+          "role": "6 capteurs de débit à impulsions (adaptation 5 V vers 3,3 V à prévoir sur un dev-kit)"
         }
       ]
     }

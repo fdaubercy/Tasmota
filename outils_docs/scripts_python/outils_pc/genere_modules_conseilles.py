@@ -189,7 +189,7 @@ def lisez_moi(cl, reco, feuilles):
         ("", False), ("Feuilles :", True),
     ] + [(f"  {f['id']} : {', '.join(f['envs'])}", False) for f in feuilles] + [
         ("  Cartes S3 : catalogue complet des cartes relevées", False),
-        ("  Périphériques : dev-kit, platine 16 relais, analogique, 4-20 mA, interfaces, alimentations", False),
+        ("  Périphériques : dev-kit, platine 16 relais, analogique, 4-20 mA, interfaces, alimentations, débitmètres", False),
         ("  En place et commerce : écrans 7B intégrés et appareils du commerce", False)]
     ws.Columns(1).ColumnWidth = 150
     for i, (t, gras) in enumerate(lignes, 1):

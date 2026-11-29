@@ -72,8 +72,10 @@ CARTES = {
                + [(bornes(452.5 - 130 + 22.5 * (k - 1), 22.5, [f"DI{k}"]), f"DI{k}", 3 + k, None) for k in range(1, 9)]
                + [(bornes(642.5 - 130, 22.5, ["", ""]), "7-36V", None, "Alimentation 7-36 V DC (+ et − : voir sérigraphie)"),
                   (bornes(697.5 - 130, 22.5, ["", "", ""]), "RS485", [17, 18], "RS485 isolé A+ / B− / PE (GPIO17/18)")],
-        "systeme": {0: "BOOT", 38: "LED RGB WS2812 de la carte", 46: "Buzzer", 45: "Carte TF (strapping)",
-                    47: "Carte TF", 48: "Carte TF"},
+        # W5500 et horloge : cables sur la carte meme si l'Ethernet est OFF (wiki Waveshare lu le 2026-11-29)
+        "systeme": {0: "BOOT", 12: "Ethernet W5500 INT", 13: "Ethernet W5500 MOSI", 14: "Ethernet W5500 MISO",
+                    15: "Ethernet W5500 SCLK", 16: "Ethernet W5500 CS", 38: "LED RGB WS2812 de la carte",
+                    40: "Horloge PCF85063 INT", 46: "Buzzer", 45: "Carte TF (strapping)", 47: "Carte TF", 48: "Carte TF"},
     },
 }
 

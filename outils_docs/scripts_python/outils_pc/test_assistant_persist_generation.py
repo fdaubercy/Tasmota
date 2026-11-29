@@ -51,6 +51,7 @@ DIFF, CAVE1, CAVE3, GRENIER, P4, CUVE_, RIDEAU_, ECRAN_ = ("tasmota32-interrupte
                                                          "tasmota32s3-serveur-rly", "tasmota32s3-grenier",
                                                          "tasmota32p4-serveur-modbus", "tasmota32s3-capteurs-cuve-modbus",
                                                          "tasmota32s3-rideau-garage-modbus", "tasmota32s3-ecran-debits-pac")
+DEBITS_ = "tasmota32s3-serveur-debits-pac"   # acquisition des debits, Waveshare ESP32-S3-ETH-8DI-8RO depuis le 2026-11-29
 TOLERANCES = [
     ("diverses.energie.*", None, "bloc de la page Energie : absent des cartes plus anciennes (lu par .find), ON sur la seule carte qui mesure l'energie"),
     # -- famille 3 : bloc metier ecrit a la main
@@ -84,9 +85,9 @@ TOLERANCES = [
     ("drivers.Ethernet.*", (DIFF, CAVE3),
      "bloc absent du vieux persist du differentiel ; ON sur la cave S3, seule carte a W5500 (OFF sur une carte generee)"),
     ("drivers.voletRoulants.*", (DIFF,), "bloc absent du vieux persist du differentiel (OFF sur une carte generee)"),
-    ("drivers.I2C.environnement.pinsI2Cs.pinsI2C#.pin", (CAVE3, ECRAN_),
-     "broches I2C des cartes Waveshare : 8DI-8RO de la cave S3, ESP32-S3-Touch-LCD-7B de l'affichage (SDA 8, SCL 9)"),
-    ("drivers.leds.environnement.leds.ledRGB.pin", (CAVE3,), "LED RGB de la carte Waveshare 8DI-8RO de la cave S3"),
+    ("drivers.I2C.environnement.pinsI2Cs.pinsI2C#.pin", (CAVE3, ECRAN_, DEBITS_),
+     "broches I2C des cartes Waveshare : 8DI-8RO de la cave S3 et de l'acquisition des debits (SDA 42, SCL 41), ESP32-S3-Touch-LCD-7B de l'affichage (SDA 8, SCL 9)"),
+    ("drivers.leds.environnement.leds.ledRGB.pin", (CAVE3, DEBITS_), "LED RGB (GPIO38) des cartes Waveshare 8DI-8RO : cave S3, acquisition des debits"),
     ("drivers.I2C.environnement.TCA9554.*", (DIFF, CAVE1, GRENIER, P4, CUVE_, RIDEAU_),
      "seule la cave S3 (Waveshare 8DI-8RO) porte ce bloc (OFF sur une carte generee)"),
 ]

@@ -7,12 +7,14 @@ Tiré de `outils_docs/README.md` le 2026-11-23 (plan `binomes-berry`, A20). Aigu
 Carte ESP32-S3 `tasmota32s3-bureau-serveur-debits-pac` (dossier `data/bureau/tasmota32s3-serveur-debits-pac/`), à la
 nourrice de la PAC : elle mesure le débit des **6 départs de radiateur** par leurs débitmètres à impulsions (YF-B2,
 K = 11 Hz par L/min) et les publie sur sa page web, dans son JSON SENSOR et par ModBus. L'écran est sur une seconde
-carte, la carte d'affichage (ci-dessous). Plans `tasks/plans/debitmetres-chauffage.md` et `tasks/plans/debits-deux-cartes.md`,
+carte, la carte d'affichage (ci-dessous). Plan `tasks/plans/debits-pac-deux-cartes.md` (fusion, le 2026-11-28, de `debitmetres-chauffage` et `debits-deux-cartes`, clos),
 analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **Pas encore essayées sur des cartes réelles** (2026-11-11).
 
 **Deux cartes depuis le 2026-11-09** : l'acquisition compte et calcule, la carte d'affichage montre les débits sur son écran.
 
-- **Acquisition** `tasmota32s3-bureau-serveur-debits-pac` : esclave ModBus id 1, Range Extender id 1, derrière le point
+- **Acquisition** `tasmota32s3-bureau-serveur-debits-pac` : carte Waveshare ESP32-S3-ETH-8DI-8RO (depuis le 2026-11-29 :
+  entrées optocouplées DI1 à DI6 = GPIO4 à 9, RS485 isolé RX GPIO18 / TX GPIO17, I2C SDA 42 / SCL 41, LED WS2812 GPIO38
+  en voyant d'état ; Ethernet et relais non utilisés). Esclave ModBus id 1, Range Extender id 1, derrière le point
   d'accès de l'affichage (`ECRAN-DEBITS-PAC-GATEWAY`), sans écran (`drivers.ecran` OFF). Elle sert les 6 débits et un
   mot d'états aux registres 4704 à 4710 (`modules.debits.modbus` ON) et les pousse en UDP à chaque fin de fenêtre. Sa
   page et sa page d'équilibrage se joignent depuis le Wi-Fi maison par le relais de l'affichage :
@@ -23,7 +25,7 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   relit les 7 valeurs en une requête toutes les 10 s par RS485 (RX GPIO16, TX GPIO15, 19 200 bauds) et reçoit le push.
   Une voie sans nouvelles depuis 2 fenêtres est affichée « inconnu ». Brochage, expandeur d'E/S, `display.ini` et choix
   HASPmota ou LVGL : fiche `WAVESHARE_ESP32-S3-Touch-LCD-7B.md` du dossier de la carte dans
-  `outils_docs/Schémas de branchement - Attribution des PINS des modules/bureau/` (plan `debits-deux-cartes`, A8, en cours).
+  `outils_docs/Schémas de branchement - Attribution des PINS des modules/bureau/` (plan `debits-pac-deux-cartes`, A4, en cours).
   Interface de l'écran choisie à la compilation : `custom_interface_ecran = haspmota` (ou `lvgl`) dans la section de
   l'env de `platformio_tasmota_cenv.ini`. Les fichiers de chaque interface sont listés sous `custom_interface_ecran_<nom>`,
   et seuls ceux de l'interface choisie partent sur le LittleFS. Le build l'annonce par une ligne
@@ -48,7 +50,7 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
 **L'acquisition en détail :**
 
 - **Voies** : voies 1-2 = `FlowRateMeter` de Tasmota (GPIO4, GPIO5 ; groupe `debitmetres` du persist, entrées
-  `debitmetre1-2`) ; voies 3-6 = compteurs `Counter1-4` (GPIO6, 7, 15, 16 ; groupe `compteurs`), débit calculé en Berry
+  `debitmetre1-2`) ; voies 3-6 = compteurs `Counter1-4` (GPIO6 à 9 ; groupe `compteurs`), débit calculé en Berry
   sur une fenêtre glissante (10 s par défaut). Nom et K de chaque voie dans son entrée du persist (`nom`, `k`).
 - **Sorties** : bloc `DEBITS` du JSON SENSOR (`D1` à `D6` et `Total` en L/min, `Imprecis` = voies entre 0 et 1 L/min, sous
   la plage du YF-B2 (1 à 25 L/min), en orange sur l'écran ; `Muets`) ; une ligne par départ sur la page d'accueil ; écran : page 1 = 6 barres, débit

@@ -378,7 +378,7 @@
 						"nom": "Debit 5",
 						"k": 11.0,
 						"id": 3,
-						"pin": 15,
+						"pin": 8,
 						"type": 352,
 						"virtuel": "OFF",
 						"SwitchMode": 1,
@@ -394,7 +394,7 @@
 						"nom": "Debit 6",
 						"k": 11.0,
 						"id": 4,
-						"pin": 16,
+						"pin": 9,
 						"type": 352,
 						"virtuel": "OFF",
 						"SwitchMode": 1,
@@ -456,19 +456,19 @@
 			"environnement": {
 				"leds": {
 					"ledLink": {
-						"activation": "ON",
+						"activation": "OFF",
 						"pin": 38,
 						"type": 544
 					},
 					"led1": {
-						"activation": "ON",
+						"activation": "OFF",
 						"pin": 39,
 						"id": 1,
 						"type": 288
 					},
 					"ledRGB": {
-						"activation": "OFF",
-						"pin": 48,
+						"activation": "ON",
+						"pin": 38,
 						"id": 1,
 						"type": 1377,
 						"luminosite": 40
@@ -646,14 +646,14 @@
 					"pinsI2C1": {
 						"activation": "ON",
 						"nom": "I2C SDa",
-						"pin": 9,
+						"pin": 42,
 						"id": 1,
 						"type": 640
 					},
 					"pinsI2C2": {
 						"activation": "ON",
 						"nom": "I2C SCl",
-						"pin": 8,
+						"pin": 41,
 						"id": 1,
 						"type": 608
 					}
@@ -816,7 +816,7 @@
 					"RX": {
 						"activation": "ON",
 						"nom": "Série Rx",
-						"pin": 17,
+						"pin": 18,
 						"id": 1,
 						"type": 3232,
 						"virtuel": "OFF"
@@ -824,7 +824,7 @@
 					"TX": {
 						"activation": "ON",
 						"nom": "Série Tx",
-						"pin": 18,
+						"pin": 17,
 						"id": 1,
 						"type": 3200,
 						"virtuel": "OFF"

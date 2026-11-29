@@ -188,24 +188,28 @@
       "env": "tasmota32s3-bureau-serveur-debits-pac",
       "categorie": "personnalise",
       "lieu": "bureau",
-      "role": "Carte d'acquisition des débits de la PAC (sans écran), ESCLAVE ModBus id 1 de la carte d'affichage",
-      "puce_actuelle": "ESP32-S3 (N16R8, PSRAM 8 Mo)",
-      "carte_actuelle": "ESP32-S3 DevKitC-1 (N16R8)",
-      "relais": [],
+      "statut": "Carte choisie le 29/11 : Waveshare ESP32-S3-ETH-8DI-8RO (voir carte_actuelle), à la place du DevKitC-1 ; persist réaligné sur ses broches. Pas encore essayée sur carte.",
+      "role": "Carte d'acquisition des débits de la PAC (sans écran), ESCLAVE ModBus id 1 de la carte d'affichage : relevée par l'écran maître (RS485), pousse ses 7 valeurs en UDP à chaque fin de fenêtre, reçoit les commandes du maître (une seule voie : Serial)",
+      "puce_actuelle": "ESP32-S3 (WROOM-1U-N16R8 d'après la page produit Waveshare, 8 Mo de PSRAM)",
+      "carte_actuelle": "Waveshare ESP32-S3-ETH-8DI-8RO (8 entrées optocouplées 5-36 V, relais par TCA9554 I2C 0x20, RS485 isolé, Ethernet W5500, RTC PCF85063, carte TF, buzzer, antenne Wi-Fi externe), alimentation 7-36 V DC",
+      "relais": [
+        {"n": "1-8", "usage": "libres (CH1-CH8, TCA9554), non utilisés"}
+      ],
       "entrees_num": [
-        {"n": 1, "usage": "Débitmètre 1, FlowRateMeter (GPIO4)"},
-        {"n": 2, "usage": "Débitmètre 2, FlowRateMeter (GPIO5)"},
-        {"n": 3, "usage": "Débitmètre 3, Counter (GPIO6)"},
-        {"n": 4, "usage": "Débitmètre 4, Counter (GPIO7)"},
-        {"n": 5, "usage": "Débitmètre 5, Counter (GPIO15)"},
-        {"n": 6, "usage": "Débitmètre 6, Counter (GPIO16)"}
+        {"n": 1, "usage": "Débitmètre 1, FlowRateMeter (DI1/GPIO4)"},
+        {"n": 2, "usage": "Débitmètre 2, FlowRateMeter (DI2/GPIO5)"},
+        {"n": 3, "usage": "Débitmètre 3, Counter (DI3/GPIO6)"},
+        {"n": 4, "usage": "Débitmètre 4, Counter (DI4/GPIO7)"},
+        {"n": 5, "usage": "Débitmètre 5, Counter (DI5/GPIO8)"},
+        {"n": 6, "usage": "Débitmètre 6, Counter (DI6/GPIO9)"},
+        {"n": "7-8", "usage": "libres (DI7/GPIO10, DI8/GPIO11)"}
       ],
       "analogiques": ["7 valeurs calculées (débits 1-6 et états), pas d'entrée analogique physique"],
-      "capteurs": ["6 débitmètres à effet Hall à impulsions (YF-B2 probable, G1/2, 1-25 L/min)"],
-      "bus": {"rs485": "esclave id 1, RX17 TX18", "ethernet": "non", "ecran": "non", "ws2812": "non (ledRGB OFF)", "sd": "non", "i2c": "ON (SDA9 SCL8) mais aucun composant I2C actif"},
-      "autres": "LED link GPIO38, LED1 GPIO39.",
-      "sources": ["data/bureau/tasmota32s3-serveur-debits-pac/_persist.json::modules.debits, drivers", "platformio_tasmota_cenv.ini::[env:tasmota32s3-bureau-serveur-debits-pac]", "tasks/plans/debitmetres-chauffage.md"],
-      "incertitudes": "Modèle exact des débitmètres « YF-B2 probable » selon le plan ; tension d'alimentation des débitmètres non lue."
+      "capteurs": ["6 débitmètres à effet Hall à impulsions (YF-B2 probable, G1/2, 1-25 L/min), sur les entrées optocouplées"],
+      "bus": {"rs485": "esclave id 1, RX18 TX17 (transceiver isolé de la carte, sens automatique)", "ethernet": "W5500 SPI (INT12, MOSI13, MISO14, SCLK15, CS16) câblé, NON utilisé (l'écran maître porte le lien avec la box)", "ecran": "non (écran = carte d'affichage séparée)", "ws2812": "LED RGB de la carte GPIO38, ON en voyant d'état (ledRGB)", "sd": "non", "i2c": "ON (SDA42 SCL41, bus de la carte : TCA9554, PCF85063), aucun composant déclaré actif"},
+      "autres": "ledLink OFF (GPIO38 = WS2812) ; LED1 GPIO39 déclarée, aucune LED documentée sur cette broche.",
+      "sources": ["data/bureau/tasmota32s3-serveur-debits-pac/_persist.json::modules.debits, drivers", "platformio_tasmota_cenv.ini::[env:tasmota32s3-bureau-serveur-debits-pac]", "tasks/plans/debits-pac-deux-cartes.md", "Brochage GPIO - tasmota32s3-serveur-debits-pac.xlsx", "https://www.waveshare.com/wiki/ESP32-S3-ETH-8DI-8RO"],
+      "incertitudes": "Modèle exact des débitmètres « YF-B2 probable » ; raccordement aux entrées optocouplées (alimentation des capteurs, mode NPN ou actif, commun) et fréquence maximale des optocoupleurs non donnés par Waveshare : à vérifier (plan A1, A2)."
     },
     {
       "env": "tasmota32s3-bureau-ecran-debits-pac",

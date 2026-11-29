@@ -572,6 +572,29 @@
      "Courant reel et rendement non verifies ; regler et verrouiller le potentiometre a 5,0 V avant de brancher l'ESP32."
     ]
    }
+  ],
+  "capteurs": [
+   {
+    "nom": "Debitmetre a effet Hall YF-B2 (laiton, BSP G1/2, 1-25 L/min, sortie a impulsions)",
+    "caracteristiques": "Turbine et capteur a effet Hall, corps laiton, raccords BSP G1/2 ; 1 a 25 L/min ; F = 11 x Q (Hz, Q en L/min, +/- 3 %, fiche du depot) : 11 Hz a 1 L/min, 275 Hz a 25 L/min ; alimentation DC 5-18 V selon l'annonce (5-15 V selon la fiche du depot) ; 1,75 MPa ; sortie a impulsions, niveau haut > 4,7 V sous 5 V ; 3 fils.",
+    "tasmota": "Voies 1-2 par FlowRateMeter (USE_FLOWRATEMETER, 2 voies au plus), voies 3-6 par Counter, debit calcule en Berry (debitsFonctions.be de l'acquisition). Sur la Waveshare 8DI-8RO : entrees optocouplees 5-36 V, raccordement a verifier (plan debits-pac-deux-cartes, A1).",
+    "liens": {
+     "fabricant": null,
+     "photo": null,
+     "aliexpress": "https://fr.aliexpress.com/item/1005003938440132.html",
+     "aliexpress_prix": "5,69 EUR l'unite (promotion jusqu'au 3 decembre ; annonce YF-B1/B2/B3 : choisir B2), releve le 2026-11-29",
+     "amazon": null,
+     "amazon_prix": null
+    },
+    "sources": [
+     "https://fr.aliexpress.com/item/1005003938440132.html (titre « Senseur de debit eau G1/2'' 1-25L/min YF-B1 B2 B3 », DC5-18V, 1.75MPa ; 4,9 etoiles, 399 vendus le 2026-11-29)",
+     "outils_docs/Electronique/Debitmetre YF-B2/YF-B2_fiche_technique.pdf (F = 11 x Q, page 4)"
+    ],
+    "incertitudes": [
+     "Annonce trouvee par Claude le 2026-11-29, pas celle de l'achat de l'utilisateur : modele exact a confirmer sur l'etiquette du capteur recu.",
+     "Plage d'alimentation : DC 5-18 V (annonce) contre 5-15 V (fiche du depot)."
+    ]
+   }
   ]
  }
 }
