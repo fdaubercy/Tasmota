@@ -4,7 +4,7 @@ titre: PR 2 du Range Extender, commande RgxEthernet pour couper la liaison monta
 objectif: Couper par une commande la bascule du Range Extender sur Ethernet, en un second PR amont après la fusion du premier
 statut: actif
 cree: 2026-11-28
-maj: 2026-11-28
+maj: 2026-11-29
 famille: modbus-reseau
 parent: rgx-ethernet-uplink
 spec: 2026-11-28-rgx-ethernet-commande-design.md
@@ -40,9 +40,9 @@ relecture sur le PR 1 s'y traite dès son arrivée, sans attendre.
 5. À 0 avec la station connectée : l'AP démarre par la station et `RgxPort` annonce son adresse (A4).
 
 ## A1 — Branche et worktree
-- [ ] Depuis le dépôt principal : `git worktree add ../Tasmota-pr-rgx-cmd -b rgx-ethernet-commande rgx-ethernet-uplink`
-- [ ] Adresse noreply AVANT tout commit, sans l'afficher (commandes ci-dessous) ; résultat attendu : `1`
-- [ ] Copier sans l'afficher `platformio_override.ini` (ignoré par git, envs `*-rgx`) depuis `../Tasmota-pr-rgx` ; `git status` reste propre
+- [x] Depuis le dépôt principal : `git worktree add ../Tasmota-pr-rgx-cmd -b rgx-ethernet-commande rgx-ethernet-uplink` — preuve : `git worktree list`, `Tasmota-pr-rgx-cmd` sur 6667f137e [rgx-ethernet-commande]
+- [x] Adresse noreply AVANT tout commit, sans l'afficher (commandes ci-dessous) ; résultat attendu : `1` — preuve : sortie `1`, adresse identique à celle du worktree du PR 1
+- [x] Copier sans l'afficher `platformio_override.ini` (ignoré par git, envs `*-rgx`) depuis `../Tasmota-pr-rgx` ; `git status` reste propre — preuve : 6 envs `*-rgx` présents, `git status --porcelain` = 0 ligne. Oublié par le plan, copié aussi : `tasmota/user_config_override.h` (ignoré par git, 2 `#define` du Range Extender, sans lui le pilote n'est pas compilé)
 
 ```bash
 NR=$(git log --all -i --author=fdaubercy --format='%ae' | grep -m1 -E '^[0-9]+\+fdaubercy@users\.noreply\.github\.com$')
@@ -53,16 +53,16 @@ git -C ../Tasmota-pr-rgx-cmd var GIT_AUTHOR_IDENT | grep -c 'users\.noreply\.git
 ## A2 — Code C++ (dans le worktree)
 Noms à respecter : `Settings->sbflag1.range_extender_no_eth` (0 = bascule active), `void CmndRgxEthernet(void)`.
 
-- [ ] `tasmota_types.h`, `SBitfield1` : vérifier que le bit 16 est encore `spare16`, puis le remplacer (version = `TASMOTA_VERSION` du jour, 16.0.0.7 au 28/11) :
+- [x] `tasmota_types.h`, `SBitfield1` : vérifier que le bit 16 est encore `spare16`, puis le remplacer (version = `TASMOTA_VERSION` du jour, 16.0.0.7 au 28/11) — preuve : `spare16` lu à la ligne 285 du worktree avant remplacement ; `TASMOTA_VERSION = 0x10000007` dans `tasmota_version.h` :
   `uint32_t range_extender_no_eth : 1;    // bit 16 (v16.0.0.7) - CMND_RGXETHERNET - Disable the Ethernet uplink of the Range Extender`
-- [ ] `xdrv_58_range_extender.ino::RgxEthernetUp` :
+- [x] `xdrv_58_range_extender.ino::RgxEthernetUp` — preuve : `git diff rgx-ethernet-uplink` :
   `return !Settings->sbflag1.range_extender_no_eth && EthernetHasIPv4() && !TasmotaGlobal.global_state.eth_down;`
-- [ ] `xdrv_58_range_extender.ino::RgxUplinkIP` :
+- [x] `xdrv_58_range_extender.ino::RgxUplinkIP` — preuve : `git diff rgx-ethernet-uplink` :
   `if ((Wifi.status != WL_CONNECTED) && !Settings->sbflag1.range_extender_no_eth) { return (uint32_t)EthernetLocalIP(); }`
-- [ ] Ajouter `Ethernet` après `Subnet` dans `kDrvRgxCommands` et `&CmndRgxEthernet` en dernier dans `DrvRgxCommand`, chacun sous la garde (à la fin : les rangs de `Address` et `Subnet` ne bougent pas). Le `;` de `"Subnet";` passe APRÈS le `#endif`, sinon rien ne compile (premier bloc ci-dessous)
-- [ ] Écrire `CmndRgxEthernet` après `CmndRgxState`, sous la même garde (code ci-dessous : le bit est à l'envers)
-- [ ] Dans le paragraphe du PR 1 en tête du `.ino`, ajouter : `Command RgxEthernet 0 stops using Ethernet as the uplink (default 1). Turning it off restarts the device.`
-- [ ] Relire `git diff rgx-ethernet-uplink` : 2 fichiers ; bit à 0, les deux conditions valent ce qu'elles valaient
+- [x] Ajouter `Ethernet` après `Subnet` dans `kDrvRgxCommands` et `&CmndRgxEthernet` en dernier dans `DrvRgxCommand`, chacun sous la garde (à la fin : les rangs de `Address` et `Subnet` ne bougent pas). Le `;` de `"Subnet";` passe APRÈS le `#endif`, sinon rien ne compile (premier bloc ci-dessous) — preuve : `git diff rgx-ethernet-uplink`, `;` seul après le `#endif`, `&CmndRgxEthernet` après le second `&CmndRgxAddresses`
+- [x] Écrire `CmndRgxEthernet` après `CmndRgxState`, sous la même garde (code ci-dessous : le bit est à l'envers) — preuve : `git diff rgx-ethernet-uplink`, code du plan recopié tel quel
+- [x] Dans le paragraphe du PR 1 en tête du `.ino`, ajouter : `Command RgxEthernet 0 stops using Ethernet as the uplink (default 1). Turning it off restarts the device.` — preuve : phrase ajoutée en fin de paragraphe, coupée en deux lignes comme le reste de l'en-tête (`git diff -U0`)
+- [x] Relire `git diff rgx-ethernet-uplink` : 2 fichiers ; bit à 0, les deux conditions valent ce qu'elles valaient — preuve : `--stat` 2 fichiers, +32/−4 ; `!0 && X` = `X`. Aucun autre test de l'Ethernet dans le pilote : les deux appels de `rngxSetup` (et son DNS pris sur l'Ethernet) sont gardés par `RgxUplinkUp()`, `support_wifi.ino` ne lit que `RgxApUp()`
 
 ```cpp
                                        "Subnet"
@@ -102,22 +102,23 @@ Aucun autre build en cours. Décidé par l'utilisateur le 28/11 : compiler le wo
 pour le PR 1 (exception à l'usage pour ce worktree ; une recherche rapide n'a montré aucun choix de dossier sur la
 page). Au lancement, le prévenir et lui donner le chemin du journal. Le fork de A4 se compile par la page.
 
-- [ ] `tasmota32s3-rgx` et `tasmota32-rgx` : SUCCESS, `CmndRgxEthernet` présent dans la map
-- [ ] `tasmota32-rgx` sans `USE_ETHERNET` (retrait temporaire, puis fichier restauré) : SUCCESS, `CmndRgxEthernet` absent
-- [ ] `tasmota-rgx` (ESP8266) : SUCCESS, `CmndRgxEthernet` absent
-- [ ] Commit dans le worktree, sur demande et après `controleur-secrets` : `Add command RgxEthernet to disable the Range Extender Ethernet uplink`
+- [x] `tasmota32s3-rgx` et `tasmota32-rgx` : SUCCESS, `CmndRgxEthernet` présent dans la map — preuve : 29/11, `%TEMP%/rgx/c1_resume.txt` : S3 SUCCESS (flash 72,6 %) et ESP32 SUCCESS (76,1 %), 0 ligne d'erreur, map `CmndRgxEthernet=1 EthernetInit=1 rngxSetup=2` pour les deux
+- [x] `tasmota32-rgx` sans `USE_ETHERNET` (retrait temporaire, puis fichier restauré) : SUCCESS, `CmndRgxEthernet` absent — preuve : 29/11, `c1_resume.txt` : SUCCESS, map `CmndRgxEthernet=0 EthernetInit=0 rngxSetup=2` ; `#undef` temporaire avant le post-traitement `CONFIG_ETH_ENABLED`, fichier restauré à l'octet près (`cmp` et `git diff` vides)
+- [x] `tasmota-rgx` (ESP8266) : SUCCESS, `CmndRgxEthernet` absent — preuve : 29/11, `c1_resume.txt` : SUCCESS, map `CmndRgxEthernet=0 rngxSetup=6`, flash 661 341 octets comme le PR 1
+- [x] Commit dans le worktree, sur demande et après `controleur-secrets` : `Add command RgxEthernet to disable the Range Extender Ethernet uplink` — preuve : commit 402cc14cc de `rgx-ethernet-commande` (2 fichiers, +32/−4), `controleur-secrets` « OK pour commiter » le 29/11, `%ae` et `%ce` en noreply, aucun `Co-Authored-By`
 
 ## A4 — Essais sur la carte du grenier (accord demandé avant de commencer)
 Elle est en voie Ethernet avec l'AP `-GATEWAY`. Relever avant : `BootCount`, `Wifi`, `IPAddress1`, `WebLog`.
 
-- [ ] Témoin qui échoue, avant le nouveau firmware : `RgxEthernet` répond `Unknown`
-- [ ] Porter le même diff dans le fork (2 fichiers, dépôt partagé), compiler par la page Build, sauvegarder la configuration, envoyer sans effacement
-- [ ] Sans rien régler : `RgxEthernet` répond `ON`, l'AP est là, la Wemos reçoit un bail et son DNS
-- [ ] `RgxEthernet 0` : `OFF`, `BootCount` + 1 ; ensuite aucune AP du Range Extender au scan, carte joignable par l'Ethernet
-- [ ] `RgxEthernet 0` renvoyé : `BootCount` inchangé
-- [ ] Aussitôt après, `RgxEthernet 1` : `ON`, `BootCount` inchangé, l'AP revient sur l'Ethernet ; renvoyer la Wemos sur l'AP (`AP 1` : partie sur son réseau de secours), puis elle reçoit bail et DNS
-- [ ] En dernier : `RgxEthernet 0` (redémarrage), puis comme l'essai 5 du PR 1 `IPAddress1 0.0.0.0` et `Wifi 1` : l'AP démarre par la station, `RgxPort` annonce l'adresse de la station
-- [ ] Remise en état : `Wifi 0`, `IPAddress1` d'origine, `RgxEthernet 1`, `Restart 1` ; Wemos renvoyée par `AP 1` ; valeurs relevées au départ relues
+- [x] Témoin qui échoue, avant le nouveau firmware : `RgxEthernet` répond `Unknown` — preuve : 29/11 03:54:08, `{"Command":"Unknown","Input":"RGXETHERNET"}` sur le firmware du PR 1 (BuildDateTime 2026-11-28T12:45:54). Relevé de départ : BootCount 184, `Wifi` OFF, `Ethernet` ON, `IPAddress1` 192.168.0.46, `WebLog` 2, `WifiConfig` 2, `RgxState` et `RgxNAPT` ON. Carte injoignable de 00:05 à 03:53 (dernier syslog 00:05:10 après le redémarrage programmé de 00:00), revenue après rebranchement (« Vbat power on reset »)
+- [x] Porter le même diff dans le fork (2 fichiers, dépôt partagé), compiler par la page Build, sauvegarder la configuration, envoyer sans effacement — preuve : 29/11, `git apply --reject` du diff 6667f137e..402cc14cc, seul le morceau d'en-tête refusé (le fork n'a pas le paragraphe de doc du PR 1) ; fork contre worktree : `tasmota_types.h` identique, `.ino` = en-tête + bloc DNS IPv6 du fork ; page Build : compilation SUCCESS 603 s (map `CmndRgxEthernet=1`, `CFG_HOLDER inchangé`), sauvegarde `20261129-035447_manuelle.dmp`, OTA `upload` SUCCESS 275 s ; `Status 2` BuildDateTime 2026-11-29T03:55:32, BootCount 185, CfgHolder 1612
+- [x] Sans rien régler : `RgxEthernet` répond `ON`, l'AP est là — preuve : 29/11 04:06:28 `{"RgxEthernet":"ON"}` ; syslog `RGX: WiFi Extender AP Enabled` 04:05:52 puis `RGX: NAPT Enabled` ; `-GATEWAY` au scan du PC
+- [ ] Wemos : bail et DNS par l'AP (sans rien régler, puis après `RgxEthernet 1`). NON FAIT le 29/11 : depuis la remise en état du 28/11, aucun emplacement de la Wemos ne porte le `-GATEWAY` (emplacement 1 = réseau de la maison) ; le remettre demande le mot de passe de l'AP, saisi par l'utilisateur sur la page web de la Wemos, jamais par commande
+- [x] `RgxEthernet 0` : `OFF`, `BootCount` + 1 ; ensuite aucune AP du Range Extender au scan, carte joignable par l'Ethernet — preuve : 29/11 04:09:17 `OFF`, BootCount 185 -> 186 à 04:09:33 (« Software reset CPU ») ; aucune ligne `RGX:` au syslog depuis la commande ; `-GATEWAY` absent du scan de 04:10:38 à 04:11:56 (encore vu à 04:09:54, cache de Windows) ; `Status 1`, `Ethernet` ON par HTTP
+- [x] `RgxEthernet 0` renvoyé : `BootCount` inchangé — preuve : 29/11 04:12:10 `OFF`, BootCount 186 et uptime continu (2:46 -> 3:18) après 30 s
+- [x] Aussitôt après, `RgxEthernet 1` : `ON`, `BootCount` inchangé, l'AP revient sur l'Ethernet — preuve : 29/11 04:12:56 `ON` ; syslog depuis 192.168.0.46 : `RGX: WiFi Extender AP Enabled` 04:12:57.434, `RGX: NAPT Enabled` 04:12:58.469 ; BootCount 186 jusqu'à 04:14:43 ; `-GATEWAY` au scan. Partie Wemos : voir la case Wemos ci-dessus
+- [x] En dernier : `RgxEthernet 0` (redémarrage), puis comme l'essai 5 du PR 1 `IPAddress1 0.0.0.0` et `Wifi 1` : l'AP démarre par la station, `RgxPort` annonce l'adresse de la station — preuve : 29/11 04:15:22 `OFF`, BootCount 187, aucune ligne `RGX:` au démarrage ; `Wifi 1` 04:16:20 : `WIF: Connecté` 04:16:27.660, `RGX: WiFi Extender AP Enabled` 04:16:28.504, `RGX: NAPT Enabled` 04:16:29.481 (syslog parti alors de 192.168.0.68), BootCount 187 constant ; `RgxPort tcp,8099,192.168.4.2,80` -> `stat/rdc/grenier/RESULT = OK TCP 192.168.0.68:8099 -> 192.168.4.2:80` (la station, pas l'Ethernet 192.168.0.46)
+- [x] Remise en état : `Wifi 0`, `IPAddress1` d'origine, `RgxEthernet 1`, `Restart 1` ; valeurs relevées au départ relues — preuve : 29/11 04:18:49-04:19:30 ; le redémarrage est venu du pilote (`RGX: WiFi mode is 0 not 3. Restart...` 04:18:51, juste après `Wifi 0` avec l'AP ouverte par la station : test de `Xdrv58` cas `RGX_CONFIGURED`, qui ne lit pas le bit de `RgxEthernet`), `Restart 1` arrivé pendant le redémarrage ; BootCount 188, `RgxEthernet` ON, `Wifi` OFF, `Ethernet` ON, `IPAddress1` 192.168.0.46, `WebLog` 2, `WifiConfig` 2, `RgxState` et `RgxNAPT` ON, `RuleTimer` à 0 ; AP rouverte sur l'Ethernet (`RGX: NAPT Enabled` 04:18:56.945 au tampon de console, avant que le syslog soit prêt ; `-GATEWAY` au scan à 04:21:38) ; stable à 04:22 (uptime 3:07). Wemos laissée sur le réseau de la maison (emplacement 1), son état d'avant A4. Firmware du PR 2 laissé sur la carte
 
 ## A5 — Publication (après la fusion du PR 1, sur accord explicite)
 - [ ] `git fetch upstream`, rebase de la branche sur `upstream/development` sans les commits du PR 1 déjà fusionnés ; bit 16 encore libre, version du commentaire à jour ; compilations de A3 refaites
