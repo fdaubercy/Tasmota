@@ -1,16 +1,20 @@
 ---
 chantier: debitmetres-chauffage
 titre: Mesure des 6 débits de la nourrice de chauffage, écran TFT et page web
-statut: actif
+statut: clos
 cree: 2026-11-08
-maj: 2026-11-13
+maj: 2026-11-28
 source: graceful-orbiting-pudding.md
 objectif: Mesurer et afficher les débits des 6 départs de radiateur avec un ESP32-S3 Tasmota, sans gêner l'écran
 famille: debits-energie
-liens: debits-deux-cartes, equilibrage-par-la-carte, historique-debits
+liens: debits-pac-deux-cartes, debits-deux-cartes, equilibrage-par-la-carte, historique-debits
 spec: 2026-11-09-debits-deux-cartes-design.md
 ---
 # Mesure des 6 débits de la nourrice de chauffage, écran TFT et page web
+
+> **Clos le 2026-11-28 : fusionné dans `tasks/plans/debits-pac-deux-cartes.md`.** Depuis le 2026-11-09, l'action A8 de
+> ce plan renvoyait tout le reste au plan `debits-deux-cartes`, qui attendait les mêmes cartes et les mêmes essais. Les
+> cases ouvertes sont reportées dans le nouveau plan (voir le Bilan) ; les preuves des cases cochées restent ici.
 
 ## Contexte
 Analyse de référence : `outils_docs/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md` (commit `18ec1fc7e`).
@@ -149,3 +153,32 @@ sans impulsions.
 - Sur carte : 6 débits présents dans `Status 10` (JSON SENSOR) et sur la page web de la carte des débits ; l'écran est vérifié par le plan `debits-deux-cartes`.
 - Charge : A6 mesuré, pas estimé ; aucune impulsion perdue jusqu'à 1 000 Hz par voie.
 - Réel : somme des 6 débits cohérente avec le débit de la PAC, circuit chaud ; PAC sans défaut de débit.
+
+## Bilan
+Clôture du 2026-11-28, par fusion avec `debits-deux-cartes` dans `debits-pac-deux-cartes` (demande de l'utilisateur).
+
+**Ce qui a marché.** Le module des débits (`debitsFonctions.be`) a été écrit avec ses bancs avant toute carte (témoins
+rouges lus, `banc_debits.py` VERT), puis il a été réutilisé tel quel quand l'écran est passé sur une autre carte. Les
+limites ont été chiffrées dans l'analyse avant le choix des capteurs (1 000 Hz par voie, IRAM des interruptions vérifiée par `nm`).
+
+**Ce qui a raté.**
+- L'architecture a changé trois fois en quatre jours : une carte sans liaison (2026-11-08), puis deux cartes
+  (2026-11-09) ; écran OLED 128 × 64, puis ILI9488 le même jour, puis Waveshare 7B (2026-11-10). Deux compilations
+  longues (14 055 s puis 5 783 s) ont été faites sur des choix remplacés ensuite, et le Range Extender activé en maître
+  sur l'acquisition le matin du 2026-11-09 a été inversé l'après-midi.
+- Un plan enfant (`debits-deux-cartes`) a repris le matériel et les essais de ce plan : deux plans et deux
+  conversations ont suivi les mêmes étapes, avec des retours croisés (A8 ici, A7 là-bas).
+- Le matériel du plan (DNDINS3 + XY-017) a divergé du classeur des modules du 2026-11-28 (DNS3485) sans que le plan le dise.
+
+**Règle retenue.** Trancher le nombre de cartes, l'écran et la liaison avant de créer l'env et de compiler ; un
+sous-chantier qui reprend le matériel et les essais de son parent se rédige dans le parent, pas dans un plan à part
+(remontée dans `tasks/lessons.md` le 2026-11-28).
+
+**Cases ouvertes.**
+- Reportées dans `debits-pac-deux-cartes` : A2 niveaux mesurés, PAC Daikin, facteur K (→ A1) ; A5 page web (→ A6) ;
+  A6 générateur, paliers, résultats (→ A2) ; A7 relevés de la PAC, pose, cohérence, commit (→ A7) ; A9 équilibrage
+  (→ A8) ; améliorations PCB, lecture de la PAC, DS18B20 et historique (→ Améliorations restantes et A8).
+- Abandonnées : A2 « largeur de la carte compatible DNDINS3 » (remplacée par le choix de la platine, A1 du nouveau
+  plan) ; A2 « recherche d'un module tout-en-un » (le Waveshare 7B a été acheté le 2026-11-10 pour l'écran, et
+  l'acquisition n'a plus d'écran) ; A8 « réalisation par le plan `debits-deux-cartes` » (fusion : il n'y a plus de
+  plan enfant à attendre).

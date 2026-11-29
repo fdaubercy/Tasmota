@@ -4,10 +4,10 @@ titre: Historique et page /graphiques des 6 débits de la nourrice
 objectif: Garder en flash l'historique des 6 débits et du total, et les voir en courbes sur la page /graphiques de la carte
 statut: actif
 cree: 2026-11-08
-maj: 2026-11-09
+maj: 2026-11-28
 famille: debits-energie
-parent: debitmetres-chauffage
-liens: debitmetres-chauffage
+parent: debits-pac-deux-cartes
+liens: debits-pac-deux-cartes, debitmetres-chauffage
 ---
 # Historique et page /graphiques des 6 débits de la nourrice
 

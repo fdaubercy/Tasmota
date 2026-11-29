@@ -227,7 +227,7 @@ qui affiche et commande ce que porte le serveur (relais, lumières, température
   ROUGE sans le bloc, VERT avec, 0 erreur).
   Côté cave, `TasmotaSlaveModBus1` « ECRAN-CAVE » (id 1) reste OFF : à passer à ON au flash de l'écran (décision de
   l'utilisateur), sinon le maître relève un esclave absent.
-- [ ] Dépend du plan `debits-deux-cartes` A8 : le code d'écran générique (`ecranFonctions`, veille, luminosité, polices)
+- [ ] Dépend du plan `debits-pac-deux-cartes` A3 et A4 (ex-`debits-deux-cartes` A8, fusionné le 2026-11-28) : le code d'écran générique (`ecranFonctions`, veille, luminosité, polices)
   n'y est pas encore validé sur carte ni solidifié. Reprendre ce module tel quel ; ne pas le recopier dans ce plan.
 - [x] Maquette des vues de la cave (lumières, relais, température et humidité, pompe) proposée puis validée par
   l'utilisateur (skill `lvgl-haspmota`), interface HASPmota ou LVGL selon le choix fait pour les débits. — preuve : validée le 2026-11-13, pages HASPmota commitées 6c848e703 (plan `ecran-cave-vues-commandes`, A7)

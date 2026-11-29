@@ -4,9 +4,9 @@ titre: Atelier des écrans (page 7960) : une description d'écran, deux interfac
 objectif: Modifier sur le PC la disposition d'un écran tactile de carte (objets, boutons, pages) et y épingler des remarques, puis générer de la même description le pages.jsonl de HASPmota et le code LVGL pur en Berry
 statut: actif
 cree: 2026-11-11
-maj: 2026-11-13 (A19 : page Système construite par l'atelier, faite pour l'écran des débits ; actions renumérotées dans l'ordre du plan, livraison sur la carte en dernier : A20 ; A18 catalogue d'icônes et A19 page Système ajoutées ; A17 : bancs, description, page faits)
+maj: 2026-11-28 (renvois vers debits-pac-deux-cartes, qui remplace debits-deux-cartes ; 2026-11-13 : A19 : page Système construite par l'atelier, faite pour l'écran des débits ; actions renumérotées dans l'ordre du plan, livraison sur la carte en dernier : A20 ; A18 catalogue d'icônes et A19 page Système ajoutées ; A17 : bancs, description, page faits)
 famille: graphiques-ecrans
-liens: debits-deux-cartes, ecran-cave-vues-commandes, etiquettes-qrcode
+liens: debits-pac-deux-cartes, debits-deux-cartes, ecran-cave-vues-commandes, etiquettes-qrcode
 spec: 2026-11-11-atelier-ecrans-design.md, 2026-11-12-atelier-ecrans-ameliorations-design.md
 ---
 # Atelier des écrans
@@ -14,7 +14,7 @@ spec: 2026-11-11-atelier-ecrans-design.md, 2026-11-12-atelier-ecrans-amelioratio
 ## Contexte
 Demande de l'utilisateur du 2026-11-11, version **C** retenue parmi trois (A : remarques seules ; B : éditeur HASPmota ;
 C : description neutre dont on génère les deux interfaces). Ce plan est l'action A9 du plan
-`tasks/plans/debits-deux-cartes.md` ; l'écran des débits (Waveshare 7B, 1024 × 600, pages A « Débits », D « Courbes »
+`tasks/plans/debits-deux-cartes.md` (fusionné et clos le 2026-11-28 : retour vers `tasks/plans/debits-pac-deux-cartes.md`, A8) ; l'écran des débits (Waveshare 7B, 1024 × 600, pages A « Débits », D « Courbes »
 et « Réglages ») est son premier cas réel.
 
 **Spec validée le 2026-11-12 : `docs/superpowers/specs/2026-11-11-atelier-ecrans-design.md`** (à lire avant toute
@@ -471,9 +471,9 @@ l'utilisateur (demande du 2026-11-12). Interface de la carte : HASPmota (`custom
   (image PNG sous `/sd/images/PNG/`, liste déroulante, interrupteur, roue, QR code), vu et touché ; action au changement
   de valeur reçue avec la valeur choisie (LVGL pur) ; QR code lisible par un téléphone
 - [ ] Commit des fichiers de l'essai (description, interfaces générées, remarques éventuelles)
-- [ ] [utilisateur] Vue de droite : taper `/suivi suivre debits-deux-cartes` puis `/suivi suivre atelier-ecrans` ; à cocher
+- [ ] [utilisateur] Vue de droite : taper `/suivi suivre debits-pac-deux-cartes` puis `/suivi suivre atelier-ecrans` ; à cocher
   quand la vue a basculé dans les deux sens
-- [ ] Retour au plan `debits-deux-cartes` : cocher son action A9 avec la preuve de l'essai, passer ce plan en `statut: clos`
+- [ ] Retour au plan `debits-pac-deux-cartes` (il remplace `debits-deux-cartes`, clos le 2026-11-28) : cocher la première étape de son A8 avec la preuve de l'essai, passer ce plan en `statut: clos`
 
 ## Améliorations restantes
 - [ ] [projet] Propositions de réglages des `display.ini` par Claude d'après les notes de terrain (`<nom>.notes.md`)

@@ -3,12 +3,12 @@ chantier: equilibrage-par-la-carte
 titre: Page d'équilibrage de la nourrice servie par la carte des débits, débits lus en direct
 statut: actif
 cree: 2026-11-09
-maj: 2026-11-09
+maj: 2026-11-28
 source: graceful-orbiting-pudding.md
 objectif: Ouvrir le guide d'équilibrage depuis la carte des débits et y lire les 6 débits mesurés, sans les taper à la main
 famille: debits-energie
-parent: debitmetres-chauffage
-liens: debitmetres-chauffage
+parent: debits-pac-deux-cartes
+liens: debits-pac-deux-cartes, debitmetres-chauffage
 ---
 # Page d'équilibrage servie par la carte des débits
 
@@ -16,7 +16,7 @@ liens: debitmetres-chauffage
 Le guide animé `outils_docs/chauffage/equilibrage_pas_a_pas.html` (artifact https://claude.ai/artifact/6oyWDPZEAhjo5btUxs6BL7)
 fait taper à la main les 6 débits mesurés. Depuis claude.ai (HTTPS), le navigateur refuse d'interroger une carte du réseau
 local en HTTP ; servie **par la carte elle-même**, la page lit ses débits sans CORS ni réglage réseau (choix de
-l'utilisateur, 2026-11-09). Plan parent : `tasks/plans/debitmetres-chauffage.md`.
+l'utilisateur, 2026-11-09). Plan parent : `tasks/plans/debits-pac-deux-cartes.md` (depuis le 2026-11-28 ; `debitmetres-chauffage` y est fusionné et clos).
 
 Décisions de conception (à contester avant le feu vert) :
 - **Un seul fichier** pour l'artifact et la carte : déplacé dans le dossier de la carte, `equilibrage.html`. Au démarrage,

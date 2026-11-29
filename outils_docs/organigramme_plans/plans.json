@@ -24,7 +24,7 @@
    "cree": "2026-10-18",
    "maj": "2026-11-25",
    "pct": 100,
-   "etapes": "83/83",
+   "etapes": "80/80",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/graphiques-web.md",
    "urls_spec": []
   },
@@ -43,8 +43,8 @@
    "specs": [],
    "cree": "2026-10-18",
    "maj": "2026-11-23",
-   "pct": 95,
-   "etapes": "21/22",
+   "pct": 100,
+   "etapes": "20/20",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/modbus-garage.md",
    "urls_spec": []
   },
@@ -64,7 +64,7 @@
    "cree": "2026-10-18",
    "maj": "2026-10-29",
    "pct": 100,
-   "etapes": "24/24",
+   "etapes": "20/20",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/plan-par-conversation.md",
    "urls_spec": []
   },
@@ -81,8 +81,8 @@
    "specs": [],
    "cree": "2026-10-18",
    "maj": "2026-11-02",
-   "pct": 70,
-   "etapes": "23/33",
+   "pct": 77,
+   "etapes": "23/31",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/ruban-cuve.md",
    "urls_spec": []
   },
@@ -99,8 +99,8 @@
    "specs": [],
    "cree": "2026-10-18",
    "maj": "2026-10-29",
-   "pct": 82,
-   "etapes": "23/28",
+   "pct": 100,
+   "etapes": "23/23",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/suivi-plan.md",
    "urls_spec": []
   },
@@ -117,8 +117,8 @@
    "specs": [],
    "cree": "2026-10-22",
    "maj": "2026-10-29",
-   "pct": 93,
-   "etapes": "90/97",
+   "pct": 91,
+   "etapes": "89/95",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/actions-audit-berry.md",
    "urls_spec": []
   },
@@ -135,8 +135,8 @@
    "specs": [],
    "cree": "2026-10-22",
    "maj": "2026-10-29",
-   "pct": 97,
-   "etapes": "77/79",
+   "pct": 100,
+   "etapes": "77/77",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/audit-berry.md",
    "urls_spec": []
   },
@@ -153,8 +153,8 @@
    ],
    "cree": "2026-10-24",
    "maj": "2026-11-23",
-   "pct": 98,
-   "etapes": "96/98",
+   "pct": 100,
+   "etapes": "89/89",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/page-build-televersement.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-10-24-page-build-televersement-design.md"
@@ -175,8 +175,8 @@
    ],
    "cree": "2026-10-25",
    "maj": "2026-10-29",
-   "pct": 98,
-   "etapes": "43/44",
+   "pct": 100,
+   "etapes": "31/31",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/fichiers-berry-env.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-10-25-page-fichiers-berry-design.md"
@@ -198,7 +198,7 @@
    "cree": "2026-10-25",
    "maj": "2026-10-29",
    "pct": 100,
-   "etapes": "42/42",
+   "etapes": "38/38",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/fichiers-berry-suppression.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-10-25-page-fichiers-berry-design.md"
@@ -216,7 +216,7 @@
    "cree": "2026-10-26",
    "maj": "2026-10-29",
    "pct": 100,
-   "etapes": "36/36",
+   "etapes": "34/34",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/alerte-firmware-c6.md",
    "urls_spec": []
   },
@@ -237,7 +237,7 @@
    "cree": "2026-10-26",
    "maj": "2026-11-23",
    "pct": 0,
-   "etapes": "0/38",
+   "etapes": "0/37",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/ethernet-p4.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-10-26-ethernet-p4-design.md"
@@ -259,7 +259,7 @@
    "cree": "2026-10-27",
    "maj": "2026-10-30",
    "pct": 100,
-   "etapes": "50/50",
+   "etapes": "47/47",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/assistant-persist.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-10-27-assistant-persist-design.md"
@@ -298,8 +298,8 @@
    "specs": [],
    "cree": "2026-10-28",
    "maj": "2026-11-25",
-   "pct": 91,
-   "etapes": "30/33",
+   "pct": 100,
+   "etapes": "29/29",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/blocage-trappe-mpu6050.md",
    "urls_spec": []
   },
@@ -316,8 +316,8 @@
    "specs": [],
    "cree": "2026-10-28",
    "maj": "2026-11-25",
-   "pct": 90,
-   "etapes": "28/31",
+   "pct": 100,
+   "etapes": "28/28",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/inclinaison-trappe-mpu6050.md",
    "urls_spec": []
   },
@@ -336,8 +336,8 @@
    ],
    "cree": "2026-10-29",
    "maj": "2026-10-30",
-   "pct": 95,
-   "etapes": "38/40",
+   "pct": 100,
+   "etapes": "38/38",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/assistant-persist-modification.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-10-27-assistant-persist-design.md"
@@ -359,8 +359,8 @@
    "specs": [],
    "cree": "2026-10-31",
    "maj": "2026-11-23",
-   "pct": 95,
-   "etapes": "37/39",
+   "pct": 98,
+   "etapes": "31/32",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/jauges-cuve.md",
    "urls_spec": []
   },
@@ -377,8 +377,8 @@
    "specs": [],
    "cree": "2026-10-31",
    "maj": "2026-11-25",
-   "pct": 95,
-   "etapes": "21/22",
+   "pct": 100,
+   "etapes": "19/19",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/lib-ignore-cuve.md",
    "urls_spec": []
   },
@@ -395,8 +395,8 @@
    "specs": [],
    "cree": "2026-10-31",
    "maj": "2026-11-25",
-   "pct": 89,
-   "etapes": "17/19",
+   "pct": 100,
+   "etapes": "17/17",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/lib-ignore-envs.md",
    "urls_spec": []
   },
@@ -414,8 +414,8 @@
    "specs": [],
    "cree": "2026-10-31",
    "maj": "2026-11-23",
-   "pct": 51,
-   "etapes": "36/70",
+   "pct": 56,
+   "etapes": "34/58",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/relais-cave-s3.md",
    "urls_spec": []
   },
@@ -432,8 +432,8 @@
    ],
    "cree": "2026-10-31",
    "maj": "2026-10-31",
-   "pct": 76,
-   "etapes": "34/45",
+   "pct": 72,
+   "etapes": "33/43",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/sniffeur-i2c.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-10-31-sniffeur-i2c-design.md"
@@ -451,7 +451,7 @@
    "cree": "2026-11-01",
    "maj": "2026-11-01",
    "pct": 100,
-   "etapes": "18/18",
+   "etapes": "17/17",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/default-envs-page.md",
    "urls_spec": []
   },
@@ -474,8 +474,8 @@
    ],
    "cree": "2026-11-01",
    "maj": "2026-11-23",
-   "pct": 99,
-   "etapes": "75/76",
+   "pct": 100,
+   "etapes": "69/70",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/energie-differentiel.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-10-31-page-energie-differentiel-design.md",
@@ -493,8 +493,8 @@
    "specs": [],
    "cree": "2026-11-01",
    "maj": "2026-11-25",
-   "pct": 98,
-   "etapes": "63/64",
+   "pct": 100,
+   "etapes": "57/57",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/temps-compilation.md",
    "urls_spec": []
   },
@@ -515,7 +515,7 @@
    "cree": "2026-11-03",
    "maj": "2026-11-09",
    "pct": 100,
-   "etapes": "40/40",
+   "etapes": "39/39",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/atelier-graphiques.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-03-atelier-graphiques-design.md"
@@ -539,7 +539,7 @@
    "cree": "2026-11-03",
    "maj": "2026-11-09",
    "pct": 100,
-   "etapes": "23/23",
+   "etapes": "21/21",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/autoexec-bat.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-03-onglet-autoexec-bat-design.md"
@@ -577,9 +577,9 @@
    ],
    "specs": [],
    "cree": "2026-11-03",
-   "maj": "2026-11-23",
-   "pct": 53,
-   "etapes": "18/34",
+   "maj": "2026-11-28",
+   "pct": 50,
+   "etapes": "19/33",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/voie-reseau-ethernet.md",
    "urls_spec": []
   },
@@ -598,8 +598,8 @@
    ],
    "cree": "2026-11-04",
    "maj": "2026-11-08",
-   "pct": 98,
-   "etapes": "41/42",
+   "pct": 96,
+   "etapes": "40/41",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/atelier-destinations.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-04-atelier-destinations-televersement-design.md"
@@ -621,7 +621,7 @@
    "cree": "2026-11-06",
    "maj": "2026-11-09",
    "pct": 100,
-   "etapes": "29/29",
+   "etapes": "21/21",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/autoexec-mqtt-tapp.md",
    "urls_spec": []
   },
@@ -629,10 +629,11 @@
    "nom": "debitmetres-chauffage",
    "titre": "Mesure des 6 débits de la nourrice de chauffage, écran TFT et page web",
    "objectif": "Mesurer et afficher les débits des 6 départs de radiateur avec un ESP32-S3 Tasmota, sans gêner l'écran",
-   "statut": "actif",
+   "statut": "clos",
    "famille": "debits-energie",
    "parent": "",
    "liens": [
+    "debits-pac-deux-cartes",
     "debits-deux-cartes",
     "equilibrage-par-la-carte",
     "historique-debits"
@@ -641,9 +642,9 @@
     "2026-11-09-debits-deux-cartes-design.md"
    ],
    "cree": "2026-11-08",
-   "maj": "2026-11-13",
-   "pct": 66,
-   "etapes": "38/58",
+   "maj": "2026-11-28",
+   "pct": 60,
+   "etapes": "35/51",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/debitmetres-chauffage.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-09-debits-deux-cartes-design.md"
@@ -677,15 +678,16 @@
    "objectif": "Garder en flash l'historique des 6 débits et du total, et les voir en courbes sur la page /graphiques de la carte",
    "statut": "actif",
    "famille": "debits-energie",
-   "parent": "debitmetres-chauffage",
+   "parent": "debits-pac-deux-cartes",
    "liens": [
+    "debits-pac-deux-cartes",
     "debitmetres-chauffage"
    ],
    "specs": [],
    "cree": "2026-11-08",
-   "maj": "2026-11-09",
-   "pct": 73,
-   "etapes": "8/11",
+   "maj": "2026-11-28",
+   "pct": 75,
+   "etapes": "8/10",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/historique-debits.md",
    "urls_spec": []
   },
@@ -693,10 +695,11 @@
    "nom": "debits-deux-cartes",
    "titre": "Débits de la nourrice sur deux cartes, acquisition esclave et affichage maître",
    "objectif": "Faire passer les 6 débits de la carte d'acquisition (esclave ModBus id 1) à une carte d'affichage (maître id 0) par une lecture groupée RS485 et un push UDP, sans rien changer au garage",
-   "statut": "actif",
+   "statut": "clos",
    "famille": "debits-energie",
    "parent": "debitmetres-chauffage",
    "liens": [
+    "debits-pac-deux-cartes",
     "atelier-ecrans",
     "debitmetres-chauffage",
     "ecran-cave-vues-commandes",
@@ -706,9 +709,9 @@
     "2026-11-09-debits-deux-cartes-design.md"
    ],
    "cree": "2026-11-09",
-   "maj": "2026-11-13",
-   "pct": 63,
-   "etapes": "33/52",
+   "maj": "2026-11-28",
+   "pct": 62,
+   "etapes": "33/49",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/debits-deux-cartes.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-09-debits-deux-cartes-design.md"
@@ -720,15 +723,16 @@
    "objectif": "Ouvrir le guide d'équilibrage depuis la carte des débits et y lire les 6 débits mesurés, sans les taper à la main",
    "statut": "actif",
    "famille": "debits-energie",
-   "parent": "debitmetres-chauffage",
+   "parent": "debits-pac-deux-cartes",
    "liens": [
+    "debits-pac-deux-cartes",
     "debitmetres-chauffage"
    ],
    "specs": [],
    "cree": "2026-11-09",
-   "maj": "2026-11-09",
-   "pct": 92,
-   "etapes": "23/25",
+   "maj": "2026-11-28",
+   "pct": 83,
+   "etapes": "20/22",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/equilibrage-par-la-carte.md",
    "urls_spec": []
   },
@@ -749,7 +753,7 @@
    "cree": "2026-11-10",
    "maj": "2026-11-11",
    "pct": 100,
-   "etapes": "23/23",
+   "etapes": "21/21",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/classement-par-lieu.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-10-classement-par-lieu-design.md"
@@ -763,6 +767,7 @@
    "famille": "graphiques-ecrans",
    "parent": "",
    "liens": [
+    "debits-pac-deux-cartes",
     "debits-deux-cartes",
     "ecran-cave-vues-commandes",
     "etiquettes-qrcode"
@@ -772,9 +777,9 @@
     "2026-11-12-atelier-ecrans-ameliorations-design.md"
    ],
    "cree": "2026-11-11",
-   "maj": "2026-11-15",
-   "pct": 80,
-   "etapes": "74/92",
+   "maj": "2026-11-28 (renvois vers debits-pac-deux-cartes, qui remplace debits-deux-cartes ; 2026-11-13 : A19 : page Système construite par l'atelier, faite pour l'écran des débits ; actions renumérotées dans l'ordre du plan, livraison sur la carte en dernier : A20 ; A18 catalogue d'icônes et A19 page Système ajoutées ; A17 : bancs, description, page faits)",
+   "pct": 88,
+   "etapes": "74/91",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/atelier-ecrans.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-11-atelier-ecrans-design.md",
@@ -801,8 +806,8 @@
    ],
    "cree": "2026-11-11",
    "maj": "2026-11-23",
-   "pct": 45,
-   "etapes": "44/98",
+   "pct": 43,
+   "etapes": "44/95",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/envs-grenier-rdc-sonoff-cave.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-11-visuel-volets-reglage-durees-design.md"
@@ -826,7 +831,7 @@
    "cree": "2026-11-11",
    "maj": "2026-11-11",
    "pct": 100,
-   "etapes": "31/31",
+   "etapes": "26/26",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/lieu-partage-syslog-mqtt.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-10-classement-par-lieu-design.md",
@@ -848,8 +853,8 @@
    ],
    "cree": "2026-11-11",
    "maj": "2026-11-12",
-   "pct": 81,
-   "etapes": "39/48",
+   "pct": 79,
+   "etapes": "38/46",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/visuel-reglage-volets.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-11-visuel-volets-reglage-durees-design.md"
@@ -874,8 +879,8 @@
    ],
    "cree": "2026-11-12",
    "maj": "2026-11-13",
-   "pct": 83,
-   "etapes": "35/42",
+   "pct": 87,
+   "etapes": "34/41",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/ecran-cave-vues-commandes.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-12-ecran-cave-vues-commandes-design.md"
@@ -896,7 +901,7 @@
    ],
    "cree": "2026-11-12",
    "maj": "2026-11-14",
-   "pct": 91,
+   "pct": 90,
    "etapes": "51/56",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/etiquettes-qrcode.md",
    "urls_spec": [
@@ -916,8 +921,8 @@
    ],
    "cree": "2026-11-13",
    "maj": "2026-11-15",
-   "pct": 81,
-   "etapes": "58/72",
+   "pct": 84,
+   "etapes": "58/69",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/atelier-visuels.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-13-atelier-visuels-accueil-design.md"
@@ -937,8 +942,8 @@
    "specs": [],
    "cree": "2026-11-13",
    "maj": "2026-11-13",
-   "pct": 53,
-   "etapes": "9/17",
+   "pct": 43,
+   "etapes": "9/16",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/facade-garage-capteurs.md",
    "urls_spec": []
   },
@@ -958,8 +963,8 @@
    ],
    "cree": "2026-11-14",
    "maj": "2026-11-25",
-   "pct": 91,
-   "etapes": "31/34",
+   "pct": 100,
+   "etapes": "31/31",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/build-reparations.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-14-build-reparations-design.md"
@@ -979,8 +984,8 @@
    "specs": [],
    "cree": "2026-11-14",
    "maj": "2026-11-15",
-   "pct": 67,
-   "etapes": "18/27",
+   "pct": 75,
+   "etapes": "18/24",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/cartes-simulees.md",
    "urls_spec": []
   },
@@ -998,8 +1003,8 @@
    "specs": [],
    "cree": "2026-11-14",
    "maj": "2026-11-17",
-   "pct": 95,
-   "etapes": "41/43",
+   "pct": 98,
+   "etapes": "40/41",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/menage-page.md",
    "urls_spec": []
   },
@@ -1018,8 +1023,8 @@
    ],
    "cree": "2026-11-15",
    "maj": "2026-11-15",
-   "pct": 69,
-   "etapes": "11/16",
+   "pct": 100,
+   "etapes": "11/11",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/build-fin-partitions.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/aucune"
@@ -1040,8 +1045,8 @@
    "specs": [],
    "cree": "2026-11-15",
    "maj": "2026-11-16",
-   "pct": 86,
-   "etapes": "31/36",
+   "pct": 100,
+   "etapes": "31/31",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/compilations-nuit.md",
    "urls_spec": []
   },
@@ -1061,7 +1066,7 @@
    "cree": "2026-11-15",
    "maj": "2026-11-15",
    "pct": 38,
-   "etapes": "6/16",
+   "etapes": "6/15",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/facade-esclaves-grenier-rdc.md",
    "urls_spec": []
   },
@@ -1079,8 +1084,8 @@
    "specs": [],
    "cree": "2026-11-15",
    "maj": "2026-11-15",
-   "pct": 87,
-   "etapes": "27/31",
+   "pct": 83,
+   "etapes": "26/30",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/facade-garage-portail-commande.md",
    "urls_spec": []
   },
@@ -1097,8 +1102,8 @@
    "specs": [],
    "cree": "2026-11-15",
    "maj": "2026-11-17",
-   "pct": 94,
-   "etapes": "15/16",
+   "pct": 100,
+   "etapes": "15/15",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/menage-appliquer.md",
    "urls_spec": []
   },
@@ -1117,8 +1122,8 @@
    "specs": [],
    "cree": "2026-11-15",
    "maj": "2026-11-21",
-   "pct": 89,
-   "etapes": "41/46",
+   "pct": 94,
+   "etapes": "36/38",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/plan-maison.md",
    "urls_spec": []
   },
@@ -1136,7 +1141,7 @@
    "cree": "2026-11-15",
    "maj": "2026-11-15",
    "pct": 100,
-   "etapes": "22/22",
+   "etapes": "20/20",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/sondes-en-cours.md",
    "urls_spec": []
   },
@@ -1152,9 +1157,9 @@
    ],
    "specs": [],
    "cree": "2026-11-17",
-   "maj": "2026-11-26",
-   "pct": 38,
-   "etapes": "12/32",
+   "maj": "2026-11-28",
+   "pct": 99,
+   "etapes": "45/46",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/rgx-ethernet-uplink.md",
    "urls_spec": []
   },
@@ -1170,9 +1175,9 @@
    ],
    "specs": [],
    "cree": "2026-11-17",
-   "maj": "2026-11-28",
-   "pct": 57,
-   "etapes": "21/37",
+   "maj": "2026-11-29",
+   "pct": 52,
+   "etapes": "22/36",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/tasmesh-evolution-amont.md",
    "urls_spec": []
   },
@@ -1191,8 +1196,8 @@
    "specs": [],
    "cree": "2026-11-17",
    "maj": "2026-11-22",
-   "pct": 90,
-   "etapes": "60/67",
+   "pct": 95,
+   "etapes": "60/64",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/voie-mqtt.md",
    "urls_spec": []
   },
@@ -1212,8 +1217,8 @@
    ],
    "cree": "2026-11-20",
    "maj": "2026-11-22 (A7 faite, plan clos par décision de l'utilisateur ; reste en améliorations le persist OFF des cartes injoignables)",
-   "pct": 91,
-   "etapes": "84/92",
+   "pct": 100,
+   "etapes": "73/73",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/navigateur-ftp-cartes.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-20-navigateur-ftp-cartes-design.md"
@@ -1230,8 +1235,8 @@
    "specs": [],
    "cree": "2026-11-21",
    "maj": "2026-11-21 (A5 commitée 3003ca9e4, plan clos)",
-   "pct": 89,
-   "etapes": "16/18",
+   "pct": 100,
+   "etapes": "16/16",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/navigateur-ftp-cartes-a5-reprise.md",
    "urls_spec": []
   },
@@ -1250,8 +1255,8 @@
    "specs": [],
    "cree": "2026-11-21",
    "maj": "2026-11-21",
-   "pct": 4,
-   "etapes": "1/28",
+   "pct": 3,
+   "etapes": "1/25",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/plan-maison-echelle.md",
    "urls_spec": []
   },
@@ -1266,8 +1271,8 @@
    "specs": [],
    "cree": "2026-11-21",
    "maj": "2026-11-21",
-   "pct": 91,
-   "etapes": "21/23",
+   "pct": 100,
+   "etapes": "20/20",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/voie-mqtt-bloc1.md",
    "urls_spec": []
   },
@@ -1290,6 +1295,54 @@
    "etapes": "88/88",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/binomes-berry.md",
    "urls_spec": []
+  },
+  {
+   "nom": "debits-pac-deux-cartes",
+   "titre": "Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maître, liaison RS485 et push UDP",
+   "objectif": "Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs",
+   "statut": "actif",
+   "famille": "debits-energie",
+   "parent": "",
+   "liens": [
+    "debitmetres-chauffage",
+    "debits-deux-cartes",
+    "atelier-ecrans",
+    "historique-debits",
+    "equilibrage-par-la-carte",
+    "ecran-cave-vues-commandes",
+    "envs-grenier-rdc-sonoff-cave"
+   ],
+   "specs": [
+    "2026-11-09-debits-deux-cartes-design.md"
+   ],
+   "cree": "2026-11-28",
+   "maj": "2026-11-29",
+   "pct": 10,
+   "etapes": "4/34",
+   "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/debits-pac-deux-cartes.md",
+   "urls_spec": [
+    "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-09-debits-deux-cartes-design.md"
+   ]
+  },
+  {
+   "nom": "rgx-ethernet-commande",
+   "titre": "PR 2 du Range Extender, commande RgxEthernet pour couper la liaison montante Ethernet",
+   "objectif": "Couper par une commande la bascule du Range Extender sur Ethernet, en un second PR amont après la fusion du premier",
+   "statut": "actif",
+   "famille": "modbus-reseau",
+   "parent": "rgx-ethernet-uplink",
+   "liens": [],
+   "specs": [
+    "2026-11-28-rgx-ethernet-commande-design.md"
+   ],
+   "cree": "2026-11-28",
+   "maj": "2026-11-29",
+   "pct": 71,
+   "etapes": "24/30",
+   "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/rgx-ethernet-commande.md",
+   "urls_spec": [
+    "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-28-rgx-ethernet-commande-design.md"
+   ]
   }
  ]
 }

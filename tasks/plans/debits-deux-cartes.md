@@ -2,15 +2,20 @@
 chantier: debits-deux-cartes
 titre: Débits de la nourrice sur deux cartes, acquisition esclave et affichage maître
 objectif: Faire passer les 6 débits de la carte d'acquisition (esclave ModBus id 1) à une carte d'affichage (maître id 0) par une lecture groupée RS485 et un push UDP, sans rien changer au garage
-statut: actif
+statut: clos
 cree: 2026-11-09
-maj: 2026-11-11
+maj: 2026-11-28
 famille: debits-energie
 parent: debitmetres-chauffage
-liens: atelier-ecrans, debitmetres-chauffage, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
+liens: debits-pac-deux-cartes, atelier-ecrans, debitmetres-chauffage, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
 spec: 2026-11-09-debits-deux-cartes-design.md
 ---
 # Débits de la nourrice sur deux cartes, acquisition esclave et affichage maître
+
+> **Clos le 2026-11-28 : fusionné dans `tasks/plans/debits-pac-deux-cartes.md`.** Ce plan réalisait l'action A8 de
+> `debitmetres-chauffage`, qui attendait sa clôture pour reprendre les mêmes cartes et les mêmes essais. Les cases
+> ouvertes sont reportées dans le nouveau plan (voir le Bilan) ; les preuves des cases cochées restent ici. Sens
+> maître/esclave et liaison réévalués le 2026-11-28 : écran maître id 0 et RS485 + push UDP confirmés (Contexte du nouveau plan).
 
 ## Contexte
 Conception approuvée par l'utilisateur le 2026-11-09 : `docs/superpowers/specs/2026-11-09-debits-deux-cartes-design.md`
@@ -135,3 +140,28 @@ son premier cas. Plan : [tasks/plans/atelier-ecrans.md](atelier-ecrans.md) (son 
 - Bancs : `banc_test_modbus.py`, `banc_debits.py`, `banc_ecran_debits.py`, `banc_demarrage.py`, `test_sniffeur_modbus.py` VERT, témoins rouges lus.
 - Sur cartes : A6 entier, mesuré, pas estimé.
 - Garage : aucune clé neuve dans ses persists ; grille ModBus sans écart.
+
+## Bilan
+Clôture du 2026-11-28, par fusion avec `debitmetres-chauffage` dans `debits-pac-deux-cartes` (demande de l'utilisateur).
+
+**Ce qui a marché.** Chaque morceau a d'abord eu son banc rouge (lecture groupée de l'esclave, du maître, push, écran),
+puis son code : `banc_test_modbus.py` de 339 à 386 PASS sans toucher au garage (clés neuves seulement lues si présentes,
+bit 12 contre les zéros d'un esclave d'avant). Le code d'écran générique est sorti des débits (`ecranFonctions`, solidifié)
+et sert aussi l'écran de la cave.
+
+**Ce qui a raté.**
+- L'écran a changé en cours de route (ILI9488 sur DevKit, puis Waveshare 7B le 2026-11-10) : A4 a été fait pour
+  l'ILI9488, puis A8 l'a refait pour le 7B (brochage, `display.ini`, RS485 intégré à la place du XY-017).
+- Le plan a grossi jusqu'à porter un troisième chantier (atelier des écrans, A9) et la recherche de polices ; aucune
+  étape n'a été essayée sur carte en 19 jours, la carte d'affichage étant muette depuis le 2026-11-12 (plan `atelier-ecrans` A20).
+- Ce plan et son parent ont suivi les mêmes essais sur carte : deux retours croisés (A7 ici, A8 là-bas) pour une seule mise en service.
+
+**Règle retenue.** Même règle que le parent : un sous-chantier qui reprend le matériel et les essais de son parent se
+rédige dans le parent (remontée dans `tasks/lessons.md` le 2026-11-28).
+
+**Cases ouvertes.**
+- Reportées dans `debits-pac-deux-cartes` : A6 compilation et flash (→ A3), essais RS485 / push, écran redémarré,
+  téléphone et MQTT, grille du garage (→ A5), commit (→ A7) ; A8 modèle du persist, LVGL pur, polices, PWM / GT911 /
+  couleurs, essai sur la carte (→ A4), `banc_demarrage` des deux variantes et compilation de `ecranFonctions` (→ A3) ;
+  A9 atelier des écrans (→ A8) ; améliorations fenêtre transmise, défaut `Count` > 1, rétroéclairage auto (→ Améliorations restantes).
+- Abandonnée : A7 « retour au plan `debitmetres-chauffage` » (fusion : les deux plans sont clos ensemble).
