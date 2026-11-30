@@ -24,8 +24,13 @@ def preinitEcran7B()
         log("PREINIT_ECRAN_ERREUR: expandeur 0x24 absent du bus I2C (SDA 8, SCL 9) : ecran noir !", 1)
         return false
     end
-    # toutes les EXIO en sortie, puis dalle alimentee et tactile tenu en reset ; Wire.write rend false sans ACK
-    if !w.write(EXPANDEUR, 0x02, 0xFF, 1) || !w.write(EXPANDEUR, 0x03, SORTIES & ~RESET_TACTILE, 1)
+    # toutes les EXIO en sortie, puis dalle alimentee et tactile tenu en reset ; Wire.write rend false sans ACK. Trames
+    # espacees de PAUSE ms : collee a la precedente (sonde de wire_scan comprise), le CH32 la perd souvent (essai du 2026-11-29)
+    var PAUSE = 10
+    tasmota.delay(PAUSE)
+    var ok = w.write(EXPANDEUR, 0x02, 0xFF, 1)
+    if ok    tasmota.delay(PAUSE)    ok = w.write(EXPANDEUR, 0x03, SORTIES & ~RESET_TACTILE, 1)    end
+    if !ok
         log("PREINIT_ECRAN_ERREUR: expandeur 0x24 refuse l'ecriture : ecran noir !", 1)
         return false
     end

@@ -35,6 +35,9 @@ ecranFonctions.POLICES = "/sd/polices/"
 ecranFonctions.EXPANDEUR = 0x24
 ecranFonctions.ALLUME = 0xDF
 ecranFonctions.ETEINT = 0xDB
+# Pause (ms) avant chaque trame vers le CH32 : une trame collee a la precedente (sonde de wire_scan comprise) se perd souvent
+# (essai sur la carte du 2026-11-29 : 16 pertes sur 20 sans pause, 0 sur 40 avec 5 ms)
+ecranFonctions.PAUSE_I2C = 10
 
 # Etat (globale cachee) :
 #   bloc       : nom du bloc modules.<bloc> du persist qui porte les reglages (nil : valeurs par defaut)
@@ -130,19 +133,23 @@ def ecranFonctions_pwmInverse()
 end
 ecranFonctions.pwmInverse = ecranFonctions_pwmInverse
 
-# Retroeclairage par l'expandeur 0x24 : pct 0 = eteint (EXIO2 a 0), sinon PWM (registre 0x05) puis EXIO2 a 1. Le rapport
-# cyclique est borne a 5..97 % comme la demo : un sens du PWM faux (pwmInverse) donne un ecran faible, jamais noir. true si ecrit.
+# Retroeclairage par l'expandeur 0x24 : pct 0 = eteint (EXIO2 a 0), sinon EXIO2 a 1 puis PWM (registre 0x05). Le PWM en DERNIER :
+# toute ecriture de 0x03 l'annule (CH32 du 7B, essai sur la dalle du 2026-11-29). Rapport cyclique plafonne a 97 % comme la demo
+# (jamais noir) ; 0 = plein eclairage, comme le programme d'usine. true si ecrit.
 def ecranFonctions_lumiere(pct)
     import ecranFonctions
     var x = ecranFonctions.EXPANDEUR
     var w = tasmota.wire_scan(x)
     var ok = w != nil
+    var p = ecranFonctions.PAUSE_I2C
+    if (ok)    tasmota.delay(p)    end
     if (ok && pct == 0)
         ok = w.write(x, 0x03, ecranFonctions.ETEINT, 1)
     elif (ok)
         var r = ecranFonctions.pwmInverse() ? 100 - pct : pct
-        r = r < 5 ? 5 : (r > 97 ? 97 : r)
-        ok = w.write(x, 0x05, r * 255 / 100, 1) && w.write(x, 0x03, ecranFonctions.ALLUME, 1)
+        r = r > 97 ? 97 : r
+        ok = w.write(x, 0x03, ecranFonctions.ALLUME, 1)
+        if (ok)    tasmota.delay(p)    ok = w.write(x, 0x05, r * 255 / 100, 1)    end
     end
     return ok
 end

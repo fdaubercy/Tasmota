@@ -30,8 +30,9 @@ MUTANTS = [
     ("attente du GT911 raccourcie", "tasmota.delay(200)", "tasmota.delay(20)"),
     ("INT jamais rendu au pilote", "    gpio.pin_mode(INT_TACTILE, gpio.INPUT)", "    # rendu oublie"),
     ("expandeur absent non controle", "    if w == nil\n", "    if false\n"),
-    ("ecritures du debut non controlees", "if !w.write(EXPANDEUR, 0x02, 0xFF, 1) || !w.write(EXPANDEUR, 0x03, SORTIES & ~RESET_TACTILE, 1)",
-     "w.write(EXPANDEUR, 0x02, 0xFF, 1)    w.write(EXPANDEUR, 0x03, SORTIES & ~RESET_TACTILE, 1)\n    if false"),
+    ("ecritures du debut non controlees", "    if !ok\n", "    if false\n"),
+    ("trames collees (pause a 0)", "var PAUSE = 10", "var PAUSE = 0"),
+    ("seconde trame collee a la premiere", "    if ok    tasmota.delay(PAUSE)    ok = w.write(", "    if ok    ok = w.write("),
     ("relache du reset non controle", "    if !relache\n", "    if false\n"),
     ("exception non attrapee", "try\n    preinitEcran7B()\nexcept .. as e, m\n", "if true\n    preinitEcran7B()\nelse\n"),
 ]

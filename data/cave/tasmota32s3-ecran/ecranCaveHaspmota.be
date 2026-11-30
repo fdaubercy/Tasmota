@@ -334,6 +334,20 @@ def ecranCaveHaspmota_bouton(valeur, declencheur)
 end
 ecranCaveHaspmota.bouton = ecranCaveHaspmota_bouton
 
+# Regle d'un bouton de la barre de navigation (declencheur « hasp#p0b91#event ») : sa page (NAV), SANS animation. Le glissement
+# de 500 ms de HASPmota redessine toute la dalle en PSRAM et la fait decrocher (essai sur l'ecran des debits du 2026-11-29)
+def ecranCaveHaspmota_navigue(valeur, declencheur)
+    import string
+    import ecranCaveHaspmota
+    if (valeur != "up")    return    end
+    var n = ecranCaveHaspmota.NAV.find(string.tolower(string.split(declencheur, "#")[1]))
+    if (n != nil)
+        import haspmota
+        haspmota.page_show("p" + str(n), 0, 0)
+    end
+end
+ecranCaveHaspmota.navigue = ecranCaveHaspmota_navigue
+
 # ---- Courbes (page 2) : une serie par chart, alimentee par ecranFonctions.echantillonne ----
 def ecranCaveHaspmota_prepareCourbes()
     import global
@@ -421,6 +435,14 @@ def ecranCaveHaspmota_demarre()
         ecranCaveHaspmota.prepareCourbes()
         for id: ecranCaveHaspmota.BOUTONS.keys()
             tasmota.add_rule("hasp#" + id + "#event", ecranCaveHaspmota.bouton, "ecranCaveHaspmota")
+        end
+        # Action videe : sinon HASPmota change aussi de page, avec animation (lv_haspmota.be::event_cb)
+        import global
+        for id: ecranCaveHaspmota.NAV.keys()
+            var o = global.(id)
+            if (o == nil)    continue    end
+            o.action = ""
+            tasmota.add_rule("hasp#" + id + "#event", ecranCaveHaspmota.navigue, "ecranCaveHaspmota")
         end
         ecranCaveHaspmota.montre()
         return true

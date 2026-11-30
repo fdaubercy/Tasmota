@@ -132,8 +132,10 @@ def erreurs()
     return n
 end
 
-var CAVE = "cave/serveur-rly-cave-v2"
-var CUVE = "jardin/cuve"
+# Topics lus dans le persist de la carte (le banc suit le persist : figer "-v2" l'a casse quand le 22/11 a remis l'ESP32 en service)
+var SOURCES = json.load(lis("data/cave/tasmota32s3-ecran/_persist.json"))["modules"]["ecranCave"]["sources"]
+var CAVE = SOURCES["cave"]
+var CUVE = SOURCES["cuve"]
 
 print("--- topics_lus_dans_le_persist")
 monte()
@@ -486,7 +488,15 @@ end
 verifie("affiche() ecrit chaque attribut lie (cle du modele produite)", "[]", str(nonEcrits))
 var reglesHasp = 0
 for r: tasmota.regles    if string.find(r[0], "hasp#") == 0    reglesHasp += 1    end    end   # les autres modules (Mqtt#Connected...) ne comptent pas
-verifie("demarre(): une regle par bouton", size(H.BOUTONS), reglesHasp)
+verifie("demarre(): une regle par bouton, plus une par bouton de navigation", size(H.BOUTONS) + size(H.NAV), reglesHasp)
+# Navigation sans le glissement de 500 ms de HASPmota (il fait decrocher la dalle du 7B : essai sur l'ecran des debits du 2026-11-29)
+verifie("navigation : actions des 4 boutons videes (sinon HASPmota anime aussi)", "///", str(global.p0b91.action) + "/" + str(global.p0b92.action)
+        + "/" + str(global.p0b93.action) + "/" + str(global.p0b94.action))
+global.PAGE_SHOW = nil
+H.navigue("down", "hasp#p0b93#event")
+verifie("navigation : rien a l'appui (down)", "nil", str(global.PAGE_SHOW))
+H.navigue("up", "hasp#p0b93#event")
+verifie("navigation : page 3 sans animation (page_show(\"p3\", 0, 0))", "['p3', 0, 0]", str(global.PAGE_SHOW))
 verifie("demarre(): une serie par courbe", 2, size(H.series))
 
 print("--- a7_demarre_refuse_sans_ecran_ou_sans_pages")

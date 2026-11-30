@@ -92,7 +92,7 @@ class CONTROLE_ECRAN_CAVE : Driver
     end
 end
 
-controleEcranCave = CONTROLE_ECRAN_CAVE()
+var controleEcranCave = CONTROLE_ECRAN_CAVE()   # var : tasmota.compile compile en mode local + strict
 tasmota.add_driver(controleEcranCave)
 
 # Valeur du fichier charge (controle P3.3 de banc_demarrage : un controleXxx.be finit par son return)
