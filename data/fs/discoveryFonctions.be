@@ -629,6 +629,7 @@ discoveryFonctions.rssi = discoveryFonctions_rssi
 # Une entree sans fiche esclaveN (module vu par la seule decouverte MQTT) n'est pas classee.
 def discoveryFonctions_etatReseau(table, rgx)
     import re
+    import rangeExtenderFonctions
     var r = []
     if (!isinstance(table, map))    table = {}    end
     if (!isinstance(rgx, map))    rgx = {}    end
@@ -645,7 +646,8 @@ def discoveryFonctions_etatReseau(table, rgx)
         for role: entree.keys()
             if (patternEsclave.match(role) != nil && isinstance(entree[role], map))    fiche = entree[role]    break    end
         end
-        if (fiche == nil)    continue    end
+        # Esclave d'un autre maitre (fiche recue par le broker commun) : pas sur notre point d'acces, rien a croiser
+        if (fiche == nil || !rangeExtenderFonctions.monEsclave(fiche))    continue    end
         vues[mac] = true
         var config = entree.find("config")
         var nom = str(fiche.find("nom", isinstance(config, map) ? config.find("dn", mac) : mac))
@@ -842,8 +844,11 @@ def discoveryFonctions_affichePageDiscovery()
                                 import rangeExtenderFonctions
                                 discoveryFonctions.log(f'AFFICHE_DISCOVERY:\t * Active le routage NAPT vers le module {titre:s} ({jsonDiscovery[item][role]["IPAddress"]:s}) sur le port {portLocal:d} !', LOG_LEVEL_DEBUG)
                                 # Par rangeExtenderFonctions.redirige (2026-10-04) : un RgxPort a chaque affichage
-                                # de cette page creait un doublon dans la table NAPT de 10 cases du maitre
-                                rangeExtenderFonctions.redirige(portLocal, jsonDiscovery[item][role]["IPAddress"])
+                                # de cette page creait un doublon dans la table NAPT de 10 cases du maitre.
+                                # Esclave d'un autre maitre (monEsclave, 2026-11-30) : sa page passe par son maitre
+                                if (rangeExtenderFonctions.monEsclave(jsonDiscovery[item][role]))
+                                    rangeExtenderFonctions.redirige(portLocal, jsonDiscovery[item][role]["IPAddress"])
+                                end
                             end
                         end
                     end

@@ -6,9 +6,10 @@
 # constateA en secondes). Ce module les LIT, en tire un MODELE D'ECRAN independant de la bibliotheque graphique, garde
 # l'historique de la courbe (par ecranFonctions). Le DESSIN est fait par une INTERFACE (voir l'API ci-dessous). Le GENERIQUE d'ecran
 # (choix de l'interface, veille, luminosite par l'expandeur 0x24, historique circulaire) est dans ecranFonctions.be, solidifiable.
-# Mot d'etats (analogique7) : bit i (0 a 5) = voie i+1 muette, bit 6+i = voie i+1 imprecise, bit 12 = groupe servi.
+# Mot d'etats (analogique7) : bit i (0 a 5) = voie i+1 muette, bit 6+i = voie i+1 imprecise, bit 12 = groupe servi,
+# bit 13 = simulation, bits 16 a 21 = duree de releve de l'acquisition en s (ecranDebitsAcquisition, A6i).
 # Une voie est « inconnue » si sa valeur n'est pas fraiche : etatConstate different de « valide », sentinelle, ou
-# constateA plus vieux que 2 fenetres (modules.ecranDebits.fenetre, a recopier a la main si on change celle de l'acquisition).
+# constateA plus vieux que 2 durees de releve (annoncee par l'acquisition ; modules.ecranDebits.fenetre n'est qu'un secours).
 # Compile en .bec par demarrage.compile(["ecranDebitsFonctions"], "modules.ecranDebits"), importe par controleEcranDebits.be.
 # Logs : charte du CLAUDE.md (logFonctions.log, cible ecranDebits : ReglageLog ecranDebits <niveau>).
 #
@@ -20,7 +21,7 @@
 #   affiche(modele)  -> ecrit le modele sur l'ecran. Appele CHAQUE SECONDE (l'age du releve change) : n'ecrire sur un objet
 #                       que ce qui a change depuis la derniere fois (cache par objet et attribut), jamais tout.
 # Pages : 1 « Debits » (modele A : nom, barre, debit + unite, part du total), 2 « Courbes » (modele D : puce de la couleur
-# de la serie, nom, debit + unite ; courbe des 30 dernieres minutes des 6 voies), 3 « Reglages » (fenetre, veille, luminosite,
+# de la serie, nom, debit + unite ; courbe des 30 dernieres minutes des 6 voies), 3 « Reglages » (releve, veille, luminosite,
 # chacun avec un bouton - et un bouton +). Commun a toutes : en-tete (titre « Débits nourrice », pastille de liaison, texte du
 # releve, total a droite) et pied de page tactile « Débits » / « Courbes » / « Réglages », bouton de la page courante en bleu.
 # Boutons - / + : ecranDebitsFonctions.ajuste(cle, pas) ; cle "fenetre" pas 1, "veille" pas 1, "luminosite" pas 10.
@@ -31,13 +32,14 @@
 #                  "part" ("23 %", "arrêt" ou ""), "barre" (0-100, relative a la plus forte voie), "etat"}
 #                  etat : "normal", "imprecis", "muet", "arret", "inconnu" ; couleur = COULEURS[etat]
 #   "total"      : texte ("Total 17,9 L/min", "Total 17,9 L/min (partiel)", "Total inconnu")
-#   "age"        : secondes depuis le dernier releve ModBus (nil : jamais) ; "releve" : son texte ("relevé il y a 4 s")
-#   "liaison"    : cle de COULEURS de la pastille ("vert" a moins de 2 fenetres, "muet" au-dela, "inconnu" sans releve)
+#   "age"        : secondes depuis le dernier releve ModBus (nil : jamais) ; "releve" : son texte ("relevé il y a 4 s sur 10 s")
+#   "liaison"    : cle de COULEURS de la pastille ("vert" a moins de 2 durees de releve, "muet" au-dela, "inconnu" sans releve)
 #   "historique" : 6 listes de ecranFonctions.HISTO_POINTS entiers en centiemes de L/min, du plus vieux au plus recent, nil = inconnu
 #                  (lv.CHART_POINT_NONE) ; un point toutes les 30 s ; couleur de la voie i = SERIES[i]
 #   "points"     : nombre de points ajoutes depuis le demarrage (pousser seulement les nouveaux, set_next_value)
 #   "courbeMax"  : haut de l'axe des debits, en centiemes (multiple de 2 L/min, 10 L/min au moins)
 #   "reglages"   : textes {"fenetre": "10 s", "veille": "5 min" ou "jamais", "luminosite": "80 %"}
+#   "simulation" : {"opa" (fond du bandeau, 0 ou 255), "icone", "texte", "bouton"} (ecranDebitsSimulation.bandeau, bit 13 frais)
 # Ressources : rendu SANS image (formes, couleurs, polices embarquees robotocondensed). Aucune image ni ressource ne s'ajoute
 # sans l'accord de l'utilisateur ; si une est retenue, elle va dans /sd/<type>/ sur la carte (data/sd/<type>/ au depot), comme
 # /sd/html, /sd/js, /sd/css. L'image du FS est plate : gestionFileFolder.listeEtRepartitLesFichiers range au demarrage par
@@ -48,6 +50,8 @@ ecranDebitsFonctions.NB_VOIES = 6
 # Reglage propre aux debits (modules.ecranDebits.fenetre) : [minimum, maximum, defaut, unite] ; veille, extinction et luminosite
 # sont ceux de ecranFonctions.BORNES
 ecranDebitsFonctions.BORNES = {"fenetre": [2, 60, 10, "s"]}
+# Reglages de la page d'accueil, les memes que la page Reglages de la dalle : [titre, cle, pas d'un bouton - / +]
+ecranDebitsFonctions.REGLAGES_WEB = [["Relevé des débits", "fenetre", 1], ["Veille de l'écran", "veille", 1], ["Luminosité", "luminosite", 10]]
 ecranDebitsFonctions.COULEURS = {"normal": "#E8EDF2", "imprecis": "#FFA53F", "muet": "#FF5A5A", "inconnu": "#5B6B7C",
                                  "arret": "#9FB3C8", "bleu": "#3FA7FF", "vert": "#3FD08A"}
 ecranDebitsFonctions.SERIES = ["#3FA7FF", "#3FD08A", "#FFA53F", "#C084FC", "#FF5A5A", "#F5D04A"]
@@ -77,13 +81,35 @@ def ecranDebitsFonctions_reglage(cle)
 end
 ecranDebitsFonctions.reglage = ecranDebitsFonctions_reglage
 
-# Bouton - / + de la page Reglages : valeur actuelle + pas, ramenee dans les bornes, appliquee tout de suite, persist ecrit 3 s apres le dernier appui
-def ecranDebitsFonctions_ajuste(cle, pas)
+# Valeur affichee du reglage `cle` (dalle et page) : la duree de releve est celle de l'acquisition (ou la demande en cours)
+def ecranDebitsFonctions_courant(cle)
+    import ecranDebitsFonctions
+    import ecranDebitsAcquisition
+    return cle == "fenetre" ? ecranDebitsAcquisition.affichee() : ecranDebitsFonctions.reglage(cle)
+end
+ecranDebitsFonctions.courant = ecranDebitsFonctions_courant
+
+# Applique l'entier `n` au reglage `cle` (bornes verifiees, false sinon) ; la duree de releve est en plus demandee a l'acquisition.
+# differe (appuis - / +, page) : persist ecrit 3 s et demande envoyee DELAI_APPUI ms apres le dernier appui ; sinon tout de suite
+def ecranDebitsFonctions_fixe(cle, n, differe)
     import ecranFonctions
     import ecranDebitsFonctions
+    import ecranDebitsAcquisition
     var b = ecranDebitsFonctions.bornes(cle)
-    var n = ecranDebitsFonctions.reglage(cle) + pas
-    return ecranFonctions.regle(cle, n < b[0] ? b[0] : (n > b[1] ? b[1] : n), b, true)
+    if (b == nil || !ecranFonctions.regle(cle, n, b, differe))    return false    end
+    if (cle == "fenetre")    ecranDebitsAcquisition.demandeFenetre(n, differe ? ecranDebitsAcquisition.DELAI_APPUI : 0)    end
+    return true
+end
+ecranDebitsFonctions.fixe = ecranDebitsFonctions_fixe
+
+# Bouton - / + (dalle ou page) : valeur affichee + pas, ramenee dans les bornes, appliquee en differe
+def ecranDebitsFonctions_ajuste(cle, pas)
+    import ecranDebitsFonctions
+    var b = ecranDebitsFonctions.bornes(cle)
+    var c = ecranDebitsFonctions.courant(cle)
+    var n = c + pas < b[0] ? b[0] : (c + pas > b[1] ? b[1] : c + pas)
+    if (n == c)    return false    end      # appui a la borne : ni persist ni HTTP vers l'acquisition
+    return ecranDebitsFonctions.fixe(cle, n, true)
 end
 ecranDebitsFonctions.ajuste = ecranDebitsFonctions_ajuste
 
@@ -98,15 +124,16 @@ end
 ecranDebitsFonctions.entree = ecranDebitsFonctions_entree
 
 # Valeur fraiche de l'entree n (entier du registre) a l'instant `now` (secondes, tasmota.rtc()["local"]), nil si inconnue :
-# etatConstate different de « valide » (defaillant, inconnu du chien de garde, jamais recu), sentinelle, ou plus de 2 fenetres
+# etatConstate different de « valide » (defaillant, inconnu du chien de garde, jamais recu), sentinelle, ou plus de 2 durees de releve
 def ecranDebitsFonctions_valeur(n, now)
     import ecranDebitsFonctions
+    import ecranDebitsAcquisition
     import modbusFonctions
     var e = ecranDebitsFonctions.entree(n)
     if (e == nil || e.find("etatConstate") != "valide")    return nil    end
     var t = e.find("constateA")
     # t > now : releve sauve par un persist.save avant le redemarrage, lu avant l'heure NTP
-    if (type(t) != "int" || t > now || now - t > 2 * ecranDebitsFonctions.reglage("fenetre"))    return nil    end
+    if (type(t) != "int" || t > now || now - t > 2 * ecranDebitsAcquisition.fenetre())    return nil    end
     var v = e.find("value")
     return (type(v) == "int" && v >= 0 && v != modbusFonctions.SENTINELLE_UINT32) ? v : nil
 end
@@ -137,7 +164,7 @@ def ecranDebitsFonctions_debits(now)
 end
 ecranDebitsFonctions.debits = ecranDebitsFonctions_debits
 
-# Mot d'etats (entree 7) : {"frais": bool, "muets": [6 bool], "imprecis": [6 bool]} ; non frais -> tout a false
+# Mot d'etats (entree 7) : {"frais": bool, "muets": [6 bool], "imprecis": [6 bool], "simulation": bit 13} ; non frais -> tout a false
 def ecranDebitsFonctions_etats(now)
     import ecranDebitsFonctions
     var w = ecranDebitsFonctions.valeur(ecranDebitsFonctions.NB_VOIES + 1, now)
@@ -147,7 +174,7 @@ def ecranDebitsFonctions_etats(now)
         muets.push(w != nil && (w & (1 << i)) != 0)
         imprecis.push(w != nil && (w & (1 << (6 + i))) != 0)
     end
-    return {"frais": w != nil, "muets": muets, "imprecis": imprecis}
+    return {"frais": w != nil, "muets": muets, "imprecis": imprecis, "simulation": w != nil && (w & 8192) != 0}   # 8192 : bit 13
 end
 ecranDebitsFonctions.etats = ecranDebitsFonctions_etats
 
@@ -188,14 +215,15 @@ def ecranDebitsFonctions_etatVoie(q, tot, max, muet, imprecis)
 end
 ecranDebitsFonctions.etatVoie = ecranDebitsFonctions_etatVoie
 
-# Toutes les voies passent « inconnues » d'un coup alors qu'une au moins etait connue : le plus souvent la fenetre du persist
-# n'est plus celle de l'acquisition (changee par ReglageDebits sans etre recopiee ici). Un message debug, une fois par transition.
+# Toutes les voies passent « inconnues » d'un coup alors qu'une au moins etait connue : acquisition muette, ou acquisition d'avant
+# A6i (duree non annoncee) dont la duree n'est plus celle du persist du 7B. Un message debug, une fois par transition.
 def ecranDebitsFonctions_suitFenetre(d)
     import ecranDebitsFonctions
+    import ecranDebitsAcquisition
     var toutes = ecranDebitsFonctions.total(d)[1] == 0
     if (toutes && !ecranDebitsFonctions.toutesInconnues)
-        ecranDebitsFonctions.log("ECRAN_DEBITS: fenetre ? les 6 voies sont devenues inconnues ensemble, la fenetre de l'acquisition est-elle bien de " +
-                                 str(ecranDebitsFonctions.reglage("fenetre")) + " s (ReglageEcranDebits fenetre) ?", LOG_LEVEL_DEBUG)
+        ecranDebitsFonctions.log("ECRAN_DEBITS: fenetre ? les 6 voies sont devenues inconnues ensemble, aucun releve depuis 2 x " +
+                                 str(ecranDebitsAcquisition.fenetre()) + " s : acquisition muette ?", LOG_LEVEL_DEBUG)
     end
     ecranDebitsFonctions.toutesInconnues = toutes
 end
@@ -225,6 +253,9 @@ ecranDebitsFonctions.nomDalle = ecranDebitsFonctions_nomDalle
 def ecranDebitsFonctions_modele(now)
     import ecranFonctions
     import ecranDebitsFonctions
+    import ecranDebitsSimulation
+    import ecranDebitsAcquisition
+    import ecranDebitsQr
     import string
     var d = ecranDebitsFonctions.debits(now)
     ecranDebitsFonctions.suitFenetre(d)
@@ -254,22 +285,31 @@ def ecranDebitsFonctions_modele(now)
     var age = ecranDebitsFonctions.age(now)
     var releve = "aucun relevé"
     var liaison = "inconnu"
+    var f = ecranDebitsAcquisition.fenetre()
     if (age != nil)
-        releve = age < 120 ? string.format("relevé il y a %d s", age) : string.format("relevé il y a %d min", age / 60)
-        liaison = age <= 2 * ecranDebitsFonctions.reglage("fenetre") ? "vert" : "muet"
+        releve = (age < 120 ? string.format("relevé il y a %d s", age) : string.format("relevé il y a %d min", age / 60)) + " sur " + str(f) + " s"
+        liaison = age <= 2 * f ? "vert" : "muet"
     end
-    var veille = ecranDebitsFonctions.reglage("veille")
     return {"voies": voies, "total": total, "age": age, "releve": releve, "liaison": liaison,
             "historique": ecranFonctions.histo, "points": ecranFonctions.points, "courbeMax": ecranDebitsFonctions.courbeMax,
-            "qr": ecranDebitsFonctions.qr(now),
-            "reglages": {"fenetre": str(ecranDebitsFonctions.reglage("fenetre")) + " s", "veille": veille == 0 ? "jamais" : str(veille) + " min",
-                         "luminosite": str(ecranDebitsFonctions.reglage("luminosite")) + " %"}}
+            "qr": ecranDebitsQr.qr(now), "simulation": ecranDebitsSimulation.bandeau(w["simulation"], releve),
+            "reglages": ecranDebitsFonctions.textesReglages()}
 end
 ecranDebitsFonctions.modele = ecranDebitsFonctions_modele
+
+# Textes des reglages affiches (dalle et page) : {"fenetre": "10 s", "veille": "5 min" ou "jamais", "luminosite": "80 %"}
+def ecranDebitsFonctions_textesReglages()
+    import ecranDebitsFonctions
+    var veille = ecranDebitsFonctions.courant("veille")
+    return {"fenetre": str(ecranDebitsFonctions.courant("fenetre")) + " s", "veille": veille == 0 ? "jamais" : str(veille) + " min",
+            "luminosite": str(ecranDebitsFonctions.courant("luminosite")) + " %"}
+end
+ecranDebitsFonctions.textesReglages = ecranDebitsFonctions_textesReglages
 
 # Lignes de la page d'accueil a l'instant `now` : vue A (debitsVue.be, copie identique sur l'acquisition), memes regles que modele
 def ecranDebitsFonctions_lignesWeb(now)
     import ecranDebitsFonctions
+    import ecranDebitsAcquisition
     import debitsVue
     var d = ecranDebitsFonctions.debits(now)
     var w = ecranDebitsFonctions.etats(now)
@@ -278,73 +318,17 @@ def ecranDebitsFonctions_lignesWeb(now)
         voies.push({"nom": ecranDebitsFonctions.nomVoie(i + 1), "q": d[i], "muet": w["muets"][i],
                     "imprecis": w["frais"] ? w["imprecis"][i] : ecranDebitsFonctions.imprecis(d[i])})
     end
-    return debitsVue.lignes(voies, ecranDebitsFonctions.reglage("fenetre"), ecranDebitsFonctions.age(now))
+    # reglages - / + de la dalle : [titre, cle, texte, cible du bouton - (nil a la borne basse), cible du bouton +], lus par web_sensor (dbReg)
+    var t = ecranDebitsFonctions.textesReglages()
+    var regl = []
+    for r: ecranDebitsFonctions.REGLAGES_WEB
+        var b = ecranDebitsFonctions.bornes(r[1])
+        var n = ecranDebitsFonctions.courant(r[1])
+        regl.push([r[0], r[1], t[r[1]], n > b[0] ? (n - r[2] < b[0] ? b[0] : n - r[2]) : nil, n < b[1] ? (n + r[2] > b[1] ? b[1] : n + r[2]) : nil])
+    end
+    return debitsVue.lignes(voies, ecranDebitsAcquisition.fenetre(), ecranDebitsFonctions.age(now), w["simulation"], regl)
 end
 ecranDebitsFonctions.lignesWeb = ecranDebitsFonctions_lignesWeb
-
-# ===== Page « QR code » : meme contenu que la page web /qrcode (qrcodePage.be) =====
-# Texte et IP inscrite : /json/qrcode.json, ecrit par l'outil des etiquettes (7970). IP reelle : diversFonctions.ipLAN. Lu une fois,
-# puis relu toutes les 60 s tant que l'IP est inconnue (Wi-Fi pas monte) et toutes les 10 min ensuite : jamais a chaque seconde.
-# Un reglage de plus de QR_MAX octets (image en data URI) n'est pas lu : la RAM de la carte compte plus que ce QR code.
-ecranDebitsFonctions.QR_FICHIER = "/json/qrcode.json"
-ecranDebitsFonctions.QR_MAX = 8192
-ecranDebitsFonctions.qrCache = nil
-
-# {"texte", "ipInscrite"} du fichier ; chaines vides si absent, trop gros ou illisible (erreur journalisee sauf absence)
-def ecranDebitsFonctions_qrFichier()
-    import json
-    import path
-    import ecranDebitsFonctions
-    var r = {"texte": "", "ipInscrite": ""}
-    if (!path.exists(ecranDebitsFonctions.QR_FICHIER))    return r    end
-    try
-        var f = open(ecranDebitsFonctions.QR_FICHIER, "r")
-        var taille = f.size()
-        var brut = taille <= ecranDebitsFonctions.QR_MAX ? f.read() : ""
-        f.close()
-        if (brut == "")
-            ecranDebitsFonctions.log("ECRAN_DEBITS_ERREUR: qrcode.json de " + str(taille) + " octets : trop gros pour l'ecran !", LOG_LEVEL_ERREUR)
-            return r
-        end
-        var d = json.load(brut)
-        if (isinstance(d, map))
-            r["texte"] = str(d.find("texte", ""))
-            r["ipInscrite"] = str(d.find("ip_inscrite", ""))
-        else
-            ecranDebitsFonctions.log("ECRAN_DEBITS_ERREUR: qrcode.json n'est pas un objet JSON !", LOG_LEVEL_ERREUR)
-        end
-    except .. as erreur, message
-        ecranDebitsFonctions.log("ECRAN_DEBITS_ERREUR: qrcode.json illisible : " + str(erreur) + " " + str(message) + " !", LOG_LEVEL_ERREUR)
-    end
-    return r
-end
-ecranDebitsFonctions.qrFichier = ecranDebitsFonctions_qrFichier
-
-# Sous-map "qr" du modele : {"texte", "hostname", "ip", "ipInscrite", "accord", "etat"} ; etat = cle de COULEURS de la pastille
-def ecranDebitsFonctions_qr(now)
-    import diversFonctions
-    import ecranDebitsFonctions
-    var c = ecranDebitsFonctions.qrCache
-    if (c != nil && now >= c["lu"] && now - c["lu"] < (c["ip"] == "" ? 60 : 600))    return c["modele"]    end
-    var fic = ecranDebitsFonctions.qrFichier()
-    var ip = diversFonctions.ipLAN()
-    var status = tasmota.cmd("Status 5", true)
-    var reseau = (isinstance(status, map) ? status.find("StatusNET", {}) : {})
-    var accord = "Pas de réglage QR code (outil des étiquettes)"
-    var etat = "inconnu"
-    if (fic["ipInscrite"] != "" && ip != "")
-        etat = fic["ipInscrite"] == ip ? "vert" : "imprecis"
-        accord = etat == "vert" ? "IP conforme à l'étiquette" : "IP différente de l'étiquette"
-    elif (fic["texte"] != "")
-        accord = "IP inconnue ou non inscrite"
-    end
-    var m = {"texte": fic["texte"] == "" ? "Aucun réglage" : fic["texte"], "hostname": str(reseau.find("Hostname", "")),
-             "ip": ip == "" ? "inconnue" : ip, "ipInscrite": fic["ipInscrite"] == "" ? "non réglée" : fic["ipInscrite"],
-             "accord": accord, "etat": etat}
-    ecranDebitsFonctions.qrCache = {"lu": now, "ip": ip, "modele": m}
-    return m
-end
-ecranDebitsFonctions.qr = ecranDebitsFonctions_qr
 
 # Appelee chaque seconde par le driver : modele calcule (historique, message « fenetre ? ») meme sans ecran, puis affiche
 def ecranDebitsFonctions_ecran()
@@ -370,18 +354,20 @@ def ecranDebitsFonctions_aideReglageEcranDebits(sujet)
     import string
     if (sujet == nil)
         return [
-            ["fenetre", "fenetre <s>", "fenetre de mesure de l'acquisition, 2 a 60 s (inconnu au-dela de 2 fenetres)"],
+            ["fenetre", "fenetre <s>", "duree de releve des debits, 2 a 60 s, demandee a l'acquisition (« Relevé des débits »)"],
             ["veille", "veille <min>", "ecran a 10 % apres <min> sans toucher, 0 = jamais"],
             ["extinction", "extinction <min>", "ecran eteint <min> apres la gradation, 0 = jamais"],
             ["luminosite", "luminosite <%>", "luminosite en service, 10 a 100 %"],
-            ["pwmInverse", "pwmInverse ON|OFF", "sens du PWM du retroeclairage (ON : valeur haute = sombre)"]
+            ["pwmInverse", "pwmInverse ON|OFF", "sens du PWM du retroeclairage (ON : valeur haute = sombre)"],
+            ["simulation", "simulation [rampe|off]", "debits fictifs de l'acquisition, relaye a celle-ci (bouton de la page Reglages)"]
         ]
     end
     sujet = string.toupper(sujet)
+    if (sujet == "SIMULATION")    import ecranDebitsSimulation    return ecranDebitsSimulation.aide()    end
     if (sujet == "FENETRE")
-        return ["Parametre : duree en s (2 a 60), la meme que ReglageDebits fenetre sur la carte d'acquisition.",
-                "Effet : une voie sans nouvelle mesure depuis plus de 2 fenetres est affichee « inconnu ». A recopier a la main.",
-                "Sauvegarde : modules ecranDebits fenetre (persist.save).", "Exemple : ReglageEcranDebits fenetre 10"]
+        return ["Parametre : duree en s (2 a 60), envoyee a l'acquisition (ReglageDebits fenetre) ; plus longue : plus precise a petit debit, plus lente.",
+                "Effet : l'acquisition l'annonce dans son mot d'etats ; une voie sans mesure depuis 2 durees est « inconnu ».",
+                "Sauvegarde : modules ecranDebits fenetre (secours tant que l'acquisition n'annonce rien).", "Exemple : ReglageEcranDebits fenetre 10"]
     end
     if (sujet == "VEILLE")
         return ["Parametre : minutes (0 a 120) sans toucher l'ecran avant la gradation a 10 % ; 0 = jamais.",
@@ -417,11 +403,12 @@ end
 ecranDebitsFonctions.entier = ecranDebitsFonctions_entier
 
 #- Exemples :
-    ReglageEcranDebits fenetre 10      => une voie est « inconnue » apres 20 s sans nouvelle mesure
+    ReglageEcranDebits fenetre 10      => releve des debits toutes les 10 s, demande a l'acquisition
     ReglageEcranDebits veille 5        => ecran a 10 % apres 5 min sans toucher (0 = jamais)
     ReglageEcranDebits extinction 30   => eteint 30 min apres la gradation (0 = jamais)
     ReglageEcranDebits luminosite 80   => luminosite en service
     ReglageEcranDebits pwmInverse OFF  => sens du PWM du retroeclairage
+    ReglageEcranDebits simulation      => lance ou arrete la simulation de l'acquisition (rampe | off)
     ReglageEcranDebits                 => reglages actuels
 -#
 def ecranDebitsFonctions_reglageEcranDebits(cmd, idx, payload, payload_json)
@@ -439,7 +426,7 @@ def ecranDebitsFonctions_reglageEcranDebits(cmd, idx, payload, payload_json)
     var cle = string.tolower(p[0])
     var arg = size(p) > 1 ? p[1] : ""
     var b = ecranDebitsFonctions.bornes(cle)
-    if (b != nil && !ecranFonctions.regle(cle, ecranDebitsFonctions.entier(arg), b))
+    if (b != nil && !ecranDebitsFonctions.fixe(cle, ecranDebitsFonctions.entier(arg), false))
         ecranDebitsFonctions.log("REGLAGE_ECRAN_DEBITS_ERREUR: " + cle + " '" + arg + "' refuse : " + str(b[0]) + " a " + str(b[1]) + " " + b[3] + " attendu !", LOG_LEVEL_ERREUR)
     elif (cle == "pwminverse")
         arg = string.toupper(arg)
@@ -452,8 +439,11 @@ def ecranDebitsFonctions_reglageEcranDebits(cmd, idx, payload, payload_json)
             persist.save(true)
             ecranFonctions.etatVeille = nil
         end
+    elif (cle == "simulation")
+        import ecranDebitsSimulation
+        ecranDebitsSimulation.commande(arg)
     end
-    var r = {"pwmInverse": ecranFonctions.pwmInverse() ? "ON" : "OFF", "fenetre": ecranDebitsFonctions.reglage("fenetre")}
+    var r = {"pwmInverse": ecranFonctions.pwmInverse() ? "ON" : "OFF", "fenetre": ecranDebitsFonctions.courant("fenetre")}
     for k: ecranFonctions.BORNES.keys()    r[k] = ecranDebitsFonctions.reglage(k)    end
     tasmota.resp_cmnd(json.dump({"ReglageEcranDebits": r}))
 end

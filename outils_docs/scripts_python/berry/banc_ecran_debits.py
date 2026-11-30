@@ -26,6 +26,8 @@ MODULE = CARTE / "ecranDebitsFonctions.be"
 DRIVER = CARTE / "controleEcranDebits.be"
 INTERFACE = CARTE / "ecranHaspmota.be"
 GENERIQUE = RACINE / "data" / "fs" / "ecranFonctions.be"
+SIMULATION = CARTE / "ecranDebitsSimulation.be"
+ACQUISITION = CARTE / "ecranDebitsAcquisition.be"
 VERT = "BANC_ECRAN_DEBITS: OK"
 PAGES = CARTE / "pages.jsonl"
 ECRAN_JSON = RACINE / "outils_docs/atelier_ecrans/cartes/tasmota32s3-bureau-ecran-debits-pac/ecran.json"
@@ -33,11 +35,15 @@ CONF_LV = RACINE / "tasmota/lvgl_berry/tasmota_lv_conf.h"
 
 # Chaque mutant doit rendre le banc rouge : (nom, texte du module, remplacement). Module des debits ecranDebitsFonctions.be :
 MUTANTS = [
+    ("bit 13 ignore", '"simulation": w != nil && (w & 8192) != 0', '"simulation": false'),
+    ("page sans etat de simulation", 'ecranDebitsFonctions.age(now), w["simulation"], regl)', "ecranDebitsFonctions.age(now), nil, regl)"),
+    ("sous-commande simulation non routee", 'elif (cle == "simulation")', 'elif (cle == "simulation_")'),
     ("centiemes pris pour des L/min", "v == nil ? nil : v / 100.0", "v == nil ? nil : v / 1.0"),
     ("etatConstate ignore", 'e.find("etatConstate") != "valide"', "false"),
-    ("fraicheur d'une seule fenetre", 'now - t > 2 * ecranDebitsFonctions.reglage("fenetre")', 'now - t > ecranDebitsFonctions.reglage("fenetre")'),
-    ("fraicheur jamais controlee", 'now - t > 2 * ecranDebitsFonctions.reglage("fenetre")', "false"),
-    ("fraicheur trop lache (3 fenetres)", 'now - t > 2 * ecranDebitsFonctions.reglage("fenetre")', 'now - t > 3 * ecranDebitsFonctions.reglage("fenetre")'),
+    ("fraicheur d'une seule fenetre", 'now - t > 2 * ecranDebitsAcquisition.fenetre()', 'now - t > ecranDebitsAcquisition.fenetre()'),
+    ("fraicheur jamais controlee", 'now - t > 2 * ecranDebitsAcquisition.fenetre()', "false"),
+    ("fraicheur trop lache (3 fenetres)", 'now - t > 2 * ecranDebitsAcquisition.fenetre()', 'now - t > 3 * ecranDebitsAcquisition.fenetre()'),
+    ("fraicheur sur le reglage du 7B, pas sur la duree annoncee", 'now - t > 2 * ecranDebitsAcquisition.fenetre()', 'now - t > 2 * ecranDebitsFonctions.reglage("fenetre")'),
     ("sentinelle affichee comme un debit", "v != modbusFonctions.SENTINELLE_UINT32", "true"),
     ("fenetre sans ses bornes", "    var b = ecranDebitsFonctions.BORNES.find(cle)\n", "    var b = nil\n"),
     ("bit muet decale", "muets.push(w != nil && (w & (1 << i)) != 0)", "muets.push(w != nil && (w & (1 << (i + 1))) != 0)"),
@@ -63,7 +69,7 @@ MUTANTS = [
     ("releve jamais en minutes", "age < 120 ?", "true ?"),
     ("message fenetre a chaque seconde", "if (toutes && !ecranDebitsFonctions.toutesInconnues)", "if (toutes)"),
     ("message fenetre des le demarrage", "ecranDebitsFonctions.toutesInconnues = true   #", "ecranDebitsFonctions.toutesInconnues = false   #"),
-    ("message fenetre en erreur", '(ReglageEcranDebits fenetre) ?", LOG_LEVEL_DEBUG)', '(ReglageEcranDebits fenetre) ?", LOG_LEVEL_ERREUR)'),
+    ("message fenetre en erreur", 'acquisition muette ?", LOG_LEVEL_DEBUG)', 'acquisition muette ?", LOG_LEVEL_ERREUR)'),
     ("message fenetre jamais re-arme", "    ecranDebitsFonctions.toutesInconnues = toutes\n",
      "    ecranDebitsFonctions.toutesInconnues = ecranDebitsFonctions.toutesInconnues || toutes\n"),
     ("modele seulement avec un ecran",
@@ -73,10 +79,24 @@ MUTANTS = [
     ("axe sans minimum de 10 L/min", "hm < 1000 ? 1000 : hm", "hm"),
     ("axe non arrondi", "((ecranFonctions.histoMax() + 199) / 200) * 200", "ecranFonctions.histoMax()"),
     ("fenetre 1 acceptee", '"fenetre": [2, 60, 10, "s"]', '"fenetre": [1, 60, 10, "s"]'),
-    ("bouton sans retour dans les bornes", "n < b[0] ? b[0] : (n > b[1] ? b[1] : n)", "n"),
+    ("bouton sans retour dans les bornes", "c + pas < b[0] ? b[0] : (c + pas > b[1] ? b[1] : c + pas)", "c + pas"),
     ("pwmInverse invalide accepte", 'if (arg != "ON" && arg != "OFF")', "if (false)"),
     ("pwmInverse non reapplique", "            persist.save(true)\n            ecranFonctions.etatVeille = nil\n", "            persist.save(true)\n"),
     ("objets neufs non remplis au demarrage", "    ecranDebitsFonctions.ecran()\n    return true", "    return true"),
+    # duree de releve et reglages de la page (A6i)
+    ("en-tete sans la duree du releve", '+ " sur " + str(f) + " s"', ""),
+    ("pastille sur le reglage du 7B", "liaison = age <= 2 * f ?", 'liaison = age <= 2 * ecranDebitsFonctions.reglage("fenetre") ?'),
+    ("dalle sur le persist, pas sur l'acquisition", 'return cle == "fenetre" ? ecranDebitsAcquisition.affichee() : ecranDebitsFonctions.reglage(cle)',
+     "return ecranDebitsFonctions.reglage(cle)"),
+    ("bouton depuis le persist", "var c = ecranDebitsFonctions.courant(cle)", "var c = ecranDebitsFonctions.reglage(cle)"),
+    ("appui a la borne relaye a l'acquisition", "    if (n == c)    return false    end", ""),
+    ("duree jamais demandee a l'acquisition", '    if (cle == "fenetre")    ecranDebitsAcquisition.demandeFenetre(', '    if (false)    ecranDebitsAcquisition.demandeFenetre('),
+    ("appuis non regroupes", "differe ? ecranDebitsAcquisition.DELAI_APPUI : 0", "0"),
+    ("commande fenetre non relayee", "!ecranDebitsFonctions.fixe(cle, ecranDebitsFonctions.entier(arg), false)",
+     "!ecranFonctions.regle(cle, ecranDebitsFonctions.entier(arg), b)"),
+    ("commande en differe", "ecranDebitsFonctions.entier(arg), false))", "ecranDebitsFonctions.entier(arg), true))"),
+    ("page sans reglages", 'w["simulation"], regl)', 'w["simulation"])'),
+    ("bouton + de la page au-dela de la borne", "n < b[1] ? (n + r[2] > b[1] ? b[1] : n + r[2]) : nil", "n + r[2]"),
 ]
 # Temoins du generique d'ecran ecranFonctions.be
 MUTANTS_GENERIQUE = [
@@ -163,6 +183,12 @@ MUTANTS_INTERFACE = [
     ("nom jamais colore", 'var nom = (v["etat"] == "normal" || v["etat"] == "arret") ? c["normal"] : col', 'var nom = c["normal"]'),
     ("page Courbes sans debit", '        e("p2b" + str(b + 3), "text", v["debit"])\n', ""),
     ("page Reglages sans luminosite", '    e("p3b43", "text", r["luminosite"])\n', ""),
+    ("bandeau de simulation jamais opaque", 'e("p0b6", "bg_opa", s["opa"])', 'e("p0b6", "bg_opa", 0)'),
+    ("bouton de simulation sans libelle", '    e("p3b52", "text", s["bouton"])\n', ""),
+    ("bouton de simulation jamais orange", 'sim ? c["imprecis"] : "#1F2B38"', '"#1F2B38"'),
+    ("regle du bouton a commande absente", 'tasmota.add_rule("hasp#" + id + "#event", ecranHaspmota.commande, "ecranHaspmota")', "0"),
+    ("commande lancee a l'appui (down)", '    if (valeur != "up")    return    end\n    var c = ecranHaspmota.COMMANDES', '    var c = ecranHaspmota.COMMANDES'),
+    ("commande du bouton sans boolMute", "tasmota.cmd(c, boolMute)", "tasmota.cmd(c)"),
 ]
 # Temoins du driver controleEcranDebits.be
 MUTANTS_DRIVER = [
@@ -181,11 +207,43 @@ MUTANTS_DRIVER = [
     ("retablissement en erreur", 'texte + " retabli !", LOG_LEVEL_DEBUG)', 'texte + " retabli !", LOG_LEVEL_ERREUR)'),
     ("retablissement repete a chaque tic", "        self.echecs.remove(cle)\n", ""),
     ("veille non suivie", "        ecranFonctions.suitVeille()\n", ""),
+    ("bouton de simulation de la page ignore", "                ecranDebitsSimulation.commande(s)\n", ""),
+    ("dbSimu quelconque relaye", 'if (s == "rampe" || s == "off")', "if (s != nil)"),
+    ("boutons de reglage de la page ignores", "                ecranDebitsFonctions.fixe(r[0], ecranDebitsFonctions.entier(r[1]), true)\n", ""),
+    ("dbReg : cle hors de la dalle acceptee", '(r[0] == "fenetre" || r[0] == "veille" || r[0] == "luminosite")', "true"),
+    ("dbReg : persist ecrit a chaque clic", "ecranDebitsFonctions.entier(r[1]), true)", "ecranDebitsFonctions.entier(r[1]), false)"),
+]
+# Temoins de la simulation vue du 7B ecranDebitsSimulation.be
+MUTANTS_SIMULATION = [
+    ("cible inversee", '["simulation"] ? "off" : "rampe"', '["simulation"] ? "rampe" : "off"'),
+    ("cible quelconque acceptee", 'if (cible != "rampe" && cible != "off")', "if (false)"),
+    ("simulation jamais relayee", 'ecranDebitsAcquisition.relaie("simulation tous " + cible, 0, "ecranDebitsSimulation")', "0"),
+    ("bandeau sans icone", '"icone": ecranDebitsSimulation.ICONE', '"icone": ""'),
+    ("bandeau sans releve", '"SIMULATION · " + releve', '"SIMULATION"'),
+]
+# Temoins du relais HTTP et de la duree de releve ecranDebitsAcquisition.be (A2b, A6i)
+MUTANTS_ACQUISITION = [
+    ("envoi immediat (dans le toucher)", "tasmota.set_timer(delai, def () ecranDebitsAcquisition.envoie(ip[0], commande) end, id)",
+     "ecranDebitsAcquisition.envoie(ip[0], commande)"),
+    ("IP inconnue non signalee", "    if (ip == nil)\n", "    if (false)\n"),
+    ("esclave du persist ignore", "modbusFonctions.ipDe(esclave)", "modbusFonctions.ipDe(2)"),
+    ("code HTTP ignore", "if (code == 200)", "if (true)"),
+    ("double appui empile deux envois", "    tasmota.remove_timer(id)\n", ""),
+    ("webclient non ferme", "    try    w.close()    except .. end\n", ""),
+    ("delais au-dela des 4 s d'un appel Berry", "w.set_timeouts(2000, 1500)", "w.set_timeouts(2000, 2000)"),
+    ("espaces non encodes dans l'URL", 'string.replace(commande, " ", "%20")', "commande"),
+    ("duree annoncee ignoree", '    return a != nil ? a : ecranDebitsFonctions.reglage("fenetre")', '    return ecranDebitsFonctions.reglage("fenetre")'),
+    ("bits de la duree decales", "var f = (v >> 16) & 0x3F", "var f = (v >> 17) & 0x3F"),
+    ("duree hors 2 a 60 s acceptee", "return (f >= 2 && f <= 60) ? f : nil", "return f > 0 ? f : nil"),
+    ("demande jamais close", "        ecranDebitsAcquisition.demande = nil\n        d = nil\n", ""),
+    ("demande close sans confirmation", "d[0] == ecranDebitsAcquisition.annoncee() ||", "true ||"),
+    ("demande sans delai d'abandon", " || tasmota.millis() - d[1] > ecranDebitsAcquisition.ATTENTE_MS", ""),
+    ("demande gardee sur echec du relais", "    ecranDebitsAcquisition.demande = nil\n    return false\nend", "    return false\nend"),
 ]
 
 
-def lance_berry(dossier, module="-", driver="-", interface="-", generique="-"):
-    args = [str(BERRY), BANC, str(dossier), str(module), str(driver), str(interface), str(generique)]
+def lance_berry(dossier, module="-", driver="-", interface="-", generique="-", simulation="-", acquisition="-"):
+    args = [str(BERRY), BANC, str(dossier), str(module), str(driver), str(interface), str(generique), str(simulation), str(acquisition)]
     try:
         r = subprocess.run(args, cwd=RACINE, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
                            stdin=subprocess.DEVNULL)
@@ -302,6 +360,8 @@ def main():
         ok = temoins(tmp, DRIVER, MUTANTS_DRIVER, "driver", lambda d, c: lance_berry(d, "-", c)) and ok
         ok = temoins(tmp, INTERFACE, MUTANTS_INTERFACE, "interface", lambda d, c: lance_berry(d, "-", "-", c)) and ok
         ok = temoins(tmp, GENERIQUE, MUTANTS_GENERIQUE, "generique", lambda d, c: lance_berry(d, "-", "-", "-", c)) and ok
+        ok = temoins(tmp, SIMULATION, MUTANTS_SIMULATION, "simulation", lambda d, c: lance_berry(d, "-", "-", "-", "-", c)) and ok
+        ok = temoins(tmp, ACQUISITION, MUTANTS_ACQUISITION, "acquisition", lambda d, c: lance_berry(d, "-", "-", "-", "-", "-", c)) and ok
     print("BANC_ECRAN_DEBITS (enveloppe):", "VERT" if ok else "ROUGE")
     return 0 if ok else 1
 

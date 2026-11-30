@@ -31,6 +31,14 @@ MUTANTS = [
     ("part tronquee", "int(q * 100 / tot + 0.5)", "int(q * 100 / tot)"),
     ("age jamais en minutes", "age < 120 ?", "true ?"),
     ("partiel oublie", "(connues > 0 && connues < size(voies))", "false"),
+    ("bandeau de simulation jamais affiche", "var lignes = simulation ? [debitsVue.BANDEAU] : []", "var lignes = []"),
+    ("bouton toujours vers rampe", 'simulation ? "off" : "rampe"', '"rampe"'),
+    ("bouton absent hors simulation", "if (simulation != nil)", "if (simulation)"),
+    # reglages - / + et pied du releve (A6i)
+    ("reglages jamais affiches", "for r: (reglages == nil ? [] : reglages)", "for r: []"),
+    ("bouton a la borne garde une cible", 'if (cible == nil)    return "<button disabled', 'if (false)    return "<button disabled'),
+    ("titre de reglage non echappe", "debitsVue.echappe(r[0])", "r[0]"),
+    ("pied sans la duree du releve", '+ " sur " + str(fenetre) + " s"', ""),
 ]
 
 

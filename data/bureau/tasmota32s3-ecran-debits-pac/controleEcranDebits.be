@@ -65,9 +65,22 @@ class CONTROLE_EcranDebits : Driver
 
     # Page d'accueil : vue A des debits (callback de chaque rafraichissement de la page : jamais de log info ici)
     def web_sensor()
+        import string
         import ecranDebitsFonctions
+        import webserver
         try
-            for l: ecranDebitsFonctions.lignesWeb(tasmota.rtc()["local"])    tasmota.web_send(l)    end
+            # Bouton de la vue A (simulation, plan A2b) : cible portee par la requete de rafraichissement, relayee a l'acquisition
+            var s = webserver.has_arg("dbSimu") ? webserver.arg("dbSimu") : nil
+            if (s == "rampe" || s == "off")
+                import ecranDebitsSimulation
+                ecranDebitsSimulation.commande(s)
+            end
+            # Boutons - / + des reglages (A6i) : dbReg=<cle>:<valeur>, la cible portee par le bouton ; le reste est ignore
+            var r = webserver.has_arg("dbReg") ? string.split(webserver.arg("dbReg"), ":") : []
+            if (size(r) == 2 && (r[0] == "fenetre" || r[0] == "veille" || r[0] == "luminosite"))
+                ecranDebitsFonctions.fixe(r[0], ecranDebitsFonctions.entier(r[1]), true)
+            end
+            for l:ecranDebitsFonctions.lignesWeb(tasmota.rtc()["local"])    tasmota.web_send(l)    end
             self.retabli("web", "page d'accueil")
         except .. as e, m
             self.echec("web", "page d'accueil sans debits", e, m)

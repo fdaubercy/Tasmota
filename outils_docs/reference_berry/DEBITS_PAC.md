@@ -19,19 +19,33 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   mot d'états aux registres 4704 à 4710 (`modules.debits.modbus` ON) et les pousse en UDP à chaque fin de fenêtre. Sa
   page et sa page d'équilibrage se joignent depuis le Wi-Fi maison par le relais de l'affichage :
   `http://<ip>:8080/` et `http://<ip>:8080/equilibrage`.
+- **Réseau de l'acquisition** (`debitsWifi.be`, plan A5b) : `serveur.wifi.selectSignalFort` OFF (MAISON passait devant le
+  point d'accès du 7B), `WifiConfig 5` et `SetOption57 0` envoyés à la carte (hors persist). Sur MAISON, elle demande au 7B
+  toutes les 10 min si son point d'accès est actif (`RgxState`) et y revient (`Ap 1`) ; sans Wi-Fi 10 min d'affilée, elle
+  passe sur l'autre réseau. Chaque bascule la redémarre. Après une bascule, le port 8080 reste muet tant que la page
+  `http://<ip du 7B>/discovery` n'a pas été ouverte une fois (elle repose la redirection) ou que le 7B n'a pas redémarré.
+  Banc `berry/banc_debits_wifi.py`.
 - **Affichage** `tasmota32s3-bureau-ecran-debits-pac` (dossier `data/bureau/tasmota32s3-ecran-debits-pac/`, IP
   <ip>, topic `chauffage/pac/ecran`) : module Waveshare ESP32-S3-Touch-LCD-7B (écran 7″ 1024 × 600, tactile
   GT911, RS485 intégré), maître ModBus et Range Extender id 0 (`ecranDebitsFonctions.be`, `controleEcranDebits.be`). Il
   relit les 7 valeurs en une requête toutes les 10 s par RS485 (RX GPIO16, TX GPIO15, 19 200 bauds) et reçoit le push.
-  Une voie sans nouvelles depuis 2 fenêtres est affichée « inconnu ». Brochage, expandeur d'E/S, `display.ini` et choix
+  Une voie sans nouvelles depuis 2 durées de relevé est affichée « inconnu ». Brochage, expandeur d'E/S, `display.ini` et choix
   HASPmota ou LVGL : fiche `WAVESHARE_ESP32-S3-Touch-LCD-7B.md` du dossier de la carte dans
   `outils_docs/Schémas de branchement - Attribution des PINS des modules/bureau/` (plan `debits-pac-deux-cartes`, A4, en cours).
   Interface de l'écran choisie à la compilation : `custom_interface_ecran = haspmota` (ou `lvgl`) dans la section de
   l'env de `platformio_tasmota_cenv.ini`. Les fichiers de chaque interface sont listés sous `custom_interface_ecran_<nom>`,
   et seuls ceux de l'interface choisie partent sur le LittleFS. Le build l'annonce par une ligne
   « Interface d'ecran : … ; exclus : … » et s'arrête sur une valeur inconnue.
-- **Réglages de l'affichage** : `ReglageEcranDebits fenetre <s>` (la même que `ReglageDebits fenetre` sur
-  l'acquisition, à recopier à la main), `ReglageEcranDebits veille <min>`.
+- **Réglages de l'affichage** : `ReglageEcranDebits fenetre <s>` (« Relevé des débits », 2 à 60 s : durée de mesure de
+  l'acquisition, que le 7B lui demande par HTTP), `ReglageEcranDebits veille <min>`, `luminosite <%>`,
+  `ReglageEcranDebits simulation [rampe|off]` (voir « Simulation » plus bas). La page Réglages de la dalle et la page
+  d'accueil du 7B ont les mêmes boutons - / + pour le relevé, la veille et la luminosité (page : `?dbReg=<clé>:<valeur>`).
+- **Durée de relevé** (A6i) : l'acquisition est seule à la connaître ; elle l'annonce dans les bits 16 à 21 du mot d'états
+  (registre 4710). Le 7B s'en sert pour juger la fraîcheur des voies et l'affiche dans l'en-tête (« relevé il y a 4 s
+  sur 10 s »). Un appui - / + l'affiche tout de suite et la demande à l'acquisition 1,5 s après le dernier appui
+  (`ReglageDebits fenetre <s>`) ; sans confirmation par le mot d'états sous 30 s, l'écran revient à la durée annoncée.
+  `modules.ecranDebits.fenetre` n'est plus qu'un secours pour une acquisition qui n'annonce rien. Module
+  `ecranDebitsAcquisition.be` (relais HTTP commun avec la simulation).
 - **Réglages ModBus** : `ReglageModbus PeriodeReleve <s>` sur l'affichage (5 à 300 s, 10 posé ; exacte si elle divise
   60 ; prise en compte au redémarrage) ; `ReglageModbus LectureGroupee ON` sur l'acquisition. Détail du protocole :
   `PROTOCOLE_MODBUS.md` § « Lecture groupée et push multi-valeurs ».
@@ -62,6 +76,16 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
 - **Capteur muet** : une voie à 0 L/min pendant 10 min (`modules.debits.muet`, en min) est signalée « muet » en rouge sur
   l'écran, « capteur muet ? » sur la page, et par `CAPTEUR_MUET_ERREUR` au journal (au passage seulement). Un départ
   fermé plus de 10 min est donc signalé lui aussi.
+- **Simulation** (essais sans eau) : `ReglageDebits simulation <voie|tous> <profil>`, profil = un débit en L/min (25 au
+  plus), `rampe` (dent de scie de 0 à 12 L/min, +1 par fenêtre, voies décalées de 2), `arret`, `muet` (muet d'emblée),
+  `absent` (voie sans mesure) ou `off`. Les entrées brutes sont remplacées, le calcul reste le vrai. Rien n'est gardé :
+  un redémarrage arrête la simulation. Pendant qu'elle dure : bit 13 du mot d'états ModBus, bandeau orange « SIMULATION »
+  (éprouvette) en tête de la page et de l'écran, `D1` à `D6` et `Total` à `null` dans le JSON SENSOR avec
+  `"Simulation":true` (historique et Pi épargnés), « (simulation) » dans `CAPTEUR_MUET_ERREUR`. Bouton « Simuler les
+  débits » sous la vue A (rampe sur les 6 voies, puis off). Sur l'écran 7B : `ReglageEcranDebits simulation [rampe|off]`
+  (sans argument, l'inverse de l'état lu) ou le bouton de la page Réglages, relayés par HTTP à l'IP de l'acquisition
+  apprise par ModBus. Modules `debitsSimulation.be` (acquisition) et `ecranDebitsSimulation.be` (7B) ; bancs
+  `banc_debits_simulation.py` et `banc_ecran_debits.py`.
 - **Écran** : le code d'écran de `debitsFonctions.be` (pages, veille `modules.debits.veille`) ne sert plus depuis que
   l'écran est sur la carte d'affichage (`drivers.ecran` OFF sur l'acquisition). Veille de l'écran : `ReglageEcranDebits
   veille` sur l'affichage.

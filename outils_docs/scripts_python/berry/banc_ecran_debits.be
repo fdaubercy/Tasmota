@@ -2,7 +2,7 @@
 # virtuelles (centiemes de L/min, mot d'etats), « inconnu » apres 2 fenetres, modele d'ecran, historique de la courbe,
 # veille et luminosite par l'expandeur I2C 0x24 (simule), commande ReglageEcranDebits, interface HASPmota sur les objets
 # de pages.jsonl (simules), driver controleEcranDebits et choix de l'interface. Lancer DEPUIS LA RACINE DU DEPOT :
-#     lib/libesp32/berry/berry.exe outils_docs/scripts_python/berry/banc_ecran_debits.be <dossier_vide> [module] [driver] [interface] [generique]
+#     lib/libesp32/berry/berry.exe outils_docs/scripts_python/berry/banc_ecran_debits.be <dossier_vide> [module] [driver] [interface] [generique] [simulation] [acquisition]
 # module, driver, interface, generique : (temoins) une copie modifiee de ecranDebitsFonctions.be, controleEcranDebits.be,
 # ecranHaspmota.be, ecranFonctions.be
 # ("-" = l'original). Derniere ligne : BANC_ECRAN_DEBITS: OK|ECHEC
@@ -19,6 +19,9 @@ var SOURCE = argument(2, CARTE + "ecranDebitsFonctions.be")
 var CONTROLE = argument(3, CARTE + "controleEcranDebits.be")
 var INTERFACE = argument(4, CARTE + "ecranHaspmota.be")
 var GENERIQUE = argument(5, "data/fs/ecranFonctions.be")
+var SIMULATION = argument(6, CARTE + "ecranDebitsSimulation.be")   # bouton de simulation (plan A2b)
+var ACQUISITION = argument(7, CARTE + "ecranDebitsAcquisition.be") # relais HTTP vers l'acquisition, duree de releve (A6i)
+var QR = argument(8, CARTE + "ecranDebitsQr.be")                  # page QR code de l'ecran
 
 def lis(chemin)
     var f = open(chemin, "r")
@@ -40,6 +43,11 @@ ecris(SORTIE + "/modules/ecranDebitsFonctions.be", lis(SOURCE))
 ecris(SORTIE + "/modules/debitsVue.be", lis(CARTE + "debitsVue.be"))      # vue A de la page d'accueil (banc_debits_vue.py)
 ecris(SORTIE + "/modules/ecranHaspmota.be", lis(INTERFACE))
 ecris(SORTIE + "/modules/ecranFonctions.be", lis(GENERIQUE))
+ecris(SORTIE + "/modules/ecranDebitsSimulation.be", lis(SIMULATION))
+ecris(SORTIE + "/modules/ecranDebitsAcquisition.be", lis(ACQUISITION))
+ecris(SORTIE + "/modules/ecranDebitsQr.be", lis(QR))
+ecris(SORTIE + "/modules/webserver.be", "import global\nvar w = module('webserver')\n"
+      "w.has_arg = def (n) return global.ARGS.contains(n) end\nw.arg = def (n) return global.ARGS[n] end\nreturn w\n")
 # demarrage.importeUn : meme code que data/fs/demarrage.be (import par le nom)
 ecris(SORTIE + "/modules/demarrage.be", "var d = module('demarrage')\nd.importeUn = def (nom) return compile('return (def () import ' + nom + ' as _m return _m end)()')() end\nreturn d\n")
 ecris(SORTIE + "/modules/ecranLvgl.be", "import global\nvar m = module('ecranLvgl')\nm.demarre = def () global.LVGL_DEMARRE = true return true end\nm.affiche = def (x) global.LVGL_AFFICHE = x end\nreturn m\n")
@@ -53,7 +61,8 @@ ecris(SORTIE + "/modules/gestionFileFolder.be", "import global\nimport string\nv
       "g.deplaceFichier = def (s, d) var i = global.FICHIERS.find(s) var n = string.split(d, '/')[-1]\n" +
       "  if i == nil || global.DOSSIERS.find(d[0 .. -(size(n) + 2)]) == nil return false end global.FICHIERS[i] = d global.DEPLACES.push([s, d]) return true end\nreturn g\n")
 ecris(SORTIE + "/modules/display.be", "import global\nvar d = module('display')\nd.started = def () return global.ECRAN_DEMARRE end\nreturn d\n")
-ecris(SORTIE + "/modules/modbusFonctions.be", "var m = module('modbusFonctions')\nm.SENTINELLE_UINT32 = 0x7FFFFFFF\nreturn m\n")
+ecris(SORTIE + "/modules/modbusFonctions.be", "import global\nvar m = module('modbusFonctions')\nm.SENTINELLE_UINT32 = 0x7FFFFFFF\n"
+      "m.ipDe = def (a) global.ID_IP = a return global.IP_ACQ == nil ? nil : [global.IP_ACQ, 'apprise'] end\nreturn m\n")
 ecris(SORTIE + "/modules/haspmota.be", "import global\nvar h = module('haspmota')\nh.start = def (f) global.HASP_DEMARRE = f global.creeObjets() end\nh.lvh_page_cur_idx = 1\nh.page_show = def (a, an, d) global.PAGE_SHOW = [a, an, d] end\nreturn h\n")
 ecris(SORTIE + "/modules/lv.be", "import global\nvar l = module('lv')\nl.CHART_AXIS_PRIMARY_Y = 1\nl.CHART_POINT_NONE = 0x7FFFFFFF\n" +
       "l.PART_INDICATOR = 0x20000\nl.PART_ITEMS = 0x50000\nl.disp = def () return global.FauxDisp() end\nl.layer_sys = def () return 'sys' end\n" +
@@ -112,10 +121,24 @@ fauxTasmota.delay = def (ms) global.PAUSE_OK = ms >= 10 end
 global.IP_LAN = "192.168.0.51"            # diversFonctions.ipLAN() : "" tant que le Wi-Fi n'est pas monte
 global.STATUS5 = {"StatusNET": {"Hostname": "ECRAN-DEBITS-PAC"}}
 global.COMMANDES_LUES = []                # commandes passees a tasmota.cmd
-fauxTasmota.cmd = def (c, m) global.COMMANDES_LUES.push(c) return global.STATUS5 end
+global.MUTES = []                         # second argument de tasmota.cmd (boolMute)
+fauxTasmota.cmd = def (c, m) global.COMMANDES_LUES.push(c) global.MUTES.push(m) return global.STATUS5 end
 global.WEB = []
 fauxTasmota.web_send = def (s) global.WEB.push(s) end
 global.tasmota = fauxTasmota
+# webclient (relais de la simulation vers l'acquisition) : URL demandees dans global.URLS, code HTTP rendu = global.CODE_HTTP
+class FauxWebclient
+    def set_timeouts(a, b)    global.DELAIS = [a, b]    end
+    def begin(u)    global.URLS.push(u)    end
+    def GET()    if (global.CODE_HTTP == "leve")    raise "io_error", "connexion refusee"    end    return global.CODE_HTTP    end
+    def close()    global.FERMES += 1    end
+end
+global.webclient = FauxWebclient
+global.FERMES = 0
+global.URLS = []
+global.CODE_HTTP = 200
+global.IP_ACQ = "192.168.4.2"
+global.ARGS = {}
 class FauxDisp    def get_inactive_time()    return global.INACTIF    end    end
 global.FauxDisp = FauxDisp
 global.VOILES = []
@@ -359,19 +382,20 @@ e3["nom"] = "Débit "
 verifie("nom « Débit » seul : garde tel quel, pas de libelle vide", edf.nomDalle(3) == "Débit ")
 e3["nom"] = nom3
 verifie("total de 6 voies valides : « Total 324,0 L/min » sans « partiel »", m["total"] == "Total 324,0 L/min")
-verifie("releve recu a l'instant : « relevé il y a 0 s », pastille verte", m["age"] == 0 && m["releve"] == "relevé il y a 0 s" && m["liaison"] == "vert")
+verifie("releve recu a l'instant : « relevé il y a 0 s », pastille verte", m["age"] == 0 && m["releve"] == "relevé il y a 0 s sur 10 s" && m["liaison"] == "vert")
 var lw = edf.lignesWeb(global.T)
-verifie("lignesWeb (vue A) : 7 lignes, 123,45 en voie 1, voie 2 muette, voie 3 imprecise, releve il y a 0 s",
-        size(lw) == 7 && string.find(lw[0], ">123,45<") >= 0 && string.find(lw[1], "capteur muet ?") >= 0
-        && string.find(lw[2], "imprécis") >= 0 && string.find(lw[6], "il y a 0 s") >= 0)
+verifie("lignesWeb (vue A) : 11 lignes (3 reglages, bouton de simulation en dernier), 123,45 en voie 1, voie 2 muette, voie 3 imprecise, releve il y a 0 s sur 10 s",
+        size(lw) == 11 && string.find(lw[10], "dbSimu=rampe") >= 0 && string.find(lw[0], ">123,45<") >= 0 && string.find(lw[1], "capteur muet ?") >= 0
+        && string.find(lw[2], "imprécis") >= 0 && string.find(lw[6], "relevé il y a 0 s sur 10 s") >= 0)
 verifie("lignesWeb : nom complet du persist (« Débit » garde sur la page web)", string.find(lw[0], "Débit Cuisine + WC") >= 0)
 verifie("reglages en texte : 10 s, 5 min, 80 %", m["reglages"]["fenetre"] == "10 s" && m["reglages"]["veille"] == "5 min" && m["reglages"]["luminosite"] == "80 %" && size(m["reglages"]) == 3)
 # Page « QR code » : sous-map `qr` du modele, lue du fichier /json/qrcode.json et de la box, pas a chaque seconde
 print("--- page QR code")
+import ecranDebitsQr as edq
 var QRF = SORTIE + "/qrcode.json"
-edf.QR_FICHIER = QRF
+edq.FICHIER = QRF
 def qrRaz(contenu, ip)
-    edf.qrCache = nil
+    edq.cache = nil
     global.IP_LAN = ip
     global.FICHIERS = contenu == nil ? [] : [QRF]
     if (contenu != nil)    ecris(QRF, contenu)    end
@@ -385,42 +409,42 @@ verifie("QR sans fichier : texte « Aucun réglage », IP de la box, IP inscrite
 verifie("QR sans fichier : accord « Pas de réglage QR code », nom d'hote lu de Status 5 (StatusNET)",
     q["accord"] == "Pas de réglage QR code (outil des étiquettes)" && q["hostname"] == "ECRAN-DEBITS-PAC" && global.COMMANDES_LUES == ["Status 5"])
 qrRaz('{"texte": "http://192.168.0.51/", "ip_inscrite": "192.168.0.51"}', "192.168.0.51")
-q = edf.qr(2000)
+q = edq.qr(2000)
 verifie("QR IP inscrite = IP reelle : etat vert, « IP conforme à l'étiquette », texte du fichier",
     q["etat"] == "vert" && q["accord"] == "IP conforme à l'étiquette" && q["texte"] == "http://192.168.0.51/" && q["ipInscrite"] == "192.168.0.51")
 qrRaz('{"texte": "http://192.168.0.51/", "ip_inscrite": "192.168.0.52"}', "192.168.0.51")
-q = edf.qr(2000)
+q = edq.qr(2000)
 verifie("QR IP inscrite differente : etat imprecis, « IP différente de l'étiquette »", q["etat"] == "imprecis" && q["accord"] == "IP différente de l'étiquette")
 qrRaz('{"texte": "http://192.168.0.51/"}', "192.168.0.51")
-q = edf.qr(2000)
+q = edq.qr(2000)
 verifie("QR texte sans IP inscrite : etat inconnu, « IP inconnue ou non inscrite »", q["etat"] == "inconnu" && q["accord"] == "IP inconnue ou non inscrite" && q["ipInscrite"] == "non réglée")
 qrRaz('{"texte": "t", "ip_inscrite": "192.168.0.51"}', "")
-q = edf.qr(2000)
+q = edq.qr(2000)
 verifie("QR Wi-Fi pas monte (IP vide) : « inconnue », etat inconnu meme avec une IP inscrite", q["ip"] == "inconnue" && q["etat"] == "inconnu" && q["accord"] == "IP inconnue ou non inscrite")
 # Cache : relu apres 60 s tant que l'IP est inconnue, apres 600 s une fois connue
 ecris(QRF, '{"texte": "nouveau", "ip_inscrite": "192.168.0.51"}')
-verifie("QR IP inconnue : rien de relu a 59 s", edf.qr(2059)["texte"] == "t" && size(global.COMMANDES_LUES) == 1)
-verifie("QR IP inconnue : relu a 60 s", edf.qr(2060)["texte"] == "nouveau" && size(global.COMMANDES_LUES) == 2)
+verifie("QR IP inconnue : rien de relu a 59 s", edq.qr(2059)["texte"] == "t" && size(global.COMMANDES_LUES) == 1)
+verifie("QR IP inconnue : relu a 60 s", edq.qr(2060)["texte"] == "nouveau" && size(global.COMMANDES_LUES) == 2)
 qrRaz('{"texte": "ancien", "ip_inscrite": "192.168.0.51"}', "192.168.0.51")
-edf.qr(2000)
+edq.qr(2000)
 ecris(QRF, '{"texte": "nouveau", "ip_inscrite": "192.168.0.51"}')
-verifie("QR IP connue : rien de relu a 599 s (ni fichier, ni Status 5)", edf.qr(2599)["texte"] == "ancien" && size(global.COMMANDES_LUES) == 1)
-verifie("QR IP connue : relu a 600 s", edf.qr(2600)["texte"] == "nouveau" && size(global.COMMANDES_LUES) == 2)
-verifie("QR horloge reculee : relu (pas de cache perime)", edf.qr(1000)["texte"] == "nouveau" && size(global.COMMANDES_LUES) == 3)
+verifie("QR IP connue : rien de relu a 599 s (ni fichier, ni Status 5)", edq.qr(2599)["texte"] == "ancien" && size(global.COMMANDES_LUES) == 1)
+verifie("QR IP connue : relu a 600 s", edq.qr(2600)["texte"] == "nouveau" && size(global.COMMANDES_LUES) == 2)
+verifie("QR horloge reculee : relu (pas de cache perime)", edq.qr(1000)["texte"] == "nouveau" && size(global.COMMANDES_LUES) == 3)
 var gros = ""
 for i: 1 .. 900    gros += "xxxxxxxxxx"    end
 qrRaz('{"texte": "' + gros + '"}', "192.168.0.51")
-q = edf.qr(2000)
+q = edq.qr(2000)
 verifie("QR fichier trop gros : « Aucun réglage » et une erreur", q["texte"] == "Aucun réglage" && erreurs() == 1)
 qrRaz("pas du json", "192.168.0.51")
-q = edf.qr(2000)
+q = edq.qr(2000)
 verifie("QR fichier illisible : « Aucun réglage » et une erreur, sans exception", q["texte"] == "Aucun réglage" && erreurs() == 1)
 qrRaz("[1, 2]", "192.168.0.51")
-q = edf.qr(2000)
+q = edq.qr(2000)
 verifie("QR fichier qui n'est pas un objet JSON : « Aucun réglage » et une erreur", q["texte"] == "Aucun réglage" && erreurs() == 1)
 qrRaz(nil, "192.168.0.51")
-edf.QR_FICHIER = "/json/qrcode.json"
-edf.qrCache = nil
+edq.FICHIER = "/json/qrcode.json"
+edq.cache = nil
 raz()
 # Cles du modele rendu (feuilles ; liste de maps : `voies[].k`) : le .py les compare a la section `modele` de ecran.json
 def feuilles(x, p, res, lon)
@@ -445,9 +469,9 @@ verifie("voie 6 perimee : « -,-- » inconnu, barre vide, pas de part", m["voies
 verifie("une voie inconnue : total des autres marque « partiel »", m["total"] == "Total 323,9 L/min (partiel)" || m["total"] == "Total 324,0 L/min (partiel)")
 global.T += 25
 m = edf.modele(global.T)
-verifie("toutes perimees : « Total inconnu », releve de 25 s en rouge", m["total"] == "Total inconnu" && m["releve"] == "relevé il y a 25 s" && m["liaison"] == "muet")
+verifie("toutes perimees : « Total inconnu », releve de 25 s en rouge", m["total"] == "Total inconnu" && m["releve"] == "relevé il y a 25 s sur 10 s" && m["liaison"] == "muet")
 global.T += 200
-verifie("releve de plus de 2 min : en minutes", edf.modele(global.T)["releve"] == "relevé il y a 3 min")
+verifie("releve de plus de 2 min : en minutes", edf.modele(global.T)["releve"] == "relevé il y a 3 min sur 10 s")
 efface()
 verifie("aucun releve jamais recu : « aucun relevé », pastille grise", edf.modele(global.T)["releve"] == "aucun relevé" && edf.modele(global.T)["liaison"] == "inconnu")
 poseTout([100, 100, 100, 100, 100, 100], 4096, 10)
@@ -507,7 +531,7 @@ for r: global.REGLES
     ids = ids && r[2] == "ecranHaspmota"
     if (r[1] == ecranHaspmota.bouton)    nBoutons += 1    elif (r[1] == ecranHaspmota.navigue)    nNav += 1    end
 end
-verifie("6 regles des boutons - / + et 5 de la barre de navigation (hasp#pNbNN#event), un id commun", nBoutons == 6 && nNav == 5 && size(regles) == 11 && regles.find("hasp#p3b22#event") != nil && regles.find("hasp#p0b205#event") != nil && ids)
+verifie("6 regles des boutons - / + et 5 de la barre de navigation (hasp#pNbNN#event), un id commun", nBoutons == 6 && nNav == 5 && size(regles) == 12 && regles.find("hasp#p3b52#event") != nil && regles.find("hasp#p3b22#event") != nil && regles.find("hasp#p0b205#event") != nil && ids)
 verifie("navigation : actions videes (sinon HASPmota anime aussi), pages retenues", global.p0b201.action == "" && global.p0b205.action == "" && ecranHaspmota.NAV.find("p0b201") == "p1" && ecranHaspmota.NAV.find("p0b205") == "p5")
 global.PAGE_SHOW = nil
 ecranHaspmota.navigue("down", "hasp#p0b203#event")
@@ -527,7 +551,7 @@ verifie("voie 2 muette : « muet » rouge #FF5A5A, nom rouge, sans unite", texte
 verifie("voie 3 imprecise : orange #FFA53F (debit, barre, nom)", global.p1b33.text_color == "#FFA53F" && global.p1b32.bg_color10 == "#FFA53F" && global.p1b31.text_color == "#FFA53F")
 verifie("voie 4 a l'arret : « 0,00 », « arrêt », nom normal", texte("p1b43") == "0,00" && texte("p1b45") == "arrêt" && global.p1b41.text_color == C["normal"])
 verifie("page Courbes : memes valeurs et couleurs", texte("p2b13") == "123,45" && texte("p2b23") == "muet" && global.p2b33.text_color == "#FFA53F" && texte("p2b12") == "Cuisine + WC")
-verifie("en-tete : total, releve, pastille verte", texte("p0b4") == "Total 324,0 L/min" && texte("p0b3") == "relevé il y a 0 s" && global.p0b2.bg_color == "#3FD08A")
+verifie("en-tete : total, releve, pastille verte", texte("p0b4") == "Total 324,0 L/min" && texte("p0b3") == "relevé il y a 0 s sur 10 s" && global.p0b2.bg_color == "#3FD08A")
 verifie("pied de page : « Débits » (page 1) en bleu, les autres en gris", global.p0b201.bg_color == "#3FA7FF" && global.p0b202.bg_color == "#1F2B38" && global.p0b203.bg_color == "#1F2B38")
 verifie("page Reglages : 10 s, 5 min, 80 %", texte("p3b23") == "10 s" && texte("p3b33") == "5 min" && texte("p3b43") == "80 %")
 verifie("courbe : les 60 points de l'historique pousses par serie au 1er affichage, axe 0 a 14 L/min", size(ch.points[0]) == 60 && ch.points[0][59] == 1234 && ch.points[0][0] == 1234
@@ -543,7 +567,7 @@ verifie("rien de change (meme seconde) : aucune ecriture sur l'ecran", global.EC
 global.T += 1
 global.ECRITURES = 0
 edf.ecran()
-verifie("une seconde de plus : seul le texte du releve est reecrit", global.ECRITURES == 1 && texte("p0b3") == "relevé il y a 2 s")
+verifie("une seconde de plus : seul le texte du releve est reecrit", global.ECRITURES == 1 && texte("p0b3") == "relevé il y a 2 s sur 10 s")
 import haspmota
 haspmota.lvh_page_cur_idx = 3
 edf.ecran()
@@ -573,9 +597,11 @@ ch = global.p2b70._lv_obj
 print("--- boutons - / + de la page Reglages")
 global.SAUVES = 0
 ecranHaspmota.bouton("up", "hasp#p3b24#event")
-verifie("fenetre + : 11 s en RAM tout de suite, ecriture du persist differee de 3 s (un seul timer d'identifiant fixe)",
-        edf.reglage("fenetre") == 11 && global.SAUVES == 0 && size(global.TIMERS) == 1 && global.TIMERS.find("ecranFonctions_sauve")[0] == 3000)
+verifie("fenetre + : 11 s en RAM tout de suite, persist differe de 3 s, demande a l'acquisition differee de 1,5 s (un timer chacun)",
+        edf.reglage("fenetre") == 11 && global.SAUVES == 0 && size(global.TIMERS) == 2 && global.TIMERS.find("ecranFonctions_sauve")[0] == 3000
+        && global.TIMERS.find("ecranDebitsFenetre")[0] == 1500)
 global.TIMERS["ecranFonctions_sauve"][1]()
+global.TIMERS.remove("ecranDebitsFenetre")
 verifie("3 s sans nouvel appui : persist.save, le timer est consomme", global.SAUVES == 1 && edf.reglage("fenetre") == 11)
 global.TIMERS = {}
 ecranHaspmota.bouton("down", "hasp#p3b24#event")
@@ -586,6 +612,7 @@ edf.ecran()
 verifie("fenetre - puis luminosite + : 10 s, 90 %, ecrits sur la page Reglages", edf.reglage("fenetre") == 10 && edf.reglage("luminosite") == 90
         && texte("p3b23") == "10 s" && texte("p3b43") == "90 %")
 global.SAUVES = 0
+global.TIMERS = {}      # le bouton fenetre - a laisse aussi sa demande a l'acquisition (A6i)
 for k: 1 .. 12    ecranHaspmota.bouton("up", "hasp#p3b42#event")    end
 verifie("luminosite - 12 fois : bornee a 10 %, AUCUNE ecriture du persist pendant les appuis, un seul timer", edf.reglage("luminosite") == 10 && global.SAUVES == 0 && size(global.TIMERS) == 1)
 global.TIMERS["ecranFonctions_sauve"][1]()
@@ -715,7 +742,8 @@ global.JOURNAL = []
 global.SAUVES = 0
 r("ReglageEcranDebits", 0, "fenetre 15", nil)
 var rep = json.load(global.REPONSE)["ReglageEcranDebits"]
-verifie("fenetre 15 : ecrite au persist, sauvee tout de suite (geste unique, pas de timer), reponse avec les 5 reglages", edf.reglage("fenetre") == 15 && global.SAUVES == 1 && size(global.TIMERS) == 0
+verifie("fenetre 15 : ecrite au persist, sauvee tout de suite, relayee a l'acquisition sans attendre, reponse avec les 5 reglages", edf.reglage("fenetre") == 15 && global.SAUVES == 1
+        && size(global.TIMERS) == 1 && global.TIMERS.find("ecranDebitsFenetre")[0] == 0
         && rep["fenetre"] == 15 && rep["veille"] == 5 && rep["extinction"] == 30 && rep["luminosite"] == 80 && rep["pwmInverse"] == "ON" && size(rep) == 5)
 r("ReglageEcranDebits", 0, "fenetre 1", nil)
 r("ReglageEcranDebits", 0, "fenetre 61", nil)
@@ -748,8 +776,141 @@ global.modules["ecranDebits"]["veille"] = 5
 var aide = edf.aideReglageEcranDebits
 var cles = []
 for a: aide(nil)    cles.push(a[0])    end
-verifie("aide : fenetre, veille, extinction, luminosite, pwmInverse, detail de chacune", cles == ["fenetre", "veille", "extinction", "luminosite", "pwmInverse"]
-        && aide("FENETRE") != nil && aide("veille") != nil && aide("extinction") != nil && aide("luminosite") != nil && aide("pwminverse") != nil && aide("autre") == nil)
+verifie("aide : fenetre, veille, extinction, luminosite, pwmInverse, simulation, detail de chacune", cles == ["fenetre", "veille", "extinction", "luminosite", "pwmInverse", "simulation"]
+        && aide("simulation") != nil && aide("FENETRE") != nil && aide("veille") != nil && aide("extinction") != nil && aide("luminosite") != nil && aide("pwminverse") != nil && aide("autre") == nil)
+
+print("--- simulation (plan debits-pac-deux-cartes A2b) : bit 13, bandeau, bouton, relais vers l'acquisition")
+global.modules["ecranDebits"]["fenetre"] = 10
+poseTout([100, 200, 300, 400, 500, 600], 4096, 0)
+var sm = edf.modele(global.T)["simulation"]
+verifie("hors simulation : bandeau transparent et vide, bouton « Simuler les débits »", !edf.etats(global.T)["simulation"]
+        && sm["opa"] == 0 && sm["icone"] == "" && sm["texte"] == "" && sm["bouton"] == "Simuler les débits")
+verifie("hors simulation : page sans bandeau, bouton vers dbSimu=rampe", string.find(edf.lignesWeb(global.T)[0], "SIMULATION") < 0
+        && string.find(edf.lignesWeb(global.T)[-1], "dbSimu=rampe") >= 0)
+poseTout([100, 200, 300, 400, 500, 600], 4096 + 8192, 0)
+sm = edf.modele(global.T)["simulation"]
+verifie("bit 13 frais : bandeau opaque, eprouvette U+E668, « SIMULATION · relevé il y a 0 s », bouton « Arrêter la simulation »", edf.etats(global.T)["simulation"]
+        && sm["opa"] == 255 && sm["icone"] == "\xee\x99\xa8" && sm["texte"] == "SIMULATION · relevé il y a 0 s sur 10 s" && sm["bouton"] == "Arrêter la simulation")
+verifie("bit 13 : page avec bandeau en tete et bouton vers dbSimu=off", string.find(edf.lignesWeb(global.T)[0], "SIMULATION") >= 0
+        && string.find(edf.lignesWeb(global.T)[-1], "dbSimu=off") >= 0)
+edf.ecran()
+verifie("dalle (HASPmota) : fond orange opaque, icone, texte, bouton orange « Arrêter la simulation »", global.p0b6.bg_opa == 255 && texte("p0b7") == "\xee\x99\xa8"
+        && texte("p0b8") == "SIMULATION · relevé il y a 0 s sur 10 s" && texte("p3b52") == "Arrêter la simulation" && global.p3b52.bg_color == "#FFA53F" && global.p3b52.text_color == "#10161E")
+pose(7, 4096 + 8192, 21)
+verifie("mot d'etats perime : plus de bandeau (rien ne dit que la simulation dure)", !edf.etats(global.T)["simulation"] && edf.modele(global.T)["simulation"]["opa"] == 0)
+global.COMMANDES_LUES = []
+global.MUTES = []
+ecranHaspmota.commande("down", "hasp#p3b52#event")
+ecranHaspmota.commande("up", "hasp#p3b52#event")
+verifie("bouton p3b52 relache : ReglageEcranDebits simulation, une fois", global.COMMANDES_LUES == ["ReglageEcranDebits simulation"])
+verifie("bouton p3b52 : commande passee avec boolMute (pas d'echo de la commande en console)", global.MUTES == [true])
+global.TIMERS = {}
+global.URLS = []
+global.JOURNAL = []
+poseTout([100, 200, 300, 400, 500, 600], 4096 + 8192, 0)
+r("ReglageEcranDebits", 0, "simulation", nil)
+verifie("sans cible, simulation en cours : envoi differe par un timer (jamais dans le toucher ni dans la page)", size(global.TIMERS) == 1 && size(global.URLS) == 0)
+r("ReglageEcranDebits", 0, "simulation", nil)
+verifie("double appui avant l'envoi : un seul envoi programme (timer remplace, pas empile)", size(global.TIMERS) == 1)
+global.FERMES = 0
+for k: global.TIMERS.keys()    global.TIMERS[k][1]()    end
+verifie("envoi a l'IP apprise de l'esclave id 1 : ReglageDebits simulation tous off, une ligne info", global.ID_IP == 1
+        && global.URLS == ["http://192.168.4.2/cm?cmnd=ReglageDebits%20simulation%20tous%20off"] && infos() == 1 && erreurs() == 0)
+verifie("envoi : webclient ferme, delais reponse + connexion sous les 4 s d'un appel Berry", global.FERMES == 1 && global.DELAIS[0] + global.DELAIS[1] < 4000)
+global.TIMERS = {}
+global.URLS = []
+poseTout([100, 200, 300, 400, 500, 600], 4096, 0)
+r("ReglageEcranDebits", 0, "simulation", nil)
+for k: global.TIMERS.keys()    global.TIMERS[k][1]()    end
+verifie("sans cible, hors simulation : tous rampe", global.URLS == ["http://192.168.4.2/cm?cmnd=ReglageDebits%20simulation%20tous%20rampe"])
+global.TIMERS = {}
+global.JOURNAL = []
+r("ReglageEcranDebits", 0, "simulation 12", nil)
+global.IP_ACQ = nil
+r("ReglageEcranDebits", 0, "simulation off", nil)
+verifie("cible hors rampe|off, puis IP de l'acquisition inconnue : 2 erreurs, rien programme", erreurs() == 2 && size(global.TIMERS) == 0)
+global.IP_ACQ = "192.168.4.2"
+global.CODE_HTTP = 401
+global.JOURNAL = []
+r("ReglageEcranDebits", 0, "simulation off", nil)
+for k: global.TIMERS.keys()    global.TIMERS[k][1]()    end
+verifie("reponse HTTP 401 de l'acquisition : une erreur, pas d'info", erreurs() == 1 && infos() == 0)
+global.CODE_HTTP = "leve"
+global.TIMERS = {}
+global.JOURNAL = []
+global.FERMES = 0
+r("ReglageEcranDebits", 0, "simulation off", nil)
+for k: global.TIMERS.keys()    global.TIMERS[k][1]()    end
+verifie("webclient qui leve : erreur journalisee, aucune exception remontee", erreurs() == 1)
+verifie("webclient qui leve : ferme quand meme (pas de socket laissee ouverte)", global.FERMES == 1)
+global.CODE_HTTP = 200
+global.TIMERS = {}
+
+print("--- releve des debits : duree annoncee par l'acquisition, demandee par la dalle et la page (A6i)")
+import ecranDebitsAcquisition as eda
+global.TIMERS = {}
+global.URLS = []
+global.modules["ecranDebits"]["fenetre"] = 10
+eda.demande = nil
+poseTout([100, 100, 100, 100, 100, 100], 4096 + (30 << 16), 50)
+verifie("duree annoncee 30 s (bits 16 a 21), reglage du 7B a 10 s : l'annonce l'emporte", eda.fenetre() == 30)
+verifie("releve vieux de 50 s : valide (2 x 30 s), pastille verte, en-tete « relevé il y a 50 s sur 30 s »", edf.debits(global.T)[0] != nil
+        && edf.modele(global.T)["liaison"] == "vert" && edf.modele(global.T)["releve"] == "relevé il y a 50 s sur 30 s")
+poseTout([100, 100, 100, 100, 100, 100], 4096 + (30 << 16), 61)
+verifie("releve vieux de 61 s : inconnu, pastille rouge", edf.debits(global.T)[0] == nil && edf.modele(global.T)["liaison"] == "muet")
+poseTout([100, 100, 100, 100, 100, 100], 4096, 0)
+verifie("acquisition qui n'annonce rien (bits a 0) : reglage de secours du 7B", eda.fenetre() == 10 && edf.modele(global.T)["releve"] == "relevé il y a 0 s sur 10 s")
+poseTout([100, 100, 100, 100, 100, 100], 4096 + (63 << 16), 0)
+verifie("duree annoncee hors 2 a 60 s : ignoree", eda.fenetre() == 10)
+poseTout([100, 100, 100, 100, 100, 100], 4096 + (30 << 16), 0)
+ecranHaspmota.bouton("up", "hasp#p3b24#event")
+ecranHaspmota.bouton("up", "hasp#p3b24#event")
+edf.ecran()
+verifie("deux appuis + depuis 30 s : 32 s affiches tout de suite, UN envoi en attente (1,5 s apres le dernier appui)", texte("p3b23") == "32 s"
+        && global.TIMERS.find("ecranDebitsFenetre") != nil && global.TIMERS["ecranDebitsFenetre"][0] == 1500 && !global.TIMERS.contains("ecranDebitsFenetre+"))
+global.TIMERS["ecranDebitsFenetre"][1]()
+verifie("envoi : ReglageDebits fenetre 32 a l'acquisition", global.URLS == ["http://192.168.4.2/cm?cmnd=ReglageDebits%20fenetre%2032"])
+verifie("pas encore confirmee : la dalle garde 32 s", edf.modele(global.T)["reglages"]["fenetre"] == "32 s")
+poseTout([100, 100, 100, 100, 100, 100], 4096 + (32 << 16), 0)
+verifie("confirmee par le mot d'etats : demande close, 32 s lus de l'acquisition", edf.modele(global.T)["reglages"]["fenetre"] == "32 s" && eda.demande == nil)
+ecranHaspmota.bouton("up", "hasp#p3b24#event")
+verifie("nouvel appui : 33 s affiches", edf.modele(global.T)["reglages"]["fenetre"] == "33 s")
+global.T += 31
+poseTout([100, 100, 100, 100, 100, 100], 4096 + (32 << 16), 0)
+verifie("demande jamais confirmee (plus de 30 s) : la dalle revient a la duree annoncee", edf.modele(global.T)["reglages"]["fenetre"] == "32 s")
+poseTout([100, 100, 100, 100, 100, 100], 4096 + (60 << 16), 0)
+global.TIMERS = {}
+ecranHaspmota.bouton("up", "hasp#p3b24#event")
+verifie("60 s annonces, + : reste a 60 s, rien demande a l'acquisition (HTTP inutile qui peut bloquer la boucle 3,5 s)",
+        edf.modele(global.T)["reglages"]["fenetre"] == "60 s" && !global.TIMERS.contains("ecranDebitsFenetre") && eda.demande == nil)
+global.TIMERS = {}
+global.IP_ACQ = nil
+global.JOURNAL = []
+eda.demande = nil
+poseTout([100, 100, 100, 100, 100, 100], 4096 + (30 << 16), 0)
+ecranHaspmota.bouton("up", "hasp#p3b24#event")
+verifie("IP de l'acquisition inconnue : une erreur, rien programme, la dalle reste sur la duree annoncee (30 s)", erreurs() == 1
+        && !global.TIMERS.contains("ecranDebitsFenetre") && eda.demande == nil && edf.modele(global.T)["reglages"]["fenetre"] == "30 s")
+global.IP_ACQ = "192.168.4.2"
+global.TIMERS = {}
+global.URLS = []
+r("ReglageEcranDebits", 0, "fenetre 45", nil)
+global.TIMERS["ecranDebitsFenetre"][1]()
+verifie("ReglageEcranDebits fenetre 45 : relayee a l'acquisition", global.URLS == ["http://192.168.4.2/cm?cmnd=ReglageDebits%20fenetre%2045"])
+eda.demande = nil
+global.modules["ecranDebits"]["veille"] = 5
+global.modules["ecranDebits"]["luminosite"] = 80
+poseTout([100, 100, 100, 100, 100, 100], 4096 + (30 << 16), 5)
+var lw6 = edf.lignesWeb(global.T)
+verifie("page web : releve 30 s (- vers 29, + vers 31), veille 5 min (4, 6), luminosite 80 % (70, 90), simulation en dernier", size(lw6) == 11
+        && string.find(lw6[7], "Relevé des débits") >= 0 && string.find(lw6[7], "dbReg=fenetre:29") >= 0 && string.find(lw6[7], "dbReg=fenetre:31") >= 0
+        && string.find(lw6[7], ">30 s<") >= 0 && string.find(lw6[8], "dbReg=veille:4") >= 0 && string.find(lw6[8], "dbReg=veille:6") >= 0
+        && string.find(lw6[9], "dbReg=luminosite:70") >= 0 && string.find(lw6[9], "dbReg=luminosite:90") >= 0 && string.find(lw6[10], "dbSimu=") >= 0)
+verifie("pied de la page : « relevé il y a 5 s sur 30 s »", string.find(lw6[6], "relevé il y a 5 s sur 30 s") >= 0)
+poseTout([100, 100, 100, 100, 100, 100], 4096 + (60 << 16), 5)
+lw6 = edf.lignesWeb(global.T)
+verifie("page web, 60 s : bouton + desactive, aucune cible au-dela", string.find(lw6[7], "fenetre:61") < 0 && string.find(lw6[7], "disabled") >= 0)
+eda.demande = nil
 
 print("--- « fenetre ? » quand toutes les voies passent inconnues ensemble")
 global.modules["ecranDebits"]["fenetre"] = 10
@@ -836,7 +997,40 @@ pilote.every_second()
 verifie("every_second : l'ecran est rafraichi, aucun log dans ce callback frequent", texte("p1b13") == "543,21" && size(global.JOURNAL) == 0)
 global.WEB = []
 pilote.web_sensor()
-verifie("web_sensor : 7 lignes de la vue A envoyees, aucun log", size(global.WEB) == 7 && string.find(global.WEB[0], ">543,21<") >= 0 && size(global.JOURNAL) == 0)
+verifie("web_sensor : 8 lignes de la vue A (bouton de simulation compris) envoyees, aucun log", size(global.WEB) == 11 && string.find(global.WEB[0], ">543,21<") >= 0 && size(global.JOURNAL) == 0)
+global.ARGS = {"dbSimu": "rampe"}
+global.TIMERS = {}
+global.URLS = []
+pilote.web_sensor()
+for k: global.TIMERS.keys()    global.TIMERS[k][1]()    end
+verifie("web_sensor : dbSimu=rampe relaie ReglageDebits simulation tous rampe a l'acquisition", global.URLS == ["http://192.168.4.2/cm?cmnd=ReglageDebits%20simulation%20tous%20rampe"])
+global.ARGS = {"dbSimu": ""}
+global.TIMERS = {}
+pilote.web_sensor()
+verifie("web_sensor : dbSimu vide ignore (pas de bascule par une URL tronquee)", size(global.TIMERS) == 0)
+global.ARGS = {"dbReg": "luminosite:70"}
+global.SAUVES = 0
+pilote.web_sensor()
+verifie("web_sensor : dbReg=luminosite:70 applique, persist ecrit en differe (pas a chaque clic)", edf.reglage("luminosite") == 70
+        && global.SAUVES == 0 && global.TIMERS.contains("ecranFonctions_sauve"))
+global.TIMERS = {}
+global.URLS = []
+global.ARGS = {"dbReg": "fenetre:31"}
+pilote.web_sensor()
+global.TIMERS["ecranDebitsFenetre"][1]()
+verifie("web_sensor : dbReg=fenetre:31 relaye ReglageDebits fenetre 31", global.URLS == ["http://192.168.4.2/cm?cmnd=ReglageDebits%20fenetre%2031"])
+global.TIMERS = {}
+global.URLS = []
+var ext = edf.reglage("extinction")
+for a: ["fenetre:61", "veille:abc", "pwmInverse:1", "luminosite", "fenetre:", "", "extinction:" + str(ext + 1)]
+    global.ARGS = {"dbReg": a}
+    pilote.web_sensor()
+end
+verifie("web_sensor : dbReg hors bornes, illisible, cle inconnue ou absente de la dalle (extinction) : ignore", size(global.URLS) == 0
+        && !global.TIMERS.contains("ecranDebitsFenetre") && edf.reglage("luminosite") == 70 && edf.reglage("veille") == 5 && edf.reglage("extinction") == ext)
+global.ARGS = {}
+global.modules["ecranDebits"]["fenetre"] = 10      # dbReg=fenetre:31 a aussi ecrit le secours du persist
+eda.demande = nil
 global.T += 25
 pilote.every_second()
 verifie("25 s sans nouvelle mesure : la voie passe a « -,-- »", texte("p1b13") == "-,--")

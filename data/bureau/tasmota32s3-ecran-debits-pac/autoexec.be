@@ -8,7 +8,8 @@ if demarrage.prologue()
     demarrage.compileSocle()
     demarrage.compile(["udpFonctions"], "serveur.udp")
     demarrage.compile(["rangeExtenderFonctions"], "serveur.rangeExtender")
-    demarrage.compile(["ecranDebitsFonctions", "debitsVue"], "modules.ecranDebits")   # ecranFonctions est solidifie ; debitsVue : vue A de la page
+    # ecranFonctions est solidifie ; debitsVue : vue A de la page ; ecranDebitsAcquisition : relais et duree de releve (A6i)
+    demarrage.compile(["ecranDebitsFonctions", "debitsVue", "ecranDebitsSimulation", "ecranDebitsAcquisition", "ecranDebitsQr"], "modules.ecranDebits")
     demarrage.compile(["ecranHaspmota", "ecranLvgl"], "modules.ecranDebits")   # interface : une seule sur le FS, l'absente est ignoree
     demarrage.compile(["ecranSysteme"], "modules.ecranSysteme")   # page Systeme de l'ecran
 

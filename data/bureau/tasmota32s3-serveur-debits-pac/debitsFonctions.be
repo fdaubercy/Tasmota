@@ -31,11 +31,11 @@ def debitsFonctions_log(msg, niveau)
 end
 debitsFonctions.log = debitsFonctions_log
 
-# Reglages du module, valeurs par defaut si le persist ne les porte pas encore
+# Duree de releve (s) du persist, defaut si absente, non entiere ou hors 2..60 (bits 16 a 21 du mot d'etats) ; contains d'abord
 def debitsFonctions_fenetre()
     import debitsFonctions
-    # contains d'abord : find("debits", {}) allouerait une map a chaque seconde
-    return modules.contains("debits") ? modules["debits"].find("fenetre", debitsFonctions.FENETRE_DEFAUT) : debitsFonctions.FENETRE_DEFAUT
+    var f = modules.contains("debits") ? modules["debits"].find("fenetre", debitsFonctions.FENETRE_DEFAUT) : debitsFonctions.FENETRE_DEFAUT
+    return (type(f) == "int" && f >= 2 && f <= 60) ? f : debitsFonctions.FENETRE_DEFAUT
 end
 debitsFonctions.fenetre = debitsFonctions_fenetre
 
@@ -138,13 +138,14 @@ debitsFonctions.rates = debitsFonctions_rates
 # Mesure des 6 voies, appelee par controleDebits.every_second toutes les `fenetre` secondes
 def debitsFonctions_mesure()
     import debitsFonctions
+    import debitsSimulation
     var t = tasmota.millis()
     var c = []
     for i: 0 .. 3    c.push(gpio.counter_read(i))    end
     var ks = []
     for i: 0 .. debitsFonctions.NB_VOIES - 1    ks.push(debitsFonctions.voie(i)["k"])    end
     var r = debitsFonctions.releve
-    var rates = debitsFonctions.rates(tasmota.read_sensors())
+    var rates = debitsSimulation.entrees(t, c, debitsFonctions.rates(tasmota.read_sensors()), ks)   # simulation (A2b) : voies fictives
     # Premiere mesure : pas de releve precedent, les voies 3-6 restent sans mesure
     debitsFonctions.debits = debitsFonctions.calcule(rates, r != nil ? r["c"] : nil, c, r != nil ? t - r["t"] : 0, ks)
     debitsFonctions.releve = {"t": t, "c": c}
@@ -164,6 +165,7 @@ debitsFonctions.mesure = debitsFonctions_mesure
 # shortcut: un robinet ferme plus de 10 min est aussi signale muet ; le distinguer demanderait un capteur de temperature
 def debitsFonctions_suitMuets(d, t)
     import debitsFonctions
+    import debitsSimulation
     var m = (modules.contains("debits") ? modules["debits"].find("muet", debitsFonctions.MUET_DEFAUT) : debitsFonctions.MUET_DEFAUT)
     # persist edite a la main : 0, negatif ou texte rendrait toute voie a l'arret muette, ou ferait lever mesure()
     if ((type(m) != "int" && type(m) != "real") || m < 1)    m = debitsFonctions.MUET_DEFAUT    end
@@ -177,7 +179,7 @@ def debitsFonctions_suitMuets(d, t)
         end
         var muet = debitsFonctions.zero[i] != nil && t - debitsFonctions.zero[i] >= seuil
         if (muet && !debitsFonctions.muets[i])
-            debitsFonctions.log("CAPTEUR_MUET_ERREUR: voie " + str(i + 1) + " (" + debitsFonctions.voie(i)["nom"] + ") sans impulsion depuis " + str(seuil / 60000) + " min : capteur, cable ou depart ferme !", LOG_LEVEL_ERREUR)
+            debitsFonctions.log("CAPTEUR_MUET_ERREUR: voie " + str(i + 1) + " (" + debitsFonctions.voie(i)["nom"] + ") sans impulsion depuis " + str(seuil / 60000) + " min : capteur, cable ou depart ferme" + (debitsSimulation.profils[i] != nil ? " (simulation)" : "") + " !", LOG_LEVEL_ERREUR)
         elif (!muet && debitsFonctions.muets[i])
             debitsFonctions.log("CAPTEUR_MUET: voie " + str(i + 1) + " de nouveau mesuree !", LOG_LEVEL_DEBUG)
         end
@@ -197,9 +199,11 @@ debitsFonctions.fenetreModbus = nil                      # fenetre (s) des limit
 # servi) dans la 'value' des entrees, note leur fraicheur, puis les pousse au maitre en UN push UDP. Appelee par mesure().
 def debitsFonctions_publieModbus(d)
     import debitsFonctions
+    import debitsSimulation
     import modbusFonctions
     var valeurs = []
-    var etats = debitsFonctions.BIT_GROUPE
+    # bit 13 : simulation (A2b) ; bits 16 a 21 : duree de releve en s, suivie par le 7B (A6i)
+    var etats = debitsFonctions.BIT_GROUPE | (debitsSimulation.actif() ? debitsSimulation.BIT : 0) | (debitsFonctions.fenetre() << 16)
     for i: 0 .. debitsFonctions.NB_VOIES - 1
         valeurs.push(d[i] == nil ? modbusFonctions.SENTINELLE_UINT32 : int(d[i] * 100 + 0.5))
         if debitsFonctions.muets[i]    etats |= 1 << i    end
@@ -239,27 +243,31 @@ end
 debitsFonctions.imprecis = debitsFonctions_imprecis
 
 # Bloc DEBITS du JSON SENSOR : D1 a D6 et Total en L/min, null = voie sans mesure ;
-# Imprecis = numeros des voies entre 0 et 1 L/min ; Muets = numeros des voies a 0 depuis `muet` min
+# Imprecis = numeros des voies entre 0 et 1 L/min ; Muets = numeros des voies a 0 depuis `muet` min ; en simulation, debits a null
+# (l'historique et le Pi n'enregistrent rien de fictif), "Simulation":true
 def debitsFonctions_json()
     import debitsFonctions
+    import debitsSimulation
     import string
-    var d = debitsFonctions.debits
+    var sim = debitsSimulation.actif()
+    var d = sim ? [nil, nil, nil, nil, nil, nil] : debitsFonctions.debits
     var s = ',"DEBITS":{'
     var imprecis = []
     var muets = []
     for i: 0 .. size(d) - 1
         s += string.format('"D%d":%s,', i + 1, d[i] == nil ? "null" : string.format("%.2f", d[i]))
         if debitsFonctions.imprecis(d[i])    imprecis.push(i + 1)    end
-        if debitsFonctions.muets[i]    muets.push(i + 1)    end
+        if (!sim && debitsFonctions.muets[i])    muets.push(i + 1)    end
     end
     var tot = debitsFonctions.total(d)
-    return s + '"Total":' + (tot == nil ? "null" : string.format("%.2f", tot)) + ',"Imprecis":' + str(imprecis) + ',"Muets":' + str(muets) + "}"
+    return s + '"Total":' + (tot == nil ? "null" : string.format("%.2f", tot)) + ',"Imprecis":' + str(imprecis) + ',"Muets":' + str(muets) + (sim ? ',"Simulation":true}' : "}")
 end
 debitsFonctions.json = debitsFonctions_json
 
 # Lignes de la page d'accueil : vue A (debitsVue.be, copie identique sur l'ecran 7B) ; l'equilibrage se regle en proportions
 def debitsFonctions_lignesWeb()
     import debitsFonctions
+    import debitsSimulation
     import debitsVue
     var d = debitsFonctions.debits
     var voies = []
@@ -267,7 +275,7 @@ def debitsFonctions_lignesWeb()
         voies.push({"nom": debitsFonctions.voie(i)["nom"], "q": d[i], "muet": debitsFonctions.muets[i], "imprecis": debitsFonctions.imprecis(d[i])})
     end
     var r = debitsFonctions.releve
-    return debitsVue.lignes(voies, debitsFonctions.fenetre(), r == nil ? nil : (tasmota.millis() - r["t"]) / 1000)
+    return debitsVue.lignes(voies, debitsFonctions.fenetre(), r == nil ? nil : (tasmota.millis() - r["t"]) / 1000, debitsSimulation.actif())
 end
 debitsFonctions.lignesWeb = debitsFonctions_lignesWeb
 
@@ -356,10 +364,12 @@ def debitsFonctions_aideReglageDebits(sujet)
             ["k", "k <voie 1-6> <Hz par L/min>", "facteur du debitmetre (YF-B2 : 11)"],
             ["nom", "nom <voie 1-6> <texte>", "nom du depart affiche"],
             ["fenetre", "fenetre <s>", "duree de mesure, 2 a 60 s"],
-            ["veille", "veille <min>", "ecran mis en veille apres <min> sans toucher, 0 = jamais"]
+            ["veille", "veille <min>", "ecran mis en veille apres <min> sans toucher, 0 = jamais"],
+            ["simulation", "simulation <1-6|tous> <L/min|rampe|arret|muet|absent|off>", "debits fictifs pour les essais, jamais sauves"]
         ]
     end
     sujet = string.toupper(sujet)
+    if (sujet == "SIMULATION")    import debitsSimulation    return debitsSimulation.aide()    end
     if (sujet == "K")
         return ["Parametre : numero de voie (1 a 6) puis K en Hz par L/min (0,1 a 1000).",
                 "Effet : debit = frequence / K. Etalonnage : K corrige = K x debit affiche / debit reel.",
@@ -420,6 +430,7 @@ debitsFonctions.regleVoie = debitsFonctions_regleVoie
     ReglageDebits nom 2 Chambre 1   => nom de la voie 2
     ReglageDebits fenetre 10        => mesure toutes les 10 s
     ReglageDebits veille 5          => ecran en veille apres 5 min sans toucher (0 = jamais)
+    ReglageDebits simulation tous rampe => debits fictifs (essais sans capteur), « off » pour revenir au reel
     ReglageDebits                   => reglages et debits actuels
 -#
 def debitsFonctions_reglageDebits(cmd, idx, payload, payload_json)
@@ -428,6 +439,7 @@ def debitsFonctions_reglageDebits(cmd, idx, payload, payload_json)
     import persist
     import diversFonctions
     import debitsFonctions
+    import debitsSimulation
     if diversFonctions.traiteAide("ReglageDebits", payload, debitsFonctions.aideReglageDebits, true)    return    end
 
     var texte = string.tr(str(payload), "	", " ")
@@ -460,6 +472,7 @@ def debitsFonctions_reglageDebits(cmd, idx, payload, payload_json)
             if (!modules.contains("debits"))    modules["debits"] = {}    end
             modules["debits"]["fenetre"] = s
             persist.save(true)
+            if (modules["debits"].find("modbus") == "ON")    debitsFonctions.publieModbus(debitsFonctions.debits)    end   # 7B a jour (A6i)
         end
     elif (f == "VEILLE")
         var v = (n != nil && n == int(n) ? int(n) : -1)
@@ -471,12 +484,14 @@ def debitsFonctions_reglageDebits(cmd, idx, payload, payload_json)
             persist.save(true)
             debitsFonctions.appliqueVeille()
         end
+    elif (f == "SIMULATION")
+        debitsSimulation.commande(size(p) > 1 ? p[1] : "", arg)
     end
 
     var voies = []
     for i: 0 .. debitsFonctions.NB_VOIES - 1    voies.push(debitsFonctions.voie(i))    end
     tasmota.resp_cmnd(json.dump({"ReglageDebits": {"fenetre": debitsFonctions.fenetre(), "veille": debitsFonctions.veille(), "voies": voies, "debits": debitsFonctions.debits,
-                                                      "muets": debitsFonctions.muets, "ecran_ms": debitsFonctions.ecranMs}}))
+                                                      "muets": debitsFonctions.muets, "ecran_ms": debitsFonctions.ecranMs, "simulation": debitsSimulation.profils}}))
 end
 debitsFonctions.reglageDebits = debitsFonctions_reglageDebits
 

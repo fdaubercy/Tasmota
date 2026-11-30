@@ -20,6 +20,12 @@ class CONTROLE_Debits : Driver
         tasmota.add_cmd("ReglageDebits", debitsFonctions.reglageDebits)
         if (modules["debits"].find("modbus", "OFF") == "ON")    debitsFonctions.declareModbus()    end   # registres non frais avant la 1re mesure
         debitsFonctions.demarreEcran()
+        try                                 # retour sur le point d'acces du 7B, MAISON en secours (debitsWifi.be) : la mesure n'en depend pas
+            import debitsWifi
+            debitsWifi.demarre()
+        except .. as e, m
+            debitsFonctions.log("CONTROLE_DEBITS_ERREUR: retour Wi-Fi indisponible : " + str(e) + " " + str(m) + " !", LOG_LEVEL_ERREUR)
+        end
         debitsFonctions.log("CONTROLE_DEBITS: module debits charge, mesure toutes les " + str(debitsFonctions.fenetre()) + " s !", LOG_LEVEL_INFO)
     end
 
@@ -63,7 +69,14 @@ class CONTROLE_Debits : Driver
     # lignes construites avant le premier envoi, donc rien de partiel si debitsVue manque sur le LittleFS
     def web_sensor()
         import debitsFonctions
+        import webserver
         try
+            # Bouton de la vue A (simulation, plan A2b) : cible portee par la requete de rafraichissement (?m=1&dbSimu=rampe|off)
+            var s = webserver.has_arg("dbSimu") ? webserver.arg("dbSimu") : nil
+            if (s == "rampe" || s == "off")
+                import debitsSimulation
+                debitsSimulation.commande("tous", s)
+            end
             for l: debitsFonctions.lignesWeb()    tasmota.web_send(l)    end
             self.echecWeb = nil
         except .. as e, m

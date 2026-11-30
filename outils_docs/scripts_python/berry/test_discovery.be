@@ -255,6 +255,7 @@ verifie("rejet journalise", true, journalise("sans adresse MAC"))
 
 print("")
 print("=== 4. Page /discovery avec entrees sans 'config' ===")
+tasmota.ipSta = "192.168.0.43"           # sections 4 a 6 : la carte testee est le P4, maitre de ces fiches (ipMaitre)
 var init4 = {}
 init4["esclave2"] = ficheCuve(true)["esclave2"]
 init4["AAAAAAAAAA01"] = {"config": {"dn": "Serveur", "ip": "192.168.0.43", "hn": "SERVEUR-GARAGE", "t": "garage"}, "lwt": "Online",
@@ -346,6 +347,46 @@ verifie("1 esclave classe, associe et vivant ; le maitre n'est pas classe", "1 o
 init6["lwt"] = "Offline"
 verifie("esclave Offline : associe mais muet", "muet", discoveryFonctions.etatReseau(table6, rgx6)[0]["etat"])
 verifie("table absente : ne leve pas", "OK", essaie(def () discoveryFonctions.etatReseau(nil, rgx6) end))
+
+print("")
+print("=== 6 bis. Fiches des esclaves d'un AUTRE maitre : ni routage, ni redirection, ni etat reseau (2026-11-30) ===")
+# Constat du 2026-11-30 : le 7B des debits (192.168.0.51) recoit par le broker commun les fiches des esclaves du P4 (cuve et
+# portail a 192.168.4.2 sur le point d'acces du P4). Leurs redirections vers 192.168.4.2:80 masquaient celle de son esclave :
+# lwIP reecrit la reponse avec la PREMIERE redirection de meme destination (ip4_napt.c::ip_portmap_find_dest).
+def nbRgxPort()    var n = 0    for c: tasmota.cmds    if string.find(c, "RgxPort") == 0    n += 1    end    end    return n    end
+tasmota.ipSta = "192.168.0.51"
+serveur["mqtt"] = {"groupTopic1": "tasmotas/bureau"}
+var etr = ficheCuve(true)               # ipMaitre 192.168.0.43 : esclave du P4
+etr["lwt"] = "Online"
+etr["config"] = configCuve()
+var t6b = {}
+t6b[CLE_CUVE] = etr
+def essai6b()
+    gestionFileFolder.fichiers = {"/json/discovery.json": json.dump(t6b), "/sd/css/main.css": ""}
+    rangeExtenderFonctions.etat()["redirections"] = {}
+    tasmota.cmds = []
+    essaie(def () rangeExtenderFonctions.routageRangeExtender("RoutageRangeExtender", 2, "", nil) end)
+    var routage = nbRgxPort()
+    rangeExtenderFonctions.etat()["redirections"] = {}
+    tasmota.cmds = []
+    webserver.envoye = []
+    webserver.termine = false
+    essaie(def () discoveryFonctions.affichePageDiscovery() end)
+    return [routage, nbRgxPort(), size(discoveryFonctions.etatReseau(t6b, {}))]
+end
+verifie("esclave du P4 (ipMaitre 192.168.0.43) vu du 7B : routage, page, etat reseau", "[0, 0, 0]", str(essai6b()))
+etr["esclave2"]["rangeExtender"]["ipMaitre"] = "192.168.0.51"
+verifie("notre esclave (ipMaitre = notre IP) : redirige par les deux chemins, classe", "[1, 1, 1]", str(essai6b()))
+etr["esclave2"]["rangeExtender"]["ipMaitre"] = ""
+etr["esclave2"]["groupTopic"] = "tasmotas/garage"
+verifie("sans ipMaitre, groupTopic d'un autre groupe : ecarte", "[0, 0, 0]", str(essai6b()))
+etr["esclave2"]["groupTopic"] = "tasmotas/bureau"
+verifie("sans ipMaitre, notre groupTopic : notre esclave", "[1, 1, 1]", str(essai6b()))
+etr["esclave2"].remove("groupTopic")
+verifie("ni ipMaitre ni groupTopic : notre esclave (comportement d'avant)", "[1, 1, 1]", str(essai6b()))
+serveur.remove("mqtt")
+tasmota.ipSta = nil
+rangeExtenderFonctions.etat()["redirections"] = {}
 
 print("")
 print("=== 7. Bout en bout : fiche ecrite par l'esclave -> UDP et MQTT -> table du maitre ===")
@@ -1562,6 +1603,7 @@ t26c["AA0000000011"] = {"config": {"dn": "Module allume", "ip": "192.168.0.62", 
 t26c["AA0000000012"] = {"config": {"dn": "Ce serveur", "ip": "192.168.0.43", "hn": "SERVEUR"}, "lwt": "Offline", "maitre": {"id": 0}}
 var macAvant26 = serveur.find("adresseMAC")
 serveur["adresseMAC"] = "AA:00:00:00:00:12"
+tasmota.ipSta = "192.168.0.43"           # ce serveur (IP de sa STA) est le maitre de la fiche de la cuve (ipMaitre)
 tasmota.rgxClients = {CLE_CUVE: {"IPAddress": "192.168.4.2", "RSSI": -27}}
 gestionFileFolder.fichiers = {"/json/discovery.json": json.dump(t26c), "/sd/css/main.css": ""}
 webserver.envoye = []
@@ -1590,6 +1632,7 @@ verifie("carte sans Range Extender (id 0) : page sans RgxPort, esclave en carte"
         str(size(string.split(tasmota.cmds.concat("|"), "RgxPort")) - 1) + " " + str(string.find(webserver.envoye.concat(""), "Capteurs de Cuve") >= 0))
 serveur["rangeExtender"] = reAvant26
 serveur["adresseMAC"] = macAvant26
+tasmota.ipSta = nil
 tasmota.rgxClients = {}
 
 print("")

@@ -12,6 +12,13 @@ var debitsVue = module("debitsVue")
 debitsVue.COULEURS = {"normal": "#E8EDF2", "imprecis": "#FFA53F", "muet": "#FF5A5A", "inconnu": "#5B6B7C", "arret": "#9FB3C8",
                       "bleu": "#3FA7FF", "gris": "#999", "fond": "#3a3a3a"}
 debitsVue.NOTES = {"muet": "capteur muet ?", "arret": "arrêt", "inconnu": "pas de mesure"}
+# Bandeau de la simulation (plan A2b) : icone « test-tube » de Material Design Icons (Pictogrammers, licence Apache 2.0,
+# @mdi/svg 7.4.47), la meme que dans l'en-tete de la dalle du 7B
+debitsVue.BANDEAU = '<tr><td colspan=2 style="padding:4px 0 6px"><div style="display:flex;align-items:center;gap:6px;background:#FFA53F;'
+    'color:#10161E;border-radius:6px;padding:5px 8px;font-weight:bold"><svg viewBox="0 0 24 24" width="20" height="20" style="flex:none">'
+    '<path fill="currentColor" d="M7,2V4H8V18A4,4 0 0,0 12,22A4,4 0 0,0 16,18V4H17V2H7M11,16C10.4,16 10,15.6 10,15C10,14.4 10.4,14 11,14C11.6,14 12,'
+    '14.4 12,15C12,15.6 11.6,16 11,16M13,12C12.4,12 12,11.6 12,11C12,10.4 12.4,10 13,10C13.6,10 14,10.4 14,11C14,11.6 13.6,12 13,12M14,7H10V4H14V7Z"/>'
+    '</svg>SIMULATION : débits fictifs</div></td></tr>'
 
 # Etat d'une voie v = {"nom", "q" (L/min, nil = sans mesure), "muet", "imprecis"} : meme regle que les etatVoie des cartes
 def debitsVue_etat(v)
@@ -38,8 +45,11 @@ end
 debitsVue.echappe = debitsVue_echappe
 
 # Lignes <tr> de la vue A : une par voie (pastille, nom, debit, barre relative a la plus forte voie, part ou note),
-# puis le pied (total, mesure toutes les `fenetre` s, age `age` s ou nil)
-def debitsVue_lignes(voies, fenetre, age)
+# puis le pied (total, releve il y a `age` s (nil : aucun) sur `fenetre` s). `reglages` (facultatif, ecran 7B) : une ligne par
+# [titre, cle, texte, cible du -, cible du +] (cible nil : bouton desactive, a la borne), le bouton renvoie dbReg=<cle>:<cible>.
+# `simulation` (facultatif) : nil = ni bandeau ni bouton ; true = BANDEAU en tete et bouton « Arrêter la simulation » ; false =
+# bouton « Simuler les débits ». Il renvoie dbSimu=off|rampe. Cibles portees par le bouton (un double appui ne s'annule pas), lues par web_sensor
+def debitsVue_lignes(voies, fenetre, age, simulation, reglages)
     import string
     import debitsVue
     var c = debitsVue.COULEURS
@@ -54,7 +64,7 @@ def debitsVue_lignes(voies, fenetre, age)
             if (q > max)    max = q    end
         end
     end
-    var lignes = []
+    var lignes = simulation ? [debitsVue.BANDEAU] : []
     for v: voies
         var e = debitsVue.etat(v)
         var q = v["q"]
@@ -71,18 +81,35 @@ def debitsVue_lignes(voies, fenetre, age)
             q == nil ? "-,--" : debitsVue.virgule(q), c["gris"], c["fond"], barre, e == "imprecis" ? c["imprecis"] : c["bleu"],
             e == "normal" ? c["gris"] : c[e], note))
     end
-    var quand = "aucune mesure"
+    var quand = "aucun relevé"
     if (age != nil)
-        quand = "mesure toutes les " + str(fenetre) + " s · " + (age < 120 ? string.format("il y a %d s", age) : string.format("il y a %d min", age / 60))
+        quand = "relevé il y a " + (age < 120 ? string.format("%d s", age) : string.format("%d min", age / 60)) + " sur " + str(fenetre) + " s"
     end
     lignes.push(string.format('<tr><td colspan=2 style="padding-top:6px;border-top:1px solid #4f4f4f"><div style="display:flex;align-items:baseline">'
         '<b style="flex:1">Total</b><b style="font-size:1.3em">%s</b>&nbsp;<span style="color:%s;font-size:.8em">%s</span></div>'
         '<div style="font-size:.72em;color:%s;text-align:right">%s</div></td></tr>',
         tot == nil ? "-,--" : debitsVue.virgule(tot), c["gris"], (connues > 0 && connues < size(voies)) ? "L/min (partiel)" : "L/min",
         c["gris"], quand))
+    for r: (reglages == nil ? [] : reglages)
+        lignes.push(string.format('<tr><td colspan=2 style="padding-top:6px"><div style="display:flex;align-items:center;gap:6px">'
+            '<span style="flex:1">%s</span>%s<b style="min-width:4.5em;text-align:center">%s</b>%s</div></td></tr>',
+            debitsVue.echappe(r[0]), debitsVue.bouton(r[1], r[3], "-"), debitsVue.echappe(r[2]), debitsVue.bouton(r[1], r[4], "+")))
+    end
+    if (simulation != nil)
+        lignes.push(string.format("<tr><td colspan=2 style='padding-top:8px'><button onclick='la(\"&dbSimu=%s\");'%s>%s</button></td></tr>",
+            simulation ? "off" : "rampe", simulation ? " style='background:#FFA53F;color:#10161E'" : "", simulation ? "Arrêter la simulation" : "Simuler les débits"))
+    end
     return lignes
 end
 debitsVue.lignes = debitsVue_lignes
+
+# Bouton - ou + d'un reglage : renvoie la page avec dbReg=<cle>:<cible> ; cible nil (borne atteinte) : desactive, sans cible
+def debitsVue_bouton(cle, cible, signe)
+    var style = "width:2.4em;flex:none" + (cible == nil ? ";opacity:.35" : "")
+    if (cible == nil)    return "<button disabled style='" + style + "'>" + signe + "</button>"    end
+    return "<button onclick='la(\"&dbReg=" + cle + ":" + str(cible) + "\");' style='" + style + "'>" + signe + "</button>"
+end
+debitsVue.bouton = debitsVue_bouton
 
 # Retourne le module lors de l'importation
 return debitsVue

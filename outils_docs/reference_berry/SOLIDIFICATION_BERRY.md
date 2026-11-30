@@ -152,6 +152,9 @@ La forme :
   est solidifié). Fichier absent ou illisible : log `erreur` et repli sur `{}`. Modèle : `pagesGraphiques.be::pagesGraphiques_lisDescription`
   (existence, taille maximale, puis lecture) ;
 - un fichier que la carte réécrit (une page de réglage, par exemple) n'est plus en lecture seule : c'est un état, il retourne au persist.
+  Exception décidée par l'utilisateur le 2026-11-30 : l'état d'un travail en cours sur la carte, gros et souvent réécrit, qui
+  doit survivre à un envoi du FS (la page Build remplace le persist de la carte par celui du dépôt, mais ne touche pas un
+  fichier de `/json` absent de l'image). Cas : `/json/memoEquilibrage.json` du 7B (spec `docs/superpowers/specs/2026-11-30-memo-equilibrage-design.md`).
 
 Mesure du 2026-11-25 sur les 5 ESP32 sans PSRAM, après le retrait des blocs morts : aucun bloc de cette sorte n'a une taille
 utile (la façade du portail fait 66 o). Le reste est l'identité, des réglages, et les `environnement` des modules, où l'état

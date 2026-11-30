@@ -56,6 +56,22 @@ def rangeExtenderFonctions_redirige(port, ip)
 end
 rangeExtenderFonctions.redirige = rangeExtenderFonctions_redirige
 
+# Fiche `fiche` (esclaveN de discovery.json) : esclave de CETTE carte ? La table recoit aussi, par le broker MQTT commun, les
+# fiches des esclaves des AUTRES maitres (cuve, rideau, portail du P4 dans la table du 7B des debits, 2026-11-30). Une
+# redirection vers leur IP (192.168.4.2 sur chaque point d'acces) masquait celle de notre esclave de meme IP : lwIP reecrit la
+# reponse avec la PREMIERE redirection de meme destination (ip4_napt.c::ip_portmap_find_dest). Critere : ipMaitre de la fiche
+# = notre IP ; sans ipMaitre (pas encore recu), meme groupTopic que nous ; ni l'un ni l'autre : notre esclave (comme avant).
+def rangeExtenderFonctions_monEsclave(fiche)
+    import diversFonctions
+    var bloc = fiche.find("rangeExtender")
+    var ipMaitre = isinstance(bloc, map) ? str(bloc.find("ipMaitre", "")) : ""
+    if (ipMaitre != "" && ipMaitre != "nil")    return ipMaitre == diversFonctions.ipLAN()    end
+    var groupe = str(fiche.find("groupTopic", ""))
+    var notre = str(serveur.find("mqtt", {}).find("groupTopic1", ""))
+    return groupe == "" || groupe == "nil" || notre == "" || groupe == notre
+end
+rangeExtenderFonctions.monEsclave = rangeExtenderFonctions_monEsclave
+
 # Aide de la commande RoutageRangeExtender (sans sous-commande), appelee par diversFonctions.traiteAide :
 # sujet == nil -> [[nom, syntaxe, resume], ...] ; sujet == nom -> lignes de detail, ou nil
 def rangeExtenderFonctions_aideRoutageRangeExtender(sujet)
@@ -117,7 +133,8 @@ def rangeExtenderFonctions_routageRangeExtender(cmd, idx, payload, payload_json)
 
                 # .find : une fiche recue par ImAlive n'a pas de 'lwt' tant que la decouverte MQTT n'est pas passee.
                 # Seul un esclave RangeExtender (bloc 'rangeExtender' publie) a un port de routage.
-                if (paramDiscovery[item].find("lwt", "Offline") == "Online" && isinstance(paramDiscovery[item][cle].find("rangeExtender", nil), map))
+                if (paramDiscovery[item].find("lwt", "Offline") == "Online" && isinstance(paramDiscovery[item][cle].find("rangeExtender", nil), map)
+                    && rangeExtenderFonctions.monEsclave(paramDiscovery[item][cle]))
                     # Réalilse le routage
                     rangeExtenderFonctions.log("ROUTAGE_RANGE_EXTENDER: Paramètre le routage NAPT du module " + paramDiscovery[item][cle]["nom"], LOG_LEVEL_DEBUG)
 

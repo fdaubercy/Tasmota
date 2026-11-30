@@ -86,6 +86,13 @@ Sur le maître ModBus (`data/fs/modBus_TasmotaSlaveModBus.be`, enregistrée sous
 - `ReglageVolets Inclinaison <id>` : angle mesuré par le MPU6050 du volet.
 - `ReglageVolets Apprentissage <id> ouvert|ferme` : apprend les butées du volet (voir `outils_docs/reference_berry/INCLINAISON_MPU6050.md` § « Inclinaison d'un volet ou d'une trappe »).
 
+## Débits de la PAC (`data/bureau/tasmota32s3-serveur-debits-pac/debitsFonctions.be::reglageDebits`, `data/bureau/tasmota32s3-ecran-debits-pac/ecranDebitsFonctions.be::reglageEcranDebits`)
+
+- `ReglageDebits simulation <voie|tous> <profil>` (acquisition) : débits fictifs pour les essais sans eau. Profil : un débit en L/min (25 au plus), `rampe` (0 à 12 L/min, +1 par fenêtre), `arret`, `muet`, `absent` ou `off`. Rien n'est gardé : un redémarrage arrête la simulation.
+- `ReglageEcranDebits simulation [rampe|off]` (écran 7B) : relaie `ReglageDebits simulation tous <cible>` à l'acquisition ; sans argument, l'inverse de l'état lu. Même effet que le bouton de la page Réglages de l'écran.
+- `ReglageEcranDebits fenetre <s>` (écran 7B, « Relevé des débits ») : 2 à 60 s, relayée à l'acquisition (`ReglageDebits fenetre <s>`), qui l'annonce ensuite dans son mot d'états. Aussi par les boutons - / + de la dalle et de la page d'accueil du 7B.
+- Les autres sous-commandes (`k`, `nom`, `fenetre`, `veille`...) : `ReglageDebits aide`, `ReglageEcranDebits aide`, et `outils_docs/reference_berry/DEBITS_PAC.md`.
+
 ## Commandes sans sous-commande documentée ici
 
 `ReglageGarage`, `ReglageDiscovery`, `ReglageRangeExtender`, `ReglageConn16Channel`, `ReglageTCP` et `ReglageLoRaWan` n'ont que `help` ; leurs logs se règlent avec `ReglageLog`. Quatre autres commandes existent dans le code sans avoir figuré dans l'ancienne liste : `ReglageHumidite` (`data/cave/<carte>/controleHumidite.be`), `ReglageMqttLiaison` (`data/fs/controleMqttLiaison.be`, voir `outils_docs/reference_berry/VOIE_MQTT.md` § « Voie MQTT maître/esclaves »), `ReglageDebits` et `ReglageEcranDebits` (dossiers des cartes de débits dans `data/bureau/`) : utiliser leur `help`.

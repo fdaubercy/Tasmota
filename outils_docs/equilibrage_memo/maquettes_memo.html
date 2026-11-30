@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquettes du mémo d'équilibrage</title>
+<style>
+@font-face{font-family:"Roboto Condensed";src:url("../../data/bureau/tasmota32s3-ecran-debits-pac/RobotoCondensed-Regular.ttf");font-weight:100 900}
+:root{color-scheme:dark;--fond:#10161E;--pan:#1F2B38;--txt:#E8EDF2;--att:#9FB3C8;--bleu:#3FA7FF;--vert:#3FD08A;--org:#FFA53F;--rouge:#FF5A5A;--inc:#5B6B7C;--lg:#33465a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0a0e13;color:var(--txt);font:16px/1.35 "Roboto Condensed",sans-serif;font-synthesis:none}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:36px;margin:0 0 6px;font-weight:400}.intro{color:var(--att);max-width:920px;margin:4px 0}
+.leg{display:flex;flex-wrap:wrap;gap:6px 20px;margin:14px 0;font-size:15px;color:var(--att)}.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;background:var(--k)}
+section.m{margin:56px 0 0}h2{font-size:30px;margin:0;font-weight:400;display:flex;align-items:center;gap:12px}
+.lt{background:var(--bleu);color:#06121F;border-radius:8px;padding:0 12px;font-size:26px}.chg{color:var(--att);margin:6px 0 16px;font-size:17px;max-width:960px}.cap{color:var(--att);font-size:14px;margin:20px 0 6px}
+body.seul main{max-width:none;padding:0}body.seul .doc,body.seul section.m>:not([data-m]){display:none}body.seul section.m{margin:0}body.seul [data-m]{margin:0}body.seul .dalle{outline:0}
+/* web */
+.dw{width:1100px;max-width:100%}.tel{width:390px}
+.w{container-type:inline-size;background:var(--fond);border:1px solid var(--lg);border-radius:14px;padding:16px}.tel .w{padding:12px}
+.w h3,.w h4{margin:0;font-weight:400}.w h3{font-size:26px}.w h4{font-size:19px;margin-bottom:8px}
+.top{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;justify-content:space-between;margin-bottom:12px}.top .tot{font-size:26px;color:var(--bleu)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--pan);border-radius:20px;padding:3px 12px;font-size:14px;color:var(--att)}.pill .bolt{margin:0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--vert);display:inline-block}
+.ex{color:var(--org);font-size:13px;border:1px solid var(--org);border-radius:6px;padding:0 6px;margin-left:8px;vertical-align:4px}
+.card{background:var(--pan);border-radius:10px;padding:14px}
+.cols{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}.duo{display:grid;grid-template-columns:.9fr 1.1fr;gap:14px;margin-top:14px}
+.av{margin-bottom:14px}.av h4{display:flex;justify-content:space-between;gap:8px}.av h4 small{color:var(--att);font-size:13px}
+.av ul{list-style:none;margin:0;padding:0;columns:2;column-gap:20px;font-size:15px}.av li{break-inside:avoid;padding:2px 0 2px 22px;position:relative}
+.av li::before{content:"";position:absolute;left:4px;top:5px;width:5px;height:10px;border:solid var(--vert);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.def{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.def span{background:var(--fond);border:1px solid var(--lg);border-radius:6px;padding:1px 8px;font-size:13px;color:var(--att)}
+details.ph{background:var(--pan);border-radius:10px;margin-bottom:8px}details.ph>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:18px}
+details.ph>summary::-webkit-details-marker{display:none}
+.pn{width:26px;height:26px;border-radius:50%;background:var(--inc);color:var(--fond);display:grid;place-items:center;font-size:15px;flex:none}.fin .pn{background:var(--vert)}.cur .pn{background:var(--bleu)}
+.pg{flex:1;min-width:30px;height:8px;background:#2b3a4a;border-radius:4px;overflow:hidden}.pg i{display:block;height:100%;background:var(--vert)}
+summary em{font-style:normal;color:var(--att);font-size:14px;min-width:30px;text-align:right}
+ul.cs{list-style:none;margin:0;padding:0 8px 8px}.c{display:flex;align-items:flex-start;gap:6px;padding:7px 6px;border-radius:8px}
+.c label{display:flex;gap:9px;align-items:flex-start;flex:1;cursor:pointer;min-width:0}.c.u{background:#13202c;outline:2px solid var(--bleu)}
+.c b{color:var(--att);font-size:14px;min-width:26px;padding-top:2px;font-weight:400}.c.d span{color:var(--att)}
+.c input{appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid var(--att);border-radius:6px;display:grid;place-items:center}
+.c input:checked{background:var(--vert);border-color:var(--vert)}.c input:checked::after{content:"";width:6px;height:11px;border:solid var(--fond);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.c small{display:block;color:var(--att);font-size:13.5px}.hint{display:block;margin-top:4px;border:1px solid var(--org);border-radius:8px;padding:3px 8px;font-size:13px;background:#2a2012;color:var(--txt)}
+.bolt{position:relative;display:inline-flex;color:var(--org);margin-left:6px;cursor:help;font-size:18px;align-items:center}
+.bub{display:none;position:absolute;right:0;top:130%;width:230px;background:#0b1015;border:1px solid var(--org);color:var(--txt);padding:6px 8px;border-radius:8px;font-size:13px;line-height:1.3;z-index:5}.bolt:hover .bub,.bolt:focus .bub{display:block}
+.gk{color:var(--att);font-size:13px;margin:6px 2px}
+.dep{padding:8px 0;border-bottom:1px solid var(--lg)}.dep:last-of-type{border:0}.dep .l1{display:grid;grid-template-columns:200px 1fr 56px;gap:10px;align-items:center}
+.dep .nm{font-size:17px}.dep .nm small{display:block;color:var(--att);font-size:13px}.dep .lv{font-size:26px;color:var(--k);text-align:right}
+.dep .cv{font-size:14.5px;margin:3px 0 0}.dep .cv small{color:var(--att);font-size:13px;display:block}.tag{font-size:12px;border-radius:5px;padding:0 6px;margin-left:6px;color:var(--fond);background:var(--k);vertical-align:2px}
+.jg{position:relative;height:16px;background:#2b3a4a;border-radius:8px;overflow:hidden}.jg b{position:absolute;left:0;top:3px;bottom:3px;background:var(--k);border-radius:0 5px 5px 0}
+.jg .bd{position:absolute;left:25%;width:16.667%;top:0;bottom:0;background:rgba(63,208,138,.26);border:solid var(--vert);border-width:0 1px}.jg .u1{position:absolute;left:33.33%;top:0;bottom:0;width:2px;background:#E8EDF2}
+.scale{display:grid;grid-template-columns:200px 1fr 56px;gap:10px;font-size:12px;color:var(--att)}.scale div{position:relative;height:14px}.scale div span{position:absolute;transform:translateX(-50%)}
+.tm{display:flex;gap:14px;align-items:center;margin:12px 0 0;border:2px solid var(--bleu);border-radius:10px;padding:10px 14px;background:#12202e}.tm svg{flex:none;color:var(--bleu)}
+.tm .k{font-size:22px;color:var(--bleu)}.tm .s{font-size:13px;color:var(--att)}.tm .pg{height:6px;margin-top:6px}
+.est label{display:block;font-size:12px;color:var(--att);margin-bottom:6px}.est .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.est input,.est select{display:block;width:100%;font:inherit;font-size:16px;background:var(--fond);color:var(--txt);border:1px solid var(--lg);border-radius:8px;padding:5px 8px}
+.res{background:var(--fond);border-radius:8px;padding:8px 10px;font-size:15px;margin:2px 0 8px}.res b{font-weight:400;color:var(--bleu);font-size:22px}.res .pp{color:var(--vert);font-size:28px}.res small{color:var(--att);font-size:12.5px;display:block;margin-top:2px}
+.btn{font:inherit;font-size:18px;border:0;border-radius:24px;padding:8px 22px;background:var(--bleu);color:#06121F;cursor:pointer}.btn.g{background:var(--fond);color:var(--txt);border:1px solid var(--lg)}.btn.s{font-size:15px;padding:5px 14px}
+.loi svg{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}.loi .lg2{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--att)}.sd{color:var(--org);border:1px dashed var(--org);border-radius:6px;padding:0 6px;font-size:12px}
+.fz{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:2px 0 14px}.fz div{background:var(--pan);border-radius:10px;padding:8px 10px;border-top:5px solid var(--inc);font-size:15px}
+.fz .fin{border-color:var(--vert)}.fz .cur{border-color:var(--bleu);outline:2px solid var(--bleu)}.fz em{display:block;font-style:normal;color:var(--att);font-size:13px}
+.big{background:var(--pan);border-radius:14px;padding:20px 24px;border:2px solid var(--bleu)}.big h2{font-size:34px;line-height:1.1;display:block;margin:6px 0 10px}.big p{font-size:19px;max-width:780px;margin:0 0 14px}
+.big .nx{font-size:14px;color:var(--att);margin-top:14px}.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mini{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}.mini div{background:var(--pan);border-radius:8px;padding:6px 8px;font-size:13px;border-left:4px solid var(--k)}.mini b{display:block;font-size:22px;color:var(--k);font-weight:400}
+.tabs{position:relative}.tabs>input{position:absolute;opacity:0;pointer-events:none}.tabs>label{display:inline-block;padding:7px 16px;border-radius:10px 10px 0 0;background:var(--fond);border:1px solid var(--lg);border-bottom:0;cursor:pointer;color:var(--att);font-size:17px}
+.tabs>input:checked+label{background:var(--pan);color:var(--txt);border-color:var(--bleu)}.tabs .tp{display:none;background:var(--pan);border-radius:0 10px 10px 10px;padding:14px}
+.tabs>input:nth-of-type(1):checked~.ta,.tabs>input:nth-of-type(2):checked~.tb{display:block}
+.sch{background:var(--pan);border-radius:10px;padding:6px}.sch svg{display:block;width:100%;height:auto}.sch .cv2{font-size:13px;line-height:1.25;height:100%;padding:3px 6px;border-radius:8px;background:var(--pan);border:1px solid var(--lg)}
+.rad{height:100%;border:2px solid var(--k);border-radius:12px;background:color-mix(in srgb,var(--k) 16%,var(--fond));padding:6px 6px;text-align:center;font-size:13px;line-height:1.2}.rad b{display:block;font-size:34px;color:var(--k);font-weight:400;line-height:1.1}.rad small{color:var(--att);font-size:12px;display:block}
+.mob .rad{padding:4px 2px;font-size:11px}.mob .rad b{font-size:19px}.lst{margin:10px 0 0;padding:0;list-style:none}.lst li{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--lg);font-size:14.5px}
+.lst i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--k);color:var(--fond);display:grid;place-items:center;font-size:14px}
+details.fold{margin-top:14px}details.fold>summary{flex-wrap:wrap}.fold .pl{display:flex;gap:6px;flex-wrap:wrap}.fold .pl span{background:var(--fond);border-radius:12px;padding:0 10px;font-size:13px;color:var(--att)}
+@container (max-width:780px){.cols,.duo{grid-template-columns:1fr}.av ul{columns:1}.dep .l1{grid-template-columns:1fr 54px}.dep .jg{grid-column:1/3;order:3}.fz,.mini{grid-template-columns:repeat(3,1fr)}.big h2{font-size:26px}.big{padding:14px}.top .tot{font-size:22px}.scale{display:none}}
+/* dalle */
+.dalle{position:relative;width:1024px;height:600px;background:var(--fond);overflow:hidden;outline:6px solid #6b7785;margin:14px 6px 20px;font-synthesis:none;user-select:none;color:var(--txt)}
+.dalle>*{position:absolute}.dalle .ti{left:24px;top:14px;font-size:32px;line-height:40px;white-space:nowrap}.dalle .pas{left:240px;top:30px;width:12px;height:12px;border-radius:6px;background:var(--vert)}
+.dalle .rl{left:260px;top:22px;font-size:20px;line-height:28px;color:var(--att);white-space:nowrap}.dalle .dt{left:580px;width:420px;top:14px;text-align:right;font-size:32px;line-height:40px;color:var(--bleu)}
+.nav{left:24px;top:540px;display:flex;gap:12px}.nav b{height:46px;border-radius:23px;background:var(--pan);font-size:20px;line-height:46px;text-align:center;font-weight:400}.nav b.on{background:var(--bleu);color:#06121F}
+.lc{left:24px;top:62px;width:396px}.rc{left:436px;top:62px;width:564px}
+.pg3{display:flex;align-items:center;gap:8px;height:44px;margin-bottom:6px}.pg3 span{flex:1;text-align:center;font-size:22px;line-height:1.1}.pg3 small{display:block;font-size:14px;color:var(--att)}
+.ar{width:44px;height:44px;border-radius:12px;background:var(--pan);position:relative;flex:none}.ar::after{content:"";position:absolute;left:17px;top:15px;width:11px;height:11px;border:solid var(--txt);border-width:0 0 3px 3px;transform:translateX(3px) rotate(45deg)}.ar.r::after{transform:translateX(-3px) rotate(-135deg)}
+.dc{height:48px;margin-bottom:4px;background:var(--pan);border-radius:10px;display:flex;align-items:center;gap:10px;padding:0 8px}.dc>span:first-of-type{flex:1;font-size:21px;white-space:nowrap}.dc em{font-style:normal;color:var(--att);font-size:16px;margin-right:4px}
+.dc.d>span:first-of-type{color:var(--att)}.dc.u{outline:3px solid var(--bleu);background:#13202c}.dc .bolt{font-size:26px;margin:0}.dc .bub{display:none!important}
+.cb{width:34px;height:34px;border:3px solid var(--att);border-radius:9px;flex:none;position:relative}.cb.on{background:var(--vert);border-color:var(--vert)}.cb.on::after{content:"";position:absolute;left:10px;top:3px;width:8px;height:16px;border:solid var(--fond);border-width:0 4px 4px 0;transform:rotate(45deg)}
+.lc .gk{font-size:14px;margin:4px 0 0}
+.rw{height:56px;margin-bottom:4px;background:var(--pan);border-radius:10px;border-left:6px solid var(--k);display:grid;grid-template-columns:184px 52px 92px 1fr;gap:8px;align-items:center;padding:0 10px;position:static}
+.rw .p{font-size:19px;white-space:nowrap}.rw .l{font-size:30px;color:var(--k);text-align:right}.rw .a{font-size:18px;line-height:1.1;color:var(--txt)}.rw .a.m{color:var(--org)}
+.jg.s{height:14px}.dalle .rh{position:static;font-size:16px;color:var(--att);height:24px}
+.cd{height:56px;border:2px solid var(--bleu);background:#12202e;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:24px;color:var(--bleu);position:static}.cd .pg{max-width:90px;height:8px;margin-left:auto}
+.cc{position:static;height:178px;border:3px solid var(--org);background:var(--pan);border-radius:14px;padding:10px 16px;display:flex;gap:10px;margin-bottom:8px}.cc div{flex:1}.cc .lb{font-size:18px;color:var(--att)}.cc .pc{font-size:26px;line-height:1.1}.cc .ac{font-size:48px;line-height:1.05;color:var(--org);margin:2px 0}.cc .de{font-size:19px;color:var(--att);line-height:1.2}
+.tp2{position:static;height:96px;border:3px solid var(--bleu);background:#12202e;border-radius:14px;padding:6px 16px;margin-bottom:8px;display:flex;align-items:center;gap:16px}.tp2 b{font-size:62px;font-weight:400;color:var(--bleu);line-height:1}.tp2 span{font-size:22px;color:var(--att);line-height:1.15}.tp2 .pg{height:8px;margin-top:8px}
+.g6{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.g6>div{background:var(--pan);border-radius:10px;border-top:5px solid var(--k);padding:4px 10px 8px;height:82px}.g6 .n{font-size:17px;color:var(--att);white-space:nowrap}.g6 .l{font-size:28px;color:var(--k);line-height:1.1;display:flex;justify-content:space-between}.g6 .l small{font-size:15px;align-self:center;color:var(--att)}
+.dst{position:static;height:112px;background:var(--pan);border:3px solid var(--org);border-radius:14px;padding:6px 14px;margin-bottom:8px}.dst .ac{font-size:40px;line-height:1.15;color:var(--org)}.dst .ac small{font-size:24px;color:var(--txt)}.dst .t2{font-size:22px;color:var(--bleu);display:flex;gap:12px;align-items:center}.dst .pg{flex:1;height:8px}
+.t6{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.t6>div{height:170px;border:4px solid var(--k);background:color-mix(in srgb,var(--k) 18%,var(--fond));border-radius:14px;padding:6px 10px;display:flex;flex-direction:column}.t6 .n{font-size:17px;line-height:1.1;min-height:22px;white-space:nowrap}.t6 .l{font-size:62px;line-height:1;color:var(--k)}.t6 .w2{font-size:23px;color:var(--k)}.t6 .s{font-size:17px;color:var(--txt);margin-top:auto;line-height:1.1}
+.dc.big3{height:120px;align-items:flex-start;padding:8px;flex-wrap:wrap}.dc.big3>span:first-of-type{font-size:24px;line-height:44px;white-space:nowrap;flex:1}.dc.big3 .cb{width:44px;height:44px}.dc.big3 .cb.on::after{left:13px}.dc.big3 .r2{width:100%;display:flex;align-items:center;gap:8px}.dc.big3 .fait{width:132px;height:52px;border-radius:26px;background:var(--bleu);color:#06121F;font-size:26px;text-align:center;line-height:52px}.dc.big3 .sub{flex:1;font-size:19px;color:var(--att);line-height:1.1}
+.dc.sm{height:44px;margin-bottom:4px}.dc.sm>span:first-of-type{font-size:20px}
+</style>
+</head>
+<body>
+<main>
+<div class="doc">
+<h1>Maquettes du mémo d'équilibrage</h1>
+<p class="intro">Six visuels à comparer : trois pour la page web (bureau, puis téléphone), trois pour la dalle 7B (1024 × 600). Tous les chiffres sont un <b style="font-weight:400;color:var(--org)">exemple</b> fictif : λ = (Q/ΣQ) / (P/ΣP), on compare des parts et jamais des L/min bruts.</p>
+<div class="leg" id="leg"></div>
+</div>
+<div id="app"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),fr=(x,d=2)=>x.toFixed(d).replace('.',','),kw=n=>Math.round(n).toLocaleString('fr-FR');
+const BOLT='<svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>';
+const CMD={o:['Ouvrir la séance','Commande de la carte : la fenêtre de mesure passe à 30 s et les débits de départ sont photographiés.'],p:['Photo des débits','Commande de la carte : fige la mesure actuelle et la garde pour comparer avant et après.'],f:['Fermer la séance','Commande de la carte : la fenêtre de mesure revient à 10 s.']};
+const bolt=k=>`<span class="bolt" tabindex="0" title="${CMD[k][1]}">${BOLT}<span class="bub">${CMD[k][1]}</span></span>`;
+/* données : un seul jeu pour les six maquettes */
+const DEP=[['Cuisine + WC',1800,4.6,24],['Salon + Salle à manger',3200,5.9,24],['Salle de bain',900,3.4,24],['Chambre parentale',1400,2.9,22],['Chambre Camille',1100,2.1,24],['Chambre Axel & Gaël',1300,2.4,24]].map(([n,P,Q,p8],i)=>({i:i+1,n,P,Q,p8}));
+const SQ=DEP.reduce((a,d)=>a+d.Q,0),SP=DEP.reduce((a,d)=>a+d.P,0);
+if(SQ.toFixed(1)!=='21.3'||SP!==9700)document.title='ERREUR somme';
+DEP.forEach(d=>{d.l=(d.Q/SQ)/(d.P/SP);d.c=d.l>1.1?'hi':d.l<.9?'lo':'ok';d.e=Math.round((d.l-1)*100)});
+const mx=DEP.reduce((a,d)=>d.l>a.l?d:a),mn=DEP.reduce((a,d)=>d.l<a.l?d:a);mx.r='max';mn.r='idx';
+const strong=d=>d.r||d.c==='ok',pos=l=>(l-.6)/1.2*100;
+const K=d=>strong(d)?(d.c==='ok'?'var(--vert)':d.c==='hi'?'var(--org)':'var(--bleu)'):`color-mix(in srgb,${d.c==='hi'?'var(--org)':'var(--bleu)'} 72%,var(--fond))`;
+const pas=e=>e<20?'1/8':e<40?'1/4':'1/2',N8={'1/8':1,'1/4':2,'1/2':4},FR8=['','1/8','1/4','3/8','1/2','5/8','3/4','7/8'];
+const tr=n=>{const t=Math.floor(n/8),f=FR8[n%8];return t+' tour'+(t>1?'s':'')+(f?' '+f:'')};
+const sg=e=>(e>0?'+':'−')+Math.abs(e)+' %';
+DEP.forEach(d=>{const p=pas(Math.abs(d.e));d.p=p;d.apres=tr(d.p8-N8[p]);d.pos=tr(d.p8);
+ d.court=d.r==='max'?'Fermer '+p+' tour':d.r==='idx'?'Grande ouverte (index)':d.c==='ok'?'Ne plus toucher':d.c==='hi'?'Ensuite : '+p+' de tour':'Attendre, elle remonte';
+ d.long=d.r==='max'?`${d.n} : fermer de ${p} de tour (λ ${fr(d.l)}, ${sg(d.e)}). Puis attendre 5 min.`:d.r==='idx'?`${d.n} : laisser grande ouverte (branche index).`:d.c==='ok'?`${d.n} : dans la tolérance (λ ${fr(d.l)}, ${sg(d.e)}), ne plus toucher.`:d.c==='hi'?`${d.n} : à freiner au tour suivant, ${p} de tour (λ ${fr(d.l)}, ${sg(d.e)}).`:`${d.n} : sous-alimentée (λ ${fr(d.l)}, ${sg(d.e)}), attendre le prochain tour : elle remonte quand les favorisées sont freinées.`;
+ d.role=d.r==='max'?'la plus favorisée':d.r==='idx'?'branche index':''});
+const PH=[{t:'Préparation',s:[['1.1','Jour frais, hors 23 h à 5 h','Choisir un jour sous 15 °C dehors, hors 23:00 à 5:00 et hors vendredi soir (abaissement de nuit, stockage ECS, désinfection).'],['1.2','Étalonner les 6 débitmètres',"Étalonner les 6 YF-B2 (facteur K, zéro), noter l'incertitude, fixer le seuil de bas débit (2 à 3 L/min)."],['1.3','Purger, pression, filtre','Purger les radiateurs, contrôler la pression (plus de 1 bar), nettoyer le filtre du module.'],['1.4','Têtes au max, vannes ouvertes','Têtes thermostatiques au maximum ou retirées, tés et vannes de nourrice ouverts : noter chaque position.'],['1.5',"Noter les réglages d'origine",'Noter [A-02], [3-00] à [3-03], le décalage, [C-00] et [C-01]. Désactiver l\'ECS.'],['1.6','Saisir la puissance des départs','Saisir la puissance de chaque départ (somme de ses radiateurs). ΔT nominal = [A-02].']]},
+{t:'Mesures de départ',s:[['2.1','','','o'],['2.2','Phase froide, relever les débits','Phase froide : [E-04]=2, attendre 60 s, relever les débits (leur somme ne doit pas être nulle).'],['2.3','Remettre [E-04] à 0','Remettre [E-04] à 0.'],['2.4','Phase chaude, relever','Phase chaude : thermostat haut, attendre 30 à 60 min, relever débits, départ, retour et extérieur.'],['2.5','','','p'],['2.6','Calculer λ de chaque départ',"Calculer λ de chaque départ, désigner la plus favorisée (λ max) et l'index (λ min)."]]},
+{t:'Réglage',s:[['3.1',"Régler d'abord chaque branche","Si besoin, régler d'abord les radiateurs d'une même branche (tés fermés, rouverts d'un quart de tour)."],['3.2','Index grande ouverte',"Laisser la branche index entièrement ouverte."],['3.3',"Fermer la favorisée d'un pas","Fermer d'un pas la vanne du départ λ max (1/8, 1/4 ou 1/2 tour selon l'écart) et noter la position."],['3.4','Attendre la stabilisation','Attendre la stabilisation : 60 s à froid, 5 min à chaud.'],['3.5','','','p'],['3.6','Répéter, une vanne à la fois',"Répéter 3.3 à 3.5, une vanne à la fois, jusqu'à ±10 % (15 % accepté après deux tours sans gain)."],['3.7','Noter les positions finales','Noter les positions finales de toutes les vannes (tours).']]},
+{t:'Vérification',s:[['4.1','Contrôle à froid','Nouvelle phase froide ([E-04]=2) pour confirmer λ, puis [E-04]=0.'],['4.2','Têtes remises, mesure à chaud','Remettre les têtes thermostatiques en service et mesurer à chaud après 1 à 2 h.'],['4.3','Essai : une branche se ferme','Fermer une seule branche, jamais plus : les autres restent à ±15 % de leur λ, la somme des débits au-dessus du seuil.'],['4.4','','','f'],['4.5','Contrôler les pièces à 24 h','Contrôler les pièces à 24 h, noter les écarts de température.']]},
+{t:"Loi d'eau",s:[['5.1','Enregistrer 3 à 7 jours',"Enregistrer 3 à 7 jours : extérieur, consigne, départ, retour, ΔT, pièces."],['5.2','Baisser la courbe de 1 à 2 K','Si ΔT proche de [A-02] et pièces confortables : baisser la courbe de 1 à 2 K, attendre 1 à 2 jours.'],['5.3','Pièce froide : voir son λ',"Si une pièce manque de chaleur : contrôler d'abord le λ de sa branche, puis seulement remonter la courbe d'un cran."],['5.4','Remettre loi d\'eau et ECS',"Remettre la loi d'eau et l'ECS en service, consigner la configuration finale."]]}];
+PH.forEach(P=>P.s=P.s.map(([n,c,l,k])=>({n,c:k?CMD[k][0]:c,l:k?CMD[k][0]:l,k})));
+const CUR='3.3',done=n=>{const[p,s]=n.split('.').map(Number);return p<3||(p===3&&s<3)},NS=PH.reduce((a,P)=>a+P.s.length,0),ND=PH.reduce((a,P)=>a+P.s.filter(s=>done(s.n)).length,0);
+const stat=P=>P.s.filter(s=>done(s.n)).length;
+/* pièces communes */
+const gauge=(d,c='')=>`<div class="jg ${c}" style="--k:${K(d)}"><b style="width:${pos(d.l)}%"></b><i class="bd"></i><i class="u1"></i></div>`;
+const GK='Cases communes à l\'écran 7B et au web, gardées sur la carte.';
+const entete=()=>`<div class="top"><div><h3>Mémo d'équilibrage<span class="ex">exemple</span></h3></div><span class="pill"><span class="dot"></span>liaison OK · relevé il y a 4 s</span><span class="pill">${BOLT}séance ouverte, fenêtre 30 s</span><span class="tot">Total ${fr(SQ,1)} L/min</span></div>`;
+const AV=['Pression 1 à 1,5 bar à froid','Radiateurs purgés','Têtes thermostatiques au maximum ou retirées','Tés et vannes de nourrice ouverts (positions notées)','Filtre propre','ECS désactivée','Pas de mesure de 23:00 à 5:00 ni le vendredi soir','Thermostat d\'ambiance haut : la PAC reste en demande','[A-02] noté (10 K par défaut)','Loi d\'eau notée'];
+const avant=()=>`<div class="card av"><h4>Avant de débuter<small>ce sont les cases de la phase 1</small></h4><ul>${AV.map(t=>`<li>${t}</li>`).join('')}</ul><div class="def"><span>[A-02] 10 K</span><span>[3-00] −10 °C</span><span>[3-01] 15 °C</span><span>[3-02] 70 °C</span><span>[3-03] 45 °C</span><span>abaissement 23:00 à 5:00 (−5 K)</span><span>désinfection ECS vendredi 23:00</span></div></div>`;
+const cas=(s,hint)=>`<li class="c ${done(s.n)?'d':s.n===CUR?'u':''}"><label><input type="checkbox" ${done(s.n)?'checked':''}><b>${s.n}</b><span>${s.l}${s.k&&hint?`<span class="hint">${CMD[s.k][1]}</span>`:''}</span></label>${s.k?bolt(s.k):''}</li>`;
+const liste=(open,hint)=>PH.map((P,i)=>{const d=stat(P),t=P.s.length;return`<details class="ph ${d===t?'fin':d?'cur':''}" ${open.includes(i)?'open':''}><summary><span class="pn">${i+1}</span>${P.t}<span class="pg"><i style="width:${d/t*100}%"></i></span><em>${d}/${t}</em></summary><ul class="cs">${P.s.map(s=>cas(s,hint)).join('')}</ul></details>`}).join('');
+const L1=d=>`<div class="dep" style="--k:${K(d)}"><div class="l1"><div class="nm">Débit ${d.n}<small>${kw(d.P)} W · ${fr(d.Q,1)} L/min · λ ${fr(d.l,3)}</small></div>${gauge(d)}<div class="lv">${fr(d.l)}</div></div><div class="cv">${d.role?`<span class="tag" style="margin:0 6px 0 0">${d.role}</span>`:''}${d.long}<small>Position notée : ${d.pos} depuis fermée${d.r==='max'?', après : '+d.apres:''}</small></div></div>`;
+const deps=()=>`<div class="card"><h4>Un conseil par départ</h4><div class="scale"><span></span><div><span style="left:${pos(.9)}%">0,90</span><span style="left:${pos(1)}%">1,00</span><span style="left:${pos(1.1)}%">1,10</span></div><span></span></div>${DEP.map(L1).join('')}<p class="gk">Bande verte : tolérance ±10 % autour de 1. Exemple : vanne grande ouverte = 3 tours depuis fermée.</p></div>`;
+const timer=()=>`<div class="tm"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><div style="flex:1"><div class="k">Attendre 4 min 12 s avant de relire</div><div class="s">5 min après le dernier réglage (règle R8), fenêtre de mesure 30 s.</div><div class="pg"><i style="width:16%;background:var(--bleu)"></i></div></div></div>`;
+const KT={a22:19.7,a11:10.8,fo:14,al:24};
+const estim=()=>`<div class="card est"><h4>Puissance d'un radiateur inconnue</h4><label>Type<select name="ty"><option value="a22">Panneau acier double, ailettes</option><option value="a11">Panneau acier simple</option><option value="fo">Fonte</option><option value="al">Aluminium</option></select></label><div class="g3"><label>Hauteur (mm)<input name="h" type="number" value="600"></label><label>Longueur (mm)<input name="l" type="number" value="1000"></label><label>Épaisseur (mm)<input name="e" type="number" value="100"></label><label>Départ (°C)<input name="td" type="number" value="55"></label><label>Retour (°C)<input name="tr" type="number" value="45"></label><label>Pièce (°C)<input name="tp" type="number" value="20"></label></div><div class="res">P50 ≈ <b class="p50"></b> W (ΔT 50)<br>ΔT eau <b class="dt"></b> K · P ≈ <b class="pp"></b> W<small>P = P50 × (ΔT/50)^1,3, ΔT = (départ + retour)/2 − pièce. P50 : valeurs d'exemple, table du fabricant à brancher.</small></div><button class="btn s">Ajouter au départ : Salle de bain</button></div>`;
+function loi(){const X=t=>46+(t+20)*7.4,Y=v=>16+(80-v)*3.35,P=[[-20,70],[-10,70],[15,45],[20,45]],j=a=>a.map(p=>X(p[0])+','+Y(p[1])).join(' ');
+ const band=P.map(p=>X(p[0])+','+Y(p[1]-5)).join(' ')+' '+P.slice().reverse().map(p=>X(p[0])+','+Y(p[1]+5)).join(' ');
+ const g=[30,40,50,60,70,80].map(v=>`<line x1="46" x2="342" y1="${Y(v)}" y2="${Y(v)}" stroke="#33465a" stroke-width=".7"/><text x="40" y="${Y(v)+4}" text-anchor="end" fill="#9FB3C8" font-size="13">${v}</text>`).join('')+[-20,-10,0,10,20].map(t=>`<line y1="16" y2="200" x1="${X(t)}" x2="${X(t)}" stroke="#33465a" stroke-width=".7"/><text x="${X(t)}" y="214" text-anchor="middle" fill="#9FB3C8" font-size="13">${t}</text>`).join('');
+ const gh=[[-4,63],[3,58],[9,49]].map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="none" stroke="#9FB3C8" stroke-dasharray="2 2"/>`).join('');
+ return`<div class="card loi"><h4>Loi d'eau Daikin <span class="sd">sondes à venir</span></h4><svg viewBox="0 0 360 244" font-family="Roboto Condensed,sans-serif"><polygon points="${band}" fill="#3FA7FF" fill-opacity=".14"/>${g}<polyline points="${j(P)}" fill="none" stroke="#3FA7FF" stroke-width="2.5"/>${gh}<circle cx="${X(0)}" cy="${Y(60)}" r="6" fill="#3FD08A"/><text x="${X(0)+9}" y="${Y(60)-7}" fill="#3FD08A" font-size="14">0 °C : 60 °C</text><text x="${X(-10)}" y="${Y(70)-8}" text-anchor="middle" fill="#E8EDF2" font-size="13">70 °C</text><text x="${X(15)}" y="${Y(45)-8}" text-anchor="middle" fill="#E8EDF2" font-size="13">45 °C</text><text x="194" y="236" text-anchor="middle" fill="#9FB3C8" font-size="13">température extérieure (°C)</text><text transform="translate(11 108) rotate(-90)" text-anchor="middle" fill="#9FB3C8" font-size="13">départ (°C)</text></svg><div class="lg2"><span>courbe aux réglages d'usine ([3-00] à [3-03])</span><span>bande ±5 K</span><span>point du jour (calculé)</span><span>cercles : départ mesuré à venir</span></div></div>`}
+/* A */
+const webA=m=>`<div class="w">${entete()}${avant()}<div class="cols"><div>${liste(m?[2]:[1,2],1)}<p class="gk">${GK}</p></div><div>${deps()}${timer()}<div class="duo">${estim()}${loi()}</div></div></div></div>`;
+/* B */
+let TID=0;
+const webB=m=>{const id=++TID;return`<div class="w">${entete()}${avant()}<div class="fz">${PH.map((P,i)=>{const d=stat(P),t=P.s.length;return`<div class="${d===t?'fin':d?'cur':''}">${i+1}. ${P.t}<em>${d}/${t} faites</em></div>`}).join('')}</div>
+<div class="big"><div class="gk" style="margin:0">Étape ${CUR} sur ${NS} · phase 3, réglage · ${ND} faites</div><h2>Fermer la vanne de la Salle de bain d'un demi-tour</h2><p>Elle reçoit 72 % de débit en trop (λ 1,72). Tourner la vanne de ${mx.pos} à ${mx.apres} depuis fermée, puis noter la position. Une seule vanne à la fois, ensuite attendre 5 min.</p><div class="acts"><button class="btn">Fait</button><button class="btn g">Suivant</button><button class="btn g">Précédent</button></div><div class="nx">Ensuite : 3.4 Attendre la stabilisation · 3.5 Photo des débits ${bolt('p')}</div></div>
+${timer()}<div class="mini">${DEP.map(d=>`<div style="--k:${K(d)}">${d.n}<b>${fr(d.l)}</b></div>`).join('')}</div><p class="gk">${GK} Bande tolérée : 0,90 à 1,10.</p>
+<div class="tabs"><input type="radio" name="t${id}" id="t${id}a" checked><label for="t${id}a">Radiateur inconnu</label><input type="radio" name="t${id}" id="t${id}b"><label for="t${id}b">Loi d'eau</label><div class="tp ta">${estim()}</div><div class="tp tb">${loi()}</div></div></div>`};
+/* C */
+const arc=(cx,cy,r,deg,c)=>{const a=(180+deg)*Math.PI/180,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a),tx=-Math.sin(a),ty=Math.cos(a),nx=Math.cos(a),ny=Math.sin(a),f=(u,v)=>(x+tx*u+nx*v).toFixed(1)+','+(y+ty*u+ny*v).toFixed(1);
+ return`<path d="M${cx-r} ${cy} A${r} ${r} 0 ${deg>180?1:0} 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${c}" stroke-width="3"/><polygon points="${f(9,0)} ${f(-2,5)} ${f(-2,-5)}" fill="${c}"/>`};
+const schema=m=>{const cw=m?61:170,W=cw*6+(m?0:40),H=m?232:452,x0=m?0:20,cx=i=>x0+cw*i+cw/2,yv=m?62:98,hc=m?20:28,yr=H-hc-(m?4:20),yt=m?4:20,r=m?15:24,v=m?9:13;
+ let s=`<svg viewBox="0 0 ${W} ${H}"><rect x="${x0}" y="${yt}" width="${cw*6}" height="${hc}" rx="7" fill="#FF5A5A" fill-opacity=".8"/><rect x="${x0}" y="${yr}" width="${cw*6}" height="${hc}" rx="7" fill="#3FA7FF" fill-opacity=".8"/>`;
+ s+=`<text x="${x0+10}" y="${yt+hc/2+5}" fill="#10161E" font-size="${m?12:15}" font-family="Roboto Condensed,sans-serif">Départ chaud, de la PAC</text><text x="${x0+10}" y="${yr+hc/2+5}" fill="#10161E" font-size="${m?12:15}" font-family="Roboto Condensed,sans-serif">Retour, vers la PAC</text>`;
+ DEP.forEach((d,i)=>{const c=cx(i),k=K(d),ry=m?112:248,rh=m?88:112,rw=m?54:130;
+  s+=`<line x1="${c}" x2="${c}" y1="${yt+hc}" y2="${yr}" stroke="#3a4f63" stroke-width="${m?6:9}"/><polygon points="${c-v},${yv-v} ${c+v},${yv-v} ${c-v},${yv+v} ${c+v},${yv+v}" fill="#10161E" stroke="${k}" stroke-width="3" stroke-linejoin="round"/>`;
+  if(d.r==='max'||d.c==='hi')s+=arc(c,yv,r,N8[d.p]*45,k)+`<text x="${c}" y="${yv-r-6}" text-anchor="middle" fill="${k}" stroke="#1F2B38" stroke-width="4" paint-order="stroke" font-size="${m?12:15}" font-family="Roboto Condensed,sans-serif">−${d.p}</text>`;
+  if(!m)s+=`<foreignObject x="${c-80}" y="${yv+30}" width="160" height="112"><div xmlns="http://www.w3.org/1999/xhtml" class="cv2"><span style="color:${k}">${d.court}</span><br>${d.r==='max'?`λ ${fr(d.l)}, ${sg(d.e)}. Puis attendre 5 min.`:d.r?'Branche index : jamais étranglée.':d.c==='ok'?'Dans la tolérance (±10 %).':d.c==='hi'?'Un seul réglage par tour.':'Monte quand les autres sont freinées.'}<br><span style="color:#9FB3C8">Position : ${d.pos}${d.r==='max'?', puis '+d.apres:''}</span></div></foreignObject>`;
+  s+=`<foreignObject x="${c-rw/2}" y="${ry}" width="${rw}" height="${rh}"><div xmlns="http://www.w3.org/1999/xhtml" class="rad" style="--k:${k}">${m?d.i:d.n}<b>${fr(d.l)}</b>${m?'':`<small>${fr(d.Q,1)} L/min · ${kw(d.P)} W</small>`}</div></foreignObject>`});
+ return s+'</svg>'};
+const webC=m=>`<div class="w">${entete()}${avant()}<div class="sch ${m?'mob':''}">${schema(m)}${m?`<ol class="lst">${DEP.map(d=>`<li style="--k:${K(d)}"><i>${d.i}</i><span>${d.long}<br><small style="color:var(--att)">Position : ${d.pos}${d.r==='max'?', puis '+d.apres:''}</small></span></li>`).join('')}</ol>`:''}</div><p class="gk">Flèche : sens de fermeture, fraction de tour comptée depuis la vanne fermée. Exemple : grande ouverte = 3 tours. ${GK}</p>${timer()}<div class="duo">${estim()}${loi()}</div>
+<details class="ph fold"><summary><span class="pn">✓</span>Liste à cocher, ${ND}/${NS} faites<span class="pl">${PH.map((P,i)=>`<span>${i+1}. ${stat(P)}/${P.s.length}</span>`).join('')}</span></summary><div style="padding:0 8px 8px">${liste([2],1)}</div></details></div>`;
+/* dalle */
+const NAVW=[112,123,134,145,123],NAV=['Débits','Courbes','Réglages','Équilibrage','Système'];
+const dalle=(m,b)=>`<div data-m="${m}" class="dalle"><span class="ti">Débits nourrice</span><i class="pas"></i><span class="rl">relevé il y a 4 s</span><span class="dt">Total ${fr(SQ,1)} L/min</span>${b}<div class="nav">${NAV.map((t,i)=>`<b class="${i==3?'on':''}" style="width:${NAVW[i]}px">${t}</b>`).join('')}</div></div>`;
+const P3=PH[2],dbolt=k=>k?`<span class="bolt">${BOLT}</span>`:'';
+const dc=(s,c='')=>`<div class="dc ${c} ${done(s.n)?'d':s.n===CUR?'u':''}"><i class="cb ${done(s.n)?'on':''}"></i><span><em>${s.n}</em>${s.c}</span>${dbolt(s.k)}</div>`;
+const pager=()=>`<div class="pg3"><i class="ar"></i><span>Phase 3 sur 5 : Réglage<small>${stat(P3)}/7 faites · gardé sur la carte</small></span><i class="ar r"></i></div>`;
+const row=d=>`<div class="rw" style="--k:${K(d)}"><span class="p">${d.n}</span><span class="l">${fr(d.l)}</span>${gauge(d,'s')}<span class="a ${d.r==='max'?'m':''}">${d.court}</span></div>`;
+const CLK='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>';
+const D1=()=>dalle('D1',`<div class="lc">${pager()}${P3.s.map(s=>dc(s)).join('')}<div class="gk">${GK}</div></div><div class="rc"><div class="rh">λ = part de débit / part de puissance · tolérance 0,90 à 1,10</div>${DEP.map(row).join('')}<div class="cd">${CLK}Attendre 4 min 12 s avant de relire<div class="pg"><i style="width:16%;background:var(--bleu)"></i></div></div></div>`);
+const vsvg=`<svg width="96" height="96" viewBox="0 0 96 96"><polygon points="30,42 66,42 30,74 66,74" fill="#10161E" stroke="#FFA53F" stroke-width="4" stroke-linejoin="round"/>${arc(48,58,34,180,'#FFA53F')}</svg>`;
+const D2=()=>dalle('D2',`<div class="lc">${pager()}${P3.s.map(s=>dc(s)).join('')}<div class="gk">${GK}</div></div><div class="rc"><div class="cc"><div><div class="lb">Conseil du moment</div><div class="pc">${mx.n}</div><div class="ac">Fermer de ${mx.p} de tour</div><div class="de">Vanne de ${mx.pos} à ${mx.apres} depuis fermée<br>λ ${fr(mx.l)} (${sg(mx.e)}), puis attendre 5 min</div></div>${vsvg}</div><div class="tp2"><b>4:12</b><span>Attendre avant de relire les débits<div class="pg"><i style="width:16%;background:var(--bleu)"></i></div></span></div><div class="g6">${DEP.map(d=>`<div style="--k:${K(d)}"><div class="n">${d.n}</div><div class="l">${fr(d.l)}${d.role?`<small>${d.r==='max'?'1er':'index'}</small>`:''}</div>${gauge(d,'s')}</div>`).join('')}</div></div>`);
+const WORD={hi:"Trop d'eau",ok:'Bon',lo:'Pas assez'};
+const D3=()=>dalle('D3',`<div class="lc"><div class="pg3" style="height:52px"><i class="ar"></i><span>Phase 3 sur 5 : Réglage<small>${stat(P3)}/7 faites · gardé sur la carte</small></span><i class="ar r"></i></div>${P3.s.map(s=>s.n===CUR?`<div class="dc big3 u"><i class="cb"></i><span>${s.c}</span><div class="r2"><div class="sub">Vanne : ${mx.pos} à ${mx.apres}</div><div class="fait">Fait</div></div></div>`:dc(s,'sm')).join('')}</div><div class="rc"><div class="dst"><div class="ac">${mx.n} : <small>fermer ${mx.p} de tour</small></div><div class="t2">${CLK}Attendre 4 min 12 s avant de relire<div class="pg"><i style="width:16%;background:var(--bleu)"></i></div></div></div><div class="t6">${DEP.map(d=>`<div style="--k:${K(d)}"><span class="n">${d.n}</span><span class="l">${fr(d.l)}</span><span class="w2">${WORD[d.c]}</span><span class="s">${d.court}</span></div>`).join('')}</div></div>`);
+/* page */
+const SEC=[['web-a','Web A','Tableau de bord',"Tout est visible d'un coup : phases dépliables à gauche, six barres de λ à droite, estimateur et loi d'eau sous les barres. C'est la plus dense, pensée pour un écran large.",webA],
+['web-b','Web B','Assistant pas à pas',"Une seule étape à la fois, en grand, avec Fait et Suivant. Les λ restent en petit, l'estimateur et la loi d'eau passent dans des onglets. La plus guidée, la plus simple sur téléphone.",webB],
+['web-c','Web C','Schéma de la nourrice',"Le conseil se lit sur un dessin de la nourrice : chaque vanne montre le sens et la fraction de tour. La liste à cocher descend en bas, repliée.",webC]];
+const DAL=[['D1','Dalle D1','Liste et six lignes',"Liste de la phase en cours à gauche, six lignes à droite (pièce, λ, jauge, conseil en une ligne) et le minuteur dessous. La plus complète d'un coup d'oeil.",D1],
+['D2','Dalle D2','Un seul conseil, en gros',"À droite, un grand cadre qui ne donne qu'une action, le minuteur bien visible, puis les six départs en mini-jauges.",D2],
+['D3','Dalle D3','Ma proposition : lisible de loin',"Tuiles colorées avec le chiffre et un mot (Trop d'eau, Bon, Pas assez), étape en cours agrandie dans la liste avec un gros bouton Fait.",D3]];
+$('#app').innerHTML=SEC.map(([id,l,t,c,f])=>`<section class="m" id="${id}"><h2><span class="lt">${l}</span>${t}</h2><p class="chg">Ce qui change : ${c}</p><div data-m="${id}" class="dw">${f(0)}</div><p class="cap">Aperçu téléphone, 390 px de large</p><div data-m="${id}-tel" class="tel">${f(1)}</div></section>`).join('')+DAL.map(([id,l,t,c,f])=>`<section class="m" id="${id}"><h2><span class="lt">${l}</span>${t}</h2><p class="chg">Ce qui change : ${c}</p>${f()}</section>`).join('');
+$('#leg').innerHTML=[['var(--org)','plus favorisée (λ max)'],[K({c:'hi'}),'favorisée, au tour suivant'],['var(--vert)','dans la tolérance ±10 %'],['var(--bleu)','branche index (λ min)'],[K({c:'lo'}),'sous-alimentée, à attendre']].map(([c,t])=>`<span><i class="sw" style="--k:${c}"></i>${t}</span>`).join('')+`<span style="color:var(--org)">${BOLT} la case lance une commande de la carte (info-bulle au survol)</span>`;
+const calc=c=>{const v=n=>+c.querySelector('[name='+n+']').value,p50=KT[c.querySelector('[name=ty]').value]*v('h')*v('l')/1e4*Math.sqrt(v('e')/100),dt=(v('td')+v('tr'))/2-v('tp'),p=p50*Math.pow(Math.max(dt,0)/50,1.3);
+ c.querySelector('.p50').textContent=kw(Math.round(p50/10)*10);c.querySelector('.dt').textContent=dt.toFixed(0);c.querySelector('.pp').textContent=kw(Math.round(p/10)*10)};
+document.querySelectorAll('.est').forEach(calc);document.addEventListener('input',e=>{const c=e.target.closest('.est');if(c)calc(c)});
+document.fonts.ready.then(()=>{document.documentElement.dataset.fonts=[...document.fonts].map(f=>f.status).join()});
+const Q=new URLSearchParams(location.search).get('seul');
+if(Q){document.body.classList.add('seul');document.querySelectorAll('[data-m]').forEach(e=>{if(e.dataset.m!==Q)e.hidden=true});document.querySelectorAll('section.m').forEach(s=>{if(!s.querySelector('[data-m]:not([hidden])'))s.hidden=true})}
+</script>
+</body>
+</html>

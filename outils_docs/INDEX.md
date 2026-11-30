@@ -105,7 +105,7 @@ avec le plan cité). Détail technique de chaque outil (modules, bancs) : `outil
 | Modules du commerce conseillés par env (ESP32-S3, platine 16 relais, ADS1115, 4-20 mA, liens et photos) | `outils_docs/materiel/MODULES_CONSEILLES.xlsx` ; données `outils_docs/materiel/modules_conseilles/`, générateur `outils_pc/genere_modules_conseilles.py` (Python système, Excel) ; pages AliExpress lues par `playwright-cli` |
 | Cartes relais de la cave | `outils_docs/cartes_relais_cave/README.md` |
 | Écran MIPI-DSI sur P4 (recherche, rien essayé) | `outils_docs/materiel/ECRAN_TACTILE_ESP32P4.md` |
-| Chauffage, équilibrage | `outils_docs/chauffage/EQUILIBRAGE_CHAUFFAGE_NOURRICE.md` |
+| Chauffage, équilibrage | `outils_docs/chauffage/EQUILIBRAGE_CHAUFFAGE_NOURRICE.md` ; recherche du mémo guidé (règles de conseil, réglages Daikin) `outils_docs/chauffage/RECHERCHE_MEMO_EQUILIBRAGE_2026-11-29.md` |
 | Historique sur le Pi | `outils_docs/serveur_pi/historique_capteurs/README.md` |
 | PCB KiCad | skill `pcb-tasmota`, agents `placeur-pcb`, `relecteur-pcb` |
 | Icônes, images, licences | `outils_docs/ICONES_IMAGES_SOURCES.md` (glyphes MDI du firmware d'abord) |
@@ -117,7 +117,7 @@ avec le plan cité). Détail technique de chaque outil (modules, bancs) : `outil
 | Plans actifs, % et prochaine action | `tasks/README.md` (version courte générée) |
 | Un plan | `tasks/plans/<nom>.md` ; bilan « ce qui a raté » obligatoire à la clôture |
 | Conception d'un chantier | `docs/superpowers/specs/` (clé `spec:` du plan) |
-| Choix de maquettes déjà tranchés | `README.md` du dossier de maquettes (`atelier_ecrans/`, `jauges/`, `filtre_lieu/`, `debits_page_web/` : vue A pour la page web des débits…) |
+| Choix de maquettes déjà tranchés | `README.md` du dossier de maquettes (`atelier_ecrans/`, `jauges/`, `filtre_lieu/`, `debits_page_web/` : vue A pour la page web des débits, `equilibrage_memo/` : web A et dalle D3 pour le mémo d'équilibrage…) |
 
 ## 8. Historique (lire seulement pour retrouver un pourquoi)
 

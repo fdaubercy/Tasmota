@@ -35,6 +35,7 @@
  {"nom":"robotocondensed","tailles":[12,16,24],"source":"firmware","ecriture":"<taille> (entier)"},
  {"nom":"montserrat","tailles":[10,14,20,28],"source":"firmware","ecriture":"montserrat-<taille>"},
  {"nom":"seg7","tailles":[8,10,12,14,16,18,20,24,28,36,48],"source":"firmware","ecriture":"seg7-<taille>"},
+ {"nom":"mdi-eprouvette","tailles":[12,14,16,20,24,28,32,36,40,48],"source":"sd","fichier":"mdi-eprouvette.ttf","taille_libre":true,"ecriture":"A:sd/polices/mdi-eprouvette.ttf-<taille>"},
  {"nom":"RobotoCondensed-Regular","tailles":[12,14,16,20,24,28,32,36,40,48],"source":"sd","fichier":"RobotoCondensed-Regular.ttf","taille_libre":true,"ecriture":"A:sd/polices/RobotoCondensed-Regular.ttf-<taille>"}
 ],
 "ecrans":{

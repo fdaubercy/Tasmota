@@ -1,0 +1,12 @@
+# Maquettes du mémo d'équilibrage (choix de visuel, rien n'est branché)
+
+`maquettes_memo.html` (un fichier, CSS et JS en ligne, aucune ressource réseau sauf la police locale de la dalle 7B) montre six visuels sur un même jeu d'exemple fictif (21,3 L/min, 9 700 W) ; `?seul=D1` n'affiche que la maquette D1 (`D2`, `D3`, `web-a`, `web-a-tel`... idem), c'est ce qui sert aux captures.
+- Web A, tableau de bord : 5 phases dépliables à gauche, 6 barres de λ avec bande ±10 % et conseils à droite, minuteur, estimateur de puissance et loi d'eau dessous.
+- Web B, assistant : une étape à la fois (Fait, Suivant), frise des 5 phases, λ en petit, estimateur et loi d'eau dans des onglets.
+- Web C, schéma : nourrice dessinée (départ chaud en haut, retour en bas), vanne avec flèche et fraction de tour par départ, liste à cocher repliée en bas.
+- Dalle D1 (liste à gauche, 6 lignes à droite), D2 (un seul conseil en gros, minuteur, mini-jauges), D3 (proposition : tuiles colorées avec mot et chiffre, étape en cours agrandie), toutes en 1024 × 600 avec Roboto Condensed.
+- **Choix de l'utilisateur du 2026-11-30** : page web **A** (tableau de bord), dalle **D3** (tuiles à mots, étape en cours agrandie), conseil **grisé** pendant le minuteur (règle R8), estimateur de puissance **aussi sur la dalle** (bouton « Radiateur ? »). Les autres variantes restent ici pour mémoire.
+- Sources des contenus : `outils_docs/chauffage/RECHERCHE_MEMO_EQUILIBRAGE_2026-11-29.md` (§ 0, 6, 7, 9, 10) et `outils_docs/chauffage/EQUILIBRAGE_CHAUFFAGE_NOURRICE.md` (§ 3 et 5). Cases éclair ajoutées : Ouvrir la séance, Photo des débits (x2), Fermer la séance, soit 28 cases (la recherche en liste 25).
+- Calcul : λ = (Q/ΣQ)/(P/ΣP) ; pas de vanne 1/8, 1/4 ou 1/2 tour selon l'écart (règle R3) ; P = P50 × (ΔT/50)^1,3 (les P50 par type sont des valeurs d'exemple à remplacer par une table fabricant).
+- Choix à faire par l'utilisateur : (1) la variante web A, B ou C (ou un mélange) ; (2) la dalle D1, D2 ou D3 ; (3) pendant le minuteur, griser le conseil (règle R8) ou le garder visible ; (4) où vit l'estimateur sur la dalle (un bouton « Radiateur ? » ou web seulement) ; (5) « vanne grande ouverte = 3 tours » est une hypothèse, à mesurer sur la nourrice.
+- Captures : `captures/` (web-*.png, web-b-onglet-loi-eau.png, dalle-D1 à D3.png). Une ligne pour ce dossier reste à ajouter à `outils_docs/INDEX.md` si une variante est retenue.
