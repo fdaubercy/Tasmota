@@ -536,3 +536,27 @@ gardes ; entree ecrite a la main, pas par le script.
 `arendst/Tasmota:development` → `fdaubercy/Tasmota:development` (merge_type : merge)
 
 -   `10212dfeb` Modify command args in settings.json for upload port
+
+## 2026-11-30 21:03 — 19 commit(s) recupere(s) d'upstream
+
+`arendst/Tasmota:development` → `fdaubercy/Tasmota:development` (merge_type : merge local (voie B, commit f9e1e8617))
+
+-   `a4dac5765` Update change logs
+-   `0b1be63db` Fix Flowratemeter on ESP32 (#25334)
+-   `7abd71a1f` TasMesh: forward commands from the broker to the nodes again (#25342)
+-   `08785b4e7` TasMesh: do not publish the log of a node as MQTT (#25349)
+-   `168b8b3b3` Improve Vietnamese localization in vi_VN.h (#25350)
+-   `c26603743` Update change logs
+-   `9b2261918` Fix GHSA-mqvf-h9rf-m9j5
+-   `993bda72f` TasMesh: keep known nodes reachable when MeshBroker is run again (#25352)
+-   `317611c80` TasMesh: do not run on the broker a command that is too long for its node (#25351)
+-   `f3ec17bbc` Update change logs
+-   `4b7991798` Fix Rules MQTT event exception on `Subscribe` or `Unsubscribe`
+-   `a4582f25f` ESP32 Shutter compilation without `USE_ENERGY_SENSOR` (#25356)
+-   `17ae8de7f` Extend command `GPIO` with more different display options
+-   `e9dd4c379` Add T(emplate) or M(odule) suffix to some GPIO commands
+-   `0ef00b856` Fix GHSA-q637-p6hv-6rgq
+-   `cbf6b9424` [EQ3-TRV] Handle button and wheel events (#25358)
+-   `cf3e2595e` Update change logs
+-   `3f2431732` ESP8266 WebUI HTTP/1.1 keep-alive with `#define USE_WEBSERVER_KEEPALIVE`, disabled by default (#25363)
+-   `3d3808725` Add DAC1 and DAC2 pin definitions
