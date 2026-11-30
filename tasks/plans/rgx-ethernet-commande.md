@@ -2,9 +2,9 @@
 chantier: rgx-ethernet-commande
 titre: PR 2 du Range Extender, commande RgxEthernet pour couper la liaison montante Ethernet
 objectif: Couper par une commande la bascule du Range Extender sur Ethernet, en un second PR amont après la fusion du premier
-statut: actif
+statut: clos
 cree: 2026-11-28
-maj: 2026-11-29
+maj: 2026-11-30
 famille: modbus-reseau
 parent: rgx-ethernet-uplink
 spec: 2026-11-28-rgx-ethernet-commande-design.md
@@ -126,15 +126,21 @@ fusion du PR 1 et un « oui ». Relevé du 29/11 04:58 : amont inchangé depuis 
 4b7991798, vérifié par `git ls-remote`), bit 16 encore `spare16`, version 16.0.0.7 ; les compilations de A3 portent donc
 sur ce même code, à refaire seulement si l'amont change avant la fusion. Le PR 25354 avait 0 commentaire, 0 relecture,
 68 contrôles verts. Brouillon du texte : section « Brouillon du texte du PR 2 », en fin de plan.
-- [ ] `git fetch upstream`, rebase de la branche sur `upstream/development` sans les commits du PR 1 déjà fusionnés ; bit 16 encore libre, version du commentaire à jour ; compilations de A3 refaites
+
+**Changement du 30/11 : plus de PR 2.** arendst a répondu sur le PR 25354 le 30/11 à 09:16 UTC : « use current `spare16`
+in `SBitfield1`. So pls add the command in the PR. » Le bit choisi en A2 est celui-là. Sur « oui, publie avec le titre
+étendu » de l'utilisateur, `402cc14cc` a été ajouté au PR 1 (avance rapide de `rgx-ethernet-uplink`), sa description
+réécrite à partir du brouillon du PR 2. Amont relu le 30/11 (`upstream/development` = 3d3808725, 8 commits depuis la
+base du PR 1) : aucun des 4 fichiers touché, `spare16` libre, version 16.0.0.7, compilations de A3 toujours valables.
+- [ ] `git fetch upstream`, rebase de la branche sur `upstream/development` sans les commits du PR 1 déjà fusionnés ; bit 16 encore libre, version du commentaire à jour ; compilations de A3 refaites — sans objet depuis le 30/11 (commande ajoutée au PR 1, pas de rebase) : à classer « abandonnée » au bilan
 - [x] Texte du PR en anglais avec traduction (skill `poste-message-github`), demandant à Theo si le bit 16 de `sbflag1` convient ; validé par l'utilisateur — preuve : 29/11, section « Brouillon du texte du PR 2 » en fin de plan (aucun doublon trouvé dans les PR et issues de l'amont, 3 jeux de mots) ; traduction montrée, réponse « Oui, texte validé » le 29/11 ; à relire avant publication (version du bit, ligne du core ESP32 du modèle, retours du PR 1)
-- [ ] `controleur-secrets` puis `preparateur-push` ; push puis PR après « oui » ; la case CLA est à l'utilisateur
-- [ ] Fil ajouté au suivi (`fils-github`) ; aucun dièse devant un PR amont dans les messages de commit du fork
+- [x] `controleur-secrets` puis `preparateur-push` ; push puis PR après « oui » ; la case CLA est à l'utilisateur — preuve : 30/11, `controleur-secrets` « OK pour pousser et publier » (commit et 2 textes), `preparateur-push` « on peut pousser » (1 commit, avance rapide, noreply) ; push `6667f137e..402cc14cc -> rgx-ethernet-uplink`, tête du PR 25354 relue = 402cc14cc (4 commits) ; titre « Range Extender: allow Ethernet as the uplink on ESP32, add command RgxEthernet » et description publiés 18:17:01Z, relus identiques au brouillon `pr1_corps_v2.md` ; réponse publiée (issuecomment-7287627831) ; case CLA laissée cochée comme l'utilisateur l'avait publiée au PR 1 ; worktree `Tasmota-pr-rgx` avancé à 402cc14cc
+- [x] Fil ajouté au suivi (`fils-github`) ; aucun dièse devant un PR amont dans les messages de commit du fork — preuve : 30/11, `fils_github.py --etat` : arendst/Tasmota#25354 suivi (le PR 2 n'existe pas, aucun fil à ajouter) ; message de 402cc14cc sans dièse (controleur-secrets)
 
 ## A6 — Retour au plan précédent (à la fin de celui-ci)
-- [ ] Revenir à `tasks/plans/rgx-ethernet-uplink.md` (`/suivi suivre rgx-ethernet-uplink`) et y cocher, avec preuve, l'amélioration « commande Rgx (PR 2) »
-- [ ] Y reprendre ce qui reste ouvert (au 28/11 : essai ESP32-P4, et correctif DNS IPv6, dossier `tasks/pr-amont-rgx-dns-ipv6.md`) ; relire les retours sur le PR amont 25354
-- [ ] Quand un plan n'a plus rien à faire, le clore avec son `## Bilan` (cases restantes reportées ou abandonnées, jamais cochées pour fermer)
+- [x] Revenir à `tasks/plans/rgx-ethernet-uplink.md` (`/suivi suivre rgx-ethernet-uplink`) et y cocher, avec preuve, l'amélioration « commande Rgx (PR 2) » — preuve : 30/11, case cochée dans « Améliorations restantes » du plan parent (preuve : push 402cc14cc, issuecomment-7287627831), et le changement noté dans son « Contexte » ; `maj: 2026-11-30`
+- [ ] Y reprendre ce qui reste ouvert (au 28/11 : essai ESP32-P4, et correctif DNS IPv6, dossier `tasks/pr-amont-rgx-dns-ipv6.md`) ; relire les retours sur le PR amont 25354 — retours relus le 30/11 (un commentaire d'arendst, traité en A5) ; le reste est reporté vers le plan parent, voir le bilan
+- [x] Quand un plan n'a plus rien à faire, le clore avec son `## Bilan` (cases restantes reportées ou abandonnées, jamais cochées pour fermer) — preuve : 30/11, `statut: clos` et section `## Bilan` en fin de plan
 
 ## Vérification
 Compilations de A3 et essais de A4, journaux `RGX:` de la carte. Si le PR 1 change à la relecture, rebaser d'abord cette
@@ -190,3 +196,32 @@ _NOTE: The code change must pass CI tests. **Your PR cannot be merged unless tes
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ```
+
+## Bilan
+
+**Ce qui a marché**
+- Le diff tient en 2 fichiers et compile sur les 4 envs de A3 (`c1_resume.txt`, 4 SUCCESS). La commande est absente de
+  l'ESP8266, dont le binaire garde la même taille.
+- Les essais de A4 sur la carte du grenier couvrent la valeur par défaut, les deux sens de la commande, le renvoi de 0,
+  la commande envoyée depuis un client de l'AP et la station Wi-Fi allumée après coup.
+- Le bit choisi en A2 (`spare16` de `SBitfield1`) est celui qu'arendst a proposé le 30/11. La branche partait de la tête
+  du PR 1 : quand il a demandé la commande dans ce PR, un push en avance rapide a suffi, sans rebase ni recompilation.
+
+**Ce qui a raté**
+- Nuit du 29/11 : la carte du grenier a disparu de 00:05 à 03:53 et j'ai cherché du côté du firmware, alors que sa prise
+  est coupée à minuit par le module de la télévision (dit par l'utilisateur).
+- L'étape de rebase et le texte d'un PR séparé n'ont pas servi : le mainteneur a demandé la commande dans le PR 1. Le texte
+  a été repris dans la description du PR 1.
+- `git apply` refusait le morceau d'en-tête du `.ino` : passé par `--reject`, `.rej` supprimé.
+
+**Règle retenue**
+- Carte muette à heure fixe : demander d'abord comment elle est alimentée (`tasks/lessons.md`, 29/11 ; mémoire
+  `project-grenier-prise-tv-minuit`).
+- Suite d'un PR amont pas encore fusionné : bâtir la branche sur la tête de ce PR et demander au mainteneur, dans le
+  premier PR, s'il la veut là ou à part. Ajoutée à l'amélioration « Skill `poste-message-github` » du plan parent.
+
+**Cases ouvertes**
+- A5, rebase sur `upstream/development` : abandonnée le 30/11, la commande est entrée dans le PR 1 et il n'y a rien à
+  rebaser.
+- A6, reprendre ce qui reste ouvert : reportée vers `rgx-ethernet-uplink` (essai ESP32-P4 en A3, correctif DNS IPv6 et
+  skill `poste-message-github` dans ses améliorations, suivi du PR 25354 jusqu'à sa fusion).
