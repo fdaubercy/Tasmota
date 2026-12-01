@@ -195,7 +195,7 @@
 			"name": "EcranSysteme",
 			"activation": "ON",
 			"reglage": "OFF",
-			"page": 4,
+			"page": 5,
 			"log": "info",
 			"environnement": {}
 		},

@@ -441,6 +441,14 @@ verifie("4.3 : départ qui bouge de plus de 15 % depuis la dernière photo signa
 e["cases"] = ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "2.1", "2.2", "2.3", "2.4", "2.5", "2.6"]
 memoEquilibrage.change()
 verifie("modèle : puissances par défaut tant que 1.6 n'est pas cochée", m["puissancesDefaut"] == false && memoRegles.modele(NOW)["params"]["grandeOuverte"] == 24)
+e = maquette(false)                     # phase 1 : geste calcule par suit mais pas montre ; la dalle lit sens et pas sans garde
+for k: 0 .. 4    releve(NOW + 30 * k, Q_DEP)    end
+m = memoRegles.modele(NOW + 120)
+var geste = memoRegles.dernier != nil && memoRegles.dernier["depart"] != nil
+memoRegles.dernier = nil    memoRegles.cache = nil
+var m0 = memoRegles.modele(NOW + 120)
+verifie("conseil vide (geste hors phase 3, aucun relevé) : clés sens et pas présentes", geste && m["phase"] == 1 && m["conseil"]["texte"] == ""
+    && m["conseil"].contains("sens") && m["conseil"].contains("pas") && m0["conseil"].contains("sens") && m0["conseil"].contains("pas"))
 verifie("aucune erreur journalisée hors cas du fichier", erreurs() == 0)
 
 print("--- page /equilibrage (memoPage.traite)")

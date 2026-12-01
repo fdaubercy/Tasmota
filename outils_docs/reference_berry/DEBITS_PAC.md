@@ -125,8 +125,14 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   `/sd/html` et `/sd/js` au démarrage). État dans `/json/memoEquilibrage.json` du 7B, **hors persist** (exception datée du
   §3 bis de `SOLIDIFICATION_BERRY.md`) : un envoi du FS par la page Build ne vide jamais le FS, ce fichier survit ; ne
   jamais le supprimer à la main lors d'un ménage, ni son `.tmp` ni son `.illisible` (copie gardée d'un fichier
-  illisible). Seul un flash de l'image par câble l'efface. Bancs : `banc_memo.py` (moteur, page, témoins) et
-  `banc_ecran_debits.py` (appel de `memoRegles.suit` chaque seconde).
+  illisible). Seul un flash de l'image par câble l'efface. Sur la dalle (A9c) : page 4 « Équilibrage » (cases de la
+  phase affichée, étape agrandie avec Fait, conseil, minuteur, 6 tuiles avec la consigne courte de 3.3 à 3.6 et la position
+  de la vanne ailleurs ; un avis sans geste s'écrit en petit sur 2 lignes), page 7 « Radiateurs » hors barre (bouton
+  « Radiateurs » de la page 4, type par liste déroulante) ; barre `Débits | Courbes | Réglages | Équilibrage | Système |
+  QR code`, donc page Système en 5 (`modules.ecranSysteme.page` du persist) et QR code en 6. Dessinées par
+  `ecranHaspmota::memo` (HASPmota seulement : la variante `ecranLvgl.be` régénérée garde ces deux pages figées). Bancs :
+  `banc_memo.py` (moteur, page, témoins), `banc_dalle_memo.py` (pages 4 et 7, toucher par `tasmota.defer`, témoins) et
+  `banc_ecran_debits.py` (appel de `memoRegles.suit` chaque seconde, barre).
 - **Vérifier** : bancs hors carte `python outils_docs/scripts_python/berry/banc_debits.py` (calcul, JSON, écran, capteur
   muet, réglages, veille ; témoins) et `banc_demarrage.py --carte tasmota32s3-bureau-serveur-debits-pac` (code 0 = vert).
 

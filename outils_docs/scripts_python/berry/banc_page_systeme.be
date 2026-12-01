@@ -12,7 +12,7 @@ import os
 
 var SORTIE = global._argv[1]
 var INTERFACE = size(global._argv) > 2 && global._argv[2] != "-" ? global._argv[2] : "data/bureau/tasmota32s3-ecran-debits-pac/ecranLvgl.be"
-var PAGE = 4                             # modules.ecranSysteme.page du persist de l'ecran des debits
+var PAGE = 5                             # modules.ecranSysteme.page du persist de l'ecran des debits
 
 def lis(chemin)
     var f = open(chemin, "r")
@@ -137,8 +137,8 @@ for c: ecranSysteme.CHAMPS
 end
 verifie("chaque texte et barre de CHAMPS existe sur la page : " + str(manquants), size(manquants) == 0)
 verifie("chaque ecriture sur un objet du bon type, arrivee sur l'objet LVGL : " + str(mauvais), size(mauvais) == 0)
-verifie("valeur lue (RAM libre) affichee", ecranLvgl.objets["p4b1"].texte == "120 Ko")
-verifie("barre (fragmentation) a sa valeur", ecranLvgl.objets["p4b4"].valeur == 35)
+verifie("valeur lue (RAM libre) affichee", ecranLvgl.objets["p5b1"].texte == "120 Ko")
+verifie("barre (fragmentation) a sa valeur", ecranLvgl.objets["p5b4"].valeur == 35)
 
 # Simule un appui sur `nom` : rappel LVGL de l'objet (EVENT_CLICKED), puis fonctions differees par tasmota.defer
 def clic(nom)
@@ -149,11 +149,11 @@ def clic(nom)
     for f: d    f()    end
 end
 global.CMDS = []
-clic("p4b120")
+clic("p5b120")
 verifie("un clic sur 120 : un seul GC", global.GC == 1)
-clic("p4b121")
-verifie("un clic sur 121 : pas de redemarrage, « Confirmer ? »", compte("Restart 1") == 0 && ecranLvgl.textes["p4b121"].texte == "Confirmer ?")
-clic("p4b121")
+clic("p5b121")
+verifie("un clic sur 121 : pas de redemarrage, « Confirmer ? »", compte("Restart 1") == 0 && ecranLvgl.textes["p5b121"].texte == "Confirmer ?")
+clic("p5b121")
 verifie("second clic sur 121 dans les 5 s : Restart 1, une fois", compte("Restart 1") == 1)
 verifie("touchers : aucune erreur", erreurs() == 0)
 

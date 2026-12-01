@@ -316,7 +316,8 @@ for j: lignes
 end
 verifie("chaque ligne lisible et chaque objet dans la dalle 1024 x 600 : " + str(dehors), size(dehors) == 0)
 verifie("aucun objet en double : " + str(doublons), size(doublons) == 0)
-verifie("pied de page : actions p1 a p5 (Debits, Courbes, Reglages, Systeme, QR code)", actions == ["p1", "p2", "p3", "p4", "p5"])
+verifie("pied de page : actions p1 a p6 (Debits, Courbes, Reglages, Equilibrage, Systeme, QR code), puis Radiateurs (p7) et Retour au memo (p4)",
+        actions == ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p4"])
 verifie("page 0 sans dimming_time ni antiburn ni fond (HASPmota ne gere pas la veille, layer_top transparent)", size(reglagesP0) == 0)
 
 import ecranFonctions
@@ -530,12 +531,13 @@ for r: global.REGLES    regles.push(r[0])    end
 var ids = true
 var nBoutons = 0
 var nNav = 0
+var nCmd = 0
 for r: global.REGLES
     ids = ids && r[2] == "ecranHaspmota"
-    if (r[1] == ecranHaspmota.bouton)    nBoutons += 1    elif (r[1] == ecranHaspmota.navigue)    nNav += 1    end
+    if (r[1] == ecranHaspmota.bouton)    nBoutons += 1    elif (r[1] == ecranHaspmota.navigue)    nNav += 1    elif (r[1] == ecranHaspmota.commande)    nCmd += 1    end
 end
-verifie("6 regles des boutons - / + et 5 de la barre de navigation (hasp#pNbNN#event), un id commun", nBoutons == 6 && nNav == 5 && size(regles) == 12 && regles.find("hasp#p3b52#event") != nil && regles.find("hasp#p3b22#event") != nil && regles.find("hasp#p0b205#event") != nil && ids)
-verifie("navigation : actions videes (sinon HASPmota anime aussi), pages retenues", global.p0b201.action == "" && global.p0b205.action == "" && ecranHaspmota.NAV.find("p0b201") == "p1" && ecranHaspmota.NAV.find("p0b205") == "p5")
+verifie("6 regles des boutons - / +, 6 de la barre et 2 sauts du memo (Radiateurs, Retour), 1 commande (hasp#pNbNN#event), un id commun", nBoutons == 6 && nNav == 8 && nCmd == 1 && regles.find("hasp#p3b52#event") != nil && regles.find("hasp#p3b22#event") != nil && regles.find("hasp#p0b206#event") != nil && ids)
+verifie("navigation : actions videes (sinon HASPmota anime aussi), pages retenues", global.p0b201.action == "" && global.p0b206.action == "" && ecranHaspmota.NAV.find("p0b201") == "p1" && ecranHaspmota.NAV.find("p0b206") == "p6")
 global.PAGE_SHOW = nil
 ecranHaspmota.navigue("down", "hasp#p0b203#event")
 verifie("navigation : rien a l'appui (down)", global.PAGE_SHOW == nil)
@@ -575,13 +577,13 @@ import haspmota
 haspmota.lvh_page_cur_idx = 3
 edf.ecran()
 verifie("page Reglages affichee : son bouton passe en bleu, « Débits » en gris", global.p0b203.bg_color == "#3FA7FF" && global.p0b201.bg_color == "#1F2B38")
+haspmota.lvh_page_cur_idx = 6
+edf.ecran()
+verifie("page QR code affichee : son bouton (6e de la barre) passe en bleu, « Réglages » en gris (signale le 2026-11-29)",
+        global.p0b206.bg_color == "#3FA7FF" && global.p0b206.text_color == "#06121F" && global.p0b203.bg_color == "#1F2B38" && global.p0b205.bg_color == "#1F2B38")
 haspmota.lvh_page_cur_idx = 5
 edf.ecran()
-verifie("page QR code affichee : son bouton (5e de la barre) passe en bleu, « Réglages » en gris (signale le 2026-11-29)",
-        global.p0b205.bg_color == "#3FA7FF" && global.p0b205.text_color == "#06121F" && global.p0b203.bg_color == "#1F2B38" && global.p0b204.bg_color == "#1F2B38")
-haspmota.lvh_page_cur_idx = 4
-edf.ecran()
-verifie("page Systeme affichee : son bouton (4e) passe en bleu, « QR code » en gris", global.p0b204.bg_color == "#3FA7FF" && global.p0b205.bg_color == "#1F2B38")
+verifie("page Systeme affichee : son bouton (5e) passe en bleu, « QR code » en gris", global.p0b205.bg_color == "#3FA7FF" && global.p0b206.bg_color == "#1F2B38")
 haspmota.lvh_page_cur_idx = 1
 global.T += 30
 edf.ecran()

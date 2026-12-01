@@ -370,13 +370,13 @@ memoRegles.suit = memoRegles_suit
 def memoRegles_blocConseil(e, att, phase3)
     import memoRegles
     import memoEquilibrage
-    var c = e["conseil"]
-    if (c != nil)    return {"texte": memoRegles.texte(c), "depart": c["depart"], "grise": false}    end
+    var c = e["conseil"]                # sens et pas : la dalle en tire la position visee (« 3 tours à 2 tours 1/2 »)
+    if (c != nil)    return {"texte": memoRegles.texte(c), "depart": c["depart"], "grise": false, "sens": c["sens"], "pas": c["pas"]}    end
     var p = memoEquilibrage.conseilPrecedent
-    if (att > 0 && p != nil)    return {"texte": memoRegles.texte(p), "depart": p["depart"], "grise": true}    end
+    if (att > 0 && p != nil)    return {"texte": memoRegles.texte(p), "depart": p["depart"], "grise": true, "sens": p["sens"], "pas": p["pas"]}    end
     var d = memoRegles.dernier
-    if (d == nil || (!phase3 && d["depart"] != nil))    return {"texte": "", "depart": nil, "grise": false}    end
-    return {"texte": d["texte"], "depart": d["depart"], "grise": d["depart"] != nil}
+    if (d == nil || (!phase3 && d["depart"] != nil))    return {"texte": "", "depart": nil, "grise": false, "sens": nil, "pas": nil}    end
+    return {"texte": d["texte"], "depart": d["depart"], "grise": d["depart"] != nil, "sens": d["sens"], "pas": d["pas"]}
 end
 memoRegles.blocConseil = memoRegles_blocConseil
 

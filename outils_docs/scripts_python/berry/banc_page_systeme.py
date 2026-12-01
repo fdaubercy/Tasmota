@@ -23,12 +23,12 @@ VERT = "BANC_PAGE_SYSTEME: OK"
 
 # (nom, texte du fichier genere, remplacement) : chaque mutant doit rendre le banc rouge
 MUTANTS = [
-    ("texte d'un champ absent (p4b1)", '    [4, 1, "label",', '    [4, 1001, "label",'),
-    ("barre d'un champ absente (p4b4)", '    [4, 4, "bar",', '    [4, 1004, "bar",'),
-    ("barre en label", '    [4, 4, "bar",', '    [4, 4, "label",'),
+    ("texte d'un champ absent (p5b1)", '    [5, 1, "label",', '    [5, 1001, "label",'),
+    ("barre d'un champ absente (p5b4)", '    [5, 4, "bar",', '    [5, 1004, "bar",'),
+    ("barre en label", '    [5, 4, "bar",', '    [5, 4, "label",'),
     ("bouton 121 : appui compte double", "ecranSysteme.appui(121)    end", "ecranSysteme.appui(121)    ecranSysteme.appui(121)    end"),
     ("bouton 120 : mauvais argument", "ecranSysteme.appui(120)    end", 'ecranSysteme.appui("120")    end'),
-    ("bouton 120 sans toucher", "ecranLvgl_p4b120],", "nil],"),
+    ("bouton 120 sans toucher", "ecranLvgl_p5b120],", "nil],"),
 ]
 
 

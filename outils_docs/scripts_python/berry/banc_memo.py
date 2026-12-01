@@ -49,6 +49,7 @@ MUTANTS = [
      "ecranDebitsAcquisition.demandeFenetre(30, 0)"),
     ("tour compte sans Fait", "memoRegles", "    if (!fait)    return    end\n", ""),
     ("conseil fige ecrit a chaque bascule", "memoRegles", "memoEquilibrage.change(!ch)", "memoEquilibrage.change()"),
+    ("conseil vide sans sens ni pas (key_error de la dalle)", "memoRegles", '"grise": false, "sens": nil, "pas": nil}', '"grise": false}'),
     # page /equilibrage (A9b) ; « action inconnue acceptee » du plan : refusee deux fois (liste blanche ici, puis agit), seul le
     # champ inattendu est propre a memoPage
     ("relais oublie", "memoPage", '        if (referer == nil)    return [200, memoPage.relais(args.contains("r")), "text/html"]    end\n', ""),
