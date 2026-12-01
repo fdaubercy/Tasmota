@@ -1,0 +1,76 @@
+<title>Mémo d'équilibrage</title>
+<style>
+:root{color-scheme:dark;--fond:#10161E;--pan:#1F2B38;--txt:#E8EDF2;--att:#9FB3C8;--bleu:#3FA7FF;--vert:#3FD08A;--org:#FFA53F;--rouge:#FF5A5A;--inc:#5B6B7C;--lg:#33465a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0a0e13;color:var(--txt);font:16px/1.35 "Roboto Condensed",Roboto,Arial,sans-serif}
+.w{container-type:inline-size;max-width:1180px;margin:0 auto;padding:16px}
+h3,h4{margin:0;font-weight:400}h3{font-size:26px}h4{font-size:19px;margin-bottom:8px}
+.top{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;justify-content:space-between;margin-bottom:12px}.top .tot{font-size:26px;color:var(--bleu)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--pan);border-radius:20px;padding:3px 12px;font-size:14px;color:var(--att)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--vert);display:inline-block}.dot.ko{background:var(--rouge)}
+.simu{background:#3a1d12;border:1px solid var(--org);color:var(--org);border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.card{background:var(--pan);border-radius:10px;padding:14px}
+.cols{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}.duo{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}
+.av{margin-bottom:14px}.av h4{display:flex;justify-content:space-between;gap:8px}.av h4 small{color:var(--att);font-size:13px}
+.av ul{list-style:none;margin:0;padding:0;columns:2;column-gap:20px;font-size:15px}.av li{break-inside:avoid;padding:2px 0 2px 22px;position:relative}
+.av li::before{content:"";position:absolute;left:4px;top:5px;width:5px;height:10px;border:solid var(--vert);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.def{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.def span{background:var(--fond);border:1px solid var(--lg);border-radius:6px;padding:1px 8px;font-size:13px;color:var(--att)}
+details.ph{background:var(--pan);border-radius:10px;margin-bottom:8px}details.ph>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:18px}
+details.ph>summary::-webkit-details-marker{display:none}
+.pn{width:26px;height:26px;border-radius:50%;background:var(--inc);color:var(--fond);display:grid;place-items:center;font-size:15px;flex:none}.fin .pn{background:var(--vert)}.cur .pn{background:var(--bleu)}
+.pg{flex:1;min-width:30px;height:8px;background:#2b3a4a;border-radius:4px;overflow:hidden}.pg i{display:block;height:100%;background:var(--vert)}
+summary em{font-style:normal;color:var(--att);font-size:14px;min-width:30px;text-align:right}
+ul.cs{list-style:none;margin:0;padding:0 8px 8px}.c{display:flex;align-items:flex-start;gap:6px;padding:7px 6px;border-radius:8px}
+.c label{display:flex;gap:9px;align-items:flex-start;flex:1;cursor:pointer;min-width:0}.c.u{background:#13202c;outline:2px solid var(--bleu)}
+.c b{color:var(--att);font-size:14px;min-width:26px;padding-top:2px;font-weight:400}.c.d span{color:var(--att)}
+.c input{appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid var(--att);border-radius:6px;display:grid;place-items:center;cursor:pointer}
+.c input:checked{background:var(--vert);border-color:var(--vert)}.c input:checked::after{content:"";width:6px;height:11px;border:solid var(--fond);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.hint{display:block;margin-top:4px;border:1px solid var(--org);border-radius:8px;padding:3px 8px;font-size:13px;background:#2a2012;color:var(--txt)}
+.bolt{color:var(--org);margin-left:6px;font-size:18px}
+.gk{color:var(--att);font-size:13px;margin:6px 2px}
+.dep{padding:8px 0;border-bottom:1px solid var(--lg)}.dep:last-of-type{border:0}.dep .l1{display:grid;grid-template-columns:200px 1fr 56px;gap:10px;align-items:center}
+.dep .nm{font-size:17px}.dep .nm small{display:block;color:var(--att);font-size:13px}.dep .lv{font-size:26px;color:var(--k);text-align:right}
+.dep .cv{font-size:14.5px;margin:3px 0 0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.dep .cv small{color:var(--att);font-size:13px}
+.tag{font-size:12px;border-radius:5px;padding:0 6px;color:var(--fond);background:var(--k)}
+.jg{position:relative;height:16px;background:#2b3a4a;border-radius:8px;overflow:hidden}.jg b{position:absolute;left:0;top:3px;bottom:3px;background:var(--k);border-radius:0 5px 5px 0}
+.jg .bd{position:absolute;left:25%;width:16.667%;top:0;bottom:0;background:rgba(63,208,138,.26);border:solid var(--vert);border-width:0 1px}.jg .u1{position:absolute;left:33.33%;top:0;bottom:0;width:2px;background:#E8EDF2}
+.pos{display:inline-flex;align-items:center;gap:4px}.pos button{font:inherit;font-size:14px;width:26px;height:24px;border-radius:6px;border:1px solid var(--lg);background:var(--fond);color:var(--txt);cursor:pointer}
+.tm{display:flex;gap:14px;align-items:center;margin:12px 0 0;border:2px solid var(--bleu);border-radius:10px;padding:10px 14px;background:#12202e}.tm svg{flex:none;color:var(--bleu)}
+.tm .k{font-size:22px;color:var(--bleu)}.tm.g .k{color:var(--att)}.tm .s{font-size:13px;color:var(--att)}.tm .pg{height:6px;margin-top:6px}
+.msg{color:var(--org);font-size:14px;margin-top:6px}
+.est label{display:block;font-size:12px;color:var(--att);margin-bottom:6px}.est .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.est input,.est select{display:block;width:100%;font:inherit;font-size:16px;background:var(--fond);color:var(--txt);border:1px solid var(--lg);border-radius:8px;padding:5px 8px}
+.res{background:var(--fond);border-radius:8px;padding:8px 10px;font-size:15px;margin:2px 0 8px}.res b{font-weight:400;color:var(--bleu);font-size:22px}
+.res small{display:block;color:var(--att);font-size:12.5px;margin-top:2px}.est .g2{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}.est .g2 .ln{grid-column:1/3}
+.btn{font:inherit;font-size:18px;border:0;border-radius:24px;padding:8px 22px;background:var(--bleu);color:#06121F;cursor:pointer}.btn:disabled{opacity:.4;cursor:default}
+.btn.g{background:var(--fond);color:var(--txt);border:1px solid var(--lg)}.btn.s{font-size:15px;padding:5px 14px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.loi svg{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}.loi .lg2{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--att)}.sd{color:var(--org);border:1px dashed var(--org);border-radius:6px;padding:0 6px;font-size:12px}
+#err{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#3a1515;border:1px solid var(--rouge);border-radius:10px;padding:8px 14px}
+@container (max-width:780px){.cols,.duo{grid-template-columns:1fr}.av ul{columns:1}.dep .l1{grid-template-columns:1fr 54px}.dep .jg{grid-column:1/3;order:3}.top .tot{font-size:22px}}
+</style>
+</head><body><div class="w">
+<div class="top"><h3>Mémo d'équilibrage</h3><span class="pill"><span class="dot" id="dot"></span><span id="liaison">liaison…</span></span>
+<span class="pill" id="seance"></span><span class="tot" id="total"></span></div>
+<div class="simu" id="simu" hidden>Simulation : débits fictifs, ne touchez pas aux vannes.</div>
+<div class="card av"><h4>Avant de débuter<small>ce sont les cases de la phase 1</small></h4><ul id="avant"></ul>
+<div class="def"><span>[A-02] 10 K</span><span>[3-00] −10 °C</span><span>[3-01] 15 °C</span><span>[3-02] 70 °C</span><span>[3-03] 45 °C</span><span>abaissement 23:00 à 5:00 (−5 K)</span><span>désinfection ECS vendredi 23:00</span></div></div>
+<div class="cols"><div><div id="phases"></div><p class="gk">Cases communes à l'écran 7B et à cette page, gardées sur la carte.</p></div>
+<div><div class="card"><h4>Un conseil par départ</h4><div id="departs"></div>
+<p class="gk">Bande verte : tolérance ±10 % autour de 1. Positions en huitièmes de tour comptés depuis la vanne fermée.</p></div>
+<div class="tm" id="tm"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+<div style="flex:1"><div class="k" id="conseil"></div><div class="s" id="attente"></div><div class="pg"><i id="barre" style="width:0;background:var(--bleu)"></i></div><div class="msg" id="message"></div></div>
+<button class="btn" id="fait" disabled>Fait</button></div>
+<div class="duo"><div class="card est"><h4>Radiateurs des départs</h4>
+<div class="g2"><label class="ln">Départ<select id="eDep"></select></label><label>Radiateur<select id="eRad"></select></label><label>Type<select id="eType"></select></label></div>
+<div class="g3"><label id="lH">Hauteur (mm)<input id="eH" type="number" min="150" max="2200" step="50"></label><label id="lL">Longueur (mm)<input id="eL" type="number" min="200" max="3500" step="100"></label>
+<label id="lE">Éléments<input id="eE" type="number" min="1" max="60"></label><label id="lP">Puissance (W)<input id="eP" type="number" min="50" max="10000"></label><label id="lDt">ΔT de la donnée (K)<input id="eDt" type="number" min="10" max="80"></label></div>
+<div class="res">Départ : <b id="pDep">–</b> W (ΔT 50)<small id="pNote"></small></div>
+<div class="g3"><label>Eau départ (°C)<input id="tD" type="number" value="55"></label><label>Eau retour (°C)<input id="tR" type="number" value="45"></label><label>Pièce (°C)<input id="tP" type="number" value="20"></label></div>
+<div class="res">Avec la PAC : ΔT eau <b id="pDt">–</b> K · P ≈ <b id="pReel">–</b> W<small>Indicatif : P = P50 × (ΔT/50)^1,3, ΔT = (départ + retour)/2 − pièce. Seul le rapport des puissances compte pour λ.</small></div>
+<div class="g3"><label>Grande ouverte<select id="eGo"></select></label><label>Débit mini PAC (L/min)<input id="eMf" type="number" min="0" max="60" placeholder="inconnu"></label><label>Phase<select id="eCh"><option value="0">froide</option><option value="1">chaude</option></select></label></div>
+<div class="acts"><button class="btn g s" id="nouvelle">Nouvelle séance</button></div></div>
+<div class="card loi"><h4>Loi d'eau Daikin <span class="sd">sondes à venir</span></h4><div id="loi"></div>
+<div class="lg2"><span>courbe aux réglages d'usine ([3-00] à [3-03])</span><span>bande ±5 K</span><span>départ et retour mesurés : à venir</span></div></div></div>
+</div></div></div>
+<div id="err" hidden></div>

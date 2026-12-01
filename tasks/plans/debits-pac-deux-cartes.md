@@ -4,7 +4,7 @@ titre: Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maît
 objectif: Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs
 statut: actif
 cree: 2026-11-28
-maj: 2026-11-30
+maj: 2026-12-01
 famille: debits-energie
 liens: debitmetres-chauffage, debits-deux-cartes, atelier-ecrans, historique-debits, equilibrage-par-la-carte, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
 spec: 2026-11-09-debits-deux-cartes-design.md, 2026-11-29-debits-vue-a-design.md, 2026-11-30-memo-equilibrage-design.md
@@ -444,7 +444,7 @@ Interfaces produites (consommées par A9b et A9c) :
   `mot`, `couleur`, `position`, `horsPlage`, `exclu`, `puissance`), `conseil` (`texte`, `depart`, `grise`), `attente`,
   `simulation`, `message`, `photos`, `params`.
 
-- [ ] Écrire `banc_memo.be` (arguments : dossier de sortie, dossier des modules ; dernière ligne `BANC_MEMO: OK|ECHEC`) :
+- [x] Écrire `banc_memo.be` (arguments : dossier de sortie, dossier des modules ; dernière ligne `BANC_MEMO: OK|ECHEC`) :
   faux `tasmota` (millis, set_timer qui empile, remove_timer, rtc) et faux `ecranDebitsFonctions` (`debits`, `etats`,
   `age`, `nomVoie`) et `ecranDebitsAcquisition` (`annoncee`, `fenetre`, `demandeFenetre` qui note ses appels). Cas, avec
   le jeu de la maquette (6 départs `DEP`, ΣQ 21,3 L/min, ΣP 9 700 W) : « 28 cases, 5 phases, numéros uniques, 4 cases
@@ -456,18 +456,18 @@ Interfaces produites (consommées par A9b et A9c) :
   « débit nul exclu, signalé si pos > 0 » ; « hors plage jamais visé » ; « simulation : Fait, éclair et position
   refusés, case simple acceptée » ; « photo au premier relevé de 30 s seulement » ; « écriture différée unique » ;
   « fichier absent », « fichier illisible renommé » ; « estimateur » (a22 600 × 1000 = 1650 W ; f3 10 éléments = 700 W ;
-  connu 1000 W à ΔT 60 = 1000 × (50/60)^1,3 ; h 900 : × 1,5^0,8) ; les 5 points de vigilance
-- [ ] Le lancer avant les modules : `lib/libesp32/berry/berry.exe outils_docs/scripts_python/berry/banc_memo.be <sortie> <dossier sans module>` ; attendu : `BANC_MEMO: ECHEC`
-- [ ] Écrire `memoCases.be`, puis `memoEquilibrage.be`, puis `memoRegles.be` (en-tête : rôle, conception, cible de log)
-- [ ] Relancer le banc ; attendu : `BANC_MEMO: OK`, chaque cas lu
-- [ ] Écrire `banc_memo.py` sur le modèle de `banc_ecran_debits.py` (copie des modules, code de sortie 0 = vert) et ses
+  connu 1000 W à ΔT 60 = 1000 × (50/60)^1,3 ; h 900 : × 1,5^0,8) ; les 5 points de vigilance — preuve : (2026-11-30) `outils_docs/scripts_python/berry/banc_memo.be`, 94 vérifications dont les 5 points de vigilance et le contrôle de 4.3 (λ qui bouge de plus de 15 %) ; (2026-12-01, relecture `relecteur-berry`) la vigilance 1 était prouvée sur un relevé neuf de six nil, chemin que la carte n'emprunte pas : faux `ecranDebitsFonctions` du banc rendu fidèle à `valeur` (débits nil après 2 durées de relevé), cas « acquisition muette » sur l'âge qui monte, `memoRegles.suit` corrigé (relevé périmé traité une fois, conseil annulé, tampon vidé) ; aussi : conseil annulé jamais refigé dans le même relevé, annonce gardée jusqu'au Fait, favorisée notée fermée = avis R9 ; `banc_memo.py` VERT, 112 vérifications, 25 témoins rouges
+- [x] Le lancer avant les modules : `lib/libesp32/berry/berry.exe outils_docs/scripts_python/berry/banc_memo.be <sortie> <dossier sans module>` ; attendu : `BANC_MEMO: ECHEC` — preuve : (2026-11-30) sortie « ECHEC module absent » x3, `import_error module 'memoCases' not found`, `BANC_MEMO: ECHEC`
+- [x] Écrire `memoCases.be`, puis `memoEquilibrage.be`, puis `memoRegles.be` (en-tête : rôle, conception, cible de log) — preuve : (2026-11-30) `data/bureau/tasmota32s3-ecran-debits-pac/memoCases.be` (75 lignes), `memoEquilibrage.be` (262), `memoRegles.be` (413) ; arbitrages dans le registre `.superpowers/sdd/debits-pac-deux-cartes/progress.md` (R9 sur les autres départs ouverts, R10, bulles de 2.1 et 4.4, 1.4 en simulation)
+- [x] Relancer le banc ; attendu : `BANC_MEMO: OK`, chaque cas lu — preuve : (2026-11-30) `BANC_MEMO: OK`, sortie relue ligne à ligne ; deux faux verts corrigés en route (`string.find` rend -1 et non nil : tests en `>= 0` / `< 0`)
+- [x] Écrire `banc_memo.py` sur le modèle de `banc_ecran_debits.py` (copie des modules, code de sortie 0 = vert) et ses
   mutants, chacun doit rendre le banc rouge : seuil du pas à 0,25 ; R0 ignorée ; R1 ignorée ; R8 chaud à 60 s ; R9 à 1
   départ ; conseil remplacé en silence ; Fait sans conseil appliqué ; écriture immédiate ; fichier illisible écrasé ;
   départ muet compté ; hors plage visé ; Fait accepté en simulation ; photo sur l'ancienne durée ; position hors bornes
-  acceptée ; exposant 0,8 oublié (texte exact pris dans le module écrit, présent une seule fois) ; attendu : `VERT`, code 0
-- [ ] Autoexec du 7B (`memoCases`, `memoEquilibrage`, `memoRegles` compilés) et `controleEcranDebits.every_second`
+  acceptée ; exposant 0,8 oublié (texte exact pris dans le module écrit, présent une seule fois) ; attendu : `VERT`, code 0 — preuve : (2026-11-30) `python outils_docs/scripts_python/berry/banc_memo.py` : 94 vérifications, 16 témoins rouges (les 15 du plan et « 4.3 sans comparaison »), `VERT`, code 0
+- [x] Autoexec du 7B (`memoCases`, `memoEquilibrage`, `memoRegles` compilés) et `controleEcranDebits.every_second`
   (`memoRegles.suit(now)`) ; `banc_ecran_debits.py` VERT ; `banc_demarrage.py --carte tasmota32s3-bureau-ecran-debits-pac`,
-  écart relu (+3 `.bec`, globales du mémo) puis `--enregistre` ; `verifie_berry.py` 0 erreur ; `wc -l` < 500
+  écart relu (+3 `.bec`, globales du mémo) puis `--enregistre` ; `verifie_berry.py` 0 erreur ; `wc -l` < 500 — preuve : (2026-11-30) `autoexec.be` du 7B, `controleEcranDebits.be::every_second` (try propre, clé d'échec `memo`) ; `banc_ecran_debits.py` VERT (207, faux `memoRegles` et cas « memoRegles.suit appelé à l'heure locale ») ; `banc_demarrage.py --carte tasmota32s3-bureau-ecran-debits-pac` : écart relu (+3 `.bec`, +42 globales toutes préfixées `memo`, une globale `cases` renommée `memoCases_liste`), `--enregistre`, puis VERT ; `verifie_berry.py` 0 erreur, 0 avertissement ; lignes : 75, 262, 413, banc 493
 
 ## A9b — Mémo, page web `/equilibrage` du 7B
 Fichiers : créer `memoPage.be`, `memo.html`, `memo.js` (dossier du 7B, rangés en `/sd/html` et `/sd/js` au démarrage) ;
@@ -479,17 +479,17 @@ Interfaces : consomme `memoRegles.modele`, `memoEquilibrage.agit`, `memoCases.CA
 qui l'appelle et répond. `GET` sans Referer : page de relais sans donnée (`equilibragePage.be::envoieRelais` de
 l'acquisition), puis `webserver.check_privileged_access()` dans `route` ; `GET` : `memo.html` puis `memo.js` ; `?f=cases` ; `?f=etat` ; `POST` : `agit`, 200 ou 400 avec le message.
 
-- [ ] Cas du banc : « relais sans Referer » (aucun débit dans la réponse) ; « f=cases : 28 » ; « f=etat : clés du
+- [x] Cas du banc : « relais sans Referer » (aucun débit dans la réponse) ; « f=cases : 28 » ; « f=etat : clés du
   modèle » ; « POST cocher 1.1 : 200, case cochée, écriture programmée » ; « POST inconnu : 400, état inchangé » ;
-  « nom de départ avec < et & échappé dans f=etat » ; lancer : rouge attendu, puis écrire `memoPage.be`, vert
-- [ ] Mutants de `banc_memo.py` : relais oublié ; action inconnue acceptée ; nom non échappé ; attendu : chacun rouge
-- [ ] `memo.html` et `memo.js` : vue A de la maquette (en-tête, 5 phases dépliables, 6 barres de λ avec bande ±10 %,
+  « nom de départ avec < et & échappé dans f=etat » ; lancer : rouge attendu, puis écrire `memoPage.be`, vert — preuve : (2026-12-01) section « page /equilibrage » de `banc_memo.be` (9 cas, dont relais en ?r=1, clé en trop, clé manquante) ; rouge sans le module (`import_error module 'memoPage' not found`), puis `BANC_MEMO: OK` (108 vérifications)
+- [x] Mutants de `banc_memo.py` : relais oublié ; action inconnue acceptée ; nom non échappé ; attendu : chacun rouge — preuve : (2026-12-01) `banc_memo.py` VERT, 22 témoins rouges dont « relais oublié », « champ inattendu accepté » (l'action inconnue est refusée deux fois, par la liste blanche puis par `agit` : arbitrage au registre) et « nom non échappé »
+- [x] `memo.html` et `memo.js` : vue A de la maquette (en-tête, 5 phases dépliables, 6 barres de λ avec bande ±10 %,
   conseil, minuteur, photos, positions corrigeables par 1/8, estimateur, loi d'eau en lecture, « Nouvelle séance » avec
-  confirmation), relecture de `?f=etat` toutes les 2 s, mode téléphone à 390 px
-- [ ] Sonde Chrome hermétique (`outils_pc/sonde_hermetique.py`) sur un `?f=etat` figé : rendu large et 390 px regardés à
-  côté de `captures/web-a.png` et `web-a-tel.png`, console sans erreur, Chrome `sonde_*` arrêté ; aucun build en cours
-- [ ] Tailles de `memo.html` et `memo.js` notées ici (à comparer à `UfsFree` en A9d) ; `DEBITS_PAC.md` (mémo, route,
-  fichier d'état et son exception) ; ligne d'`INDEX.md` ; `verifie_references_docs.py` 0 défaut ; `banc_demarrage.py` VERT
+  confirmation), relecture de `?f=etat` toutes les 2 s, mode téléphone à 390 px — preuve : (2026-12-01) `data/bureau/tasmota32s3-ecran-debits-pac/memo.html` (76 lignes) et `memo.js` (204, `node --check` OK) ; route et bouton « Équilibrage » dans `controleEcranDebits.be::web_add_handler` et `::web_add_main_button` ; carte des radiateurs = éditeur des radiateurs de chaque départ, avec le facteur des températures réelles indicatif (non envoyé)
+- [x] Sonde Chrome hermétique (`outils_pc/sonde_hermetique.py`) sur un `?f=etat` figé : rendu large et 390 px regardés à
+  côté de `captures/web-a.png` et `web-a-tel.png`, console sans erreur, Chrome `sonde_*` arrêté ; aucun build en cours — preuve : (2026-12-01) modèle figé par les vrais modules (script du dossier de travail, faux firmware de `banc_memo_commun.be`), servi par un serveur local ; rendu large (Chrome sans interface, 1180 px) et 390 px (playwright-cli : largeur de défilement 390, aucun débordement ; Chrome sans interface rognait à 390 px) regardés à côté des deux captures ; console vide, hors `favicon.ico` du serveur de sonde ; 3 défauts corrigés (valeurs `undefined` des champs d'un radiateur « connu », note collée, listes tronquées) ; clics rejoués : `action=cocher&n=3.5` et `action=position&d=1&v=23` reçus ; sondes arrêtées, aucun Chrome `sonde_memo` restant ; `sonde_hermetique.py` ne s'applique pas (page de carte, sans barre commune)
+- [x] Tailles de `memo.html` et `memo.js` notées ici (à comparer à `UfsFree` en A9d) ; `DEBITS_PAC.md` (mémo, route,
+  fichier d'état et son exception) ; ligne d'`INDEX.md` ; `verifie_references_docs.py` 0 défaut ; `banc_demarrage.py` VERT — preuve : (2026-12-01) `memo.html` 10 366 octets, `memo.js` 13 363, modules du mémo 44 029 (`.be`, avant compilation) ; puce « Mémo d'équilibrage guidé » de `DEBITS_PAC.md` (fichier d'état à ne jamais supprimer) ; ligne d'`INDEX.md` § 2 ; `verifie_references_docs.py` : 91 documents, 0 défaut ; `banc_demarrage.py --carte tasmota32s3-bureau-ecran-debits-pac` : écart relu (+`/memoPage.bec`, 7 globales `memoPage_*`), `--enregistre`, VERT ; `banc_ecran_debits.py` VERT (207)
 
 ## A9c — Mémo, dalle D3 et page des radiateurs
 Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-bureau-ecran-debits-pac/ecran.json`, `pages.jsonl` et
@@ -499,8 +499,7 @@ Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-bureau-ecran-debits-pa
 Interfaces : consomme `memoRegles.modele` et `memoEquilibrage.agit` (A9a). Pages : 4 Équilibrage, 5 Système, 6 QR code
 (`"menu": false`, bouton depuis Système), 7 Radiateurs (`"menu": false`, bouton « Radiateur ? » de la page 4).
 
-- [ ] Avec l'accord de l'utilisateur, d'abord : une liste déroulante HASPmota essayée seule sur la dalle (jamais essayée
-  sur le 7B, `tasks/plans/atelier-ecrans.md`), toucher journalisé ; sans succès, la page 7 passe le type par ◀ ▶
+- [x] Avec l'accord de l'utilisateur, d'abord : une liste déroulante HASPmota essayée seule sur la dalle (jamais essayée sur le 7B, `tasks/plans/atelier-ecrans.md`), toucher journalisé ; sans succès, la page 7 passe le type par ◀ ▶ — preuve : (2026-12-01) accord du 2026-12-01 ; page 9 créée en RAM par `Br` (aucun fichier écrit, aucune socket ouverte par la carte), `dropdown` p9b2 de 5 types, `text_font` 28 ; l'utilisateur a touché la liste : 8 événements `changed` relevés par une règle `hasp#p9b2`, rangs 0 à 4 et textes exacts (« Fonte 3 colonnes » rang 2, « Puissance connue » rang 4…) ; page 9 et règle retirées, retour en p1, tas 110 Ko. La liste déroulante est retenue, pas de ◀ ▶
 - [ ] Témoin : la description actuelle régénère `pages.jsonl` et `ecranLvgl.be` à l'identique (`atelier_ecrans_ecriture.prevu`)
 - [ ] Description : renumérotation, page 4 (sélecteur de phase, 7 lignes de cases, étape agrandie avec Fait, bandeau du
   conseil, minuteur, 6 tuiles 3 × 2 avec position), page 7 ; écrite par `atelier_ecrans_ecriture.ecrit` ; persist du 7B

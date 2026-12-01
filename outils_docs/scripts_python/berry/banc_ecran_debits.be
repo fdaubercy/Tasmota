@@ -46,6 +46,8 @@ ecris(SORTIE + "/modules/ecranFonctions.be", lis(GENERIQUE))
 ecris(SORTIE + "/modules/ecranDebitsSimulation.be", lis(SIMULATION))
 ecris(SORTIE + "/modules/ecranDebitsAcquisition.be", lis(ACQUISITION))
 ecris(SORTIE + "/modules/ecranDebitsQr.be", lis(QR))
+# memo d'equilibrage (A9, banc_memo.py) : seul l'appel de every_second est verifie ici
+ecris(SORTIE + "/modules/memoRegles.be", "import global\nvar m = module('memoRegles')\nm.suit = def (now) global.MEMO_SUIT.push(now) end\nreturn m\n")
 ecris(SORTIE + "/modules/webserver.be", "import global\nvar w = module('webserver')\n"
       "w.has_arg = def (n) return global.ARGS.contains(n) end\nw.arg = def (n) return global.ARGS[n] end\nreturn w\n")
 # demarrage.importeUn : meme code que data/fs/demarrage.be (import par le nom)
@@ -71,6 +73,7 @@ sys.path().push(SORTIE + "/modules")
 
 global.JOURNAL = []
 global.SAUVES = 0
+global.MEMO_SUIT = []                   # heures passees a memoRegles.suit
 global.LOG_LEVEL_ERREUR = 1
 global.LOG_LEVEL_INFO = 2
 global.LOG_LEVEL_DEBUG = 3
@@ -995,6 +998,7 @@ poseTout([54321, 100, 100, 100, 100, 100], 4096, 0)
 global.JOURNAL = []
 pilote.every_second()
 verifie("every_second : l'ecran est rafraichi, aucun log dans ce callback frequent", texte("p1b13") == "543,21" && size(global.JOURNAL) == 0)
+verifie("every_second : memoRegles.suit appele a l'heure locale", size(global.MEMO_SUIT) > 0 && global.MEMO_SUIT[-1] == global.T)
 global.WEB = []
 pilote.web_sensor()
 verifie("web_sensor : 8 lignes de la vue A (bouton de simulation compris) envoyees, aucun log", size(global.WEB) == 11 && string.find(global.WEB[0], ">543,21<") >= 0 && size(global.JOURNAL) == 0)

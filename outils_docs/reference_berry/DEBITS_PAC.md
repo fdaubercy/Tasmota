@@ -115,6 +115,18 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   dans `/json/equilibrage.json` (hors persist, effacé par un envoi du FS en image : à réenregistrer). Un favori du téléphone
   vers `/equilibrage` fonctionne : sans Referer, la carte renvoie une page vide qui se recharge, et le contrôle d'accès
   habituel s'applique.
+- **Mémo d'équilibrage guidé, servi par le 7B** (plan `debits-pac-deux-cartes`, A9 ; conception
+  `docs/superpowers/specs/2026-11-30-memo-equilibrage-design.md`) : `http://<IP du 7B>/equilibrage` (bouton
+  « Équilibrage » de l'accueil du 7B). Deux pages portent le même nom : celle du 7B (port 80, le mémo) et l'ancienne
+  page de l'acquisition, jointe par `http://<IP du 7B>:8080/equilibrage`. Le mémo suit 28 cases en 5 phases, calcule
+  λ = (Q/ΣQ) / (P/ΣP) par départ et donne un conseil d'ouverture ou de fermeture en huitièmes de tour (règles R0 à R10).
+  Modules du dossier du 7B : `memoCases.be` (textes des cases), `memoEquilibrage.be` (état, actions), `memoRegles.be`
+  (estimateur, règles, modèle de la page et de la dalle), `memoPage.be` (route), `memo.html` et `memo.js` (rangés sous
+  `/sd/html` et `/sd/js` au démarrage). État dans `/json/memoEquilibrage.json` du 7B, **hors persist** (exception datée du
+  §3 bis de `SOLIDIFICATION_BERRY.md`) : un envoi du FS par la page Build ne vide jamais le FS, ce fichier survit ; ne
+  jamais le supprimer à la main lors d'un ménage, ni son `.tmp` ni son `.illisible` (copie gardée d'un fichier
+  illisible). Seul un flash de l'image par câble l'efface. Bancs : `banc_memo.py` (moteur, page, témoins) et
+  `banc_ecran_debits.py` (appel de `memoRegles.suit` chaque seconde).
 - **Vérifier** : bancs hors carte `python outils_docs/scripts_python/berry/banc_debits.py` (calcul, JSON, écran, capteur
   muet, réglages, veille ; témoins) et `banc_demarrage.py --carte tasmota32s3-bureau-serveur-debits-pac` (code 0 = vert).
 

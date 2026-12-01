@@ -61,6 +61,30 @@ class CONTROLE_EcranDebits : Driver
         except .. as e, m
             self.echec("ecran", "ecran non rafraichi", e, m)
         end
+        try                                  # memo d'equilibrage (A9) : rien sans nouveau releve
+            import memoRegles
+            memoRegles.suit(tasmota.rtc()["local"])
+            self.retabli("memo", "suivi du memo d'equilibrage")
+        except .. as e, m
+            self.echec("memo", "memo d'equilibrage non suivi", e, m)
+        end
+    end
+
+    # Page /equilibrage : memo d'equilibrage (A9b, memoPage.be importe a la premiere requete)
+    def web_add_handler()
+        import webserver
+        webserver.on("/equilibrage", / -> self.memo("GET"), webserver.HTTP_GET)
+        webserver.on("/equilibrage", / -> self.memo("POST"), webserver.HTTP_POST)
+    end
+
+    def memo(methode)
+        import memoPage
+        memoPage.route(methode)
+    end
+
+    def web_add_main_button()
+        import webserver
+        webserver.content_send("<p></p><form action='/equilibrage' method='get'><button>Équilibrage</button></form>")
     end
 
     # Page d'accueil : vue A des debits (callback de chaque rafraichissement de la page : jamais de log info ici)

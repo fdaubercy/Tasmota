@@ -8,8 +8,10 @@ if demarrage.prologue()
     demarrage.compileSocle()
     demarrage.compile(["udpFonctions"], "serveur.udp")
     demarrage.compile(["rangeExtenderFonctions"], "serveur.rangeExtender")
-    # ecranFonctions est solidifie ; debitsVue : vue A de la page ; ecranDebitsAcquisition : relais et duree de releve (A6i)
-    demarrage.compile(["ecranDebitsFonctions", "debitsVue", "ecranDebitsSimulation", "ecranDebitsAcquisition", "ecranDebitsQr"], "modules.ecranDebits")
+    # ecranFonctions est solidifie ; debitsVue : vue A de la page ; ecranDebitsAcquisition : relais et duree de releve (A6i) ;
+    # memoCases, memoEquilibrage, memoRegles, memoPage : memo d'equilibrage (A9), page /equilibrage ; appel sur UNE ligne
+    # (carte_modules_berry.py et banc_demarrage lisent demarrage.compile ligne par ligne)
+    demarrage.compile(["ecranDebitsFonctions", "debitsVue", "ecranDebitsSimulation", "ecranDebitsAcquisition", "ecranDebitsQr", "memoCases", "memoEquilibrage", "memoRegles", "memoPage"], "modules.ecranDebits")
     demarrage.compile(["ecranHaspmota", "ecranLvgl"], "modules.ecranDebits")   # interface : une seule sur le FS, l'absente est ignoree
     demarrage.compile(["ecranSysteme"], "modules.ecranSysteme")   # page Systeme de l'ecran
 

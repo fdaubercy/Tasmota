@@ -4,7 +4,7 @@
 > Sortie deterministe (ni date, ni ordre de hachage) : regeneree sans changement de fond, elle ne
 > donne aucun diff. La date de generation est celle du commit.
 
-83 modules (56 dans `data/fs`, 27 propres a une carte), 16 cartes.
+87 modules (56 dans `data/fs`, 31 propres a une carte), 16 cartes.
 
 ## Tableau
 
@@ -73,6 +73,10 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | `ecranLvgl` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `equilibragePage` | Carte |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `garageFonctions` | Carte |  |  |  |  |  |  |  |  |  |  | P C ON |  |  |  | P C ON |  |  |  |
+| `memoCases` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `memoEquilibrage` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `memoPage` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `memoRegles` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `preinit` | Carte |  |  |  | P |  |  | P |  |  |  |  |  |  |  |  |  |  |  |
 | `controleCoprocesseur` | Autres | coprocesseur | 7,7 / 10,7 |  |  |  |  |  |  |  |  | S I ON |  |  |  |  |  |  |  |
 | `controleEcranSysteme` | Autres | ecranSysteme | non solid. / 1,1 |  | C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -309,6 +313,10 @@ flowchart LR
         m_ecranDebitsSimulation["ecranDebitsSimulation"]
         m_ecranHaspmota["ecranHaspmota"]
         m_ecranLvgl["ecranLvgl"]
+        m_memoCases["memoCases"]
+        m_memoEquilibrage["memoEquilibrage"]
+        m_memoPage["memoPage"]
+        m_memoRegles["memoRegles"]
     end
     subgraph g_Autres["Autres"]
         m_controleEcranSysteme["controleEcranSysteme"]
@@ -355,6 +363,10 @@ flowchart LR
     CARTE --> m_ecranDebitsSimulation
     CARTE --> m_ecranHaspmota
     CARTE --> m_ecranLvgl
+    CARTE --> m_memoCases
+    CARTE --> m_memoEquilibrage
+    CARTE --> m_memoPage
+    CARTE --> m_memoRegles
     CARTE --> m_controleEcranSysteme
     CARTE --> m_demarrage
     m_controleEcranDebits -.->|import| m_ecranFonctions
