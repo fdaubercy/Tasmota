@@ -115,7 +115,7 @@ Fichiers : `atelier_ecrans_page_navigation.py`, la page qui reçoit déjà les o
   hauteur 600 sur la description du 7B)
 - [x] Vérifier que l'aperçu dessine dans l'ordre de la liste des objets (sinon le corriger, l'ordre d'empilement en dépend) — preuve : sonde « menu ouvert : tous les objets du menu, dans l'ordre et aux places de Python » et « menu dessine sous les objets de la page 0 » OK
 - [x] Brancher l'aperçu sur les objets du serveur en mode menu (décision 6) ; sonde et test verts ; la sonde arrête ses Chrome — preuve : sonde 119 OK, les 10 contrôles du menu verts, 3 KO antérieurs (Améliorations) ; `test_atelier_ecrans_web.py` 0 échec ; `/ecran/diff` rend `menu` et `systeme` (`atelier_ecrans_web.py::construits`) ; un Chrome de sonde orphelin arrêté à la main
-- [ ] `relecteur-pages-web`, puis commit `feat(atelier-ecrans): apercu du menu`
+- [x] `relecteur-pages-web`, puis commit `feat(atelier-ecrans): apercu du menu` — preuve : commit d0aab2918 ; relecture sans bloquant, 4 points corrigés (menu au changement d'écran, `pointer-events` en page 0, remise à zéro par `chargeCarte`, nombre de tuiles tiré de `pages_menu`), `aria-label` « Dans le menu » ; `controleur-secrets` : rien à signaler
 
 ## A4 — Police `mdi-menu.ttf`
 Fichiers : créer `outils_docs/scripts_python/outils_pc/genere_police_menu.py`, `data/bureau/tasmota32s3-ecran-debits-pac/mdi-menu.ttf`,

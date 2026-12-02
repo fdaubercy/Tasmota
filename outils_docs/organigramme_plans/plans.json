@@ -1388,9 +1388,9 @@
     "2026-12-02-menu-sandwich-design.md"
    ],
    "cree": "2026-12-02",
-   "maj": "2026-12-02 (plan écrit après approbation de la conception)",
-   "pct": 18,
-   "etapes": "8/49",
+   "maj": "2026-12-02 (A3 : aperçu du menu dans la page)",
+   "pct": 27,
+   "etapes": "12/49",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/menu-sandwich-ecrans.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-12-02-menu-sandwich-design.md"
