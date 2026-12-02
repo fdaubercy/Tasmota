@@ -125,12 +125,12 @@ Fichiers : créer `outils_docs/scripts_python/outils_pc/genere_police_menu.py`, 
 `GLYPHES` du script : F058C water, F012A chart-line, F0493 cog, F05D1 scale-balance, F061A chip, F0432 qrcode, F02DC home,
 F0127 chart-areaspline, F058F water-pump, F0709 restart. Source : `lib/libesp32_lvgl/LVGL_assets/fonts/Symbols/materialdesignicons-webfont.ttf`.
 
-- [ ] Témoin d'abord : `python genere_police_menu.py --verifier` sans TTF rend 1 (police absente)
-- [ ] Écrire le script (`--ecrire` : sous-ensemble des 10 glyphes rangés par la décision 2, même octets dans les deux
+- [x] Témoin d'abord : `python genere_police_menu.py --verifier` sans TTF rend 1 (police absente) — preuve : sur le dépôt le 2026-12-02, code 1, « police absente » pour les deux dossiers ; banc `test_genere_police_menu.py` d'abord rouge (module absent)
+- [x] Écrire le script (`--ecrire` : sous-ensemble des 10 glyphes rangés par la décision 2, même octets dans les deux — preuve : `--ecrire` code 0 le 2026-12-02 à 22:04 (mdi-menu.ttf de 2 216 octets, `cmp` identiques), `--verifier` 0 ; banc `test_genere_police_menu.py` 18 OK, dont « un code en trop dans la police -> 1 », polices vides, ecran.json non objet, refus pendant un build et si la détection rend None
   dossiers ; `--verifier` : 0 si les deux TTF existent, sont identiques et portent exactement les 10 codes rangés, et si chaque
   `icone` des `ecran.json` en mode menu est dans `GLYPHES`) ; `--ecrire` puis `--verifier` = 0 ; témoin : une copie privée
   d'un glyphe rend 1
-- [ ] Entrée `mdi-menu` du catalogue (`"source": "sd"`, `"taille_libre": true`, `"ecriture": "A:sd/polices/mdi-menu.ttf-<taille>"`,
+- [x] Entrée `mdi-menu` du catalogue (`"source": "sd"`, `"taille_libre": true`, `"ecriture": "A:sd/polices/mdi-menu.ttf-<taille>"`, — preuve : entrée écrite par `--ecrire` (`atelier_ecrans_catalogue.genere`), `--verifier` du catalogue 0 ; `test_atelier_ecrans_catalogue.py` VERT (rouge avant : tailles de RobotoCondensed mises à jour au passage) ; `test_atelier_ecrans_polices.py` 24 OK sur deux passes (une troisième coupée par ConnectionAbortedError, voir Améliorations) ; ligne d'`ICONES_IMAGES_SOURCES.md` ; la taille 44 entrera au catalogue en A7, quand `pages.jsonl` l'emploiera (taille libre d'ici là)
   tailles avec 44) ; `test_atelier_ecrans_catalogue.py` et `test_atelier_ecrans_polices.py` verts ; ligne de
   `ICONES_IMAGES_SOURCES.md` (Pictogrammers, Apache 2.0, les 10 noms)
 - [ ] `relecteur-outils-python`, puis commit `feat(ecrans): police mdi-menu des tuiles du menu`
@@ -240,9 +240,11 @@ Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-cave-ecran/ecran.json`
 
 ## Améliorations restantes
 - [ ] [projet] Interface LVGL du 7B en mode menu (hors chantier, décision de l'utilisateur du 2026-12-02)
-- [ ] [projet] Trois bancs de l'atelier rouges sans lien avec le menu (vus le 2026-12-02 en A2) : `test_atelier_ecrans_catalogue`
-  (polices RobotoCondensed différentes des sources), `test_atelier_ecrans_description` (liste des pages du 7B à mettre à jour),
-  `test_atelier_ecrans_ecran` (police d'un objet du 7B, broches ModBus du serveur)
+- [ ] [projet] Deux bancs de l'atelier rouges sans lien avec le menu (vus le 2026-12-02 en A2, encore en A4) :
+  `test_atelier_ecrans_description` (liste des pages du 7B à mettre à jour), `test_atelier_ecrans_ecran` (police d'un objet du
+  7B, broches ModBus du serveur) ; `test_atelier_ecrans_catalogue` est revenu au vert en A4 (catalogue régénéré)
+- [ ] [projet] `test_atelier_ecrans_polices.py` : « corps de plus de 256 Ko refusé hors /polices/ » s'arrête parfois sur
+  ConnectionAbortedError (le serveur ferme sans lire le corps, Windows coupe l'envoi) ; vu une fois sur trois le 2026-12-02
 - [ ] [projet] Sonde Chrome de l'atelier : KO sans lien avec le menu (vus le 2026-12-02 en A3) ; erreurs console `icone.svg`
   ERR_CONNECTION_REFUSED d'un passage sur deux ; « Appliquer a la carte » et « display.ini de la carte » (broches en conflit) ;
   « apercu : barre dans le pages.jsonl genere » (contrôle d'A17 ; barre du 7B de 693 px sur l'écran 480 x 320 que
