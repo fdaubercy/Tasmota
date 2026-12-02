@@ -54,6 +54,7 @@ function dessineObjet(o, commun) {
   s.fontFamily = famille(a.text_font); s.fontSize = taillePolice(a.text_font) + 'px';
   if (o.type === 'btn' || o.type === 'obj') s.background = couleur(a.bg_color, o.type === 'btn' ? '#2196F3' : '#FFFFFF');
   else if (a.bg_color) s.background = couleur(a.bg_color, 'transparent');
+  if (a.bg_opa === 0) s.background = 'transparent';           // voile du menu sandwich (LVGL : fond non dessine)
   if (o.type === 'label') { s.textAlign = ['left', 'center', 'right'][a.align] || 'left'; posteTexte(d, a.text); }
   if (o.type === 'btn') { s.display = 'flex'; s.alignItems = 'center'; s.justifyContent = 'center'; posteTexte(d, a.text); }
   if (o.type === 'bar' || o.type === 'slider') {
@@ -92,8 +93,9 @@ function dessineEcran() {
   var pg = pageDesc(E.page === 0 ? 1 : E.page);
   ec.style.backgroundColor = couleur(pg && pg.attributs && pg.attributs.bg_color, '#000000');
   $('zoom').textContent = Math.round(E.zoom * 100) + ' %';
-  objets(E.page).forEach(function (o) { ec.appendChild(dessineObjet(o, false)); });
-  if (E.page !== 0) objets(0).forEach(function (o) { ec.appendChild(dessineObjet(o, true)); });   // layer_top
+  if (E.page !== 0) objets(E.page).forEach(function (o) { ec.appendChild(dessineObjet(o, false)); });
+  dessineMenu(ec);                       // menu sandwich : sous les objets de la page 0 (ordre du pages.jsonl de la carte)
+  objets(0).forEach(function (o) { ec.appendChild(dessineObjet(o, E.page !== 0)); });             // layer_top
   dessineNav(ec);
   dessineSysteme(ec);
   dessineBruts(ec);

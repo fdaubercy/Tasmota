@@ -4,7 +4,7 @@ titre: Menu sandwich des deux écrans 7B (débits et cave) à la place de la bar
 objectif: Changer de page sur les écrans 7B des débits et de la cave par une icône sandwich qui ouvre une grille de tuiles, fermée au choix d'une page ou après 6 s sans toucher
 statut: actif
 cree: 2026-12-02
-maj: 2026-12-02 (plan écrit après approbation de la conception)
+maj: 2026-12-02 (A3 : aperçu du menu dans la page)
 famille: graphiques-ecrans
 parent: atelier-ecrans
 liens: debits-pac-deux-cartes, ecran-cave-vues-commandes
@@ -99,19 +99,22 @@ Interfaces produites : `nav.menu(desc, catalogue=None) -> list` (objets du menu,
   écriture, aucun ne passe par le code modifié) : catalogue (polices RobotoCondensed), description (pages du 7B sans
   Équilibrage ni Radiateurs), ecran (police d'un objet du 7B, broches du serveur) ; sonde Chrome : 99 OK, 12 KO (console
   `icone.svg` refusé sur toutes les vues, broches du changement d'écran), contrôles de la barre verts ; à reprendre en A3
-- [ ] `relecteur-outils-python`, puis commit `feat(atelier-ecrans): mode menu de la navigation`
+- [x] `relecteur-outils-python`, puis commit — preuve : relecture « aucun bloquant », `/diff` sans `remarques` corrigé (cas
+  rouge puis vert dans `test_atelier_ecrans_web.py`), variable `cible` renommée ; secrets « aucun bloquant » ; commit 6faaeb59a.
+  Laissés : `boutonsNav` (JS) en mode menu traité en A3 ; lien Build d'une carte en interface LVGL inchangé (les deux écrans
+  sont en HASPmota, l'ancien `ecranLvgl.be` garde sa barre et reste utilisable)
 
 ## A3 — Atelier : aperçu de la page 7960 et page Système
 Fichiers : `atelier_ecrans_page_navigation.py`, la page qui reçoit déjà les objets de la page Système (à suivre depuis
 `atelier_ecrans_web.py`), `atelier_ecrans_systeme.py` (lecture seule sauf écart prouvé), sonde
 `test_atelier_ecrans_page_chrome.py`, `test_atelier_ecrans_systeme.py`.
 
-- [ ] Cas rouges : sonde Chrome « aperçu en mode menu » (sur une copie de description en mode menu : p0b231 dessiné en 16,
+- [x] Cas rouges : sonde Chrome « aperçu en mode menu » (sur une copie de description en mode menu : p0b231 dessiné en 16, — preuve : `sonde_menu` rouge le 2026-12-02 (tuile 212 en U+E12A brut ; `pointer-events` auto en page 0 sans la règle `.o.menu` ; menu resté aux places du 1024 x 600 après « Proposer le changement d'écran ») ; `test_menu` de `test_atelier_ecrans_systeme.py` vert d'emblée, repli de `zone` déjà fait en A2
   64, 634 × 336 ; tuiles dessinées au-dessus du panneau ; panneau du menu caché comme les objets `hidden` d'aujourd'hui) ;
   `test_atelier_ecrans_systeme.py` « mode menu : la zone de la page Système va jusqu'au bas de l'écran » (repli de `zone`,
   hauteur 600 sur la description du 7B)
-- [ ] Vérifier que l'aperçu dessine dans l'ordre de la liste des objets (sinon le corriger, l'ordre d'empilement en dépend)
-- [ ] Brancher l'aperçu sur les objets du serveur en mode menu (décision 6) ; sonde et test verts ; la sonde arrête ses Chrome
+- [x] Vérifier que l'aperçu dessine dans l'ordre de la liste des objets (sinon le corriger, l'ordre d'empilement en dépend) — preuve : sonde « menu ouvert : tous les objets du menu, dans l'ordre et aux places de Python » et « menu dessine sous les objets de la page 0 » OK
+- [x] Brancher l'aperçu sur les objets du serveur en mode menu (décision 6) ; sonde et test verts ; la sonde arrête ses Chrome — preuve : sonde 119 OK, les 10 contrôles du menu verts, 3 KO antérieurs (Améliorations) ; `test_atelier_ecrans_web.py` 0 échec ; `/ecran/diff` rend `menu` et `systeme` (`atelier_ecrans_web.py::construits`) ; un Chrome de sonde orphelin arrêté à la main
 - [ ] `relecteur-pages-web`, puis commit `feat(atelier-ecrans): apercu du menu`
 
 ## A4 — Police `mdi-menu.ttf`
@@ -240,6 +243,12 @@ Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-cave-ecran/ecran.json`
 - [ ] [projet] Trois bancs de l'atelier rouges sans lien avec le menu (vus le 2026-12-02 en A2) : `test_atelier_ecrans_catalogue`
   (polices RobotoCondensed différentes des sources), `test_atelier_ecrans_description` (liste des pages du 7B à mettre à jour),
   `test_atelier_ecrans_ecran` (police d'un objet du 7B, broches ModBus du serveur)
+- [ ] [projet] Sonde Chrome de l'atelier : KO sans lien avec le menu (vus le 2026-12-02 en A3) ; erreurs console `icone.svg`
+  ERR_CONNECTION_REFUSED d'un passage sur deux ; « Appliquer a la carte » et « display.ini de la carte » (broches en conflit) ;
+  « apercu : barre dans le pages.jsonl genere » (contrôle d'A17 ; barre du 7B de 693 px sur l'écran 480 x 320 que
+  `sonde_ecriture` laisse dans la copie ; un passage sur deux)
+- [ ] [projet] Menu sur petit écran (vu le 2026-12-02 en A3) : sur 480 x 320, le sandwich mis à l'échelle fait 30 x 26 px et
+  ses trois traits gardent 32 px (`atelier_ecrans_navigation.py::menu`) : ils débordent du bouton. Sans effet sur les deux 7B
 
 ## Vérification
 Points que les tests des actions ne couvrent pas tous, du plus probable au moins probable :

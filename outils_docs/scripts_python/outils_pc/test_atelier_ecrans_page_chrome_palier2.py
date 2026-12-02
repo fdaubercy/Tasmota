@@ -87,6 +87,73 @@ def sonde_navigation(cdp, banc, verifie, instantane):
     verifie(erreurs_console(cdp), [], "barre : aucune erreur console")
 
 
+def sonde_menu(cdp, banc, verifie, instantane, env):
+    """Menu sandwich (plan menu-sandwich-ecrans A3) : description du depot passee en mode menu dans la page ;
+    objets du menu recus du serveur (/apercu, cle `menu`), aux places de Python, dessines SOUS les objets de la page 0, fermes
+    par defaut (sandwich seul), ouverts par la case du panneau ; plus de bouton de barre ; ecranLvgl.be remplace par la
+    remarque ; icone d'une page saisie dans son panneau ; rien d'ecrit ; aucune erreur console NOUVELLE pendant le scenario."""
+    import shutil
+    import atelier_ecrans_catalogue as cat
+    import atelier_ecrans_description as aed
+    import atelier_ecrans_lvgl as al
+    import atelier_ecrans_navigation as nav
+    import fichiers_berry_etat as fbe
+    import test_atelier_ecrans_navigation as tan
+    import test_atelier_ecrans_web as taw
+    js = cdp.js
+    # sonde_ecriture a change l'ecran de la copie (ILI9488 480 x 320) : ecran.json et dossier de la carte repris du depot
+    for rel in [f"{aed.DOSSIER}/{env}/ecran.json"] + [f"{fbe.dossier_carte(env)}/{n}" for n in taw.DOSSIER_CARTE]:
+        if (taw.DEPOT / rel).is_file():
+            shutil.copy2(taw.DEPOT / rel, banc.racine / rel)
+    cdp.appel("Page.navigate", url=f"http://127.0.0.1:{banc.port}/?env={env}")
+    pret = attend(cdp, "typeof E !== 'undefined' && !!E.desc && E.desc.ecran === 'ST7262_1024x600' && !lecture()", 20)
+    verifie(bool(pret), True, "menu : page rechargee sur l'ecran du depot (1024 x 600), editable")
+    avant, nerr = instantane(banc.racine), len(cdp.erreurs())
+    m = tan.en_menu(aed.charge(banc.racine, env))
+    js("modifie(function(){ E.desc = %s; }); E.page = 1; E.sel = null; dessineTout()" % json.dumps(m))
+    attendu = {o["id"]: [o["id"], o["x"], o["y"], o["l"], o["h"]] for o in nav.menu(m, cat.charge(banc.racine))}
+    vus = "JSON.stringify(Array.from(document.querySelectorAll('#ecranCarte .o.menu')).map(function(d){ return [+d.dataset.id, " \
+          "parseInt(d.style.left), parseInt(d.style.top), parseInt(d.style.width), parseInt(d.style.height)]; }))"
+    pret = attend(cdp, "document.querySelectorAll('#ecranCarte .o.menu').length === 4", 20)
+    verifie((bool(pret), json.loads(js(vus)), js("document.querySelectorAll('#ecranCarte .o.nav').length")),
+            (True, [attendu[i] for i in (233, 234, 235, 236)], 0), "menu ferme : sandwich et ses traits seuls, aux places de Python ; aucun bouton de barre")
+    js("E.page = 0; E.sel = null; dessineTout()")
+    js("var c = document.querySelector('#proprietes input[aria-label=\"Menu ouvert dans l\\'aperçu\"]'); c.checked = true; c.onchange()")
+    js("E.page = 1; E.sel = null; dessineTout()")
+    verifie(json.loads(js(vus)), list(attendu.values()), "menu ouvert : tous les objets du menu, dans l'ordre et aux places de Python")
+    verifie(js("var t = Array.from(document.querySelectorAll('#ecranCarte .o')), a = t.indexOf(document.querySelector('#ecranCarte .o.menu')), "
+               "b = t.indexOf(document.querySelector('#ecranCarte .o.commun:not(.menu)')); a >= 0 && b >= 0 && a < b"),
+            True, "menu dessine sous les objets de la page 0 (ordre d'empilement de la carte)")
+    # 211 = F058C (aussi dans le catalogue du firmware), 212 = F012A (absent du catalogue : police du menu seule)
+    glyphe = "document.querySelector('#ecranCarte .o.menu[data-id=\"%d\"]').textContent"
+    verifie((js(glyphe % 211), js(glyphe % 212),
+             js("getComputedStyle(document.querySelector('#ecranCarte .o.menu[data-id=\"230\"]')).backgroundColor"),
+             js("getComputedStyle(document.querySelector('#ecranCarte .o.menu')).pointerEvents")),
+            ("\U000f058c", "\U000f012a", "rgba(0, 0, 0, 0)", "none"),
+            "menu : symboles affiches au code MDI (meme hors catalogue du firmware), voile transparent, objets non selectionnables")
+    attend(cdp, "(E.remarques || []).length > 0", 15)
+    verifie((al.REFUS_MENU in str(js("(document.getElementById('remarquesFichiers') || {}).textContent")),
+             js("E.fichiers.map(function(f){ return f.nom; }).sort().join()"), js("E.erreurs.join(' | ')")),
+            (True, "ecran.json,pages.jsonl", ""), "apercu en mode menu : ecranLvgl.be remplace par la remarque, description valide")
+    js("var c = document.querySelector('#proprietes input[aria-label=\"Icône de la page (code MDI)\"]'); c.value = 'f0127'; c.onchange()")
+    verifie(js("pageDesc(1).icone"), "F0127", "panneau de la page : icone saisie (code MDI mis en majuscules)")
+    js("E.page = 0; E.sel = null; dessineTout()")          # page 0 : sans la classe commun, seule la regle .o.menu rend inerte
+    verifie(js("var d = document.querySelector('#ecranCarte .o.menu[data-id=\"233\"]'); [d.classList.contains('commun'), getComputedStyle(d).pointerEvents]"),
+            [False, "none"], "menu en page 0 : sandwich non selectionnable dans l'apercu")
+    # changement d'ecran propose : le menu suit la description mise a l'echelle (page Systeme retiree, sinon refus de taille)
+    js("modifie(function(){ E.desc.pages = E.desc.pages.filter(function(p){ return !p.modele; }); })")
+    js("var s=document.getElementById('ecran'); s.value='ILI9488_480x320'; s.dispatchEvent(new Event('change'))")
+    js("document.getElementById('proposeChangement').click()")
+    pret = attend(cdp, "E.desc.ecran === 'ILI9488_480x320' && !!W.changement", 20)
+    echelle = json.loads(js("JSON.stringify(E.desc)")) if pret else {}
+    verifie((bool(pret), json.loads(js(vus))), (True, [[o["id"], o["x"], o["y"], o["l"], o["h"]] for o in nav.menu(echelle, cat.charge(banc.racine))]),
+            "changement d'ecran propose en mode menu : menu redessine aux places de la description mise a l'echelle")
+    js("oublieChangement(true)")
+    attend(cdp, "E.desc.ecran === 'ST7262_1024x600' && !W.changement", 10)
+    verifie(instantane(banc.racine) == avant, True, "menu : rien n'est ecrit")
+    verifie(cdp.erreurs()[nerr:], [], "menu : aucune erreur console nouvelle pendant le scenario")
+
+
 def sonde_systeme(cdp, banc, verifie, env):
     """Page Systeme construite (A19) : la page 4 de l'apercu montre les objets deroules par le serveur, aux places calculees
     par Python (atelier_ecrans_navigation.deroule), non selectionnables ; aucun sur les autres pages."""

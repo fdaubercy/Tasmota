@@ -464,6 +464,7 @@ def main():
         sonde_import(cdp, banc)
         tp2.sonde_palier2(cdp, banc, verifie, instantane)
         tp2.sonde_navigation(cdp, banc, verifie, instantane)
+        tp2.sonde_menu(cdp, banc, verifie, instantane, ENV)
     finally:
         tue_arbre(chrome)
         # tue_arbre manque parfois un fils de Chrome : balayage par le profil temporaire de cette passe

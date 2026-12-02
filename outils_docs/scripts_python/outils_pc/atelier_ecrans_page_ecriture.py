@@ -71,7 +71,7 @@ function proposeChangement() {
   requete('POST', '/ecran/diff', { env: env, ecran: ecran, description: W.descAvant || E.desc }).then(function (r) {
     if (env !== E.env || ecran !== E.ecran) return;
     if (!W.descAvant) W.descAvant = E.desc;
-    W.changement = r; E.desc = r.description; E.sel = null;
+    W.changement = r; E.desc = r.description; E.sel = null; E.systeme = r.systeme || []; E.menu = r.menu || [];  // objets construits a l'echelle
     E.fichiers = r.fichiers; E.erreurs = []; dessineTout(); dessineFichiers();
     var details = r.refus.map(function (x) { return 'Refus : ' + x; }).concat(r.avertissements);
     confirmation(r.refus.length ? 'Changement d’écran refusé (broches en conflit) :'

@@ -186,9 +186,15 @@ def apercu(racine, env, desc):
         except FileNotFoundError:
             avant = ""
         fichiers.append(diff_fichier(nom, rel, avant, contenu))
-    modeles = {p["n"] for p in aes.pages_modele(desc)}     # objets construits, dessines par la page (sans recalcul en JS)
-    systeme = [o for o in nav.deroule(desc, catalogue)["objets"] if o.get("page") in modeles] if modeles else []
-    return {"erreurs": [], "fichiers": fichiers, "systeme": systeme, "remarques": [al.REFUS_MENU] if menu else []}
+    return {"erreurs": [], "fichiers": fichiers, "remarques": [al.REFUS_MENU] if menu else [], **construits(desc, catalogue)}
+
+
+def construits(desc, catalogue):
+    """Objets construits par le serveur et dessines tels quels par la page (sans recalcul en JS) : pages modele (Systeme)
+    et menu sandwich ; `desc` valide."""
+    modeles = {p["n"] for p in aes.pages_modele(desc)}
+    return {"systeme": [o for o in nav.deroule(desc, catalogue)["objets"] if o.get("page") in modeles] if modeles else [],
+            "menu": nav.menu(desc, catalogue)}
 
 
 def valeurs(racine, env, simule, get, muettes):
@@ -425,8 +431,10 @@ def fabrique_gestionnaire(acces, racine, get=None, traitement=None, builds_en_co
                 elif chemin == "/ecran/diff":
                     env = env_atelier(racine, demande.get("env"))
                     c = aecr.changement(racine, env, demande.get("ecran"), demande.get("description"))
+                    # empreinte None : description mise a l'echelle refusee (trop grande), rien a dessiner
+                    objets = {"systeme": [], "menu": []} if c["empreinte"] is None else construits(c["description"], cat.charge(racine))
                     self._json({k: c[k] for k in ("description", "avertissements", "refus", "empreinte")}
-                               | {"fichiers": _fichiers_prevus(c["fichiers"])})
+                               | {"fichiers": _fichiers_prevus(c["fichiers"])} | objets)
                 elif chemin == "/ecran/changer":
                     env = env_atelier(racine, demande.get("env"))
                     r = aecr.change(racine, env, demande.get("ecran"), demande.get("description"), demande.get("empreinte"),

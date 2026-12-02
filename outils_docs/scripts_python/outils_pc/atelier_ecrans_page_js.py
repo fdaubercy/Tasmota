@@ -137,6 +137,7 @@ function chargeCarte(env) {          // la carte d'avant reste en place tant que
     W.changement = null; W.descAvant = null; fermeConfirmation(); messageEcriture('');
     E.empreinteDesc = r.empreinte; E.build = r.build;
     E.desc = r.description || descriptionVide(r.ecran);
+    E.systeme = []; E.menu = []; E.remarques = [];        // ceux de la carte d'avant, jusqu'a la reponse d'/apercu
     E.ecran = r.ecran || E.desc.ecran || null;
     E.histo = []; E.futur = []; E.sel = null;
     E.page = pageDesc(1) ? 1 : (E.desc.pages.length ? E.desc.pages[0].n : 0);
@@ -366,13 +367,15 @@ function apercu() { clearTimeout(minuterie); minuterie = setTimeout(envoieApercu
 function envoieApercu() {
   var n = ++E.seq;
   requete('POST', '/apercu', { env: E.env, description: E.desc }).then(function (r) {
-    if (n !== E.seq) return; E.erreurs = r.erreurs; E.fichiers = r.fichiers; dessineFichiers();
-    var s = JSON.stringify(r.systeme || []); if (s !== JSON.stringify(E.systeme || [])) { E.systeme = r.systeme || []; dessineEcran(); }   // page construite (A19)
-  }).catch(function (e) { if (n !== E.seq) return; E.erreurs = [e.message]; E.fichiers = []; dessineFichiers(); });
+    if (n !== E.seq) return; E.erreurs = r.erreurs; E.fichiers = r.fichiers; E.remarques = r.remarques || []; dessineFichiers();
+    var s = JSON.stringify([r.systeme || [], r.menu || []]);           // page construite (A19), menu sandwich : objets du serveur
+    if (s !== JSON.stringify([E.systeme || [], E.menu || []])) { E.systeme = r.systeme || []; E.menu = r.menu || []; dessineEcran(); }
+  }).catch(function (e) { if (n !== E.seq) return; E.erreurs = [e.message]; E.fichiers = []; E.remarques = []; dessineFichiers(); });
 }
 function dessineFichiers() {
   var on = vide($('ongletsFichiers')), pre = vide($('fichier'));
   $('erreurs').hidden = !E.erreurs.length; $('erreurs').textContent = E.erreurs.length ? 'Description refusée :\n' + E.erreurs.join('\n') : '';
+  $('remarquesFichiers').hidden = !(E.remarques || []).length; $('remarquesFichiers').textContent = (E.remarques || []).join('\n');
   if (!E.fichiers.some(function (f) { return f.nom === E.onglet; })) E.onglet = E.fichiers.length ? E.fichiers[0].nom : E.onglet;
   var aj = 0, re = 0;
   E.fichiers.forEach(function (f) {

@@ -28,6 +28,7 @@ import atelier_ecrans_catalogue as cat
 import atelier_ecrans_description as aed
 import atelier_ecrans_icones as aic
 import atelier_ecrans_lvgl as al
+import atelier_ecrans_navigation as nav
 import genere_icones_firmware as gic
 import test_atelier_ecrans_navigation as tan
 import atelier_ecrans_web as aew
@@ -185,10 +186,15 @@ def test_ecriture_routes(b):
                 409, f"POST /ecrire : {libelle} -> 409")
     b.builds = []
     s, r = b.requete("POST", "/ecran/diff", {"env": DEBITS, "ecran": "ILI9488_480x320", "description": desc})
-    verifie((s, any("systeme" in x for x in r["refus"]), r["fichiers"]), (200, True, []), "POST /ecran/diff : page Systeme trop grande -> refus")
+    verifie((s, any("systeme" in x for x in r["refus"]), r["fichiers"], r.get("systeme"), r.get("menu")), (200, True, [], [], []),
+            "POST /ecran/diff : page Systeme trop grande -> refus, aucun objet construit a dessiner")
     sans = dict(desc, pages=[x for x in desc["pages"] if "modele" not in x])
     s, r = b.requete("POST", "/ecran/diff", {"env": DEBITS, "ecran": "ILI9488_480x320", "description": sans})
     verifie((s, r["refus"], any(f["chemin"].endswith("display.ini") for f in r["fichiers"])), (200, [], True), "POST /ecran/diff")
+    s, r = b.requete("POST", "/ecran/diff", {"env": DEBITS, "ecran": "ILI9488_480x320", "description": tan.en_menu(sans)})
+    menu = nav.menu(r.get("description") or {}, cat.charge(b.racine))
+    verifie((s, r["refus"], len(menu) > 0, r.get("menu"), menu != nav.menu(tan.en_menu(sans), cat.charge(b.racine))),
+            (200, [], True, menu, True), "POST /ecran/diff en mode menu : objets du menu de la description mise a l'echelle")
     verifie(b.requete("POST", "/ecran/diff", {"env": DEBITS, "ecran": "INCONNU", "description": desc})[0], 400, "POST /ecran/diff : ecran inconnu -> 400")
 
 
@@ -229,8 +235,9 @@ def test_apercu(b):
                 for n in ("pages.jsonl", "ecran.json", "ecranLvgl.be")), True, "POST /apercu : texte modifie -> une ligne dans chaque diff")
     verifie(instantane(b.racine), avant, "POST /apercu : rien n'est ecrit dans le depot")
     statut, r = b.requete("POST", "/apercu", {"env": DEBITS, "description": tan.en_menu(aed.charge(b.racine, DEBITS))})
-    verifie((statut, r.get("erreurs"), sorted(f["nom"] for f in r.get("fichiers", [])), r.get("remarques")),
-            (200, [], ["ecran.json", "pages.jsonl"], [al.REFUS_MENU]), "POST /apercu en mode menu : ecranLvgl.be remplace par la remarque")
+    verifie((statut, r.get("erreurs"), sorted(f["nom"] for f in r.get("fichiers", [])), r.get("remarques"), len(r.get("menu", []))),
+            (200, [], ["ecran.json", "pages.jsonl"], [al.REFUS_MENU], len(nav.pages_menu(aed.charge(b.racine, DEBITS))) * 3 + 7),
+            "POST /apercu en mode menu : ecranLvgl.be remplace par la remarque, objets du menu rendus (6 tuiles)")
     desc["objets"][0]["x"] = 5000
     statut, r = b.requete("POST", "/apercu", {"env": DEBITS, "description": desc})
     verifie((statut, any("hors de l'écran" in m for m in r["erreurs"]), r["fichiers"]), (200, True, []),

@@ -162,7 +162,19 @@ def test_apercu():
     verifie(aew.apercu(RACINE, ENV, d)["systeme"] == [], "apercu sans page a modele : aucun objet systeme")
 
 
-for t in (test_lecture, test_deroule, test_validateur, test_pages_jsonl, test_apercu):
+def test_menu():
+    """Mode menu (plan menu-sandwich-ecrans A3) : zone() inchangee, son repli prend le bas de l'ecran (plus de barre)."""
+    import test_atelier_ecrans_navigation as tan
+    m = tan.en_menu(DESC)
+    z, zb = aes.zone(m, C), aes.zone(DESC, C)
+    verifie((z[3], zb[3]) == (600 - aes.MARGE_Y, DESC["navigation"]["y"] - aes.MARGE_Y),
+            "mode menu : la zone de la page Systeme va jusqu'au bas de l'ecran (barre : jusqu'a son haut)", (z, zb))
+    n = page_systeme(m)
+    objs = [o for o in nav.deroule(m, C)["objets"] if o["page"] == n]
+    verifie(objs and max(o["y"] + o["h"] for o in objs) <= 600 and not aed.valide(m, C), "mode menu : page Systeme deroulee dans l'ecran, description valide")
+
+
+for t in (test_lecture, test_deroule, test_validateur, test_pages_jsonl, test_apercu, test_menu):
     try:
         t()
     except Exception as e:  # noqa: BLE001 - un test qui leve compte rouge, les suivants tournent

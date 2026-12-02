@@ -143,6 +143,7 @@ HTML = """
   <div class="carte fichiers">
    <div class="ligne"><div class="onglets" id="ongletsFichiers"></div><span id="resumeFichiers" class="doux petit" style="margin-left:auto"></span></div>
    <div id="erreurs" class="avert" hidden></div>
+   <div id="remarquesFichiers" class="doux petit" hidden></div>
    <pre id="fichier" class="code"></pre>
    <div id="confirmation" class="carte" hidden style="margin-top:8px"></div>
    <div class="ligne" style="margin-top:8px"><span class="doux petit">Écriture : ecran.json, pages.jsonl et ecranLvgl.be
