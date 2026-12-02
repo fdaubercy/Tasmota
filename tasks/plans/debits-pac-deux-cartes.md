@@ -4,7 +4,7 @@ titre: Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maît
 objectif: Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs
 statut: actif
 cree: 2026-11-28
-maj: 2026-12-01
+maj: 2026-12-02
 famille: debits-energie
 liens: debitmetres-chauffage, debits-deux-cartes, atelier-ecrans, historique-debits, equilibrage-par-la-carte, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
 spec: 2026-11-09-debits-deux-cartes-design.md, 2026-11-29-debits-vue-a-design.md, 2026-11-30-memo-equilibrage-design.md
@@ -506,11 +506,18 @@ Interfaces : consomme `memoRegles.modele` et `memoEquilibrage.agit` (A9a). Pages
 - [x] `ecranLvgl.be` régénéré compile (`verifie_berry.py`), pages 4 et 7 figées (limite écrite dans son en-tête) ; `banc_demarrage.py` VERT après relecture de l'écart ; capture de la dalle (`capture_dalle.py` du dossier de travail ou rendu de l'atelier) regardée à côté de `captures/dalle-D3.png` — preuve : (2026-12-01) `verifie_berry.py` sur `ecranLvgl.be`, `ecranHaspmota.be`, `memoRegles.be` : code 0, 0 erreur ; limite écrite dans le `commentaire` des pages 4 et 7 d'`ecran.json` et dans la puce du mémo de `DEBITS_PAC.md`, pas dans l'en-tête d'`ecranLvgl.be` (généré, NE PAS EDITER) ; `banc_demarrage.py --carte tasmota32s3-bureau-ecran-debits-pac` VERT, référence réenregistrée après relecture (+19 règles `hasp#p4b`/`p7b`, +12 globales `ecranLvgl_p4b`/`p7b`) ; rendu PIL du dossier de travail (`a9c/rendu.py`, vrai `ecranHaspmota.memo` sur un modèle figé, vraie police) regardé à côté de `dalle-D3.png` sur 4 états (D3, avis long avec note, attente, phase 2) : même disposition, 0 débordement ; `a9c/largeurs.py` mesure les 200 textes possibles (cases des 5 phases, aides, gestes, 11 avis, refus, notes, tuiles, page 7) dans leur géométrie : 3 débordements trouvés puis corrigés (titre de phase en police 20 ; ligne 184 en 420 × 48 ; avis sans geste en petit sur 2 lignes, label 187), 0 ensuite ; dernière ligne des tuiles : consigne courte de D3 de 3.3 à 3.6, position de la vanne ailleurs (spec : « consigne courte » et position pour 3.7) ; `banc_dalle_memo.py` VERT, 33 vérifications, 12 témoins rouges (dont tuiles sans consigne, geste redit pendant l'attente, avis en gros, phase feuilletée figée quand l'étape change) ; relecture `relecteur-berry` : `key_error` de `sens` hors phase 3 (branche vide de `memoRegles::memoRegles_blocConseil`) et phase feuilletée figée, corrigés par un test rouge puis vert chacun ; `banc_memo.py` VERT (113, témoin « conseil vide sans sens ni pas ») ; `banc_ecran_debits.py` (207), `banc_page_systeme.py` VERTS ; `verificateur-solidification` : OK, le FS suffit ; `ecranHaspmota.be` à 499 lignes ; écarts restants : coche ✓ et éclair ⚡ absents de la police TTF (carré vert, mot « carte »), symbole ▾ de la liste à voir sur la vraie capture (A9d)
 
 ## A9d — Mémo, essai sur le 7B et clôture
-- [ ] Avec l'accord de l'utilisateur : FS du 7B par la page Build (place libre comparée par la page, tailles d'A9b), avec
+- [x] Avec l'accord de l'utilisateur : FS du 7B par la page Build (place libre comparée par la page, tailles d'A9b), avec
   le persist (`modules.ecranSysteme.page` à 5) dans le même envoi : supprimer persist et autoexec, redémarrer, renvoyer,
   relire (sinon `ecranSysteme` écrit encore sur la page 4, devenue Équilibrage) ; pas de firmware (le 7B ne solidifie que
   le socle de `data/fs`, le mémo et `ecranHaspmota` sont compilés en `.bec` au démarrage) ; tas noté avant et après la
-  première ouverture de `/equilibrage` et de la page 4 de la dalle
+  première ouverture de `/equilibrage` et de la page 4 de la dalle — preuve : 2026-12-02, `ecranSysteme.page()` lu 5 sur la
+  carte, tas 103 -> 102 Ko après `/equilibrage` (24 060 octets) -> 102 Ko après la page 4 ; capture LVGL de la page 4 et
+  capture Chrome de `/equilibrage` (coches ✓ et ▾ rendues, ⚡ non visible : phase 2 repliée). Écarts : firmware renvoyé
+  (pile 32 Ko, `MODIFICATIONS_FIRMWARE.md`) ; plantage au démarrage corrigé dans `ecranHaspmota::ecranHaspmota_demarre`
+  (amorce, puis `pages.jsonl` ligne à ligne avec `tasmota.yield()` + `tasmota.delay(0)` : limite Berry de 4 s et chien de
+  garde `USE_ESP32_WDT` que `yield` ne nourrit plus après une callback imbriquée, issue amont arendst/Tasmota 25371) ; vrai
+  redémarrage BootCount 95 -> 96, objets p4b141 et p7b31 présents ; « OTA impossible » de la page Système corrigé
+  (`ecranSysteme::ecranSysteme_memoire`, partition safeboot), « possible » relu sur la carte
 - [ ] Reprise des puissances de l'acquisition : script jetable du dossier de travail qui lit
   `http://192.168.0.51:8080/equilibrage?f=reglages`, convertit (radiateur 1 de chaque départ, sinon type « connu ») et
   poste les radiateurs au mémo du 7B ; relu sur la page et la dalle

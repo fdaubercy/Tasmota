@@ -65,7 +65,8 @@ ecris(SORTIE + "/modules/gestionFileFolder.be", "import global\nimport string\nv
 ecris(SORTIE + "/modules/display.be", "import global\nvar d = module('display')\nd.started = def () return global.ECRAN_DEMARRE end\nreturn d\n")
 ecris(SORTIE + "/modules/modbusFonctions.be", "import global\nvar m = module('modbusFonctions')\nm.SENTINELLE_UINT32 = 0x7FFFFFFF\n"
       "m.ipDe = def (a) global.ID_IP = a return global.IP_ACQ == nil ? nil : [global.IP_ACQ, 'apprise'] end\nreturn m\n")
-ecris(SORTIE + "/modules/haspmota.be", "import global\nvar h = module('haspmota')\nh.start = def (f) global.HASP_DEMARRE = f global.creeObjets() end\nh.lvh_page_cur_idx = 1\nh.page_show = def (a, an, d) global.PAGE_SHOW = [a, an, d] end\nreturn h\n")
+ecris(SORTIE + "/modules/haspmota.be", "import global\nvar h = module('haspmota')\nh.start = def (f) global.HASP_DEMARRE = f global.creeObjets() end\nh.lvh_page_cur_idx = 1\nh.page_show = def (a, an, d) global.PAGE_SHOW = [a, an, d] end\n" +
+      "h.parse = def (l) global.HASP_LIGNES.push(l) end\nreturn h\n")      # parse : lignes passees une a une (les objets viennent de start)
 ecris(SORTIE + "/modules/lv.be", "import global\nvar l = module('lv')\nl.CHART_AXIS_PRIMARY_Y = 1\nl.CHART_POINT_NONE = 0x7FFFFFFF\n" +
       "l.PART_INDICATOR = 0x20000\nl.PART_ITEMS = 0x50000\nl.disp = def () return global.FauxDisp() end\nl.layer_sys = def () return 'sys' end\n" +
       "l.get_hor_res = def () return 1024 end\nl.get_ver_res = def () return 600 end\nl.obj = def (p) return global.FauxVoile(p) end\nreturn l\n")
@@ -120,7 +121,8 @@ fauxTasmota.add_rule = def (p, f, id) global.REGLES.push([p, f, id]) end
 fauxTasmota.set_timer = def (ms, f, id) var k = id  while global.TIMERS.contains(k)  k = str(k) + "+"  end  global.TIMERS[k] = [ms, f] end
 fauxTasmota.remove_timer = def (id) var k = id  while global.TIMERS.contains(k)  global.TIMERS.remove(k)  k = str(k) + "+"  end end
 fauxTasmota.wire_scan = def (a) global.PAUSE_OK = false return (a == 0x24 && global.EXPANDEUR) ? FauxBus() : nil end
-fauxTasmota.delay = def (ms) global.PAUSE_OK = ms >= 10 end
+fauxTasmota.delay = def (ms) global.PAUSE_OK = ms >= 10    global.NOURRIS.push(size(global.HASP_LIGNES)) end    # NOURRIS : chien de garde nourri (__wrap_delay)
+fauxTasmota.yield = def () global.YIELDS.push(size(global.HASP_LIGNES)) end    # lignes deja passees a parse a chaque yield
 global.IP_LAN = "192.168.0.51"            # diversFonctions.ipLAN() : "" tant que le Wi-Fi n'est pas monte
 global.STATUS5 = {"StatusNET": {"Hostname": "ECRAN-DEBITS-PAC"}}
 global.COMMANDES_LUES = []                # commandes passees a tasmota.cmd
@@ -187,6 +189,9 @@ class ObjetChart : ObjetEcran
 end
 global.ECRAN_DEMARRE = false
 global.HASP_DEMARRE = nil
+global.HASP_LIGNES = []                  # lignes passees a haspmota.parse
+global.YIELDS = []                       # nombre de lignes deja analysees a chaque tasmota.yield
+global.NOURRIS = []                      # idem a chaque tasmota.delay
 global.OBJETS = []
 def creeObjets()
     for n: global.OBJETS    global.(n) = nil    end
@@ -515,14 +520,30 @@ verifie("haut de l'axe : 12,34 L/min arrondi a 14 L/min (multiple de 2)", m["cou
 
 print("--- ecran HASPmota : demarrage")
 import ecranHaspmota
+var PAGES_CARTE = ecranHaspmota.PAGES                   # chemin sur la carte, verifie ci-dessous
+ecranHaspmota.PAGES = CARTE + "pages.jsonl"            # le vrai fichier du depot, lu par open() ; path.exists suit global.FICHIERS
 global.JOURNAL = []
 verifie("sans pages.jsonl : non demarre, erreur journalisee", !ecranHaspmota.demarre() && global.HASP_DEMARRE == nil && erreurs() == 1)
-global.FICHIERS = ["/json/pages.jsonl"]
+global.FICHIERS = [ecranHaspmota.PAGES]
 verifie("ecran non demarre : erreur journalisee, aucune interface retenue", !edf.demarreEcran(ecranHaspmota) && ecf.interface == nil && global.HASP_DEMARRE == nil && erreurs() == 2)
 global.ECRAN_DEMARRE = true
 global.REGLES = []
 poseTout([12345, 0, 50, 0, 20000, 7], 4096 + (1 << 1) + (1 << 8), 0)
-verifie("ecran pret : HASPmota demarre sur /json/pages.jsonl (rangement de l'image plate)", edf.demarreEcran(ecranHaspmota) && global.HASP_DEMARRE == "/json/pages.jsonl" && erreurs() == 2)
+global.HASP_LIGNES = []    global.YIELDS = []    global.NOURRIS = []
+verifie("ecran pret : HASPmota demarre sur l'amorce, pages lues en /json/pages.jsonl (rangement de l'image plate)", edf.demarreEcran(ecranHaspmota)
+        && global.HASP_DEMARRE == "/json/pagesAmorce.jsonl" && ecranHaspmota.AMORCE == global.HASP_DEMARRE && PAGES_CARTE == "/json/pages.jsonl" && erreurs() == 2)
+var attendues = []
+for l: string.split(lis(ecranHaspmota.PAGES), "\n")    l = string.tr(l, "\r", "")    if (size(l) > 0 && l[0] != "#")    attendues.push(l)    end    end
+var lues = []
+for l: global.HASP_LIGNES    lues.push(string.tr(l, "\r\n", ""))    end
+verifie("pages.jsonl ligne a ligne : chaque ligne passe par haspmota.parse, dans l'ordre (" + str(size(attendues)) + " lignes)", size(lues) > 200 && lues == attendues)
+var marques = global.YIELDS + [size(lues)]
+var ecart = 0
+for i: 1 .. size(marques) - 1    if (marques[i] - marques[i - 1] > ecart)    ecart = marques[i] - marques[i - 1]    end    end
+verifie("limite Berry de 4 s (USE_BERRY_TIMEOUT) : tasmota.yield avant la 1re ligne puis au plus toutes les 20 (6,8 s mesurees pour 308)",
+        size(global.YIELDS) > 0 && global.YIELDS[0] == 0 && ecart <= 20)
+verifie("chien de garde de la boucle (USE_ESP32_WDT, 5 s) : tasmota.delay a chaque yield, l'echeance Berry peut etre desarmee dans l'autoexec (essai du 2026-12-02)",
+        global.NOURRIS == global.YIELDS)
 var ch = global.p2b70._lv_obj
 verifie("courbe : 6 series de la maquette sur l'axe principal, points sans pastille", size(ch.series) == 6 && ch.series[0] == ["#3FA7FF", 1] && ch.series[5] == ["#F5D04A", 1]
         && ch.tailles == [0x20000])
@@ -972,18 +993,18 @@ global.DEPLACES = []
 ecf.rangePolices()
 verifie("deja rangee : rien a deplacer au demarrage suivant", size(global.DEPLACES) == 0)
 global.DOSSIERS = ["/sd"]
-global.FICHIERS = ["/RobotoCondensed-Regular.ttf", "/json/pages.jsonl", "/ecranHaspmota.bec"]
+global.FICHIERS = ["/RobotoCondensed-Regular.ttf", ecranHaspmota.PAGES, "/ecranHaspmota.bec"]
 chargeDriver()
 verifie("carte SD montee (/sd existe) : rangee par le chargement de l'interface, avant HASPmota", global.DOSSIERS == ["/sd", "/sd/polices"]
         && global.DEPLACES == [["/RobotoCondensed-Regular.ttf", "/sd/polices/RobotoCondensed-Regular.ttf"]] && global.HASP_DEMARRE != nil)
 global.DOSSIERS = []
 global.DEPLACES = []
 
-global.FICHIERS = ["/json/pages.jsonl", "/ecranHaspmota.bec"]
+global.FICHIERS = [ecranHaspmota.PAGES, "/ecranHaspmota.bec"]
 var pilote = chargeDriver()
 verifie("ecranHaspmota.bec seul : HASPmota demarre, commande declaree, driver ajoute, bloc ecranDebits", ecf.bloc == "ecranDebits" && size(global.DRIVERS) == 1 && global.COMMANDES.contains("ReglageEcranDebits")
-        && global.HASP_DEMARRE == "/json/pages.jsonl" && str(ecf.interface) == str(ecranHaspmota) && erreurs() == 0 && infos() == 1)
-global.FICHIERS = ["/json/pages.jsonl", "/ecranHaspmota.be", "/ecranLvgl.bec"]
+        && global.HASP_DEMARRE == ecranHaspmota.AMORCE && str(ecf.interface) == str(ecranHaspmota) && erreurs() == 0 && infos() == 1)
+global.FICHIERS = [ecranHaspmota.PAGES, "/ecranHaspmota.be", "/ecranLvgl.bec"]
 chargeDriver()
 verifie("les deux interfaces : HASPmota retenue, une ligne info de plus", str(ecf.interface) == str(ecranHaspmota) && global.LVGL_DEMARRE == nil && infos() == 2 && erreurs() == 0)
 global.FICHIERS = ["/ecranLvgl.be"]
@@ -994,7 +1015,7 @@ global.FICHIERS = ["/json/pages.jsonl"]
 chargeDriver()
 verifie("aucune interface : erreur, carte vivante (commande et driver la quand meme)", erreurs() == 1 && ecf.interface == nil
         && size(global.DRIVERS) == 1 && global.COMMANDES.contains("ReglageEcranDebits"))
-global.FICHIERS = ["/json/pages.jsonl", "/ecranHaspmota.bec"]
+global.FICHIERS = [ecranHaspmota.PAGES, "/ecranHaspmota.bec"]
 pilote = chargeDriver()
 poseTout([54321, 100, 100, 100, 100, 100], 4096, 0)
 global.JOURNAL = []

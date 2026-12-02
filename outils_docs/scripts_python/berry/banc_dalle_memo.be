@@ -23,7 +23,7 @@ ecris(SORTIE + "/modules/memoCases.be", lis(CARTE + "memoCases.be"))
 ecris(SORTIE + "/modules/ecranDebitsFonctions.be", "import global\nvar e = module('ecranDebitsFonctions')\ne.COULEURS = {}\n" +
       "e.log = def (m, n) global.JOURNAL.push([m, n]) end\nreturn e\n")
 ecris(SORTIE + "/modules/haspmota.be", "import global\nvar h = module('haspmota')\nh.start = def (f) global.creeObjets() end\n" +
-      "h.lvh_page_cur_idx = 4\nh.page_show = def (a, an, d) global.PAGE_SHOW = [a, an, d] end\nreturn h\n")
+      "h.lvh_page_cur_idx = 4\nh.page_show = def (a, an, d) global.PAGE_SHOW = [a, an, d] end\nh.parse = def (l) end\nreturn h\n")
 ecris(SORTIE + "/modules/path.be", "var p = module('path')\np.exists = def (f) return true end\nreturn p\n")
 ecris(SORTIE + "/modules/display.be", "var d = module('display')\nd.started = def () return true end\nreturn d\n")
 # modele et etat figes ; puissance d'un radiateur = son champ p (le calcul a son banc), agit note l'action
@@ -44,6 +44,8 @@ t.millis = def () return 0 end
 t.add_rule = def (p, f, id) global.REGLES.push([p, f, id]) end
 t.defer = def (f) global.DEFERS.push(f) end
 t.set_timer = def (ms, f, id) end
+t.yield = def () end
+t.delay = def (ms) end
 global.tasmota = t
 global.LOG_LEVEL_ERREUR = 1
 global.LOG_LEVEL_INFO = 2
@@ -113,6 +115,7 @@ verifie("page 4 : ids hors de 1 à 121 (écrits ou réglés par ecranSysteme sur
 print("--- demarrage : regles, sauts sans animation")
 import ecranHaspmota
 import haspmota
+ecranHaspmota.PAGES = CARTE + "pages.jsonl"       # lu par le vrai open() : le pages.jsonl du depot
 verifie("HASPmota demarre", ecranHaspmota.demarre())
 var regles = {}
 for r: global.REGLES    regles[r[0]] = r[1]    end

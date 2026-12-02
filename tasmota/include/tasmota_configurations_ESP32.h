@@ -309,8 +309,10 @@
 #define USE_I2S
 #define USE_SPI
 #define USE_LVGL
-  #undef SET_ESP32_STACK_SIZE
-  #define SET_ESP32_STACK_SIZE (24 * 1024)
+  #if SET_ESP32_STACK_SIZE < (24 * 1024)        // fork : ne fait que monter la pile, une carte peut la fixer plus haut (MODIFICATIONS_FIRMWARE.md)
+    #undef SET_ESP32_STACK_SIZE
+    #define SET_ESP32_STACK_SIZE (24 * 1024)
+  #endif
 #define USE_DISPLAY
 #define USE_MPU_ACCEL
 #define USE_RTC_CHIPS                            // Enable RTC chip support and NTP server - Select only one

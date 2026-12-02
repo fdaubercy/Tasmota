@@ -72,7 +72,9 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   sur l'écran 7B (banc `banc_debits_vue.py`) ; lignes natives masquées par le persist : `diverses.affichageTempESP32` et
   `modules.debits.environnement.debitmetres.affichageWebSensor` à `OFF` (`WebSensor96`, absente = affichées) ; écran : page 1 = 6 barres, débit
   et part du total, page 2 = K de chaque voie (bouton « Détails »). Description de l'écran : `pages.jsonl` de la carte,
-  lancée par le module (`haspmota.start("/json/pages.jsonl")`).
+  lancée par `ecranHaspmota::ecranHaspmota_demarre` : HASPmota démarre sur `pagesAmorce.jsonl` (page vide), puis lit
+  `/json/pages.jsonl` ligne à ligne, avec `tasmota.yield()` et `tasmota.delay(0)` toutes les 20 lignes (sinon la limite
+  Berry de 4 s ou le chien de garde de 5 s relancent la carte au démarrage).
 - **Capteur muet** : une voie à 0 L/min pendant 10 min (`modules.debits.muet`, en min) est signalée « muet » en rouge sur
   l'écran, « capteur muet ? » sur la page, et par `CAPTEUR_MUET_ERREUR` au journal (au passage seulement). Un départ
   fermé plus de 10 min est donc signalé lui aussi.

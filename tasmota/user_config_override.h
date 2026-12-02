@@ -3116,9 +3116,9 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
             #endif
             #define USER_TEMPLATE 		"{\"NAME\":\"Écran Débits de PAC\",\"GPIO\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"FLAG\":0,\"BASE\":1}"
 
-            // -- Pile de la boucle : 24 Ko, comme quand FIRMWARE_LVGL la fixait (LVGL retire le 2026-10-24, audit P2.1)
+            // -- Pile de la boucle : 32 Ko (2026-12-01, plan debits-pac-deux-cartes A9d) : FreeType pose 16 Ko sur la pile a chaque glyphe, 1,8 Ko libres au plus bas a 24 Ko, 9,8 Ko a 32 Ko. Effectif grace a la retouche de tasmota_configurations_ESP32.h (MODIFICATIONS_FIRMWARE.md)
             #undef SET_ESP32_STACK_SIZE
-                #define SET_ESP32_STACK_SIZE (24 * 1024)
+                #define SET_ESP32_STACK_SIZE (32 * 1024)
 
             #ifdef MODULE
                 #undef MODULE

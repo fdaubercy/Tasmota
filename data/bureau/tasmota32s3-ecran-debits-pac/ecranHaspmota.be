@@ -6,11 +6,10 @@
 # page 1 voie n : p1b<10n+1> nom, +2 barre, +3 debit, +4 unite, +5 part ; page 2 voie n : +1 puce, +2 nom, +3 debit, +4 unite,
 # p2b70 courbe, p2b71 haut de l'axe ; page 3 : p3b<k>3 valeur, p3b<k>2 bouton -, p3b<k>4 bouton + (k = 2 fenetre, 3 veille,
 # 4 luminosite), p3b52 bouton de simulation ; p0b6 fond du bandeau de simulation, p0b7 son icone, p0b8 son texte. Le chart HASPmota n'a que 2 series natives (_ser1 sur l'axe primaire, seule _ser2 sur le secondaire ; lv_haspmota.be::lvh_chart::post_init, laissees vides) : les 6 courbes
-# sont ajoutees sur l'objet LVGL dessous (_lv_obj.add_series). Sans image (consigne de l'en-tete de ecranDebitsFonctions).
-# Logs : charte du CLAUDE.md (ecranDebitsFonctions.log, seuil `general`).
+# sont ajoutees sur l'objet LVGL dessous (_lv_obj.add_series). Sans image (consigne de l'en-tete de ecranDebitsFonctions). Logs : charte du CLAUDE.md (ecranDebitsFonctions.log, seuil `general`).
 var ecranHaspmota = module("ecranHaspmota")
-
 ecranHaspmota.PAGES = "/json/pages.jsonl"
+ecranHaspmota.AMORCE = "/json/pagesAmorce.jsonl"   # page 1 vide : HASPmota demarre dessus, puis PAGES ligne a ligne (demarre)
 # Boutons - / + de la page Reglages -> ecranDebitsFonctions.ajuste(cle, pas), par une regle HASPmota (evenement "up")
 ecranHaspmota.BOUTONS = {"p3b22": ["fenetre", -1], "p3b24": ["fenetre", 1], "p3b32": ["veille", -1], "p3b34": ["veille", 1],
                          "p3b42": ["luminosite", -10], "p3b44": ["luminosite", 10]}
@@ -33,12 +32,9 @@ ecranHaspmota.TUILES = {"max": ["#FFA53F", "#3A2A16"], "hi": ["#B9783A", "#2E241
                         "lo": ["#2F78C4", "#142236"], "ok": ["#3FD08A", "#163A2C"], "exclu": ["#5B6B7C", "#1F2B38"]}
 ecranHaspmota.RAD_NEUF = {"type": "a22", "h": 600, "l": 1000, "e": 10, "p": 1000, "dt": 50}   # memoEquilibrage.radiateur
 ecranHaspmota.memoPhase = nil    ecranHaspmota.memoVue = nil  # phase feuilletee en page 4 (nil : celle du memo), phase du memo a l'appui ; depart et radiateur de la page 7
-ecranHaspmota.memoDep = 1
-ecranHaspmota.memoRad = 1
-ecranHaspmota.refus = nil      # dernier refus d'une action de la dalle, affiche jusqu'a l'action suivante
-ecranHaspmota.series = nil     # 6 series LVGL de la courbe p2b70
-ecranHaspmota.points = 0       # points du modele deja pousses sur la courbe
-ecranHaspmota.courbeMax = nil
+ecranHaspmota.memoDep = 1    ecranHaspmota.memoRad = 1
+ecranHaspmota.refus = nil    ecranHaspmota.series = nil    # dernier refus d'une action de la dalle (affiche jusqu'a la suivante) ; 6 series LVGL de p2b70
+ecranHaspmota.points = 0    ecranHaspmota.courbeMax = nil      # points du modele deja pousses sur la courbe, haut de son axe
 
 # Ecrit l'attribut `attr` de l'objet HASPmota `id` seulement s'il a change ; objet absent : rien
 def ecranHaspmota_ecris(id, attr, val)
@@ -137,7 +133,8 @@ def ecranHaspmota_trace(m)
 end
 ecranHaspmota.trace = ecranHaspmota_trace
 
-# Demarre HASPmota sur /json/pages.jsonl, prepare la courbe et les boutons de la page Reglages ; erreur journalisee sinon
+# HASPmota sur l'amorce puis pages.jsonl ligne a ligne, yield + delay(0) toutes les 20 (d'un bloc, 6,8 s : limite Berry 4 s ou chien de garde
+# USE_ESP32_WDT 5 s, que yield ne nourrit plus si l'autoexec a desarme la limite) ; puis courbe et boutons de Reglages ; erreur journalisee sinon
 def ecranHaspmota_demarre()
     import path
     import ecranHaspmota
@@ -153,7 +150,11 @@ def ecranHaspmota_demarre()
             return false
         end
         import haspmota
-        haspmota.start(ecranHaspmota.PAGES)
+        tasmota.yield()    tasmota.delay(0)    haspmota.start(ecranHaspmota.AMORCE)    var f = open(ecranHaspmota.PAGES)    var nb = 0    var l = f.readline()
+        while size(l) > 0                 # "" = fin ; pas de f.size() : sur PC son fseek recule (ftell faux en mode texte), boucle sans fin
+            if (size(l) > 1 && l[0] != '#')    if (nb % 20 == 0)    tasmota.yield()    tasmota.delay(0)    end    haspmota.parse(l)    nb += 1    end    # comme _load
+            l = f.readline()
+        end    f.close()
         ecranHaspmota.cache = {}    # objets neufs : tout reecrire
         ecranHaspmota.prepareCourbe()
         for id: ecranHaspmota.BOUTONS.keys()
@@ -495,5 +496,4 @@ def ecranHaspmota_memoType(valeur, declencheur)
 end
 ecranHaspmota.memoType = ecranHaspmota_memoType
 
-# Retourne le module lors de l'importation
 return ecranHaspmota

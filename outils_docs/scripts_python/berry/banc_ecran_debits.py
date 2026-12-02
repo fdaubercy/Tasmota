@@ -162,6 +162,12 @@ MUTANTS_GENERIQUE = [
 # Temoins de l'interface ecranHaspmota.be
 MUTANTS_INTERFACE = [
     ("chemin de pages.jsonl hors de /json/", 'ecranHaspmota.PAGES = "/json/pages.jsonl"', 'ecranHaspmota.PAGES = "/pages.jsonl"'),
+    # Limite Berry de Tasmota (USE_BERRY_TIMEOUT, 4 s par appel) : haspmota.start(PAGES) la depassait (6,8 s, plantage, A9d)
+    ("HASPmota demarre sur tout pages.jsonl d'un coup", "haspmota.start(ecranHaspmota.AMORCE)", "haspmota.start(ecranHaspmota.PAGES)"),
+    ("analyse sans tasmota.yield", "if (nb % 20 == 0)    tasmota.yield()    tasmota.delay(0)    end    ", ""),
+    ("yield sans delay dans l'analyse (chien de garde non nourri)", "tasmota.yield()    tasmota.delay(0)    end", "tasmota.yield()    end"),
+    ("yield sans delay avant HASPmota.start", "tasmota.yield()    tasmota.delay(0)    haspmota.start(", "tasmota.yield()    haspmota.start("),
+    ("tasmota.yield toutes les 40 lignes", "nb % 20 == 0", "nb % 40 == 0"),
     ("ecran absent : pas de test d'affichage", "if (!display.started())", "if (false)"),
     ("tout reecrit chaque seconde", "    if (ecranHaspmota.cache.find(cle) == val)    return    end\n", ""),
     ("cache garde sur des objets neufs", "        ecranHaspmota.cache = {}    # objets neufs : tout reecrire\n", ""),
