@@ -569,3 +569,14 @@ gardes ; entree ecrite a la main, pas par le script.
 -   `beaaf69fc` MiEL HVAC: fix temperatures below 0 C wrapping to about 127 C (#25368)
 -   `23da10719` Range Extender: allow Ethernet as the uplink on ESP32, add command RgxEthernet (#25354)
 -   `6f62b393e` Update change logs
+
+## 2026-12-02 21:10 — 6 commit(s) recupere(s) d'upstream
+
+`arendst/Tasmota:development` → `fdaubercy/Tasmota:development` (merge_type : merge local (conflits résolus))
+
+-   `35acbd95f` Range Extender: offer an IPv4 DNS server when the main DNS is IPv6 (#25370)
+-   `748aaad07` Fix scripter upload hardening GHSA-8j9h-69fw-jf9h
+-   `36d8a191b` WebUI upload refused after a previous upload was cut off (#25367)
+-   `e07977575` Fix thermostat divide by zero (#25357)
+-   `0f5c7c1a0` MQTT 3.1.1 connection kept open after a short TCP write, causing broker `malformed packet` (#25364)
+-   `58dc099ad` fix utf-8 char encoding (#25365)
