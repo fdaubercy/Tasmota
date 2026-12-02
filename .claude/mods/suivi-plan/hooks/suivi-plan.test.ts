@@ -232,16 +232,37 @@ test('/suivi : resume, liste, ouvrir, clore (fins de ligne gardees)', async ($, 
   expect((await suivi($, 'activer ../../secret')).text).toContain('introuvable')
 })
 
-test('ligne de statut : session.start, turn.complete, puis minuterie de 30 s', async ($, on) => {
+test('ligne de statut : rien sans plan suivi ; plan suivi : minuterie de 30 s et turn.complete', async ($, on) => {
   const m = monde(on, { [`${PLANS}/essai.md`]: ESSAI })
   await demarre($)
+  expect(m.statuts.at(-1)).toBeUndefined()                 // plan actif, mais la conversation n'en suit aucun
+  await suivi($, 'suivre essai')
   expect(m.statuts.at(-1)).toMatch(/^Plan essai ███░+ 25 % · A1 1\/2 · prochaine : étape à faire$/)
   m.fs.set(`${PLANS}/essai.md`, { texte: ESSAI.replace('- [ ] étape à faire', '- [x] étape à faire — preuve : ok'), mtimeMs: ++horloge })
   await m.temps.advance(30000)
   expect(m.statuts.at(-1)).toMatch(/ 50 % · A2 0\/1 · prochaine : autre étape$/)
-  m.fs.set(`${PLANS}/essai.md`, { texte: ESSAI.replace('statut: actif', 'statut: en-pause'), mtimeMs: ++horloge })
+  await suivi($, 'detacher')
   await $.turn.complete({ answer: 'fini', durationMs: 1, isAborted: false, turnId: 't1', reason: 'answer' })
   expect(m.statuts.at(-1)).toBeUndefined()
+})
+
+test('action declaree : ligne sur son etape, bloc de contexte, edition d un autre plan sans effet', async ($, on) => {
+  const m = monde(on, { [`${PLANS}/essai.md`]: ESSAI, [`${PLANS}/autre.md`]: PLAN_B })
+  await demarre($)
+  const declare = { session: SESSION, racine: RACINE, fichier: 'tasks/plans/essai.md', action: 'A2', etape: 'autre' }
+  m.fs.set(RATTACHE, { texte: JSON.stringify(declare), mtimeMs: ++horloge })
+  await m.temps.advance(30000)
+  expect(m.statuts.at(-1)).toMatch(/^Plan essai ███░+ 25 % · A2 0\/1 · en cours : autre étape$/)
+  const bloc = (await $.prompt.context({ blocks: [] })).blocks.find((b) => b.name === 'suiviPlan')?.text ?? ''
+  expect(bloc.startsWith('Plan suivi par cette conversation (action en cours : A2, étape « autre ») :')).toBe(true)
+  expect(bloc).toContain(`C:/Users/moi/.claude/suivi-plan/conversations/${SESSION}.json = {"session":"${SESSION}"`)
+  expect(bloc.split('\n').length <= 25).toBe(true)
+  await $.tool.call({ tool: 'Edit', file_path: `${PLANS}/autre.md`, old_string: '- [ ] autre étape', new_string: '- [ ] autre étape bis' })
+  expect(JSON.parse(m.lire(RATTACHE))).toMatchObject(declare)                   // l'action declaree reste
+  expect(m.statuts.at(-1)).toMatch(/ · A2 0\/1 · en cours : autre étape$/)
+  m.fs.set(RATTACHE, { texte: JSON.stringify({ ...declare, action: 'A9' }), mtimeMs: ++horloge })
+  await m.temps.advance(30000)
+  expect(m.statuts.at(-1)).toMatch(/ · A1 1\/2 · prochaine : étape à faire$/)  // action inconnue : ligne du parseur
 })
 
 test('etape cochee sans preuve : rappel doux ; avec preuve ou hors plan : rien', async ($, on) => {
@@ -315,7 +336,7 @@ test('message envoye : signal ecrit AVANT que le moteur ne recoive le message', 
 test('plan de la conversation : ligne d avancement et bloc de contexte le montrent d abord', async ($, on) => {
   const m = monde(on, { [`${PLANS}/essai.md`]: ESSAI, [`${PLANS}/autre.md`]: PLAN_B })   // autre = plus recent
   await demarre($)
-  expect(m.statuts.at(-1)).toMatch(/^Plan autre /)                              // sans rattachement
+  expect(m.statuts.at(-1)).toBeUndefined()                                      // sans rattachement : rien
   const sans = (await $.prompt.context({ blocks: [] })).blocks.find((b) => b.name === 'suiviPlan')?.text ?? ''
   expect(sans).not.toContain('Plan suivi par cette conversation')
   expect(sans.indexOf('Plan B') < sans.indexOf("Plan d'essai")).toBe(true)
@@ -326,7 +347,7 @@ test('plan de la conversation : ligne d avancement et bloc de contexte le montre
   expect(avec).toContain('Plan « Plan B »')
   expect(avec.split('\n').length <= 25).toBe(true)
   await suivi($, 'detacher')
-  expect(m.statuts.at(-1)).toMatch(/^Plan autre /)
+  expect(m.statuts.at(-1)).toBeUndefined()
 })
 
 // Panneau de l'app : props que le moteur estampille pour un Pane place a droite.

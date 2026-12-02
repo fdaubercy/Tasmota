@@ -5,26 +5,28 @@
 // - rappel complet du mode plan : consigne de format ajoutee ;
 // - premier message de chaque conversation : bloc « suiviPlan » (plans actifs, prochaines etapes) ;
 // - Edit/Write d'un plan : rappel doux si une etape est cochee sans « — preuve : » ;
-// - ligne d'avancement ($.ui.status, plan de la conversation d'abord) : session.start, turn.complete,
-//   apres edition, toutes les 30 s ;
+// - ligne d'avancement ($.ui.status, plan de la conversation et son action declaree, sinon rien) :
+//   session.start, turn.complete, apres edition, toutes les 30 s ;
 // - panneau « Suivi du plan » (Pane, ./panneau.mjs) : ouvert par ExitPlanMode et /suivi ouvrir|suivre,
 //   redessine par majStatut quand le plan montre (ou son mtime) change ;
 // - commande /suivi (resume, liste, activer, clore, ouvrir, suivre, detacher) ;
-// - plan de la conversation : rattache par ExitPlanMode, Edit/Write d'un plan, /suivi ouvrir|suivre,
+// - plan de la conversation : declare par le modele (action en cours, consigne du bloc de contexte),
+//   rattache par ExitPlanMode, /suivi ouvrir|suivre, Edit/Write d'un plan si rien n'est encore suivi,
 //   lache par /suivi detacher ; a chaque message envoye, signal sans ouverture (la vue suit la conversation).
 // Garde : installe pour tous les projets, le mod n'agit que si <racine>/tasks/plans existe.
 // Contrat avec l'extension fdaubercy.suivi-plan, sous <USERPROFILE>/.claude/suivi-plan/ :
 //   signal.json = { "racine": "<racine, barres />", "fichier": "tasks/plans/<x>.md" | null,
 //                   "horodatage": <Date.now()>, "session": "<id>", "ouvrir": true|false }
 //     (fichier null = la conversation ne suit aucun plan ; ouvrir absent = true)
-//   conversations/<id>.json = { "session": "<id>", "racine": "...", "fichier": "..." | null, "horodatage": <ms> }
+//   conversations/<id>.json = { "session": "<id>", "racine": "...", "fichier": "..." | null, "horodatage": <ms>,
+//                               "action": "A<n>", "etape": "<debut du texte>" }   (action, etape : facultatives)
 //     (un fichier par conversation : deux conversations n'ecrivent jamais le meme fichier)
 // Aucun processus ni reseau. Parseur : ./parseur-plan.mjs (source unique, banc tests/test_parseur.mjs).
 // L'hote lit on(...) et $.nom.methode(...) dans le source : les ecrire en toutes lettres ; les aides
 // qui recoivent $ sont des fonctions de premier niveau.
 
 import { atom, read, update } from "claude-code";
-import { analyse, ligneStatut, resume, slug, enPlanSuivi, fusionneCoches } from "./parseur-plan.mjs";
+import { analyse, barre, ligneStatut, resume, slug, enPlanSuivi, fusionneCoches } from "./parseur-plan.mjs";
 import { panneau } from "./panneau.mjs";
 
 const DOSSIER = "tasks/plans";
@@ -81,7 +83,8 @@ export function register(on) {
     if (r.deny !== undefined || r.isError) return r;
     cache.delete(cible.chemin);
     const apres = await lis($, cible.chemin);
-    if (apres !== null && !e.agentId) await ecrisRattachement($, cible.racine, cible.fichier);
+    // une action deja declaree (ou un plan deja suivi) n'est pas remplacee par l'edition d'un plan
+    if (apres !== null && !e.agentId && !(await planRattache($, cible.racine))) await ecrisRattachement($, cible.racine, cible.fichier);
     if (avant === null && apres !== null) await ecrisSignal($, cible.racine, cible.fichier);   // plan cree
     await majStatut($, cible.racine);
     const sansPreuve = apres === null ? [] : cocheesSansPreuve(avant, apres);
@@ -163,17 +166,31 @@ async function lisPlans($, racine) {
 
 const actifs = (plans) => plans.filter((p) => p.a.meta.statut === "actif");
 
-// Ligne d'avancement : le plan suivi par cette conversation (quel que soit son statut), sinon le
-// plus recent des plans actifs.
+// Ligne d'avancement et panneau : le plan suivi par cette conversation (quel que soit son statut) et
+// son action declaree ; aucun plan suivi : rien (decision de l'utilisateur du 2026-12-02 : jamais un
+// plan sans rapport avec le travail en cours).
 async function majStatut($, racine) {
   const plans = await lisPlans($, racine);
-  const suivi = await planRattache($, racine);
-  const p = plans.find((x) => x.fichier === suivi) ?? actifs(plans)[0];
-  $.ui.status(p ? ligneStatut(p.a, p.a.meta.chantier || p.nom) : undefined);
+  const suivi = await rattachement($, racine);
+  const p = suivi ? plans.find((x) => x.fichier === suivi.fichier) : undefined;
+  $.ui.status(p ? ligneSuivie(p, suivi) : undefined);
   // Panneau : n'ecrire que si le plan montre change (une ecriture redessine ses lecteurs)
   const voulu = { racine, fichier: p?.fichier ?? null, mtimeMs: p?.mtimeMs ?? 0 };
   const v = await read($, vue);
   if (v?.racine !== voulu.racine || v?.fichier !== voulu.fichier || v?.mtimeMs !== voulu.mtimeMs) await update($, vue, () => voulu);
+}
+
+// Ligne d'un plan suivi : l'action declaree et son etape (celle dont le texte contient « etape », sinon
+// sa premiere non faite) ; sans action declaree connue du plan, la ligne du parseur.
+function ligneSuivie(p, suivi) {
+  const nom = p.a.meta.chantier || p.nom;
+  const act = p.a.actions.find((x) => x.id === suivi.action);
+  if (!act) return ligneStatut(p.a, nom);
+  const cle = cleEtape(suivi.etape ?? "");
+  const etape = (cle && act.etapes.find((x) => cleEtape(x.texte).includes(cle))) || act.etapes.find((x) => !x.fait);
+  const s = (`Plan ${nom} ${barre(p.a.global)} ${p.a.global ?? 0} % · ${act.id} ${act.fait}/${act.total}` +
+    (etape ? ` · en cours : ${etape.texte}` : "")).replace(/`/g, "");
+  return s.length > 110 ? `${s.slice(0, 109)}…` : s;
 }
 
 // Demande le panneau ; un refus (pas de surface, ecran trop etroit) laisse la ligne d'avancement seule.
@@ -310,18 +327,26 @@ async function ecrisRattachement($, racine, fichier) {
   }
 }
 
-// Plan rattache a cette conversation pour cette racine (tasks/plans/x.md), sinon null.
-async function planRattache($, racine) {
+// Rattachement de cette conversation pour cette racine : { fichier, action, etape } (action et etape
+// declarees par le modele, sinon null), ou null si elle ne suit aucun plan existant.
+async function rattachement($, racine) {
   try {
     const [dossier, session] = [await dossierEchange($), await idSession($)];
     if (!dossier || !session) return null;
     const chemin = `${dossier}/conversations/${session}.json`;
     const r = JSON.parse(await lis($, chemin) ?? "null");
     const memeRacine = String(r?.racine ?? "").toLowerCase() === racine.toLowerCase();
-    return memeRacine && typeof r.fichier === "string" && (await $.fs.exists(`${racine}/${r.fichier}`)) ? r.fichier : null;
+    if (!memeRacine || typeof r.fichier !== "string" || !(await $.fs.exists(`${racine}/${r.fichier}`))) return null;
+    const texte = (v) => (typeof v === "string" && v.trim() ? v.trim() : null);
+    return { fichier: r.fichier, action: texte(r.action), etape: texte(r.etape) };
   } catch {
     return null;
   }
+}
+
+// Plan rattache a cette conversation pour cette racine (tasks/plans/x.md), sinon null.
+async function planRattache($, racine) {
+  return (await rattachement($, racine))?.fichier ?? null;
 }
 
 // ---------- edition d'un plan ----------
@@ -356,19 +381,31 @@ function cocheesSansPreuve(avant, apres) {
 
 // ---------- contexte des conversations et commande /suivi ----------
 
-// Le plan suivi par cette conversation d'abord (annonce comme tel, meme clos), puis les plans actifs
-// les plus recents : 2 plans au plus, et la regle de coche ; 25 lignes au plus ; "" sans aucun plan.
+// Le plan suivi par cette conversation d'abord (annonce comme tel, meme clos, avec son action declaree),
+// puis les plans actifs les plus recents : 2 plans au plus, la regle de coche et la consigne de
+// declaration ; 25 lignes au plus ; "" sans aucun plan.
 async function blocContexte($, racine) {
   const tous = await lisPlans($, racine);
-  const fichierSuivi = await planRattache($, racine);
-  const rattache = tous.find((p) => p.fichier === fichierSuivi);
+  const suivi = await rattachement($, racine);
+  const rattache = suivi ? tous.find((p) => p.fichier === suivi.fichier) : undefined;
   const plans = [...(rattache ? [rattache] : []), ...actifs(tous).filter((p) => p !== rattache)].slice(0, 2);
   if (!plans.length) return "";
+  const enCours = suivi?.action ? ` (action en cours : ${suivi.action}${suivi.etape ? `, étape « ${suivi.etape} »` : ""})` : "";
   const lignes = plans.flatMap((p) => [
-    ...(p === rattache ? ["Plan suivi par cette conversation :"] : []),
-    ...resume(p.a, p.fichier).split("\n").slice(0, plans.length > 1 ? 11 : 23),
+    ...(p === rattache ? [`Plan suivi par cette conversation${enCours} :`] : []),
+    ...resume(p.a, p.fichier).split("\n").slice(0, plans.length > 1 ? 11 : 22),
   ]);
-  return [...lignes.slice(0, 24), REGLE].join("\n");
+  return [...lignes.slice(0, 23), REGLE, await consigneDeclaration($, racine)].join("\n");
+}
+
+// Consigne au modele : seule une action declaree fait afficher un plan (decision du 2026-12-02).
+async function consigneDeclaration($, racine) {
+  const session = await idSession($);
+  const dossier = await dossierEchange($).catch(() => null);
+  const debut = "Action en cours : avant de travailler sur une action d'un plan, déclare-la (sans déclaration, aucun plan n'est affiché ; réécris-la à chaque changement d'action, \"fichier\": null hors plan)";
+  if (!dossier || !session) return `${debut} : /suivi suivre <chantier>.`;
+  const exemple = { session, racine, fichier: `${DOSSIER}/<chantier>.md`, action: "A<n>", etape: "<début du texte de l'étape>", horodatage: "<Date.now()>" };
+  return `${debut} en écrivant ${dossier}/conversations/${session}.json = ${JSON.stringify(exemple)}`;
 }
 
 async function commandeSuivi($, args) {
