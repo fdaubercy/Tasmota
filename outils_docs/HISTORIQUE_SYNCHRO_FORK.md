@@ -560,3 +560,12 @@ gardes ; entree ecrite a la main, pas par le script.
 -   `cf3e2595e` Update change logs
 -   `3f2431732` ESP8266 WebUI HTTP/1.1 keep-alive with `#define USE_WEBSERVER_KEEPALIVE`, disabled by default (#25363)
 -   `3d3808725` Add DAC1 and DAC2 pin definitions
+
+## 2026-12-02 02:36 — 4 commit(s) recupere(s) d'upstream
+
+`arendst/Tasmota:development` → `fdaubercy/Tasmota:development` (merge_type : merge local (conflits résolus))
+
+-   `c8abe70f1` Use only one base64_encode implementation (#25347)
+-   `beaaf69fc` MiEL HVAC: fix temperatures below 0 C wrapping to about 127 C (#25368)
+-   `23da10719` Range Extender: allow Ethernet as the uplink on ESP32, add command RgxEthernet (#25354)
+-   `6f62b393e` Update change logs
