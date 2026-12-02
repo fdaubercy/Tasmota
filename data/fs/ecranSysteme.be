@@ -81,12 +81,13 @@ ecranSysteme.LONGUEUR_ERREUR = 90        # caracteres d'un message d'erreur affi
 
 # Etat (globale cachee) : ramMin (Ko) ; courbe (voir courbe()), courbeA (millis du dernier point), points (ajoutes depuis le
 # demarrage) ; majA, lentA : millis de la derniere mesure et lecture lente (nil : a faire) ; lent, fixe : valeurs lues par
-# commande (LENT) et une fois (Status 1, 2) ; confirmeA : millis du premier appui sur « Redemarrer » (nil : rien en attente)
+# commande (LENT) et une fois (Status 1, 2) ; confirmeA : millis du premier appui sur « Redemarrer » (nil : rien en attente) ;
+# safeboot : la carte a une partition safeboot (table des partitions lue une fois ; nil : pas encore lue)
 def ecranSysteme_etat()
     import global
     if (global.(".ecranSysteme") == nil)
         global.(".ecranSysteme") = {"ramMin": nil, "courbe": nil, "courbeA": nil, "points": 0, "majA": nil, "lentA": nil,
-                                    "lent": nil, "fixe": nil, "confirmeA": nil}
+                                    "lent": nil, "fixe": nil, "confirmeA": nil, "safeboot": nil}
     end
     return global.(".ecranSysteme")
 end
@@ -292,9 +293,16 @@ def ecranSysteme_memoire(r)
     var libre = m.find("program_free")
     if (prog != nil)    p(r, "programme", k(prog), nil, nil)    end
     if (prog != nil && libre != nil)
-        var o = ecranSysteme.occupation(prog, libre)
+        var e = ecranSysteme.etat()
+        if (e["safeboot"] == nil)
+            import partition_core
+            e["safeboot"] = partition_core.Partition().has_factory()
+        end
+        # Partition safeboot (7B) : un seul app0, reecrit en entier par la mise a jour. La place libre n'a pas a egaler le
+        # programme, et la barre montre le remplissage d'app0. Sans safeboot (deux OTA) : la place libre est l'autre emplacement.
+        var o = ecranSysteme.occupation(prog, e["safeboot"] ? prog + libre : libre)
         p(r, "otaLibre", k(libre), o, o)
-        var possible = libre >= prog
+        var possible = e["safeboot"] || libre >= prog
         p(r, "ota", possible ? "possible" : "impossible", nil, nil, possible ? "vert" : "rouge")
     end
 end

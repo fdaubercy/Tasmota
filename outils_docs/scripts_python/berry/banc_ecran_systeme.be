@@ -255,6 +255,19 @@ global.MEM["program_free"] = 1500
 ecranSysteme.tic()
 verifie("place libre < programme : OTA impossible en rouge", lu("p9b23", "text") == "impossible" && lu("p9b23", "text_color") == ROUGE)
 verifie("barre OTA pleine (100) rouge", lu("p9b22", "val") == 100 && lu("p9b22", "bg_color10") == ROUGE)
+neuf(fauxHasp, 9)
+global.FABRIQUE = true    global.LECTURES_PARTITION = 0    global.MEM["program_free"] = 1500    # neuf() remet 2000
+ecranSysteme.tic()    global.T += 6000    ecranSysteme.tic()
+verifie("partition safeboot (7B) : place libre < programme mais OTA possible en vert, table lue une fois",
+        lu("p9b23", "text") == "possible" && lu("p9b23", "text_color") == VERT && global.LECTURES_PARTITION == 1)
+verifie("partition safeboot : barre = remplissage d'app0 (1800 sur 3300 Ko, 54, vert), pas une seconde place",
+        lu("p9b22", "val") == 54 && lu("p9b22", "bg_color10") == VERT && lu("p9b21", "text_color") == VERT)
+global.FABRIQUE = nil
+neuf(fauxHasp, 9)
+global.LECTURES_PARTITION = 0
+ecranSysteme.tic()    global.T += 6000    ecranSysteme.tic()
+verifie("deux OTA, sans safeboot : table lue une fois aussi (faux garde en cache), place suffisante -> possible",
+        global.LECTURES_PARTITION == 1 && lu("p9b23", "text") == "possible")
 verifie("seuils RAM : 20 rouge, 45 orange, 60 vert",
         ecranSysteme.niveau("ramLibre", 20) == "rouge" && ecranSysteme.niveau("ramLibre", 45) == "orange" && ecranSysteme.niveau("ramLibre", 60) == "vert")
 verifie("seuils fragmentation : 55 rouge, 30 orange, 10 vert",
