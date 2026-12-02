@@ -21,7 +21,8 @@ Forme : {"version": 1, "ecran": <cle du catalogue>, "orientation": 0|90|180|270,
       sinon ses `attributs`
   couleurs (racine) : {table: {nom: "#RRGGBB"}}, p. ex. "etat" = ecranDebitsFonctions.COULEURS
   toucher : un seul de {"page": n} | {"commande": "<commande Tasmota>"} | {"fonction": "<module.fonction>", "args"?: [..]}
-  navigation (racine) et menu (page) : barre de boutons de page deroulee par atelier_ecrans_navigation, validee deroulee
+  navigation (racine) et menu (page) : barre de boutons de page deroulee par atelier_ecrans_navigation, validee deroulee ;
+      `"mode": "menu"` : menu sandwich (tuiles), page du menu avec "icone" et "court"? (docstring de atelier_ecrans_navigation)
   modele (page) : "systeme" = page construite par atelier_ecrans_systeme (aucun objet a la main sur cette page), validee
       deroulee ; un seul point d'entree du deroule : atelier_ecrans_navigation.deroule
   objet brut (import d'un pages.jsonl ecrit a la main, atelier_ecrans_import) : {"type": "brut", "page", "id" | null,
@@ -45,6 +46,7 @@ ATTRIBUTS_LIAISON_SPECIAUX = ("series",)       # liaison sans attribut LVGL : le
 TOUCHER = ("page", "commande", "fonction")
 BRUT = "brut"
 COULEUR = re.compile(r"#[0-9A-Fa-f]{6}")
+ICONE_MDI = re.compile(r"[Ff]0[0-9A-Fa-f]{3}")      # glyphe du menu : range en U+E000 + (code & 0xFFF), unique de F0000 a F0FFF
 POLICE_TTF = re.compile(r"A:sd/polices/(.+\.ttf)-(\d+)")
 POLICE_FIRMWARE = re.compile(r"(montserrat|seg7)-(\d+)")
 # Image d'un objet img : un PNG range par gestionFileFolder.be (le firmware ne decode que le PNG), ou le logo embarque
@@ -224,27 +226,80 @@ def _format(li, qui, msgs):
             msgs.append(f"{qui} : liaison : echelle « {e} » : nombre non nul attendu")
 
 
-def _navigation(d, catalogue, L, H, msgs):
-    """Barre de navigation (atelier_ecrans_navigation) : forme, style, ids reserves, place a l'ecran ; vrai si deroulable."""
-    n_av = len(msgs)
-    b = d["navigation"]
-    if not isinstance(b, dict) or not all(_entier(b.get(k)) and b[k] >= 0 for k in nav.CHAMPS) or not b["h"] > 0:
-        msgs.append("navigation : x, y, h, ecart entiers positifs attendus (h > 0)")
-        return False
+def _commun_navigation(d, b, catalogue, msgs):
+    """Barre et menu : style des boutons, couleurs actif, au moins une page, ids 201 a 254 de la page 0 reserves ; pages."""
     _attributs(catalogue, "btn", b.get("attributs", {}), "navigation", msgs)
     for k, v in (b.get("actif") or {}).items():
         if _type_attribut(catalogue, "btn", k) != "couleur":
             msgs.append(f"navigation : actif : « {k} » n'est pas un attribut de couleur d'un bouton")
         _couleur(v, "navigation", f"actif[{k}]", msgs)
-    menu = [p.get("n") for p in d.get("pages", []) if _entier(p.get("n")) and p["n"] >= 1 and p.get("menu") is not False]
-    if not menu:
+    pages = nav.pages_menu(d)
+    if not pages:
         msgs.append("navigation : aucune page dans le menu")
-    for n in menu:
-        if n > nav.ID_MAX - nav.ID_BASE:
-            msgs.append(f"navigation : page {n} hors des ids réservés (pages 1 à {nav.ID_MAX - nav.ID_BASE})")
     for o in d.get("objets", []):
         if o.get("page") == 0 and _entier(o.get("id")) and nav.ID_BASE < o["id"] <= nav.ID_MAX:
             msgs.append(f"objet 0/{o['id']} : id réservé à la barre de navigation ({nav.ID_BASE + 1} à {nav.ID_MAX})")
+    return pages
+
+
+def _cadre(b, cles, qui, msgs):
+    """Vrai si `b` est un objet dont les `cles` sont des entiers >= 0 (l, h et colonnes > 0)."""
+    if isinstance(b, dict) and all(_entier(b.get(k)) and b[k] >= (1 if k in ("l", "h", "colonnes") else 0) for k in cles):
+        return True
+    msgs.append(f"navigation : {qui} : {', '.join(cles)} entiers attendus (l, h et colonnes > 0)")
+    return False
+
+
+def _menu(d, catalogue, L, H, msgs):
+    """Mode menu (atelier_ecrans_navigation.menu) : forme, police des symboles, pages 1 a 9 avec icone, obj et btn de la
+    page 0 sans toucher non cliquables (sinon ils avalent le toucher destine au voile), place a l'ecran ; vrai si deroulable."""
+    n_av = len(msgs)
+    b = d["navigation"]
+    if b.get("mode") != "menu":
+        msgs.append(f"navigation : mode « {b.get('mode')} » inconnu (menu, ou absent pour la barre)")
+        return False
+    ok = _cadre(b.get("bouton"), ("x", "y", "l", "h"), "bouton", msgs)
+    ok = _cadre(b.get("panneau"), ("x", "y"), "panneau", msgs) and ok
+    ok = _cadre(b.get("tuile"), ("l", "h", "ecart", "colonnes"), "tuile", msgs) and ok
+    m = _police(catalogue, b["police_icone"]) if isinstance(b.get("police_icone"), str) else "police attendue (A:sd/polices/<nom>.ttf-<taille>)"
+    if m:
+        msgs.append(f"navigation : police_icone : {m}")
+    if isinstance(b.get("panneau"), dict):
+        _attributs(catalogue, "obj", b["panneau"].get("attributs", {}), "navigation : panneau", msgs)
+    pages = _commun_navigation(d, b, catalogue, msgs)
+    for p in pages:
+        if p["n"] > 9:
+            msgs.append(f"navigation : page {p['n']} : le menu prend les pages 1 à 9 seulement")
+        if not (isinstance(p.get("icone"), str) and ICONE_MDI.fullmatch(p["icone"])):
+            msgs.append(f"navigation : page {p['n']} : icone « {p.get('icone')} » : code MDI de F0000 à F0FFF attendu")
+        if "court" in p and not (isinstance(p["court"], str) and p["court"]):
+            msgs.append(f"navigation : page {p['n']} : court doit être un texte non vide")
+    for o in d.get("objets", []):
+        if o.get("page") == 0 and o.get("type") in ("obj", "btn") and "toucher" not in o \
+                and (o.get("attributs") or {}).get("click") is not False:
+            msgs.append(f"objet 0/{o.get('id')} : {o['type']} sans toucher au-dessus du voile du menu : click false attendu")
+    if ok and pages:
+        W, Hp = nav.panneau(b, len(pages))
+        p, bt = b["panneau"], b["bouton"]
+        if p["x"] + W > L or p["y"] + Hp > H:
+            msgs.append(f"navigation : panneau du menu : {p['x'] + W} x {p['y'] + Hp} px pour un écran de {L} x {H}")
+        if bt["x"] + bt["l"] > L or bt["y"] + bt["h"] > H:
+            msgs.append(f"navigation : bouton du menu hors de l'écran {L} x {H}")
+    return len(msgs) == n_av
+
+
+def _navigation(d, catalogue, L, H, msgs):
+    """Barre ou menu de navigation (atelier_ecrans_navigation) : forme, style, ids reserves, place a l'ecran ; vrai si deroulable."""
+    n_av = len(msgs)
+    b = d["navigation"]
+    if isinstance(b, dict) and "mode" in b:
+        return _menu(d, catalogue, L, H, msgs)
+    if not isinstance(b, dict) or not all(_entier(b.get(k)) and b[k] >= 0 for k in nav.CHAMPS) or not b["h"] > 0:
+        msgs.append("navigation : x, y, h, ecart entiers positifs attendus (h > 0)")
+        return False
+    for p in _commun_navigation(d, b, catalogue, msgs):
+        if p["n"] > nav.ID_MAX - nav.ID_BASE:
+            msgs.append(f"navigation : page {p['n']} hors des ids réservés (pages 1 à {nav.ID_MAX - nav.ID_BASE})")
     boutons = nav.boutons(d)
     if boutons and (boutons[-1]["x"] + boutons[-1]["l"] > L or b["y"] + b["h"] > H):
         msgs.append(f"barre de navigation : {boutons[-1]['x'] + boutons[-1]['l']} x {b['y'] + b['h']} px pour un écran de {L} x {H}")

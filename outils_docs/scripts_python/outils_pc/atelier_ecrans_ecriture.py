@@ -12,6 +12,7 @@ import atelier_ecrans_catalogue as cat
 import atelier_ecrans_description as aed
 import atelier_ecrans_haspmota as ah
 import atelier_ecrans_lvgl as al
+import atelier_ecrans_navigation as nav
 import atelier_graphiques_televerse as agt
 import fichiers_berry_etat as fbe
 import fichiers_berry_sauvegarde as fbs
@@ -45,12 +46,20 @@ def erreurs(desc, catalogue):
 
 
 def generes(desc, catalogue):
-    """{nom: octets} des trois fichiers ; ValueError si la description est refusee par le validateur ou le generateur."""
+    """{nom: octets} des trois fichiers (sans ecranLvgl.be en mode menu : remarques()) ; ValueError si la description est
+    refusee par le validateur ou le generateur."""
     erreurs_ = erreurs(desc, catalogue)
     if erreurs_:
         raise ValueError("description refusee : " + " ; ".join(erreurs_[:5]))
-    return {"ecran.json": aed.texte(desc).encode("utf-8"), "pages.jsonl": ah.genere(desc, catalogue).encode("utf-8"),
-            "ecranLvgl.be": al.genere(desc, catalogue).encode("utf-8")}
+    res = {"ecran.json": aed.texte(desc).encode("utf-8"), "pages.jsonl": ah.genere(desc, catalogue).encode("utf-8")}
+    if not nav.estMenu(desc):
+        res["ecranLvgl.be"] = al.genere(desc, catalogue).encode("utf-8")
+    return res
+
+
+def remarques(desc):
+    """Ce que l'ecriture ne fait pas, a montrer a l'utilisateur : ecranLvgl.be laisse tel quel en mode menu."""
+    return [al.REFUS_MENU] if nav.estMenu(desc) else []
 
 
 def empreinte(lus):
@@ -75,10 +84,10 @@ def _calcule(racine, env, desc, extra=None):
 
 
 def prevu(racine, env, desc, extra=None):
-    """{"fichiers": [{"rel", "avant", "apres"}] (fichiers qui changent), "empreinte"} : rien n'est ecrit."""
+    """{"fichiers": [{"rel", "avant", "apres"}] (fichiers qui changent), "empreinte", "remarques"} : rien n'est ecrit."""
     lus, apres = _calcule(racine, env, desc, extra)
     return {"fichiers": [{"rel": rel, "avant": _texte(lus[rel]), "apres": _texte(apres[rel])} for rel in sorted(apres)],
-            "empreinte": empreinte(lus)}
+            "empreinte": empreinte(lus), "remarques": remarques(desc)}
 
 
 def refuse_build(builds_en_cours):

@@ -62,10 +62,10 @@ chaque action. Maquettes : `outils_docs/menu_sandwich/` (`maquettes_menu.html?se
   page : `relecteur-pages-web`.
 
 ## A1 — Conception, maquettes et plan commités
-- [ ] Ligne 4 de la conception : renvoi vers `tasks/plans/menu-sandwich-ecrans.md` ; `menu_sandwich/` (C2 et cave2) dans la
-  rangée « Choix de maquettes déjà tranchés » de `outils_docs/INDEX.md` (§ 7)
-- [ ] `controleur-secrets` sur la conception, `outils_docs/menu_sandwich/`, `EXCEPTIONS_500_LIGNES.md`, ce plan,
-  `tasks/README.md` et le hunk d'INDEX.md ; puis commit `docs: conception, maquettes et plan du menu sandwich des ecrans`
+- [x] Renvoi au plan en ligne 4 de la conception, `menu_sandwich/` dans INDEX.md § 7 — preuve : commit 5f8a48663
+  (conception ligne 4 vers `tasks/plans/menu-sandwich-ecrans.md` ; INDEX.md ligne 121, « C2 et cave2 »)
+- [x] `controleur-secrets` puis commit du lot de conception — preuve : rapport du 2026-12-02 « aucun bloquant » (26
+  fichiers, 16 PNG sans métadonnées texte) ; commit 5f8a48663 `docs: conception, maquettes et plan du menu sandwich des ecrans`
 
 ## A2 — Atelier : mode menu de la description et des générateurs
 Fichiers : `atelier_ecrans_navigation.py`, `atelier_ecrans_description.py`, `atelier_ecrans_lvgl.py`,
@@ -76,7 +76,7 @@ Interfaces produites : `nav.menu(desc, catalogue=None) -> list` (objets du menu,
 à 236) ; `nav.deroule` met ces objets AVANT ceux de l'utilisateur en mode menu (après en mode barre, comme aujourd'hui),
 `aes.deroule` toujours appelé avant ; `nav.estMenu(desc) -> bool` ; `nav.glyphe("F058C") -> "\ue58c"`.
 
-- [ ] Cas rouges dans `test_atelier_ecrans_navigation.py`, sur un fixture de 6 pages au menu plus une `"menu": false` :
+- [x] Cas rouges dans `test_atelier_ecrans_navigation.py` — preuve : `test_menu` (fixture `MENU`, pages 1, 2, 3, 5, 6, 7), 15 KO avant le code ; `nav.menu` absent :
   « menu : ids » (ensemble exact) ; « menu : géométrie » (panneau 231 en 16, 64, 634 × 336 ; tuiles 201 en 28, 76, 203 en
   440, 76, 204 en 28, 232, toutes 190 × 140 ; voile 230 en 0, 0 à la taille de l'écran du catalogue ; sandwich 233 =
   `bouton`) ; « menu : ordre » (voile, panneau, chaque tuile suivie de son symbole et de son nom, trait 232, sandwich,
@@ -84,15 +84,21 @@ Interfaces produites : `nav.menu(desc, catalogue=None) -> list` (objets du menu,
   « menu : symbole » (21n : `text` = `"\ue58c"` pour F058C, `text_font` = `police_icone`, `click` 0) ; « menu : nom »
   (`court`, sinon `titre`) ; « menu : action p<n> » (ligne `pages.jsonl` de 20n) ; « sans mode : barre identique »
   (`pages.jsonl` du fixture en mode barre inchangé au caractère près)
-- [ ] Cas rouges du validateur : page du menu sans `icone` ; `icone` « F158C » et « zz » ; 10 pages au menu ; `mode`
-  inconnu ; `tuile` absente ; `obj` ou `btn` de la page 0 sans `toucher` ni `click` 0, en mode menu seulement
-- [ ] Cas rouges du générateur LVGL et de l'écriture : `al.genere` lève `ValueError` contenant « mode menu » ; `generes` en
-  mode menu rend `ecran.json` et `pages.jsonl` seulement ; `prevu` porte le message de la décision 8 ; `ecrit` laisse
-  `ecranLvgl.be` identique (empreinte avant et après, racine temporaire) ; `atelier_ecrans_web.py` rend le message à la place
-  du code LVGL
-- [ ] Lancer les quatre tests : rouges sur ces cas, pour la bonne raison (fonction absente, attendu non obtenu)
-- [ ] Écrire `menu`, `estMenu`, `glyphe`, le branchement de `deroule`, la validation, le refus LVGL et le saut de
-  `ecranLvgl.be` ; les quatre tests verts, puis tous les `test_atelier_ecrans_*.py` (aucune description réelle n'a changé)
+- [x] Cas rouges du validateur — preuve : `MUTANTS_MENU` (12 mutants : icone absente, F158C, zz, page 10, mode, tuile, colonnes 0,
+  police_icone, panneau hors écran, obj et btn cliquables, id 232) ; `obj` ou `btn` de la page 0 sans `toucher` ni `click`
+  false, en mode menu seulement
+- [x] Cas rouges du générateur LVGL et de l'écriture — preuve : refus LVGL dans `test_menu` (navigation, pas dans
+  `test_atelier_ecrans_lvgl.py`) ; `test_atelier_ecrans_ecriture.py` (3 cas mode menu, `ecranLvgl.be` identique octet pour
+  octet) ; `test_atelier_ecrans_web.py` (`/apercu` en mode menu : 2 fichiers et `remarques`) ; plus la mise à l'échelle
+  (`atelier_ecrans_ecran.met_a_echelle`, cas ajouté à `test_echelle`)
+- [x] Lancer les tests : rouges pour la bonne raison — preuve : navigation 15 KO (`AttributeError ... 'menu'`, description
+  refusée « x, y, h, ecart ») ; écriture `ValueError: description refusee` ; web `AttributeError ... REFUS_MENU`
+- [x] Écrire le code ; tests verts, puis tous les `test_atelier_ecrans_*.py` — preuve : navigation 46 OK, écriture 19, web
+  87, et code 0 pour capture, display, display_fichiers, haspmota, images, import, lvgl, polices, remarques, systeme,
+  `build/test_interface_ecran.py`, `build/test_cible_atelier_ecrans.py` ; rouges SANS LIEN (données changées après leur
+  écriture, aucun ne passe par le code modifié) : catalogue (polices RobotoCondensed), description (pages du 7B sans
+  Équilibrage ni Radiateurs), ecran (police d'un objet du 7B, broches du serveur) ; sonde Chrome : 99 OK, 12 KO (console
+  `icone.svg` refusé sur toutes les vues, broches du changement d'écran), contrôles de la barre verts ; à reprendre en A3
 - [ ] `relecteur-outils-python`, puis commit `feat(atelier-ecrans): mode menu de la navigation`
 
 ## A3 — Atelier : aperçu de la page 7960 et page Système
@@ -189,6 +195,8 @@ Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-cave-ecran/ecran.json`
 - [ ] Cas rouges : `banc_ecran_cave` « `demande` -> état 2, `annule` -> état 1, `confirme` -> touche 5 puis état 0 » et
   « `BOUTONS` sans p0b1, p0b30, p0b33 » (comparaison à `ecran.json` gardée) ; `banc_demarrage` : `ecranMenu` avant
   `ecranCaveHaspmota`
+- [ ] `click` et `hidden` de la description de la cave en booléens (0 et 1 aujourd'hui : 25 erreurs du validateur, la cave ne
+  peut pas être enregistrée par l'atelier ; constat du 2026-12-02 en A2)
 - [ ] `ecran.json` : retrait des objets 1 à 4, 30 à 33 et 91 à 94 ; `navigation` en mode menu, `icone` des 4 pages, `court`
   « Cuve » et « Réglages » ; tuile « Redémarrer » (34 avec symbole 39 en F0709 `#FF5A5A` et nom 40, en 234, 232, 396 × 140,
   bord 2 px `#D93636`) ; confirmation 35 à 38 aux coordonnées de la conception ; enregistrement par l'atelier ;
@@ -229,6 +237,9 @@ Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-cave-ecran/ecran.json`
 
 ## Améliorations restantes
 - [ ] [projet] Interface LVGL du 7B en mode menu (hors chantier, décision de l'utilisateur du 2026-12-02)
+- [ ] [projet] Trois bancs de l'atelier rouges sans lien avec le menu (vus le 2026-12-02 en A2) : `test_atelier_ecrans_catalogue`
+  (polices RobotoCondensed différentes des sources), `test_atelier_ecrans_description` (liste des pages du 7B à mettre à jour),
+  `test_atelier_ecrans_ecran` (police d'un objet du 7B, broches ModBus du serveur)
 
 ## Vérification
 Points que les tests des actions ne couvrent pas tous, du plus probable au moins probable :

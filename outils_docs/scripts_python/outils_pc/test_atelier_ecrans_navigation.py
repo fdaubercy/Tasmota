@@ -32,6 +32,37 @@ BASE = {"version": 1, "ecran": "ST7262_1024x600", "orientation": 0, "modele": []
         "navigation": {"x": 24, "y": 540, "h": 46, "ecart": 12,
                        "attributs": {"radius": 23, "border_width": 0, "text_font": POLICE, "bg_color": "#1F2B38", "text_color": "#E8EDF2"},
                        "actif": {"bg_color": "#3FA7FF", "text_color": "#06121F"}}}
+# Mode menu (plan menu-sandwich-ecrans A2) : police d'icones a taille libre du catalogue (mdi-menu y arrive en A4)
+ICONE = "A:sd/polices/mdi-eprouvette.ttf-44"
+NAV_MENU = {"mode": "menu", "bouton": {"x": 16, "y": 8, "l": 64, "h": 48},
+            "panneau": {"x": 16, "y": 64, "attributs": {"radius": 20, "border_width": 2, "border_color": "#2B3948", "bg_color": "#17202B"}},
+            "tuile": {"l": 190, "h": 140, "ecart": 16, "colonnes": 3}, "police_icone": ICONE,
+            "attributs": {"radius": 16, "border_width": 0, "text_font": "A:sd/polices/RobotoCondensed-Regular.ttf-26",
+                          "bg_color": "#1F2B38", "text_color": "#E8EDF2"},
+            "actif": {"bg_color": "#3FA7FF", "text_color": "#06121F"}}
+ICONES = ["F058C", "F012A", "F0493", "F05D1", "F061A", "F0432"]
+
+
+def en_menu(desc):
+    """Copie de `desc` en mode menu : NAV_MENU, une icone par page du menu, obj et btn sans toucher de la page 0 en click
+    false (sinon refuses par le validateur). Servie aussi aux bancs de l'ecriture et des routes web."""
+    d = copy.deepcopy(desc)
+    d["navigation"] = copy.deepcopy(NAV_MENU)
+    for p, i in zip([p for p in d["pages"] if p["n"] >= 1 and p.get("menu") is not False], ICONES * 2):
+        p["icone"] = i
+    for o in d["objets"]:
+        if o.get("page") == 0 and o.get("type") in ("obj", "btn") and "toucher" not in o:
+            o.setdefault("attributs", {})["click"] = False
+    return d
+
+
+MENU = copy.deepcopy(BASE)
+MENU["pages"] += [{"n": 5, "titre": "Système"}, {"n": 6, "titre": "QR code"}, {"n": 7, "titre": "Équilibrage"}]
+MENU["pages"][3]["court"] = "Régl."
+MENU["objets"] += [{"id": 5, "page": 0, "type": "label", "x": 96, "y": 14, "l": 200, "h": 40, "attributs": {"text": "Titre"}},
+                   {"id": 6, "page": 0, "type": "obj", "x": 312, "y": 30, "l": 12, "h": 12, "attributs": {}}]
+MENU = en_menu(MENU)
+DANS_MENU = (1, 2, 3, 5, 6, 7)
 
 
 def verifie(obtenu, attendu, libelle):
@@ -100,6 +131,68 @@ def test_generateurs():
             "ecranLvgl.be : un toucher par bouton, couleurs actif dans ACTIFS")
 
 
+def test_menu(c):
+    m = {o["id"]: o for o in nav.menu(MENU, c)}
+    verifie(sorted(m), sorted([200 + n + k for n in DANS_MENU for k in (0, 10, 20)] + list(range(230, 237))),
+            "menu : tuile 200 + n, symbole 210 + n, nom 220 + n par page du menu, puis 230 a 236")
+    g = lambda i: (m[i]["x"], m[i]["y"], m[i]["l"], m[i]["h"])      # noqa: E731
+    verifie([g(231), g(201), g(203), g(205), g(230), g(233)],
+            [(16, 64, 634, 336), (28, 76, 190, 140), (440, 76, 190, 140), (28, 232, 190, 140), (0, 0, 1024, 600), (16, 8, 64, 48)],
+            "menu : geometrie de reference (panneau 634 x 336, tuiles au pas de 206 et 156, voile plein ecran, sandwich = bouton)")
+    ordre = [o["id"] for o in nav.deroule(MENU, c)["objets"] if o["page"] == 0]
+    verifie(ordre, [230, 231] + [200 + n + k for n in DANS_MENU for k in (0, 10, 20)] + [232, 233, 234, 235, 236, 5, 6],
+            "menu : voile, panneau, tuiles (symbole et nom), trait, sandwich et traits, PUIS les objets de l'utilisateur")
+    verifie(sorted(i for i, o in m.items() if o["attributs"].get("hidden") is True), sorted(set(m) - {233, 234, 235, 236}),
+            "menu : tout cache au demarrage sauf le sandwich et ses traits")
+    s = m[211]["attributs"]
+    verifie((s["text"], s["text_font"], s["click"]), ("", ICONE, False), "menu : symbole = glyphe range, police_icone, non cliquable")
+    verifie((m[221]["attributs"]["text"], m[223]["attributs"]["text"], m[222]["attributs"]["click"]), ("Débits", "Régl.", False),
+            "menu : nom = court, sinon titre ; non cliquable")
+    verifie((m[201]["type"], m[201]["toucher"], m[201]["actif"]), ("btn", {"page": 1}, NAV_MENU["actif"]),
+            "menu : tuile = bouton vers sa page, couleurs actif")
+    verifie((m[230]["type"], m[230]["attributs"].get("bg_opa"), m[231]["type"], "toucher" in m[230], "toucher" in m[233]),
+            ("btn", 0, "obj", False, False), "menu : voile transparent, panneau obj ; touchers poses par ecranMenu (regles)")
+    verifie((nav.glyphe("F058C"), nav.glyphe("f0709"), nav.estMenu(MENU), nav.estMenu(BASE)), ("", "", True, False),
+            "glyphe : U+E000 + (code & 0xFFF) ; estMenu")
+    t = {x["id"]: x for x in (json.loads(l) for l in ah.genere(MENU, c).splitlines() if l.strip())
+         if x.get("page") == 0 and x.get("id", 0) > 200}
+    verifie((t[201]["action"], t[201]["bg_color"], t[205]["action"], t[205]["bg_color"], t[230]["hidden"]),
+            ("p1", "#3FA7FF", "p5", "#1F2B38", True), "pages.jsonl : action p<n>, tuile de la page de depart en couleurs actif, voile cache")
+    try:
+        al.genere(MENU, c)
+        verifie("genere", "refus", "ecranLvgl.be : mode menu refuse")
+    except ValueError as e:
+        verifie(str(e), al.REFUS_MENU, "ecranLvgl.be : mode menu refuse, message clair")
+
+
+MUTANTS_MENU = [
+    ("menu : page sans icone", lambda d: d["pages"][2].pop("icone"), "icone"),
+    ("menu : icone hors de F0000 a F0FFF", lambda d: d["pages"][2].update(icone="F158C"), "icone"),
+    ("menu : icone non hexadecimale", lambda d: d["pages"][2].update(icone="zz"), "icone"),
+    ("menu : page 10", lambda d: d["pages"].append({"n": 10, "titre": "x", "icone": "F058C"}), "1 à 9"),
+    ("menu : mode inconnu", lambda d: d["navigation"].update(mode="liste"), "mode"),
+    ("menu : tuile absente", lambda d: d["navigation"].pop("tuile"), "tuile"),
+    ("menu : zero colonne", lambda d: d["navigation"]["tuile"].update(colonnes=0), "tuile"),
+    ("menu : police_icone inconnue", lambda d: d["navigation"].update(police_icone="A:sd/polices/zorglub.ttf-44"), "police_icone"),
+    ("menu : panneau hors de l'ecran", lambda d: d["navigation"]["panneau"].update(x=500), "panneau"),
+    ("menu : obj decoratif cliquable", lambda d: d["objets"].append(
+        {"id": 8, "page": 0, "type": "obj", "x": 0, "y": 0, "l": 9, "h": 9, "attributs": {}}), "click"),
+    ("menu : btn sans toucher cliquable", lambda d: d["objets"].append(
+        {"id": 8, "page": 0, "type": "btn", "x": 0, "y": 0, "l": 9, "h": 9, "attributs": {"text": ""}}), "click"),
+    ("menu : id reserve pris par un objet", lambda d: d["objets"].append(
+        {"id": 232, "page": 0, "type": "label", "x": 0, "y": 0, "l": 9, "h": 9, "attributs": {}}), "réservé"),
+]
+
+
+def test_validateur_menu(c):
+    verifie(aed.valide(MENU, c), [], "description en mode menu valide")
+    for nom, f, fragment in MUTANTS_MENU:
+        d = copy.deepcopy(MENU)
+        f(d)
+        msgs = aed.valide(d, c)
+        verifie(any(fragment in m for m in msgs), True, f"mutant refuse : {nom} ({msgs[:2]})")
+
+
 def test_echelle(c):
     import atelier_ecrans_ecran as aee
     cible = next(k for k, e in c["ecrans"].items() if (e["largeur"], e["hauteur"]) == (480, 320))
@@ -109,11 +202,17 @@ def test_echelle(c):
     q = [o for o in e["objets"] if o["type"] == "qrcode"][0]
     verifie((e["navigation"]["x"], e["navigation"]["y"], e["navigation"]["h"], e["navigation"]["ecart"], q["l"] == q["h"]),
             (11, 288, 25, 6, True), f"changement d'ecran ({cible}) : barre mise a l'echelle, QR code reste carre")
+    e, _ = aee.met_a_echelle(MENU, cible, c)
+    n = e["navigation"]
+    verifie((n["bouton"], n["panneau"]["x"], n["tuile"]["l"], n["tuile"]["colonnes"], "x" in n),
+            ({"x": 8, "y": 4, "l": 30, "h": 26}, 8, 89, 3, False),
+            f"changement d'ecran ({cible}) en mode menu : bouton, panneau, tuiles mis a l'echelle, colonnes gardees, pas de cle de barre")
 
 
 def main():
     c = cat.charge(RACINE)
-    for t in (test_boutons, lambda: test_validateur(c), test_generateurs, lambda: test_echelle(c)):
+    for t in (test_boutons, lambda: test_validateur(c), test_generateurs, lambda: test_echelle(c), lambda: test_menu(c),
+              lambda: test_validateur_menu(c)):
         try:
             t()
         except Exception as e:      # noqa: BLE001 - un test qui leve compte rouge, les suivants tournent

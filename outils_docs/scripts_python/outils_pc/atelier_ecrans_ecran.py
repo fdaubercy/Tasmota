@@ -92,17 +92,28 @@ def met_a_echelle(desc, cible, catalogue):
         if isinstance(texte, str) and texte and len(texte) * _taille(a.get("text_font")) * 0.5 > o["l"]:
             av.append(f"{qui} : le texte « {texte[:30]} » deborde probablement ({o['l']} px de large)")
     b = d.get("navigation")
-    if isinstance(b, dict):                           # barre de navigation (A17) : position, hauteur, ecart, police
-        b["x"], b["ecart"] = round(b.get("x", 0) * rx), round(b.get("ecart", 0) * rx)
-        b["y"], b["h"] = round(b.get("y", 0) * ry), max(1, round(b.get("h", 0) * ry))
+    if isinstance(b, dict):
+        if "mode" in b:                               # menu sandwich : bouton, panneau, tuiles (colonnes gardees), symboles
+            for c in (b.get(k) for k in ("bouton", "panneau", "tuile")):
+                for k in ("x", "y", "l", "h", "ecart"):
+                    if isinstance(c, dict) and isinstance(c.get(k), int):
+                        c[k] = max(1 if k in ("l", "h") else 0, round(c[k] * (ry if k in ("y", "h") else rx)))
+            if isinstance(b.get("police_icone"), str):
+                b["police_icone"] = police_echelle(b["police_icone"], rf, catalogue)
+            bt = b.get("bouton") if isinstance(b.get("bouton"), dict) else {}
+            cote, qui = min(bt.get("l", 0), bt.get("h", 0)), "bouton du menu"
+        else:                                         # barre de navigation (A17) : position, hauteur, ecart, police
+            b["x"], b["ecart"] = round(b.get("x", 0) * rx), round(b.get("ecart", 0) * rx)
+            b["y"], b["h"] = round(b.get("y", 0) * ry), max(1, round(b.get("h", 0) * ry))
+            cote, qui = b["h"], "barre de navigation"
         attrs = b.get("attributs") or {}
         for k, v in list(attrs.items()):
             if ECHELLE_ATTRS.fullmatch(k) and isinstance(v, int) and not isinstance(v, bool):
                 attrs[k] = round(v * rf)
             elif k == "text_font":
                 attrs[k] = police_echelle(v, rf, catalogue)
-        if b["h"] < CIBLE_TACTILE:
-            av.append(f"barre de navigation : cible tactile de {b['h']} px (moins de {CIBLE_TACTILE})")
+        if cote < CIBLE_TACTILE:
+            av.append(f"{qui} : cible tactile de {cote} px (moins de {CIBLE_TACTILE})")
     return d, av
 
 

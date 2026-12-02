@@ -19,6 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import atelier_ecrans_catalogue as cat     # noqa: E402
 import atelier_ecrans_description as aed   # noqa: E402
 import atelier_ecrans_ecriture as aee      # noqa: E402
+import atelier_ecrans_lvgl as al           # noqa: E402
+import test_atelier_ecrans_navigation as tan   # noqa: E402
 import test_atelier_ecrans_web as taw      # noqa: E402
 
 ENV = "tasmota32s3-bureau-ecran-debits-pac"
@@ -90,6 +92,17 @@ def main():
         p = aee.prevu(racine, ENV, d3)
         aee.ecrit(racine, ENV, d3, p["empreinte"], aed.empreinte(aed.chemin(racine, ENV).read_bytes()), AUCUN)
         verifie(b"\n" not in (racine / aee.chemins(ENV)["pages.jsonl"]).read_bytes().replace(b"\r\n", b""), True, "fins de ligne CRLF gardees")
+
+        m = tan.en_menu(desc)                         # mode menu (plan menu-sandwich-ecrans A2) : ecranLvgl.be laisse tel quel
+        lv = racine / aee.chemins(ENV)["ecranLvgl.be"]
+        lv_avant = lv.read_bytes()
+        verifie(sorted(aee.generes(m, cat.charge(racine))), ["ecran.json", "pages.jsonl"], "mode menu : ecranLvgl.be non genere")
+        p = aee.prevu(racine, ENV, m)
+        verifie((p.get("remarques"), any(f["rel"].endswith("ecranLvgl.be") for f in p["fichiers"])), ([al.REFUS_MENU], False),
+                "mode menu : remarque rendue, ecranLvgl.be hors du diff")
+        r = aee.ecrit(racine, ENV, m, p["empreinte"], aed.empreinte(aed.chemin(racine, ENV).read_bytes()), AUCUN)
+        verifie((sorted(n.rsplit("/", 1)[-1] for n in r["ecrits"]), lv.read_bytes() == lv_avant), (["ecran.json", "pages.jsonl"], True),
+                "mode menu : ecran.json et pages.jsonl ecrits, ecranLvgl.be ni reecrit ni efface")
 
         mauvaise = copy.deepcopy(desc)
         mauvaise["objets"][0]["x"] = 5000

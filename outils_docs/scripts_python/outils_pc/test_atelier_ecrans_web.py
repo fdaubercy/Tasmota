@@ -27,7 +27,9 @@ import acces_web
 import atelier_ecrans_catalogue as cat
 import atelier_ecrans_description as aed
 import atelier_ecrans_icones as aic
+import atelier_ecrans_lvgl as al
 import genere_icones_firmware as gic
+import test_atelier_ecrans_navigation as tan
 import atelier_ecrans_web as aew
 import fichiers_berry_ini as fbi
 
@@ -170,6 +172,9 @@ def test_ecriture_routes(b):
     verifie(b.requete("POST", "/diff", {"env": "inconnu", "description": desc})[0], 400, "POST /diff : env inconnu -> 400")
     s, r = b.requete("POST", "/diff", {"env": DEBITS, "description": desc})
     verifie((s, r["fichiers"]), (200, []), "POST /diff : description du depot, rien a ecrire")
+    s, m = b.requete("POST", "/diff", {"env": DEBITS, "description": tan.en_menu(desc)})
+    verifie((s, m.get("remarques"), any(f["nom"] == "ecranLvgl.be" for f in m["fichiers"])), (200, [al.REFUS_MENU], False),
+            "POST /diff en mode menu : remarque rendue, ecranLvgl.be hors du diff")
     autre = dict(desc, ecran="ILI9488_480x320")
     verifie(b.requete("POST", "/ecrire", {"env": DEBITS, "description": autre, "empreinte": r["empreinte"],
                                           "empreinte_description": None})[0], 400, "POST /ecrire : autre ecran que celui de la carte -> 400")
@@ -223,6 +228,9 @@ def test_apercu(b):
     verifie(all("Débits « 100 % »" in fichiers[n]["diff"] and fichiers[n]["ajouts"] == 1 == fichiers[n]["retraits"]
                 for n in ("pages.jsonl", "ecran.json", "ecranLvgl.be")), True, "POST /apercu : texte modifie -> une ligne dans chaque diff")
     verifie(instantane(b.racine), avant, "POST /apercu : rien n'est ecrit dans le depot")
+    statut, r = b.requete("POST", "/apercu", {"env": DEBITS, "description": tan.en_menu(aed.charge(b.racine, DEBITS))})
+    verifie((statut, r.get("erreurs"), sorted(f["nom"] for f in r.get("fichiers", [])), r.get("remarques")),
+            (200, [], ["ecran.json", "pages.jsonl"], [al.REFUS_MENU]), "POST /apercu en mode menu : ecranLvgl.be remplace par la remarque")
     desc["objets"][0]["x"] = 5000
     statut, r = b.requete("POST", "/apercu", {"env": DEBITS, "description": desc})
     verifie((statut, any("hors de l'écran" in m for m in r["erreurs"]), r["fichiers"]), (200, True, []),

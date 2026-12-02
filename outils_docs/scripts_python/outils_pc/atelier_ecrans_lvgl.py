@@ -28,6 +28,8 @@ IDENT = re.compile(r"[A-Za-z_]\w*")
 DERNIERS = ("val", "qr_text")
 CHANGE = ("switch", "dropdown", "roller")     # action au changement de valeur (moteur : EVENT_VALUE_CHANGED)
 SANS_CLASSE = ("dropdown_list", "scale_section", "span", "tab", "scr", "fixed", "flex", "scale_line")
+# Menu sandwich (plan menu-sandwich-ecrans) : HASPmota seulement ; l'ecriture et l'apercu laissent ecranLvgl.be tel quel
+REFUS_MENU = "ecranLvgl.be non régénéré : mode menu non géré par l'interface LVGL"
 
 
 def chaine(s):
@@ -134,7 +136,9 @@ def _toucher(nom, t, type_=None):
 
 def genere(desc, catalogue=None):
     """Texte du module Berry ecranLvgl (UTF-8, fins de ligne \\n) ; barre de navigation et page Systeme deroulees
-    (atelier_ecrans_navigation.deroule ; `catalogue` : taille de l'ecran)."""
+    (atelier_ecrans_navigation.deroule ; `catalogue` : taille de l'ecran). ValueError(REFUS_MENU) en mode menu."""
+    if nav.estMenu(desc):
+        raise ValueError(REFUS_MENU)
     desc = nav.deroule(desc, catalogue)
     pages =[[p["n"], attributs(p.get("attributs", {}), f"page {p['n']}")] for p in desc["pages"]]
     contenu = [p["n"] for p in desc["pages"] if p["n"] >= 1]

@@ -172,10 +172,11 @@ def apercu(racine, env, desc):
     if erreurs:
         return {"erreurs": erreurs, "fichiers": [], "systeme": []}
     dossier = fbe.dossier_carte(env)
+    menu = nav.estMenu(desc)                    # mode menu : ecranLvgl.be laisse tel quel (remarque, plan menu-sandwich-ecrans)
     try:
-        generes = [("pages.jsonl", f"{dossier}/pages.jsonl", ah.genere(desc, catalogue)),
-                   ("ecranLvgl.be", f"{dossier}/ecranLvgl.be", al.genere(desc, catalogue)),
-                   ("ecran.json", f"{aed.DOSSIER}/{env}/ecran.json", aed.texte(desc))]
+        generes = [("pages.jsonl", f"{dossier}/pages.jsonl", ah.genere(desc, catalogue))] + \
+                  ([] if menu else [("ecranLvgl.be", f"{dossier}/ecranLvgl.be", al.genere(desc, catalogue))]) + \
+                  [("ecran.json", f"{aed.DOSSIER}/{env}/ecran.json", aed.texte(desc))]
     except ValueError as e:                     # ce que le generateur LVGL ne sait pas ecrire en Berry
         return {"erreurs": [str(e)], "fichiers": [], "systeme": []}
     fichiers = []
@@ -187,7 +188,7 @@ def apercu(racine, env, desc):
         fichiers.append(diff_fichier(nom, rel, avant, contenu))
     modeles = {p["n"] for p in aes.pages_modele(desc)}     # objets construits, dessines par la page (sans recalcul en JS)
     systeme = [o for o in nav.deroule(desc, catalogue)["objets"] if o.get("page") in modeles] if modeles else []
-    return {"erreurs": [], "fichiers": fichiers, "systeme": systeme}
+    return {"erreurs": [], "fichiers": fichiers, "systeme": systeme, "remarques": [al.REFUS_MENU] if menu else []}
 
 
 def valeurs(racine, env, simule, get, muettes):
@@ -407,7 +408,7 @@ def fabrique_gestionnaire(acces, racine, get=None, traitement=None, builds_en_co
                 elif chemin == "/diff":
                     env = env_atelier(racine, demande.get("env"))
                     p = aee.prevu(racine, env, demande.get("description"))
-                    self._json({"fichiers": _fichiers_prevus(p["fichiers"]), "empreinte": p["empreinte"]})
+                    self._json({"fichiers": _fichiers_prevus(p["fichiers"]), "empreinte": p["empreinte"], "remarques": p["remarques"]})
                 elif chemin == "/ecrire":
                     env = env_atelier(racine, demande.get("env"))
                     ecran = cat.ecrans_des_envs(racine).get(env)
