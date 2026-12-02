@@ -642,7 +642,7 @@
     "2026-11-09-debits-deux-cartes-design.md"
    ],
    "cree": "2026-11-08",
-   "maj": "2026-11-28",
+   "maj": "2026-11-29",
    "pct": 60,
    "etapes": "35/51",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/debitmetres-chauffage.md",
@@ -685,7 +685,7 @@
    ],
    "specs": [],
    "cree": "2026-11-08",
-   "maj": "2026-11-28",
+   "maj": "2026-11-29",
    "pct": 75,
    "etapes": "8/10",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/historique-debits.md",
@@ -709,7 +709,7 @@
     "2026-11-09-debits-deux-cartes-design.md"
    ],
    "cree": "2026-11-09",
-   "maj": "2026-11-28",
+   "maj": "2026-11-29",
    "pct": 62,
    "etapes": "33/49",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/debits-deux-cartes.md",
@@ -730,7 +730,7 @@
    ],
    "specs": [],
    "cree": "2026-11-09",
-   "maj": "2026-11-28",
+   "maj": "2026-11-29",
    "pct": 83,
    "etapes": "20/22",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/equilibrage-par-la-carte.md",
@@ -777,7 +777,7 @@
     "2026-11-12-atelier-ecrans-ameliorations-design.md"
    ],
    "cree": "2026-11-11",
-   "maj": "2026-11-28 (renvois vers debits-pac-deux-cartes, qui remplace debits-deux-cartes ; 2026-11-13 : A19 : page Système construite par l'atelier, faite pour l'écran des débits ; actions renumérotées dans l'ordre du plan, livraison sur la carte en dernier : A20 ; A18 catalogue d'icônes et A19 page Système ajoutées ; A17 : bancs, description, page faits)",
+   "maj": "2026-11-29",
    "pct": 88,
    "etapes": "74/91",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/atelier-ecrans.md",
@@ -805,7 +805,7 @@
     "2026-11-11-visuel-volets-reglage-durees-design.md"
    ],
    "cree": "2026-11-11",
-   "maj": "2026-11-23",
+   "maj": "2026-11-29",
    "pct": 43,
    "etapes": "44/95",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/envs-grenier-rdc-sonoff-cave.md",
@@ -1157,7 +1157,7 @@
    ],
    "specs": [],
    "cree": "2026-11-17",
-   "maj": "2026-11-28",
+   "maj": "2026-12-01",
    "pct": 99,
    "etapes": "45/46",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/rgx-ethernet-uplink.md",
@@ -1297,6 +1297,26 @@
    "urls_spec": []
   },
   {
+   "nom": "rgx-ethernet-commande",
+   "titre": "PR 2 du Range Extender, commande RgxEthernet pour couper la liaison montante Ethernet",
+   "objectif": "Couper par une commande la bascule du Range Extender sur Ethernet, en un second PR amont après la fusion du premier",
+   "statut": "clos",
+   "famille": "modbus-reseau",
+   "parent": "rgx-ethernet-uplink",
+   "liens": [],
+   "specs": [
+    "2026-11-28-rgx-ethernet-commande-design.md"
+   ],
+   "cree": "2026-11-28",
+   "maj": "2026-11-30",
+   "pct": 90,
+   "etapes": "28/30",
+   "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/rgx-ethernet-commande.md",
+   "urls_spec": [
+    "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-28-rgx-ethernet-commande-design.md"
+   ]
+  },
+  {
    "nom": "debits-pac-deux-cartes",
    "titre": "Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maître, liaison RS485 et push UDP",
    "objectif": "Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs",
@@ -1313,35 +1333,44 @@
     "envs-grenier-rdc-sonoff-cave"
    ],
    "specs": [
-    "2026-11-09-debits-deux-cartes-design.md"
+    "2026-11-09-debits-deux-cartes-design.md",
+    "2026-11-29-debits-vue-a-design.md",
+    "2026-11-30-memo-equilibrage-design.md"
    ],
-   "cree": "2026-11-28",
-   "maj": "2026-11-29",
-   "pct": 10,
-   "etapes": "4/34",
+   "cree": "2026-11-29",
+   "maj": "2026-12-02",
+   "pct": 68,
+   "etapes": "78/117",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/debits-pac-deux-cartes.md",
    "urls_spec": [
-    "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-09-debits-deux-cartes-design.md"
+    "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-09-debits-deux-cartes-design.md",
+    "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-29-debits-vue-a-design.md",
+    "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-30-memo-equilibrage-design.md"
    ]
   },
   {
-   "nom": "rgx-ethernet-commande",
-   "titre": "PR 2 du Range Extender, commande RgxEthernet pour couper la liaison montante Ethernet",
-   "objectif": "Couper par une commande la bascule du Range Extender sur Ethernet, en un second PR amont après la fusion du premier",
+   "nom": "garage-interieur-plateformes",
+   "titre": "Vue intérieure du garage et plateformes motorisées",
+   "objectif": "Montrer l'intérieur du garage sur l'accueil du P4 (porte, deux plateformes, LED, caméra, projecteur) et commander les plateformes, pilotées par une carte esclave dédiée en mode 1 reliée par le ModBus du garage",
    "statut": "actif",
-   "famille": "modbus-reseau",
-   "parent": "rgx-ethernet-uplink",
-   "liens": [],
-   "specs": [
-    "2026-11-28-rgx-ethernet-commande-design.md"
+   "famille": "graphiques-ecrans",
+   "parent": "facade-garage-capteurs",
+   "liens": [
+    "facade-garage-portail-commande",
+    "visuel-reglage-volets",
+    "rgx-ethernet-uplink",
+    "modbus-garage"
    ],
-   "cree": "2026-11-28",
+   "specs": [
+    "2026-11-29-garage-interieur-plateformes-design.md"
+   ],
+   "cree": "2026-11-29",
    "maj": "2026-11-29",
-   "pct": 71,
-   "etapes": "24/30",
-   "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/rgx-ethernet-commande.md",
+   "pct": 8,
+   "etapes": "3/56",
+   "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/garage-interieur-plateformes.md",
    "urls_spec": [
-    "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-28-rgx-ethernet-commande-design.md"
+    "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-29-garage-interieur-plateformes-design.md"
    ]
   }
  ]

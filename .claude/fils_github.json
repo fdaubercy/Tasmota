@@ -58,5 +58,17 @@
     "type": "issues",
     "numero": 25354,
     "sujet": "PR Range Extender : Ethernet comme liaison montante (ESP32)"
+  },
+  {
+    "depot": "arendst/Tasmota",
+    "type": "issues",
+    "numero": 25370,
+    "sujet": "PR amont Range Extender : DNS IPv4 offert quand le DNS principal est IPv6"
+  },
+  {
+    "depot": "arendst/Tasmota",
+    "type": "issues",
+    "numero": 25371,
+    "sujet": "tasmota.yield ne nourrit plus le chien de garde apres une callback Berry imbriquee (7B, A9d)"
   }
 ]
