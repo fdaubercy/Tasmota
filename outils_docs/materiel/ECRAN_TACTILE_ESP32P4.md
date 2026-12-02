@@ -107,6 +107,21 @@ dalles en portrait (rotation en DSI non vérifiée), tactile GT9271 non prouvé 
 
 Décision de l'utilisateur (2026-11-12) : l'écran du garage sera relié par **Wi-Fi**, pas par RS485.
 
+Noté le 2026-11-29 à la demande de l'utilisateur : le serveur du garage (`tasmota32p4-serveur-modbus`) peut tourner sur la
+**ESP32-P4-WIFI6-Touch-LCD-7B**, qui remplacerait alors le kit DEV-KIT et porterait l'écran elle-même (plus de carte d'écran
+séparée). Écarts relevés dans le persist du maître (gabarit `GPIO`, `modules.garage.environnement`), à traiter au changement :
+
+- ModBus : le RS485 intégré de la 7B (TX GPIO27, RX GPIO26) remplace le module externe du kit (`MBR_TX` GPIO5, `MBR_RX` GPIO4).
+- I2C : GPIO7 et GPIO8 sur les deux cartes. Sur la 7B, le bus porte aussi le GT911 (0x5D) : relire sur le schéma les autres
+  adresses du bus face à l'ADS1115 du maître.
+- Entrées physiques (boutons GPIO21, 22, 1 et 2, capteur GPIO16, compteur GPIO20) : à replacer sur les 17 GPIO libres de la
+  7B, dont la liste n'a pas été relevée.
+- Ethernet : le persist pose `ethtype 1` et les broches du PHY (GPIO31, 51, 52) ; la 7B n'a pas d'Ethernet. Le maître sort
+  aujourd'hui par le Wi-Fi de la maison (192.168.0.43), à confirmer avant de renoncer à l'Ethernet.
+- I2S (GPIO9 à 13, codec du kit) et carte SD (CS GPIO45) : la 7B a son propre codec ES8311 et sa carte TF, broches à relire
+  sur son schéma.
+- C6 en SDIO (GPIO39 à 44) : même montage annoncé, broches à confirmer ; même risque de version bloquée que sur le kit (2.6.6).
+
 Deux voies DSI à faible risque, toutes deux sur le contrôleur déjà décrit dans Tasmota :
 1. **ESP32-P4-WIFI6-Touch-LCD-7B** (EK79007 + GT911, RS485 intégré) : remplacerait le kit comme maître du garage avec
    écran ; description = `EK79007_P4ev_DSI.ini` adaptée (§3).

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Garage : intérieur en coupe (maquette, porte et plateformes)</title>
+<style>
+  body{font-family:verdana,sans-serif;background:#252525;color:#eaeaea;margin:0;padding:12px}
+  h1{font-size:18px;margin:0 0 6px} h2{font-size:15px;margin:0 0 8px} p{font-size:12px;color:#bbb;margin:4px 0 8px}
+  .carte{background:#2f2f2f;border-radius:6px;padding:10px;max-width:1100px;margin:0 auto 14px}
+  svg{width:100%;display:block;border-radius:4px}
+  button{background:#1fa3ec;color:#fff;border:0;border-radius:.3rem;padding:7px 12px;font-size:13px;cursor:pointer;margin:0 6px 6px 0}
+  button.on{background:#0d6b9c;outline:2px solid #fff}
+  label{font-size:12px;margin-right:14px;white-space:nowrap}
+  #etat{font-size:13px;margin:6px 0 0;min-height:18px}
+  #zone{position:relative}
+  #dem{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#1f2a33;border:2px solid #fff;border-radius:8px;padding:14px 18px;max-width:70%;text-align:center;font-size:14px;display:none;box-shadow:0 6px 24px #000a}
+  #dem button{margin:10px 6px 0} #dem .non{background:#666}
+  .planche{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .planche figure{margin:0;background:#262626;border-radius:4px;padding:6px}
+  .planche figcaption{font-size:12px;color:#ddd;margin-top:4px}
+  .planche .large{grid-column:1 / span 2}
+</style></head><body>
+<div class="carte" id="carteVue">
+  <h1>Intérieur du garage en coupe : maquette à valider</h1>
+  <p>Coupe de côté à l'échelle, regard vers le mur de gauche (en entrant) : la rue à gauche, l'établi au fond à droite. Mesures données :
+    10 m de long, 2,30 m sous plafond, plateformes de 2,3 × 1,2 m (2,3 m vus de côté) descendant jusqu'à 10 cm du sol. Estimées :
+    hauteur de la porte, position des deux poutres. Un clic sur la porte, une plateforme, le carré LED, la caméra ou le projecteur demande
+    une confirmation puis agit ; un clic pendant un mouvement l'arrête. Vitesse accélérée × 4.</p>
+  <div><button id="bExt">Extérieur</button><button id="bInt" class="on">Intérieur</button></div>
+  <div id="cmd">
+    <label>Porte <input type="range" id="rPorte" min="0" max="100" value="0"></label>
+    <label>Plateforme 1 <input type="range" id="rPf0" min="0" max="100" value="100"></label>
+    <label>Plateforme 2 <input type="range" id="rPf1" min="0" max="100" value="100"></label>
+    <label><input type="checkbox" id="cLed"> carré LED (relais à choisir)</label>
+    <label><input type="checkbox" id="cCam"> caméra (relais 4)</label>
+    <label><input type="checkbox" id="cLampe"> projecteur (relais 5)</label>
+  </div>
+  <div id="zone">
+    <div id="vueInt"></div>
+    <div id="vueExt" style="display:none"></div>
+    <div id="dem"><div id="demTexte"></div><button id="demOui">Confirmer</button><button class="non" id="demNon">Annuler</button></div>
+  </div>
+  <div id="etat"></div>
+</div>
+<div class="carte" id="cartePlanche">
+  <h2>Planche des mouvements possibles</h2>
+  <div class="planche" id="planche"></div>
+</div>
+
+<script src="../../data/sd/js/volets.js"></script>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg', numero = 0;
+  function el(p, n, a) { var e = document.createElementNS(NS, n), k; for (k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  function txt(p, x, y, s, a) {
+    var t = el(p, 'text', {x: x, y: y, 'font-size': 11, fill: '#444', 'font-family': 'verdana,sans-serif'}), k;
+    for (k in (a || {})) t.setAttribute(k, a[k]);
+    t.textContent = s; return t;
+  }
+
+  // Échelle : 1 m = 100 u. Abscisse 0 = face intérieure du mur de façade, 10 m = mur du fond. Plafond à y = C, sol à y = F.
+  var C = 45, F = C + 230;
+  function X(m) { return m * 100; }
+  function Y(h) { return F - h * 100; }
+  // Cotes en mètres : données par l'utilisateur (longueur, hauteur, plateformes, 10 cm) ou estimées (porte, poutres)
+  var COTES = {porteH: 2.0, finRail: 2.2, poutres: [[2.30, 2.50], [5.00, 5.20]], poutreRetombee: 0.25,
+    pf: [[2.60, 4.90], [5.30, 7.60]], basPf: 0.10};                // plateformes : 2,3 m dans la longueur du garage
+  var G = {railX: 5, railY: C + 12, r: 18, finRail: X(COTES.finRail), haut: C + 20, bas: Y(COTES.basPf) - 9};
+  var PF = [{nom: 'Plateforme 1', x0: X(COTES.pf[0][0]), x1: X(COTES.pf[0][1]), led: true}, {nom: 'Plateforme 2', x0: X(COTES.pf[1][0]), x1: X(COTES.pf[1][1]), led: false}];
+  var LIN = Y(COTES.porteH), LV = F - (G.railY + G.r), LA = Math.PI * G.r / 2, HP = F - LIN, NL = 8;
+  var DUREE = {porte: 15, pf: 40}, ACC = 4;
+
+  // Point du rail à l'abscisse curviligne s (0 au sol) : montant vertical, quart de cercle, rail horizontal sous le plafond
+  function surRail(s) {
+    if (s <= LV) return [G.railX, F - s];
+    if (s <= LV + LA) { var t = (s - LV) / G.r; return [G.railX + G.r - G.r * Math.cos(t), G.railY + G.r - G.r * Math.sin(t)]; }
+    return [G.railX + G.r + (s - LV - LA), G.railY];
+  }
+
+  function defs(svg) {
+    var n = ++numero, d = el(svg, 'defs', {}), id = function (s) { return s + n; };
+    var ciel = el(d, 'linearGradient', {id: id('ciel'), x1: 0, y1: 0, x2: 0, y2: 1});
+    el(ciel, 'stop', {offset: 0, 'stop-color': '#9fc2de'}); el(ciel, 'stop', {offset: 1, 'stop-color': '#eef3f7'});
+    var p = el(d, 'pattern', {id: id('parpaing'), width: 50, height: 50, patternUnits: 'userSpaceOnUse'});
+    el(p, 'rect', {width: 50, height: 50, fill: '#dccda6'});
+    el(p, 'path', {d: 'M0,25 H50 M0,50 H50 M0,0 V25 M25,25 V50', stroke: '#c7b48c', 'stroke-width': 1.2, fill: 'none'});
+    var ombre = el(d, 'linearGradient', {id: id('ombre'), x1: 0, y1: 0, x2: 0, y2: 1});
+    el(ombre, 'stop', {offset: 0, 'stop-color': '#000', 'stop-opacity': 0.18}); el(ombre, 'stop', {offset: 0.3, 'stop-color': '#000', 'stop-opacity': 0});
+    el(ombre, 'stop', {offset: 1, 'stop-color': '#5a4a30', 'stop-opacity': 0.25});
+    var h = el(d, 'pattern', {id: id('hach'), width: 10, height: 10, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)'});
+    el(h, 'rect', {width: 4, height: 10, fill: '#f59e0b'});
+    var tube = el(d, 'linearGradient', {id: id('tube'), x1: 0, y1: 0, x2: 0, y2: 1});
+    el(tube, 'stop', {offset: 0, 'stop-color': '#e2e5e8'}); el(tube, 'stop', {offset: 1, 'stop-color': '#7b8088'});
+    [['led', '#fff6b8', 0.75], ['cam', '#38bdf8', 0.5], ['lamp', '#fde047', 0.55]].forEach(function (q) {     // cônes : LED, caméra et projecteur (couleurs de la façade)
+      var lg = el(d, 'linearGradient', {id: id(q[0]), x1: 0, y1: 0, x2: 0, y2: 1});
+      el(lg, 'stop', {offset: 0, 'stop-color': q[1], 'stop-opacity': q[2]}); el(lg, 'stop', {offset: 1, 'stop-color': q[1], 'stop-opacity': 0});
+    });
+    var m = el(d, 'marker', {id: id('fl'), viewBox: '0 0 10 10', refX: 5, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse'});
+    el(m, 'path', {d: 'M0,0 L10,5 L0,10 z', fill: '#e11d48'});
+    return id;
+  }
+
+  // Kawasaki Z900 de profil, roue avant côté porte. Cotes Kawasaki : longueur 2,065 m, empattement 1,45 m, pneus 120/70 et 180/55 ZR17.
+  // Teintes de la photo : réservoir gris graphite et noir, cadre treillis vert, touches vertes sur les écopes.
+  function z900(svg) {
+    var g = el(svg, 'g', {'data-decor': 'z900'}), x0 = X(0.75);
+    var A = function (x, h) { return [x0 + x * 100, F - h * 100]; };
+    var pts = function (l) { return l.map(function (q) { var p = A(q[0], q[1]); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); };
+    var poly = function (l, fill) { return el(g, 'polygon', {points: pts(l), fill: fill}); };
+    var trait = function (l, stroke, w) { return el(g, 'polyline', {points: pts(l), fill: 'none', stroke: stroke, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}); };
+    var roue = function (x, h, r, disque) {                  // pneu, jante noire à 5 branches, disque de frein
+      var c = A(x, h), i, t;
+      el(g, 'circle', {cx: c[0], cy: c[1], r: (r + 0.215) * 50, fill: 'none', stroke: '#151515', 'stroke-width': (r - 0.215) * 100});
+      el(g, 'circle', {cx: c[0], cy: c[1], r: 20.5, fill: 'none', stroke: '#1f2123', 'stroke-width': 2});
+      if (disque) el(g, 'circle', {cx: c[0], cy: c[1], r: disque, fill: 'none', stroke: '#b9bec4', 'stroke-width': 3.2, 'stroke-dasharray': '5 1.5'});
+      for (i = 0; i < 5; i++) { t = i * 2 * Math.PI / 5 - 0.3; el(g, 'line', {x1: c[0] + 4 * Math.cos(t), y1: c[1] + 4 * Math.sin(t), x2: c[0] + 20 * Math.cos(t + 0.25), y2: c[1] + 20 * Math.sin(t + 0.25), stroke: '#1a1a1a', 'stroke-width': 2.6}); }
+      el(g, 'circle', {cx: c[0], cy: c[1], r: 3.5, fill: '#8a8f94'});
+    };
+    roue(1.45, 0.315, 0.315, 10.5);
+    roue(0, 0.30, 0.30, 15);
+    poly([[0.92, 0.48], [0.96, 0.40], [1.47, 0.29], [1.47, 0.34]], '#2a2c2e');                                     // bras oscillant
+    trait([[0.86, 0.43], [1.45, 0.41]], '#555', 1.2); trait([[0.86, 0.37], [1.45, 0.22]], '#555', 1.2);             // chaîne
+    poly([[0.82, 0.20], [1.10, 0.25], [1.13, 0.34], [0.86, 0.30]], '#4a4d50');                                     // silencieux sous le moteur
+    poly([[1.08, 0.25], [1.13, 0.26], [1.15, 0.33], [1.11, 0.33]], '#9aa0a6');
+    poly([[0.36, 0.30], [0.41, 0.22], [0.80, 0.22], [0.92, 0.32], [0.92, 0.55], [0.78, 0.68], [0.56, 0.74], [0.43, 0.66], [0.36, 0.50]], '#3a3d40');   // moteur
+    for (var i = 0; i < 5; i++) trait([[0.44 + i * 0.035, 0.60], [0.48 + i * 0.035, 0.72]], '#6b7076', 1.2);        // ailettes des cylindres
+    el(g, 'circle', {cx: A(0.70, 0.40)[0], cy: A(0.70, 0.40)[1], r: 8, fill: '#55595e'});                            // carter d'embrayage
+    trait([[0.40, 0.56], [0.38, 0.40], [0.45, 0.24], [0.82, 0.22]], '#8a8f94', 2.6);                                 // collecteurs
+    poly([[0.30, 0.46], [0.36, 0.46], [0.40, 0.80], [0.33, 0.80]], '#202224');                                     // radiateur
+    trait([[0.34, 0.88], [0.50, 0.62], [0.62, 0.85], [0.76, 0.60], [0.88, 0.80], [0.95, 0.47]], '#62b52b', 2.4);     // cadre treillis vert
+    trait([[0.34, 0.89], [0.88, 0.81]], '#62b52b', 2.4);
+    poly([[0.86, 0.80], [1.20, 0.82], [1.18, 0.72], [0.96, 0.60], [0.89, 0.66]], '#2a2c2e');                       // flanc sous la selle
+    poly([[1.12, 0.80], [1.40, 0.92], [1.66, 0.99], [1.62, 0.93], [1.40, 0.82], [1.22, 0.76]], '#5d6267');        // coque arrière
+    poly([[1.62, 0.93], [1.66, 0.99], [1.68, 0.97], [1.64, 0.92]], '#d32f2f');                                     // feu arrière
+    trait([[1.48, 0.80], [1.70, 0.62]], '#1a1a1a', 2.4);                                                            // support de plaque
+    poly([[1.67, 0.50], [1.75, 0.51], [1.74, 0.64], [1.66, 0.63]], '#f5f5f5');
+    poly([[0.84, 0.86], [0.88, 0.89], [1.18, 0.89], [1.22, 0.86], [1.18, 0.84], [0.88, 0.82]], '#1a1a1a');        // selle pilote
+    poly([[1.22, 0.90], [1.38, 0.94], [1.41, 0.91], [1.24, 0.86]], '#1a1a1a');                                     // selle passager
+    poly([[0.40, 0.86], [0.48, 1.00], [0.70, 1.02], [0.86, 0.90], [0.84, 0.80], [0.55, 0.80]], '#5d6267');        // réservoir gris graphite
+    poly([[0.48, 1.00], [0.70, 1.02], [0.78, 0.97], [0.52, 0.95]], '#1d1f21');
+    poly([[0.30, 0.80], [0.40, 0.91], [0.58, 0.85], [0.62, 0.70], [0.46, 0.62], [0.34, 0.66]], '#1d1f21');        // écope latérale
+    poly([[0.40, 0.84], [0.56, 0.80], [0.59, 0.73], [0.44, 0.76]], '#62b52b');
+    trait([[0.0, 0.30], [0.10, 0.55]], '#c9a227', 3.2);                                                             // fourche inversée
+    trait([[0.10, 0.55], [0.31, 0.94]], '#2b2b2b', 5);
+    trait([[-0.12, 0.55], [0.0, 0.62], [0.15, 0.59]], '#1a1a1a', 2.4);                                              // garde-boue avant
+    poly([[0.18, 0.82], [0.30, 0.78], [0.37, 0.92], [0.31, 1.00], [0.21, 0.96]], '#1d1f21');                       // optique « Sugomi »
+    trait([[0.21, 0.88], [0.29, 0.85]], '#e8f6ff', 1.6);
+    trait([[0.38, 0.99], [0.47, 1.05]], '#111', 3);                                                                 // guidon et rétroviseur
+    trait([[0.42, 1.02], [0.38, 1.12]], '#111', 1.4);
+    el(g, 'ellipse', {cx: A(0.37, 1.13)[0], cy: A(0.37, 1.13)[1], rx: 4.5, ry: 2.2, fill: '#111'});
+    trait([[0.98, 0.40], [1.04, 0.40]], '#111', 2.2); trait([[1.16, 0.50], [1.22, 0.50]], '#111', 2);               // repose-pieds
+  }
+
+  // Lapierre Sensium 500 (2019) accroché au mur, roue avant vers le fond : carbone noir, touches orange et blanches, Elitewheels 38 mm, pneus 28 mm.
+  // Géométrie d'endurance supposée (empattement 1 m, base 0,41 m, tube de direction court) : aucune fiche fiable trouvée en ligne.
+  function velo(svg) {
+    var g = el(svg, 'g', {'data-decor': 'velo'}), rx = X(0.85), ry = Y(1.45);
+    var B = function (q) { return [rx + q[0] * 100, ry - q[1] * 100]; };
+    var tube = function (l, stroke, w) { return el(g, 'polyline', {points: l.map(function (q) { var p = B(q); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '),
+      fill: 'none', stroke: stroke, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}); };
+    var R = [0, 0], AV = [1.0, 0], PED = [0.40, -0.07], SC = [0.25, 0.43], HH = [0.83, 0.51], HB = [0.875, 0.38], CR = [0.886, 0.35];
+    el(g, 'rect', {x: B([0.52, 0.74])[0], y: B([0.52, 0.74])[1], width: 6, height: 4, fill: '#9ca3af'});            // crochet au mur et sangle
+    tube([[0.55, 0.72], [0.55, 0.47]], '#333', 1.4);
+    [R, AV].forEach(function (q) {
+      var c = B(q), i, t;
+      for (i = 0; i < 20; i++) { t = i * Math.PI / 10; el(g, 'line', {x1: c[0], y1: c[1], x2: c[0] + 27.3 * Math.cos(t), y2: c[1] + 27.3 * Math.sin(t), stroke: '#9ca3af', 'stroke-width': 0.5}); }
+      el(g, 'circle', {cx: c[0], cy: c[1], r: 29.2, fill: 'none', stroke: '#202020', 'stroke-width': 3.8});          // jante carbone de 38 mm
+      el(g, 'circle', {cx: c[0], cy: c[1], r: 32.5, fill: 'none', stroke: '#111', 'stroke-width': 2.8});            // pneu de 28 mm
+      el(g, 'circle', {cx: c[0], cy: c[1], r: 2.4, fill: '#555'});
+    });
+    tube([[0.40, 0.03], [0, 0.035]], '#666', 0.9); tube([[0.40, -0.17], [0, -0.035]], '#666', 0.9);                 // chaîne
+    tube([R, PED], '#1c1c1c', 2.6); tube([R, SC], '#1c1c1c', 2.2);                                                  // bases et haubans
+    tube([[0.10, 0.172], [0.20, 0.344]], '#f07c00', 2.2);
+    tube([PED, SC], '#1c1c1c', 3.2); tube([[0.27, 0.37], [0.255, 0.415]], '#f07c00', 3.2);                         // tube de selle
+    tube([SC, HH], '#1c1c1c', 3.2); tube([HB, PED], '#1c1c1c', 4.2); tube([HH, HB], '#1c1c1c', 4.4);              // horizontal, diagonal, direction
+    tube([[0.712, 0.267], [0.594, 0.154]], '#111', 3.4); tube([[0.39, 0.065], [0.355, 0.19]], '#111', 3.4);        // porte-bidons
+    tube([CR, [0.95, 0.15], AV], '#1c1c1c', 2.6);                                                                   // fourche carbone
+    tube([SC, [0.19, 0.62]], '#2b2b2b', 2); tube([[0.08, 0.632], [0.31, 0.64]], '#111', 3);                        // tige et selle
+    tube([HH, [0.83, 0.54], [0.93, 0.56]], '#1c1c1c', 2.4);                                                         // potence
+    tube([[0.93, 0.56], [0.99, 0.565], [1.03, 0.52], [1.02, 0.46], [0.97, 0.43]], '#222', 2.4);                    // cintre
+    tube([[0.99, 0.565], [1.035, 0.60]], '#111', 3);                                                                // cocottes
+    el(g, 'circle', {cx: B(PED)[0], cy: B(PED)[1], r: 10, fill: 'none', stroke: '#6b7280', 'stroke-width': 2});     // plateau et manivelle
+    tube([PED, [0.47, -0.22]], '#333', 2.4);
+    var m = B([0.6375, 0.155]), f = B([0.918, 0.25]);
+    txt(g, m[0], m[1], 'lapierre', {fill: '#fff', 'font-size': 6, 'font-weight': 'bold', 'text-anchor': 'middle', 'dominant-baseline': 'central', transform: 'rotate(-43.5 ' + m[0] + ' ' + m[1] + ')'});
+    txt(g, f[0], f[1], 'SENSIUM', {fill: '#f07c00', 'font-size': 3.6, 'text-anchor': 'middle', 'dominant-baseline': 'central', transform: 'rotate(72 ' + f[0] + ' ' + f[1] + ')'});
+  }
+
+  // Décor fixe : dehors, mur de parpaings, dalle, poutres, mobilier d'après les photos (moto, vélo, armoires vitrées, établi), à l'échelle
+  function decor(svg, id) {
+    var i;
+    el(svg, 'rect', {x: -130, y: 0, width: 1150, height: 300, fill: 'url(#' + id('ciel') + ')'});
+    el(svg, 'ellipse', {cx: -108, cy: F - 30, rx: 22, ry: 32, fill: '#6f8f4e'});
+    el(svg, 'rect', {x: 0, y: C, width: 1000, height: F - C, fill: 'url(#' + id('parpaing') + ')'});
+    el(svg, 'rect', {x: 0, y: C, width: 1000, height: F - C, fill: 'url(#' + id('ombre') + ')'});
+    el(svg, 'rect', {x: -20, y: C - 25, width: 1040, height: 25, fill: '#cfc8b8', stroke: '#a89f8c'});      // dalle du plafond
+    el(svg, 'rect', {x: -65, y: C - 28, width: 85, height: 10, fill: '#5f6368'});                            // débord du toit sur la rue
+    el(svg, 'rect', {x: -20, y: C - 25, width: 20, height: LIN - C + 25, fill: '#b9ae96'});                  // linteau, mur de façade coupé
+    el(svg, 'rect', {x: 1000, y: C - 25, width: 20, height: F - C + 25, fill: '#b9ae96'});                   // mur du fond coupé
+    el(svg, 'rect', {x: 1000, y: Y(1.9), width: 20, height: 80, fill: '#d6e9f5', stroke: '#fff'});            // fenêtre du fond
+    el(svg, 'rect', {x: -130, y: F, width: 1150, height: 25, fill: '#8c8c8a'});
+    COTES.poutres.forEach(function (b) {                                                                       // poutres béton
+      el(svg, 'rect', {x: X(b[0]), y: C, width: X(b[1] - b[0]), height: X(COTES.poutreRetombee), fill: '#d6cfbf', stroke: '#a89f8c'});
+    });
+    var f = el(svg, 'g', {opacity: 0.8});
+    for (i = 0; i < 6; i++) el(f, 'rect', {x: X(0.18), y: Y(1.5) + i * 25, width: 27, height: 23, rx: 2, fill: i < 3 ? '#dfe7ea' : '#cfe8c9', stroke: i < 3 ? '#555' : '#5f9e5f'});
+    velo(svg);                                                     // vélo suspendu au mur
+    [[3.0, 1.0], [5.0, 1.0]].forEach(function (c) {                                                            // armoires vitrées
+      var g = el(f, 'g', {opacity: 0.35}), x = X(c[0]), w = X(c[1]);
+      el(g, 'rect', {x: x, y: Y(2.0), width: w, height: X(2.0), fill: '#b7742f'});
+      [Y(1.92), Y(0.95)].forEach(function (y) { [0, 1].forEach(function (k) { el(g, 'rect', {x: x + 6 + k * (w / 2 - 3), y: y, width: w / 2 - 9, height: 88, fill: '#a9bfcb'}); }); });
+    });
+    el(f, 'rect', {x: X(6.3), y: Y(0.5), width: 30, height: 50, fill: '#b98c55', stroke: '#8a6a42'});
+    el(f, 'path', {d: 'M' + X(7.55) + ',' + F + ' H' + X(7.95) + ' M' + X(7.65) + ',' + F + ' V' + Y(1.4) + ' L' + X(7.95) + ',' + Y(1.55) + ' V' + Y(1.2),
+      fill: 'none', stroke: '#c62828', 'stroke-width': 5});                                                    // grue d'atelier
+    el(f, 'rect', {x: X(8.0), y: Y(1.3), width: 40, height: 130, fill: '#c9a26a', stroke: '#8a6a42'});
+    for (i = 1; i < 5; i++) el(f, 'line', {x1: X(8.0), y1: Y(1.3) + i * 26, x2: X(8.4), y2: Y(1.3) + i * 26, stroke: '#8a6a42'});
+    el(f, 'rect', {x: X(8.5), y: Y(1.85), width: 145, height: 85, fill: '#c9a26a', stroke: '#8a6a42'});      // panneau d'outils
+    for (i = 0; i < 9; i++) el(f, 'line', {x1: X(8.6) + i * 15, y1: Y(1.75), x2: X(8.6) + i * 15, y2: Y(1.45) + (i % 3) * 8, stroke: '#333', 'stroke-width': 2.5});
+    el(f, 'rect', {x: X(8.5), y: Y(1.95), width: 145, height: 4, fill: '#8a6a42'});
+    for (i = 0; i < 12; i++) el(f, 'rect', {x: X(8.53) + i * 12, y: Y(1.95) - 18 + (i % 2) * 4, width: 7, height: 18 - (i % 2) * 4, fill: ['#2b6cb0', '#c62828', '#e5e5e5', '#2f855a'][i % 4]});
+    el(f, 'rect', {x: X(8.45), y: Y(0.9), width: 153, height: 8, fill: '#d8b98a', stroke: '#8a6a42'});      // établi
+    el(f, 'rect', {x: X(8.5), y: Y(0.9) + 8, width: 6, height: X(0.9) - 8, fill: '#8a6a42'}); el(f, 'rect', {x: X(9.9), y: Y(0.9) + 8, width: 6, height: X(0.9) - 8, fill: '#8a6a42'});
+    el(f, 'rect', {x: X(8.65), y: Y(0.6), width: 40, height: 18, fill: '#2b6cb0'}); el(f, 'rect', {x: X(9.15), y: Y(0.6), width: 40, height: 18, fill: '#c62828'});
+    z900(svg);                                         // moto au premier plan, roue avant côté porte
+    txt(svg, -126, 292, 'Rue', {fill: '#eee'}); txt(svg, 968, 292, 'Fond', {fill: '#eee'});
+    el(svg, 'path', {d: 'M440,284 V290 H540 V284', fill: 'none', stroke: '#eee', 'stroke-width': 1.5}); txt(svg, 548, 292, '1 m', {fill: '#eee'});
+  }
+
+  // Organes : caméra et projecteur de façade, porte (lames sur rails, deux fins de course), deux plateformes (tube moteur, sangles, zone signalée)
+  function organes(g, id, E) {
+    if (E.cam) el(g, 'polygon', {points: '-44,53 -130,' + F + ' -25,' + F, fill: 'url(#' + id('cam') + ')', 'pointer-events': 'none'});
+    if (E.lampe) el(g, 'polygon', {points: '-55,68 -130,' + F + ' -2,' + F, fill: 'url(#' + id('lamp') + ')', 'pointer-events': 'none'});
+    var gc = el(g, 'g', {'data-cible': 'camera', style: 'cursor:pointer'});
+    el(gc, 'rect', {x: -25, y: 46, width: 5, height: 9, fill: '#d1d5db'});
+    el(gc, 'rect', {x: -49, y: 45, width: 25, height: 14, rx: 3, fill: '#f5f5f5', stroke: '#9ca3af'});
+    el(gc, 'circle', {cx: -44, cy: 52, r: 4.5, fill: '#111'});
+    if (E.cam) el(gc, 'circle', {cx: -30, cy: 49, r: 5, fill: '#22c55e', opacity: 0.35});
+    el(gc, 'circle', {cx: -30, cy: 49, r: 2.2, fill: E.cam ? '#22c55e' : '#9ca3af'});
+    var gl = el(g, 'g', {'data-cible': 'lampe', style: 'cursor:pointer'});
+    el(gl, 'line', {x1: -55, y1: C - 18, x2: -55, y2: 46, stroke: '#333', 'stroke-width': 2});
+    if (E.lampe) el(gl, 'circle', {cx: -55, cy: 59, r: 17, fill: '#fde047', opacity: 0.35});
+    el(gl, 'path', {d: 'M-66,46 H-44 L-48,52 H-62 Z', fill: '#333'});
+    el(gl, 'rect', {x: -62, y: 52, width: 14, height: 14, fill: E.lampe ? '#ffd54a' : '#9ca3af', stroke: '#333'});
+    el(gl, 'rect', {x: -64, y: 66, width: 18, height: 3, fill: '#333'});
+
+    el(g, 'path', {d: 'M' + G.railX + ',' + F + ' V' + (G.railY + G.r) + ' A' + G.r + ',' + G.r + ' 0 0 1 ' + (G.railX + G.r) + ',' + G.railY + ' H' + G.finRail,
+      fill: 'none', stroke: '#4b5563', 'stroke-width': 2.5});
+    var porte = el(g, 'g', {'data-cible': 'porte', style: 'cursor:pointer'}), s0 = E.porte * (LV - 10), h = HP / NL, i, k;
+    for (i = 0; i < NL; i++) {
+      var a = s0 + i * h + 1, b = s0 + (i + 1) * h - 1, pts = [];
+      for (k = 0; k <= 4; k++) pts.push(surRail(a + (b - a) * k / 4).map(function (v) { return v.toFixed(1); }).join(','));
+      el(porte, 'polyline', {points: pts.join(' '), fill: 'none', stroke: i ? '#374151' : '#111827', 'stroke-width': 9});
+      el(porte, 'polyline', {points: pts.join(' '), fill: 'none', stroke: i ? '#f3f4f6' : '#4b5563', 'stroke-width': 5.5});
+    }
+    [[G.railX + 12, F - 10, E.porte <= 0.001], [G.finRail - 6, G.railY + 11, E.porte >= 0.999]].forEach(function (c) {
+      el(g, 'circle', {cx: c[0], cy: c[1], r: 4.5, fill: c[2] ? '#22c55e' : '#ef4444', stroke: '#222', 'stroke-width': 1.2});
+    });
+    PF.forEach(function (pf, n) {
+      var q = E.pf[n], y = G.bas + (G.haut - G.bas) * q, w = pf.x1 - pf.x0, cx = (pf.x0 + pf.x1) / 2, bouge = E.mvt[n];
+      var gp = el(g, 'g', {'data-cible': 'pf' + n, style: 'cursor:pointer'});
+      if (bouge) el(gp, 'rect', {x: pf.x0, y: y + 12, width: w, height: Math.max(0, F - y - 12), fill: 'url(#' + id('hach') + ')', opacity: 0.5});
+      if (pf.led && E.led) el(g, 'polygon', {points: (cx - 30) + ',' + (y + 12) + ' ' + (cx + 30) + ',' + (y + 12) + ' ' + (cx + 80) + ',' + F + ' ' + (cx - 80) + ',' + F,
+        fill: 'url(#' + id('led') + ')', 'pointer-events': 'none'});
+      el(gp, 'rect', {x: pf.x0 + 4, y: C + 2, width: w - 8, height: 6, rx: 3, fill: 'url(#' + id('tube') + ')', stroke: '#6b7076'});   // axe du volet
+      el(gp, 'rect', {x: pf.x1 - 24, y: C + 1, width: 18, height: 8, rx: 2, fill: '#3b3f45'});                                       // moteur tubulaire
+      [pf.x0 + 12, pf.x1 - 12].forEach(function (x) {
+        el(gp, 'ellipse', {cx: x, cy: C + 5, rx: 3.5, ry: 2.5 + 2.5 * q, fill: '#2b2b2b'});
+        el(gp, 'line', {x1: x, y1: C + 8, x2: x, y2: y, stroke: '#222', 'stroke-width': 2.2});
+      });
+      el(gp, 'rect', {x: pf.x0 + 20, y: y - 8, width: 34, height: 8, fill: '#b98c55', stroke: '#8a6a42'});                      // cartons posés
+      el(gp, 'rect', {x: pf.x0 + 60, y: y - 6, width: 30, height: 6, fill: '#c9a06a', stroke: '#8a6a42'});
+      el(gp, 'rect', {x: pf.x0, y: y, width: w, height: 5, fill: '#c99a5b', stroke: '#8a6a42'});                                // plateau OSB
+      el(gp, 'rect', {x: pf.x0 + 3, y: y + 5, width: w - 6, height: 4, fill: '#8a6a42'});
+      [pf.x0 + 6, pf.x1 - 12].forEach(function (x) { el(gp, 'rect', {x: x, y: y + 9, width: 6, height: 3, rx: 1, fill: '#111'}); });
+      if (pf.led) {
+        var gl2 = el(g, 'g', {'data-cible': 'led', style: 'cursor:pointer'});
+        el(gl2, 'rect', {x: cx - 30, y: y + 9, width: 60, height: 3, fill: E.led ? '#fffbe6' : '#d4d4d4', stroke: E.led ? '#facc15' : '#888'});
+      }
+      if (bouge) txt(gp, cx - 6, y + 30, bouge > 0 ? '▲' : '▼', {fill: '#d97706', 'font-size': 16});
+    });
+  }
+
+  function fleches(g, id) {
+    var a = {fill: 'none', stroke: '#e11d48', 'stroke-width': 2.5, 'marker-start': 'url(#' + id('fl') + ')', 'marker-end': 'url(#' + id('fl') + ')'};
+    el(g, 'path', Object.assign({d: 'M30,' + (F - 25) + ' V' + (G.railY + 42) + ' A20,20 0 0 1 50,' + (G.railY + 22) + ' H' + (G.finRail - 25)}, a));
+    PF.forEach(function (pf) { var cx = (pf.x0 + pf.x1) / 2; el(g, 'line', Object.assign({x1: cx, y1: G.haut + 26, x2: cx, y2: G.bas - 4}, a)); });
+    var b = {fill: '#1f2937', 'font-size': 12, 'font-weight': 'bold'}, p = {fill: '#1f2937', 'font-size': 10};
+    txt(g, 4, C - 8, 'Porte (lames sur rails)', b);
+    txt(g, PF[0].x0, C - 8, 'Plateforme 1 ↕', b); txt(g, PF[1].x0, C - 8, 'Plateforme 2 ↕', b);
+    COTES.poutres.forEach(function (q) { txt(g, X(q[0]) - 4, C + 36, 'poutre', p); });
+    txt(g, X(8.5), C - 8, 'Établi au fond', b);
+    txt(g, -128, 12, 'Caméra (relais 4)', b); txt(g, -128, 100, 'Projecteur', b); txt(g, -128, 112, '(relais 5)', p);
+    var ymi = (G.haut + G.bas) / 2, cx0 = (PF[0].x0 + PF[0].x1) / 2;
+    txt(g, 4, F + 13, 'fermeture', p); txt(g, G.finRail - 70, G.railY + 30, 'ouverture', p);
+    txt(g, cx0 + 34, ymi + 24, 'LED (relais à choisir)', p);
+    txt(g, PF[1].x1 + 6, G.bas + 6, 'plus bas : 10 cm', p);
+  }
+
+  function construit(conteneur, E, annote) {
+    var svg = el(conteneur, 'svg', {viewBox: '-130 0 1150 300'}), id = defs(svg);
+    decor(svg, id);
+    var dyn = el(svg, 'g', {});
+    var sc = {svg: svg, pose: function (E) { while (dyn.firstChild) dyn.removeChild(dyn.firstChild); organes(dyn, id, E); if (annote) fleches(dyn, id); }};
+    sc.pose(E);
+    return sc;
+  }
+
+  // Vue interactive : simulation des mouvements (le vrai sens viendra de la carte)
+  var E = {porte: 0, pf: [1, 1], led: false, cam: false, lampe: false, mvt: [0, 0]}, mvPorte = 0, attente = null;
+  var sc = construit(document.getElementById('vueInt'), E, false);
+  var dem = document.getElementById('dem');
+  function demande(texte, ok) { document.getElementById('demTexte').textContent = texte; attente = ok; dem.style.display = 'block'; }
+  document.getElementById('demOui').onclick = function () { dem.style.display = 'none'; if (attente) attente(); attente = null; };
+  document.getElementById('demNon').onclick = function () { dem.style.display = 'none'; attente = null; };
+  function bascule(cle, caseId, texte) {
+    demande((E[cle] ? 'Éteindre ' : 'Allumer ') + texte + ' ?', function () { E[cle] = !E[cle]; document.getElementById(caseId).checked = E[cle]; });
+  }
+  sc.svg.addEventListener('click', function (ev) {
+    var c = ev.target.closest('[data-cible]'); if (!c) return;
+    var cible = c.getAttribute('data-cible');
+    if (cible == 'porte') {
+      if (mvPorte) { mvPorte = 0; return; }
+      var ouvre = E.porte < 0.5;
+      demande((ouvre ? 'Ouvrir' : 'Fermer') + ' la porte du garage ? Vérifiez que rien ne gêne la porte.', function () { mvPorte = ouvre ? 1 : -1; });
+    } else if (cible == 'led') bascule('led', 'cLed', 'le carré LED de la plateforme 1');
+    else if (cible == 'camera') bascule('cam', 'cCam', 'la caméra de garage (relais 4)');
+    else if (cible == 'lampe') bascule('lampe', 'cLampe', 'le projecteur de garage (relais 5)');
+    else {
+      var n = Number(cible.slice(2));
+      if (E.mvt[n]) { E.mvt[n] = 0; return; }
+      var monte = E.pf[n] < 0.5;
+      demande((monte ? 'Monter' : 'Descendre') + ' la ' + PF[n].nom.toLowerCase() + ' ? Vérifiez que rien ni personne n\'est sous la plateforme.', function () { E.mvt[n] = monte ? 1 : -1; });
+    }
+  });
+  [['rPorte', function (v) { mvPorte = 0; E.porte = v; }], ['rPf0', function (v) { E.mvt[0] = 0; E.pf[0] = v; }], ['rPf1', function (v) { E.mvt[1] = 0; E.pf[1] = v; }]].forEach(function (r) {
+    document.getElementById(r[0]).oninput = function () { r[1](Number(this.value) / 100); };
+  });
+  [['cLed', 'led'], ['cCam', 'cam'], ['cLampe', 'lampe']].forEach(function (q) { document.getElementById(q[0]).onchange = function () { E[q[1]] = this.checked; }; });
+  function libelle(p, bouge, mots) { return bouge ? 'en mouvement' : (p >= 0.999 ? mots[1] : (p <= 0.001 ? mots[0] : 'arrêtée entre les deux')); }
+  var avant = performance.now();
+  function boucle(t) {
+    var dt = Math.min(0.1, (t - avant) / 1000); avant = t;
+    if (mvPorte) { E.porte = Math.min(1, Math.max(0, E.porte + mvPorte * dt * ACC / DUREE.porte)); if (E.porte == 0 || E.porte == 1) mvPorte = 0; document.getElementById('rPorte').value = Math.round(E.porte * 100); }
+    [0, 1].forEach(function (n) {
+      if (!E.mvt[n]) return;
+      E.pf[n] = Math.min(1, Math.max(0, E.pf[n] + E.mvt[n] * dt * ACC / DUREE.pf));
+      if (E.pf[n] == 0 || E.pf[n] == 1) E.mvt[n] = 0;
+      document.getElementById('rPf' + n).value = Math.round(E.pf[n] * 100);
+    });
+    sc.pose(E);
+    document.getElementById('etat').textContent = 'Porte : ' + libelle(E.porte, mvPorte, ['fermée', 'ouverte']) + ' ; plateforme 1 : ' + libelle(E.pf[0], E.mvt[0], ['en bas', 'rangée en haut'])
+      + ' ; plateforme 2 : ' + libelle(E.pf[1], E.mvt[1], ['en bas', 'rangée en haut']) + ' ; LED : ' + (E.led ? 'allumée' : 'éteinte')
+      + ' ; caméra : ' + (E.cam ? 'allumée' : 'éteinte') + ' ; projecteur : ' + (E.lampe ? 'allumé' : 'éteint');
+    requestAnimationFrame(boucle);
+  }
+  requestAnimationFrame(boucle);
+
+  // Bascule Extérieur / Intérieur : l'extérieur est la façade actuelle du P4, dessinée par volets.js tel quel
+  var dejaExt = false;
+  function vue(ext) {
+    document.getElementById('vueExt').style.display = ext ? 'block' : 'none';
+    document.getElementById('vueInt').style.display = ext ? 'none' : 'block';
+    document.getElementById('bExt').className = ext ? 'on' : ''; document.getElementById('bInt').className = ext ? '' : 'on';
+    if (ext && !dejaExt) {
+      dejaExt = true;
+      try {
+        window.Volets.dessine(document.getElementById('vueExt'), {toit: 'unPan', decor: ['chevrefeuille', 'porte', 'pergola', 'finition'],
+          camera: {nom: 'Caméra de garage'}, lampe: {nom: 'Projecteur de Garage'},
+          ouvertures: [{type: 'garage', id: 1, nom: 'Volet Roulant Garage'}, {type: 'portail1', id: 2, nom: 'Portail 1 vantail'}, {type: 'portail2', id: 3, nom: 'Portail 2 vantaux'}]});
+      } catch (e) { document.getElementById('vueExt').textContent = 'Façade actuelle (dessin de volets.js indisponible ici : ' + e.message + ')'; }
+    }
+  }
+  document.getElementById('bExt').onclick = function () { vue(true); };
+  document.getElementById('bInt').onclick = function () { vue(false); };
+
+  // Planche : états fixes, puis une vue annotée. Colonnes : [légende, état, annotée, pleine largeur]
+  var R = {porte: 0, pf: [1, 1], led: false, cam: false, lampe: false, mvt: [0, 0]};
+  function etat(m) { var e = JSON.parse(JSON.stringify(R)), k; for (k in m) e[k] = m[k]; return e; }
+  var ETATS = [
+    ['Repos : porte fermée, plateformes rangées entre les poutres', etat({})],
+    ['Porte ouverte : les lames se couchent sous le plafond, jusqu\'à la première poutre', etat({porte: 1})],
+    ['Plateforme 1 au plus bas (10 cm du sol), carré LED allumé', etat({pf: [0, 1], led: true})],
+    ['Plateforme 2 en descente : zone hachurée dessous pendant le mouvement', etat({pf: [1, 0.45], mvt: [0, -1]})],
+    ['Caméra (relais 4) et projecteur (relais 5) de façade allumés : voyant vert, lanterne jaune, cônes vers la rue', etat({cam: true, lampe: true}), false, true],
+    ['Mouvements possibles (flèches rouges) et fins de course de la porte (vert : contact fermé)', etat({porte: 0.5, pf: [0.5, 0.5], cam: true, lampe: true, led: true}), true, true]];
+  var planche = document.getElementById('planche');
+  ETATS.forEach(function (e, k) {
+    var fig = document.createElement('figure');
+    if (e[3]) fig.className = 'large';
+    planche.appendChild(fig);
+    construit(fig, e[1], !!e[2]);
+    var cap = document.createElement('figcaption'); cap.textContent = (k + 1) + '. ' + e[0]; fig.appendChild(cap);
+  });
+
+  var h = location.hash;
+  if (h == '#planche') document.getElementById('carteVue').style.display = 'none';
+  if (h.indexOf('#vue') == 0) document.getElementById('cartePlanche').style.display = 'none';
+  if (h == '#vue-zoom') sc.svg.setAttribute('viewBox', '-20 70 310 215');      // gros plan sur la moto et le vélo
+  if (h == '#vue-allume') { E.cam = E.lampe = true; document.getElementById('cCam').checked = document.getElementById('cLampe').checked = true; }
+  if (h == '#ext') vue(true);
+})();
+</script>
+</body></html>
