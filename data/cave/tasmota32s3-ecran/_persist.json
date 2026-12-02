@@ -399,6 +399,13 @@
 						"pin": 4,
 						"id": 1,
 						"type": 0
+					},
+					"pinsEcran3": {
+						"activation": "ON",
+						"nom": "Option A3 : active le pilote uDisplay (display.ini) ; drapeau seul, GPIO0 reste a la dalle",
+						"pin": 0,
+						"id": 3,
+						"type": 6208
 					}
 				}
 			}
