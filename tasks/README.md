@@ -13,7 +13,7 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-66 plans : 24 actif, 0 en-pause, 42 clos.
+67 plans : 25 actif, 0 en-pause, 42 clos.
 
 ### build
 
@@ -41,6 +41,7 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
+| [menu-sandwich-ecrans](plans/menu-sandwich-ecrans.md) | Changer de page sur les écrans 7B des débits et de la cave par une icône sandwich qui ouvre une grille de tui… | 0 % (0/48) | 5 à vous | 2026-12-02 |
 | [garage-interieur-plateformes](plans/garage-interieur-plateformes.md) | Montrer l'intérieur du garage sur l'accueil du P4 (porte, deux plateformes, LED, caméra, projecteur) et comma… | 8 % (3/56) | 8 à vous, 4 sur carte | 2026-11-29 |
 | [atelier-ecrans](plans/atelier-ecrans.md) | Modifier sur le PC la disposition d'un écran tactile de carte (objets, boutons, pages) et y épingler des rema… | 88 % (74/91) | 8 sur carte, 1 à vous | 2026-11-28 |
 | [atelier-visuels](plans/atelier-visuels.md) | Depuis une photo réelle, produire par carte un fond (photo allégée ou dessin vectorisé) et des points chauds… | 84 % (58/69) | 2 sur carte, 1 à vous | 2026-11-15 |

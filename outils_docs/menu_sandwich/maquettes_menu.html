@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Menu sandwich du 7B : maquettes</title>
+<!-- Menu sandwich de l'écran des débits (Waveshare 7B, 1024 x 600), à la place des 6 boutons du pied de page.
+     ?seul=A-ferme, A-ouvert, B-..., C-..., D-... : un seul écran, à la taille réelle (captures Chrome sans tête).
+     Sans paramètre : tous les écrans, avec leur légende. Fond : page Débits actuelle (modèle A), valeurs fictives. -->
+<style>
+  @font-face { font-family:"Roboto Condensed"; src:url("../../data/bureau/tasmota32s3-ecran-debits-pac/RobotoCondensed-Regular.ttf"); }
+  @font-face { font-family:"MDI"; src:url("../../lib/libesp32_lvgl/LVGL_assets/fonts/Symbols/materialdesignicons-webfont.ttf"); }
+  .mdi { font-family:"MDI"; font-weight:400; }
+  :root { --fond:#10161E; --panneau:#17202B; --bord:#2B3948; --piste:#1F2B38; --texte:#E8EDF2; --gris:#9FB3C8;
+          --bleu:#3FA7FF; --sombre:#5B6B7C; --vert:#3FD08A; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#0A0E13; font-family:"Roboto Condensed", "Segoe UI", Arial, sans-serif; color:var(--texte); padding:24px 0; }
+  body.seul { padding:0; }
+  h2 { width:1024px; margin:0 auto 8px; font-size:22px; font-weight:400; color:var(--gris); }
+  h2 b { color:var(--texte); font-weight:600; }
+  .ecran { width:1024px; height:600px; background:var(--fond); position:relative; overflow:hidden; margin:0 auto 28px; }
+  .abs { position:absolute; }
+  .titre { font-size:32px; top:14px; height:40px; line-height:40px; }
+  .pastille { width:12px; height:12px; border-radius:6px; background:var(--vert); top:30px; }
+  .releve { font-size:20px; color:var(--gris); top:22px; line-height:28px; }
+  .total { font-size:32px; color:var(--bleu); top:14px; right:24px; line-height:40px; }
+  .nom { font-size:28px; width:260px; }
+  .barre { width:452px; height:26px; border-radius:13px; background:var(--piste); overflow:hidden; }
+  .barre .plein { display:block; height:100%; border-radius:13px; background:var(--bleu); }
+  .val { font-size:36px; width:112px; text-align:right; }
+  .unite { font-size:20px; color:var(--gris); }
+  .part { font-size:20px; color:var(--gris); width:74px; text-align:right; }
+  .pied { left:24px; top:540px; display:flex; gap:12px; }
+  .pied span { height:46px; padding:0 24px; border-radius:23px; background:var(--piste); font-size:20px; line-height:46px; }
+  .pied span.actif { background:var(--bleu); color:#06121F; }
+  .sandwich { width:64px; height:48px; border-radius:14px; background:var(--piste); }
+  .sandwich .trait { position:absolute; left:16px; width:32px; height:4px; border-radius:2px; background:var(--texte); }
+  .voile { left:0; top:0; width:1024px; height:600px; background:rgba(0,0,0,.55); }
+  .panneau { background:var(--panneau); border:2px solid var(--bord); border-radius:20px; overflow:hidden; }
+  .item { position:absolute; left:10px; right:10px; height:56px; border-radius:14px; font-size:28px; line-height:56px; padding-left:20px; }
+  .item.actif { background:var(--bleu); color:#06121F; }
+  .item small { font-size:18px; color:var(--gris); margin-left:12px; }
+  .item.actif small { color:#06121F; opacity:.7; }
+  .minuteur { left:0; bottom:0; height:4px; background:var(--bleu); }
+  .note { font-size:18px; color:var(--gris); }
+  .tuile { position:absolute; width:190px; height:140px; border-radius:16px; background:var(--piste); text-align:center; }
+  .tuile.actif { background:var(--bleu); color:#06121F; }
+  .tuile b { display:block; font-size:44px; font-weight:400; margin-top:16px; line-height:52px; }
+  .tuile span { display:block; font-size:26px; margin-top:8px; }
+  .fab { width:64px; height:64px; border-radius:32px; background:var(--bleu); }
+  .fab .trait { position:absolute; left:18px; width:28px; height:4px; border-radius:2px; background:#06121F; }
+</style>
+</head>
+<body>
+<script>
+// [nom, precision, glyphe du firmware (montserrat, 28 px), glyphe d'une police MDI dediee (44 px)] : codes MDI
+const PAGES = [["Débits", "6 voies", 0xF058C, 0xF058C], ["Courbes", "30 min", 0xF02DA, 0xF012A], ["Réglages", "fenêtre, veille", 0xF0493, 0xF0493],
+               ["Équilibrage", "mémo", 0xF0438, 0xF05D1], ["Système", "RAM, Wi-Fi", 0xF0322, 0xF061A], ["QR code", "accès web", 0xF011C, 0xF0432]];
+const glyphe = (fw, ttf, dedie) => `<b class="mdi" style="font-size:${dedie ? 44 : 28}px">${String.fromCodePoint(dedie ? ttf : fw)}</b>`;
+const VOIES = [["Cuisine + WC", 1.9, "15 %"], ["Salon + Salle à manger", 2.6, "21 %"], ["Salle de bain", 1.7, "14 %"],
+               ["Chambre parentale", 2.0, "16 %"], ["Chambre Camille", 2.1, "17 %"], ["Chambre Axel & Gaël", 2.1, "17 %"]];
+const VARIANTES = {
+  A: "Liste sous l'icône : sandwich en haut à gauche, liste des 6 pages qui descend dessous, voile sur le reste ; le trait bleu en bas de la liste décompte la fermeture",
+  B: "Tiroir latéral : sandwich en haut à gauche, panneau pleine hauteur à gauche, gros boutons",
+  C: "Grille 3 × 2 : glyphes MDI du firmware (montserrat 28 px, aucun fichier ajouté)",
+  C2: "Grille 3 × 2 (RETENUE le 2026-12-02) : police MDI dédiée (sous-ensemble de 11 glyphes, 44 px, comme mdi-eprouvette.ttf)",
+  D: "Bouton rond en bas à droite : l'en-tête ne bouge pas, la liste monte au-dessus du bouton",
+};
+const el = (parent, cls, style, html) => { const e = document.createElement("div"); e.className = cls;
+  Object.assign(e.style, style || {}); if (html !== undefined) e.innerHTML = html; parent.appendChild(e); return e; };
+const px = v => v + "px";
+
+function fond(ecran, variante, pied) {
+  const decal = variante === "D" ? 0 : 72;           // le sandwich prend la place à gauche du titre
+  el(ecran, "abs titre", {left: px(24 + decal)}, "Débits nourrice");
+  el(ecran, "abs pastille", {left: px(240 + decal)});
+  el(ecran, "abs releve", {left: px(260 + decal)}, "relevé il y a 3 s sur 10 s");
+  el(ecran, "abs total", {}, "Total 12,4 L/min");
+  VOIES.forEach(([nom, v, part], i) => {
+    const y = 84 + 70 * i;
+    el(ecran, "abs nom", {left: "24px", top: px(y)}, nom.length > 16 ? nom.slice(0, 15) + "…" : nom);
+    el(el(ecran, "abs barre", {left: "292px", top: px(y + 5)}), "plein", {width: (v / 3 * 100) + "%"});
+    el(ecran, "abs val", {left: "748px", top: px(y - 4)}, v.toFixed(2).replace(".", ","));
+    el(ecran, "abs unite", {left: "866px", top: px(y + 10)}, "L/min");
+    el(ecran, "abs part", {left: "926px", top: px(y + 8)}, part);
+  });
+  if (pied) { const p = el(ecran, "abs pied"); PAGES.forEach(([n], i) => el(p, i ? "" : "actif", {}, n).outerHTML);
+    p.innerHTML = PAGES.map(([n], i) => `<span class="${i ? "" : "actif"}">${n}</span>`).join(""); }
+}
+
+function sandwich(ecran, ouvert) {
+  const s = el(ecran, "abs sandwich", {left: "16px", top: "8px", background: ouvert ? "var(--bleu)" : "var(--piste)"});
+  [12, 22, 32].forEach(y => el(s, "trait", {top: px(y), background: ouvert ? "#06121F" : "var(--texte)"}));
+}
+
+function liste(parent, x, y, l, h, gras) {
+  PAGES.forEach(([n, d], i) => el(parent, "item" + (i ? "" : " actif"), {top: px(y + i * h), height: px(h - 8), lineHeight: px(h - 8)},
+                                  n + (gras ? `<small>${d}</small>` : "")));
+}
+
+function ecranVariante(v, ouvert) {
+  const ecran = el(document.body, "ecran");
+  fond(ecran, v, false);
+  if (v === "D") {
+    const f = el(ecran, "abs fab", {left: "936px", top: "520px"});
+    if (!ouvert) [20, 30, 40].forEach(y => el(f, "trait", {top: px(y)}));
+  } else sandwich(ecran, ouvert);
+  if (!ouvert) return ecran;
+  el(ecran, "abs voile");
+  if (v === "A") {
+    sandwich(ecran, true);
+    const p = el(ecran, "abs panneau", {left: "16px", top: "64px", width: "320px", height: px(16 + 6 * 64 + 4)});
+    liste(p, 0, 8, 320, 64, false);
+    el(p, "abs minuteur", {width: "62%"});
+  } else if (v === "B") {
+    const p = el(ecran, "abs panneau", {left: "-2px", top: "-2px", width: "342px", height: "604px", borderRadius: "0 20px 20px 0"});
+    el(p, "abs titre", {left: "96px", top: "14px"}, "Pages");
+    const x = el(p, "abs sandwich", {left: "16px", top: "10px", background: "var(--bleu)", color: "#06121F", fontSize: "40px",
+                                    textAlign: "center", lineHeight: "48px"}, "×");
+    liste(p, 0, 84, 342, 80, true);
+    el(p, "abs note", {left: "20px", top: "566px"}, "se ferme dans 5 s");
+    el(p, "abs minuteur", {width: "62%"});
+  } else if (v.startsWith("C")) {
+    sandwich(ecran, true);
+    const p = el(ecran, "abs panneau", {left: "16px", top: "64px", width: "634px", height: "336px"});
+    PAGES.forEach(([n, d, fw, ttf], i) => el(p, "tuile" + (i ? "" : " actif"),
+      {left: px(12 + (i % 3) * 206), top: px(12 + Math.floor(i / 3) * 156)}, glyphe(fw, ttf, v === "C2") + `<span>${n}</span>`));
+    el(p, "abs minuteur", {width: "62%"});
+  } else {
+    const f = el(ecran, "abs fab", {left: "936px", top: "520px", color: "#06121F", fontSize: "44px", textAlign: "center", lineHeight: "62px"}, "×");
+    const p = el(ecran, "abs panneau", {left: "664px", top: px(520 - 12 - (16 + 6 * 64 + 4)), width: "336px", height: px(16 + 6 * 64 + 4)});
+    liste(p, 0, 8, 336, 64, false);
+    el(p, "abs minuteur", {width: "62%"});
+  }
+  return ecran;
+}
+
+// Écran de la cave (choix C du 2026-12-02) : ses 4 pages et « Redémarrer le serveur » dans la même grille
+const CAVE = [["Accueil", 0xF02DC, 0xF02DC], ["Graphiques", 0xF02DA, 0xF0127], ["Cuve", 0xF058F, 0xF058F], ["Réglages", 0xF0493, 0xF0493]];
+function ecranCave(etat, dedie) {
+  const ecran = el(document.body, "ecran");
+  sandwich(ecran, etat !== "ferme");
+  el(ecran, "abs titre", {left: "96px", fontSize: "36px"}, "Cave");
+  el(ecran, "abs titre", {left: "400px", width: "224px", textAlign: "center", fontSize: "40px"}, "14:32");
+  el(ecran, "abs pastille", {left: "640px", top: "28px"});
+  el(ecran, "abs releve", {right: "24px", top: "18px", fontSize: "24px"}, "données à jour");
+  [["Touche 1", 0, 0], ["Touche 2", 1, 0], ["Touche 3", 0, 1], ["Touche 4", 1, 1]].forEach(([n, c, l]) =>
+    el(ecran, "abs tuile", {left: px(24 + c * 248), top: px(84 + l * 140), width: "232px", height: "124px", textAlign: "left",
+                             paddingLeft: "20px", fontSize: "28px", lineHeight: "124px", background: "var(--panneau)"}, n));
+  el(ecran, "abs tuile", {left: "520px", top: "84px", width: "480px", height: "264px", background: "var(--panneau)",
+                           fontSize: "28px", lineHeight: "264px", color: "var(--gris)"}, "Températures, cuve");
+  el(ecran, "abs tuile", {left: "520px", top: "364px", width: "480px", height: "104px", background: "var(--panneau)",
+                           fontSize: "28px", lineHeight: "104px", textAlign: "left", paddingLeft: "116px"}, "Ventilation");
+  if (etat === "ferme") return ecran;
+  el(ecran, "abs voile");
+  sandwich(ecran, true);
+  const p = el(ecran, "abs panneau", {left: "16px", top: "64px", width: "634px", height: "336px"});
+  if (etat === "ouvert") {
+    CAVE.forEach(([n, fw, ttf], i) => el(p, "tuile" + (i ? "" : " actif"),
+      {left: px(12 + (i % 3) * 206), top: px(12 + Math.floor(i / 3) * 156)}, glyphe(fw, ttf, dedie) + `<span>${n}</span>`));
+    el(p, "tuile", {left: "218px", top: "168px", width: "396px", border: "2px solid #D93636", color: "#FF5A5A"},
+       glyphe(0xF0456, 0xF0709, dedie) + `<span style="color:var(--texte)">Redémarrer le serveur</span>`);
+  } else {
+    el(p, "abs titre", {left: "0", width: "630px", top: "40px", textAlign: "center"}, "Redémarrer le serveur de la cave ?");
+    el(p, "tuile", {left: "40px", top: "130px", width: "262px", height: "96px", background: "#D93636", color: "#FFFFFF"},
+       `<span style="margin-top:30px">Confirmer</span>`);
+    el(p, "tuile", {left: "330px", top: "130px", width: "262px", height: "96px"}, `<span style="margin-top:30px">Annuler</span>`);
+    el(p, "abs note", {left: "0", width: "630px", top: "262px", textAlign: "center"}, "Les relais gardent leur état. Marche sans broker.");
+  }
+  el(p, "abs minuteur", {width: "62%"});
+  return ecran;
+}
+
+const seul = new URLSearchParams(location.search).get("seul");
+if (seul === "actuel") { document.body.className = "seul"; fond(el(document.body, "ecran"), "D", true); }
+else if (seul && seul.startsWith("cave")) { document.body.className = "seul"; const [c, etat] = seul.split("-"); ecranCave(etat, c === "cave2"); }
+else if (seul) { document.body.className = "seul"; const [v, etat] = seul.split("-"); ecranVariante(v, etat === "ouvert"); }
+else {
+  const h = document.createElement("h2"); h.innerHTML = "<b>Actuel</b> : 6 boutons en pied de page"; document.body.appendChild(h);
+  fond(el(document.body, "ecran"), "D", true);
+  for (const [v, texte] of Object.entries(VARIANTES)) for (const ouvert of [false, true]) {
+    const t = document.createElement("h2"); t.innerHTML = `<b>${v} ${ouvert ? "ouvert" : "fermé"}</b> : ${texte}`;
+    document.body.appendChild(t); ecranVariante(v, ouvert);
+  }
+  for (const [etat, texte] of [["ferme", "bouton sandwich actuel"], ["ouvert", "4 pages et « Redémarrer le serveur » (action, bord rouge)"],
+                               ["confirme", "confirmation du redémarrage dans le même panneau"]]) {
+    const t = document.createElement("h2"); t.innerHTML = `<b>Cave ${etat}</b> : ${texte}`; document.body.appendChild(t); ecranCave(etat);
+  }
+}
+</script>
+</body>
+</html>

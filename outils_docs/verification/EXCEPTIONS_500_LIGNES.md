@@ -109,3 +109,9 @@ qu'un decoupage ; 520 lignes avant la liaison HTTP, +17 pour l'ouverture `http:/
 docstring d'en-tete (sortie de `--help` et mode d'emploi), 61 vides, 21 de commentaires ; la plus grosse fonction (`main`) fait 76 lignes.
 La page (`pont_serie_web.py`) et la liaison HTTP (`pont_http.py`) vivent deja dans des modules voisins. Ne pas le decouper pour satisfaire
 le compteur, ni tasser ses commentaires (lecon du 2026-10-18).
+
+`data/fs/ecranSysteme.be` fait **508 lignes**, et c'est **voulu** (decide le 2026-12-02 : exception plutot qu'un decoupage ; 500 lignes
+avant le correctif OTA des cartes a partition safeboot, commit fdbc3ca40, +8 pour la lecture unique de la table des partitions). Module de
+la page « Systeme » des ecrans : la table `CHAMPS` (relue par l'atelier, `atelier_ecrans_systeme.py::champs`) et le rendu de ces champs,
+d'un seul tenant ; banc `banc_ecran_systeme.py` (temoins par mutants). Ne pas le decouper pour satisfaire le compteur, ni le tasser (lecon
+du 2026-10-18).

@@ -1157,7 +1157,7 @@
    ],
    "specs": [],
    "cree": "2026-11-17",
-   "maj": "2026-12-01",
+   "maj": "2026-12-02",
    "pct": 99,
    "etapes": "45/46",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/rgx-ethernet-uplink.md",
@@ -1364,13 +1364,36 @@
    "specs": [
     "2026-11-29-garage-interieur-plateformes-design.md"
    ],
-   "cree": "2026-11-29",
-   "maj": "2026-11-29",
+   "cree": "2026-12-02",
+   "maj": "2026-12-02",
    "pct": 8,
    "etapes": "3/56",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/garage-interieur-plateformes.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-29-garage-interieur-plateformes-design.md"
+   ]
+  },
+  {
+   "nom": "menu-sandwich-ecrans",
+   "titre": "Menu sandwich des deux écrans 7B (débits et cave) à la place de la barre de boutons du bas",
+   "objectif": "Changer de page sur les écrans 7B des débits et de la cave par une icône sandwich qui ouvre une grille de tuiles, fermée au choix d'une page ou après 6 s sans toucher",
+   "statut": "actif",
+   "famille": "graphiques-ecrans",
+   "parent": "atelier-ecrans",
+   "liens": [
+    "debits-pac-deux-cartes",
+    "ecran-cave-vues-commandes"
+   ],
+   "specs": [
+    "2026-12-02-menu-sandwich-design.md"
+   ],
+   "cree": "2026-12-02",
+   "maj": "2026-12-02 (plan écrit après approbation de la conception)",
+   "pct": 0,
+   "etapes": "0/48",
+   "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/menu-sandwich-ecrans.md",
+   "urls_spec": [
+    "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-12-02-menu-sandwich-design.md"
    ]
   }
  ]

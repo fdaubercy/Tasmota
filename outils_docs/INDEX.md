@@ -118,7 +118,7 @@ avec le plan cité). Détail technique de chaque outil (modules, bancs) : `outil
 | Plans actifs, % et prochaine action | `tasks/README.md` (version courte générée) |
 | Un plan | `tasks/plans/<nom>.md` ; bilan « ce qui a raté » obligatoire à la clôture |
 | Conception d'un chantier | `docs/superpowers/specs/` (clé `spec:` du plan) |
-| Choix de maquettes déjà tranchés | `README.md` du dossier de maquettes (`atelier_ecrans/`, `jauges/`, `filtre_lieu/`, `debits_page_web/` : vue A pour la page web des débits, `equilibrage_memo/` : web A et dalle D3 pour le mémo d'équilibrage…) |
+| Choix de maquettes déjà tranchés | `README.md` du dossier de maquettes (`atelier_ecrans/`, `jauges/`, `filtre_lieu/`, `debits_page_web/` : vue A pour la page web des débits, `equilibrage_memo/` : web A et dalle D3 pour le mémo d'équilibrage, `menu_sandwich/` : C2 et cave2 pour le menu des écrans 7B…) |
 
 ## 8. Historique (lire seulement pour retrouver un pourquoi)
 
