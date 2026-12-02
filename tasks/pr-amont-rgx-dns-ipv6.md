@@ -74,6 +74,37 @@ la box) convient aux deux. Côté Ethernet, l'écriture est dans `xdrv_82_esp32_
 `RgxState DNS IPv6`, `extender clients wrong DNS server`) : aucun résultat. Les discussions sont à rechercher de nouveau
 avant de publier.
 
+01/12, Discussions par GraphQL, cinq requêtes (`range extender DNS IPv6`, `RgxState DNS`, `extender clients DNS server
+wrong`, `softAP DNS IPv6 DHCP`, `range extender DNS`) : seule la 25280 (la nôtre) parle du Range Extender, les autres
+résultats traitent du W5500, de deux interfaces réseau ou d'un journal DNS. Issues et PR, trois requêtes (`range
+extender DNS IPv6`, `extender DNS`, `DNS IPv6 DHCP server AP`) : aucun résultat. À relancer juste avant de publier.
+
+## Branche préparée (01/12)
+
+Worktree `Tasmota-pr-rgx-cmd`, branche `rgx-dns-ipv6` créée sur 402cc14cc (tête du PR 25354), auteur noreply
+(`config --worktree`, vérifié par `git var`). Le correctif ci-dessus est posé dans `rngxSetup`, avec le type de l'adresse
+ajouté au log (`type %d`) pour savoir à la reproduction quel cas a servi. Compilation hors page Build (`compile_dns.sh`,
+bilan `%TEMP%/rgx/e1_resume.txt`), 01/12 : `tasmota32s3-rgx` SUCCESS en 1440 s, `tasmota32p4-rgx` SUCCESS en 5937 s, aucune
+erreur, seul avertissement sur xdrv_58 le `#warning` habituel de la ligne 75 ; message `Main DNS is not IPv4` trouvé une
+fois dans chacun des deux `firmware.bin` (le bloc est bien compilé). Commit `eda3fe2da` sur `rgx-dns-ipv6` (anglais,
+noreply, après `controleur-secrets` : un seul bloc de 9 lignes). Sur demande de l'utilisateur (« pousse et publie »,
+option « commentaire, ici ou à part ») : branche poussée sur `origin/rgx-dns-ipv6` après `preparateur-push`, puis
+commentaire sur le PR 25354 (issuecomment-7300426789) avec le lien du commit et la question « dans ce PR ou à part ».
+Reproduction sur carte pas encore faite : le commentaire le dit. Réponse d'arendst le 01/12 à 15:54 : « I'll merge this. Pls
+new PR for suggested option. » PR 25354 fusionné en squash (`23da10719` sur `upstream/development`, fichiers du PR
+identiques à 402cc14cc). Suite : `git rebase --onto upstream/development 402cc14cc rgx-dns-ipv6` dans le worktree,
+compilation, push sur une branche NEUVE (`origin/rgx-dns-ipv6` porte déjà `eda3fe2da` : la réécrire exigerait `--force`),
+puis PR au modèle d'arendst, après « oui ».
+
+## PR ouvert (01/12)
+
+Branche `rgx-dns-ipv4` créée sur `upstream/development` (6f62b393e), `cherry-pick` de `eda3fe2da` -> `ef25e961f` (même
+patch-id), suivi vers upstream retiré. Compilation S3 non refaite sur cette base : un autre build tournait (garde du
+script), le texte dit ce qui a été compilé (S3 et P4 sur le 25354). `preparateur-push` : on peut pousser ; push sur
+`origin/rgx-dns-ipv4`. Choix de l'utilisateur : « ouvre le PR maintenant, case décochée » puis « oui » sur le texte.
+PR amont 25370 : https://github.com/arendst/Tasmota/pull/25370 (1 fichier, +9, case « testé ESP32 » décochée, CLA cochée),
+fil ajouté au suivi. Reste : essai sur le P4 et compte rendu sur le PR, réponse d'arendst.
+
 ## Brouillon du texte du PR (à compléter après la reproduction, puis à mettre au modèle de PR du projet)
 
 Range Extender: offer an IPv4 DNS server when the main DNS is IPv6

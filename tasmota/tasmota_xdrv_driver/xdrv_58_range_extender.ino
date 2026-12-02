@@ -61,6 +61,11 @@ Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.
 #define NAPT 128     // IP_NAPT_MAX: 512
 #define NAPT_PORT 10 // IP_PORTMAP_MAX: 32
 
+// Fork : maximum of AP clients (Arduino default 4), raised per board in user_config_override.h
+#ifndef RGX_MAX_CLIENTS
+#define RGX_MAX_CLIENTS 4
+#endif
+
 #warning **** USE_WIFI_RANGE_EXTENDER is enabled ****
 
 #ifdef ESP8266
@@ -484,7 +489,7 @@ void rngxSetup()
 #endif // ESP32
   // WiFi.softAPConfig(EXTENDER_LOCAL_IP, EXTENDER_GATEWAY_IP, EXTENDER_SUBNET);
   WiFi.softAPConfig(Settings->ipv4_rgx_address, Settings->ipv4_rgx_address, Settings->ipv4_rgx_subnetmask);
-  WiFi.softAP(SettingsText(SET_RGX_SSID), SettingsText(SET_RGX_PASSWORD));
+  WiFi.softAP(SettingsText(SET_RGX_SSID), SettingsText(SET_RGX_PASSWORD), 1, 0, RGX_MAX_CLIENTS);  // channel 1, visible: Arduino defaults
   AddLog(LOG_LEVEL_INFO, PSTR("RGX: WiFi Extender AP Enabled with SSID: %s"), WiFi.softAPSSID().c_str());
   RgxSettings.status = RGX_SETUP_NAPT;
 }
