@@ -172,7 +172,7 @@
 #define D_SENSOR_SDIO_D2 "SDIO D2"
 #define D_SENSOR_SDIO_D3 "SDIO D3"
 #define COLOR_TIMER_TAB_TEXT "#faffff"
-#define STA_SSID1 "SERVEUR-RLY-CAVE-GATEWAY"
+#define STA_SSID1 "MAISON"
 #define STA_SSID2 "MAISON"
 #define D_SUBNET_MASK "Masque sous-réseau"
 #define __GCC_HAVE_SYNC_COMPARE_AND_SWAP_1 1
@@ -223,7 +223,7 @@
 #define D_CMND_PIP_QMOD "QMOD"
 #define D_SENSOR_BOILER_OT_TX "OpenTherm TX"
 #define D_SCRIPT_CHARS_LEFT "car. restant"
-#define WIFI_GATEWAY "192.168.4.1"
+#define WIFI_GATEWAY "192.168.0.254"
 #define D_SENSOR_LD2410_RX "LD2410 Rx"
 #define D_JSON_LINK_COUNT "LinkCount"
 #define __GCC_ATOMIC_CHAR32_T_LOCK_FREE 2
@@ -424,7 +424,7 @@
 #define D_FLOWRATEMETER_NAME "Débit"
 #define D_CMND_LOCATION "Location"
 #define USE_MGS 
-#define MQTT_GRPTOPIC "tasmotas/cave"
+#define MQTT_GRPTOPIC "tasmotas/bureau"
 #define USE_SUNRISE 
 #define D_SENSOR_MIEL_HVAC_TX "MiEl HVAC Tx"
 #define WIFI_SENSITIVITY_54g -750
@@ -472,7 +472,7 @@
 #define D_SENSOR_CC1101_CS "CC1101 CS"
 #define D_CMND_LEDPWM_OFF "LedPwmOff"
 #define D_JSON_IRHVAC_CELSIUS "Celsius"
-#define PROJECT "ECRAN-CAVE"
+#define PROJECT "ECRAN-DEBITS-PAC"
 #define D_UTC_TIME "UTC"
 #define __UINT32_MAX__ 0xffffffffUL
 #define D_CHARGE "Charge"
@@ -851,7 +851,7 @@
 #define FM24CXX_JSON_MAX_BYTES 4096
 #define D_CMND_UPLOAD "Upload"
 #define D_JSON_DOWNTIME "Downtime"
-#define FRIENDLY_NAME "Écran cave"
+#define FRIENDLY_NAME "Écran Débits de PAC"
 #define D_UNIT_CELSIUS "C"
 #define D_JSON_IR_DATA "Data"
 #define MQTT_MAX_INFLIGHT 4
@@ -871,7 +871,7 @@
 #define D_CMND_WAKEUPDURATION "WakeUpDuration"
 #define D_MQTT_SERVICE_FOUND "Service MQTT trouvé sur"
 #define __FLT64_EPSILON__ 2.2204460492503131e-16F64
-#define USER_TEMPLATE "{\"NAME\":\"Ecran cave\",\"GPIO\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"FLAG\":0,\"BASE\":1}"
+#define USER_TEMPLATE "{\"NAME\":\"Écran Débits de PAC\",\"GPIO\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"FLAG\":0,\"BASE\":1}"
 #define APP_INTERLOCK_MODE false
 #define USE_FTP 
 #define __INT16_MAX__ 0x7fff
@@ -972,7 +972,7 @@
 #define D_CMND_UPGRADE "Upgrade"
 #define D_CMND_ZIGBEE_FORGET "Forget"
 #define USE_ZIGBEE_AUTOBIND_LIFT 1.0
-#define MQTT_TOPIC "cave/ecran"
+#define MQTT_TOPIC "chauffage/pac/ecran"
 #define SUPPORT_IF_STATEMENT 
 #define D_FP_UPLOADFEATUREFAIL "Erreur de transfert"
 #define WEB_SERVER 2
@@ -1423,7 +1423,7 @@
 #define D_SENSOR_BL0940_RX "BL0940 Rx"
 #define D_JSON_SWITCH "Switch"
 #define D_CMND_RFSYNC "Sync"
-#define USER_BACKLOG "Backlog Hostname ECRAN-CAVE"
+#define USER_BACKLOG "Backlog Hostname ECRAN-DEBITS-PAC"
 #define D_LOG_MQTT "MQT: "
 #define D_CMND_SAFEPOWER "SafePower"
 #define D_FP_IMAGEFAIL "Erreur d'acquisition"
@@ -1471,6 +1471,7 @@
 #define D_CMND_SPEEDUNIT "SpeedUnit"
 #define MQTT_FINGERPRINT1 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00
 #define MQTT_FINGERPRINT2 0xDA,0x39,0xA3,0xEE,0x5E,0x6B,0x4B,0x0D,0x32,0x55,0xBF,0xEF,0x95,0x60,0x18,0x90,0xAF,0xD8,0x07,0x09
+#define FIRMWARE_ESP32S3_BUREAU_ECRAN_DEBITS_PAC 1
 #define __REGISTER_PREFIX__ 
 #define __UINT16_MAX__ 0xffff
 #define D_PHASE_ANGLE "Angle de phase"
@@ -1879,7 +1880,7 @@
 #define D_CMND_MQTTWIFITIMEOUT "MqttWifiTimeout"
 #define D_FREQUENCY "Fréquence"
 #define D_TOTAL_ACTIVE "Total Active"
-#define WIFI_RGX_SSID "ECRAN-CAVE-GATEWAY"
+#define WIFI_RGX_SSID "ECRAN-DEBITS-PAC-GATEWAY"
 #define MAX31865_PTD_WIRES 2
 #define __FLT32X_MIN__ 2.2250738585072014e-308F32x
 #define __XCHAL_HAVE_DFP_SQRT 0
@@ -2206,7 +2207,7 @@
 #define D_TO "à"
 #define D_AS3935_CAL_OK "calibration établie à :"
 #define D_SENSOR_LE01MR_RX "LE-01MR Rx"
-#define WIFI_IP_ADDRESS "0.0.0.0"
+#define WIFI_IP_ADDRESS "192.168.0.51"
 #define D_SENSOR_DS18X20 "DS18x20"
 #define __FLT32_MIN_10_EXP__ (-37)
 #define D_FP_PASSVERIFY "Mot-de-passe vérifié"
@@ -2302,7 +2303,7 @@
 #define HUMIDITY_RESOLUTION 1
 #define D_CMND_TIME "Time"
 #define WEB_USERNAME "admin"
-#define STA_PASS1 "Lune5676"
+#define STA_PASS1 "obdormisti-pervigile%.-ficiendus"
 #define D_MINUTE_SECOND_SEPARATOR ":"
 #define D_CMND_MQTTLOG "MqttLog"
 #define __INTPTR_TYPE__ int
@@ -2414,7 +2415,7 @@
 #define D_CMND_LOCATIONSCALE "LocationScale"
 #define D_DISTANCE "Distance"
 #define D_COLOR_RED "Rouge"
-#define MQTT_CLIENT_ID "ECRAN-CAVE"
+#define MQTT_CLIENT_ID "ECRAN-DEBITS-PAC"
 #define D_SENSOR_GM861_TX "GM861 Tx"
 #define D_VERSION "Version"
 #define THERMOSTAT_TIME_MAX_OUTPUT_INCONSIST 3
@@ -2466,7 +2467,7 @@
 #define THERMOSTAT_TIME_MIN_ACTION 4
 #define D_SENSOR_LED "LED"
 #define __cpp_inheriting_constructors 201511L
-#define CODE_IMAGE_STR "Ecran cave"
+#define CODE_IMAGE_STR "Écran Débits de PAC"
 #define D_RSLT_INFO "INFO"
 #define MQTT_RESULT_COMMAND false
 #define __INT_LEAST64_MAX__ 0x7fffffffffffffffLL
@@ -2492,7 +2493,6 @@
 #define __LDBL_MIN_EXP__ (-1021)
 #define USE_BL09XX 
 #define D_UPGRADE_BY_FILE_UPLOAD "Mise à jour par téléchargement fichier"
-#define FIRMWARE_ESP32S3_CAVE_ECRAN 1
 #define D_WPA2_PSK "WPA2 PSK"
 #define USE_DHT12 
 #define D_RSLT_STATE "STATE"
@@ -2513,7 +2513,7 @@
 #define THERMOSTAT_TIME_RAMPUP_CYCLE 30
 #define D_AS "comme"
 #define D_AT "at"
-#define SET_ESP32_STACK_SIZE (24 * 1024)
+#define SET_ESP32_STACK_SIZE (32 * 1024)
 #define D_DEBUG "Debug"
 #define D_CMND_POWERLOCK "PowerLock"
 #define __WINT_WIDTH__ 32
