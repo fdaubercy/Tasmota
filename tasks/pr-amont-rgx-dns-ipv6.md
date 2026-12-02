@@ -1,7 +1,8 @@
 # Dossier : DNS IPv6 tronqué offert aux clients du Range Extender
 
-Préparé le 28/11/2026. Rien n'est publié, ni compilé sur l'amont, ni reproduit depuis le 09/11.
-Publication après la fusion du PR 1 (PR amont 25354), sur accord. Plan : `tasks/plans/rgx-ethernet-uplink.md`.
+Préparé le 28/11/2026, publié le 01/12 (PR amont 25370), fusionné le 02/12 (section « Fusion »). Jamais reproduit sur
+carte depuis le 09/11. Les sections datées gardent l'état du jour où elles ont été écrites.
+Plan : `tasks/plans/rgx-ethernet-uplink.md`.
 
 ## Le défaut en amont, lu dans le code
 
@@ -51,7 +52,7 @@ la box) convient aux deux. Côté Ethernet, l'écriture est dans `xdrv_82_esp32_
   }
 ```
 
-## Reproduction à organiser (avant toute publication)
+## Reproduction sur carte (jamais faite)
 
 1. Firmware ESP32 avec Range Extender et IPv6, d'abord sans le correctif.
 2. Réseau qui donne à la carte un DNS principal en IPv6. Le relever sur la carte le jour de l'essai.
@@ -105,7 +106,20 @@ script), le texte dit ce qui a été compilé (S3 et P4 sur le 25354). `preparat
 PR amont 25370 : https://github.com/arendst/Tasmota/pull/25370 (1 fichier, +9, case « testé ESP32 » décochée, CLA cochée),
 fil ajouté au suivi. Reste : essai sur le P4 et compte rendu sur le PR, réponse d'arendst.
 
-## Brouillon du texte du PR (à compléter après la reproduction, puis à mettre au modèle de PR du projet)
+## Fusion (02/12)
+
+PR amont 25370 fusionné par arendst le 02/12 à 10:55 (heure de Paris), commentaire « Thx. ». Commit `35acbd95f` sur
+`upstream/development`, même `patch-id` que `ef25e961f`. Reste : la reproduction sur carte ; un compte rendu sur le PR
+fusionné est facultatif.
+
+Relevé du P4 en lecture seule, 02/12 à 19:26 : le DNS principal de la station est en IPv4, le correctif ne s'y
+déclencherait donc pas ce jour-là. La reproduction demande un réseau qui donne à la carte un DNS principal en IPv6.
+
+À la synchro du fork, un seul conflit prévu (`git merge-tree`, 02/12) : le bloc DNS de `rngxSetup`. Prendre la version
+amont (même logique ; changent les commentaires, le nom d'une variable et le texte du log, que seul ce fichier source
+cherche). La ligne `softAP(... RGX_MAX_CLIENTS)`, propre au fork, se fusionne sans conflit.
+
+## Brouillon du texte du PR (remplacé par le texte publié du PR 25370)
 
 Range Extender: offer an IPv4 DNS server when the main DNS is IPv6
 
