@@ -38,6 +38,10 @@ MUTANTS = {
     "ancien etat commun ignore": ('if connu is None and etat.get("h")', 'if False and etat.get("h")'),
     "ancien etat commun sans controle": ('etat["h"] == _empreinte_commune(chemin_h)', "True"),
     "fin de section ignoree": ("if ouverte and FIN_SECTION.match(l):", "if False:"),
+    "fichier local hors empreinte": ("if i not in autres and not LIGNE_CFG_HOLDER.match(l)] + _fichier_local(chemin_h)",
+                                     "if i not in autres and not LIGNE_CFG_HOLDER.match(l)] + []"),
+    "fichier local hors ancien etat commun": ("if not re.match(rb\"^\\s*#define\\s+CFG_HOLDER\\b\", l)] + _fichier_local(chemin_h)",
+                                              "if not re.match(rb\"^\\s*#define\\s+CFG_HOLDER\\b\", l)] + []"),
 }
 
 # Chaine des firmwares comme dans le vrai .h (titres a 8 espaces, corps a 12)
@@ -67,6 +71,17 @@ def cas(c):
         verifie("etat absent -> increment (temoin)", c.doit_incrementer(h, "e", (), etat)[0])
         c.enregistre(h, "e", (), etat)
         verifie("rien de change -> pas d'increment", not c.doit_incrementer(h, "e", (), etat)[0])
+
+        # Fichier local des mots de passe (plan secrets-hors-depot) : il entre dans l'empreinte, valeurs factices
+        s = d / "user_config_secrets.h"
+        s.write_text('#define PASS_RGX "un"\n', newline="\n")
+        c.enregistre(h, "s", (), etat)
+        verifie("fichier local inchange -> pas d'increment", not c.doit_incrementer(h, "s", (), etat)[0])
+        s.write_text('#define PASS_RGX "deux"\n', newline="\n")
+        verifie("valeur changee dans le fichier local -> increment", c.doit_incrementer(h, "s", (), etat)[0])
+        avec = c._empreinte_commune(h)
+        s.unlink()                                                   # les cas suivants : sans fichier local
+        verifie("fichier local : il entre aussi dans l'ancien etat commun", avec != c._empreinte_commune(h))
 
         increment = test_config_holder.charge_fonction(test_config_holder.FauxEnv(str(d)))
         increment()                                                  # vraie fonction : reecrit la ligne, mode texte

@@ -206,6 +206,23 @@ def test_ota_fs_sauvegarde():
         carte.ferme()
 
 
+def test_ota_fs_marqueur_refuse():
+    """Plan secrets-hors-depot : une image a marqueur @secret: (non substituee) n'atteint jamais la carte."""
+    with tempfile.TemporaryDirectory() as t:
+        carte = Carte()
+        d, sauvegardes = fs_essai(t, persist=b'{"serveur": {"wifi": {"mdpWifi": "@secret:PASS_RGX"}}}')
+        try:
+            bo.envoie_fs_ota("tasmota32-essai", carte.ip, d, sauvegardes, lambda _: None, **RAPIDE)
+            erreur = None
+        except RuntimeError as e:
+            erreur = str(e)
+        verifie("marqueur @secret: non substitué dans _persist.json" in (erreur or ""), True,
+                "ota_fs_marqueur : refus nommant le fichier")
+        verifie(carte.requetes(), [], "ota_fs_marqueur : aucune requete vers la carte")
+        verifie(bo._inventaire(d, ["autoexec.be"])[0], ["autoexec.be"], "ota_fs_marqueur : temoin, fichier sans marqueur accepte")
+        carte.ferme()
+
+
 def test_ota_fs_persist_injoignable():
     with tempfile.TemporaryDirectory() as t:
         carte = Carte()
@@ -905,7 +922,7 @@ def test_ota_fs_place():
 
 
 def principal():
-    for test in (test_ota_fs_place, test_identite_image, test_par_maitre, test_coupe_sleep, test_maitre_lent,test_ota_firmware_deja_en_safeboot, test_ota_fs_ordre, test_ota_fs_partiel, test_ota_fs_json_racine, test_ota_fs_sauvegarde, test_ota_fs_persist_injoignable,
+    for test in (test_ota_fs_place, test_identite_image, test_par_maitre, test_coupe_sleep, test_maitre_lent,test_ota_firmware_deja_en_safeboot, test_ota_fs_ordre, test_ota_fs_partiel, test_ota_fs_json_racine, test_ota_fs_sauvegarde, test_ota_fs_marqueur_refuse, test_ota_fs_persist_injoignable,
                  test_ota_fs_relecture_differente, test_ota_fs_sous_dossiers, test_ota_fs_referer,
                  test_ota_fs_echec_ufsu, test_ota_fs_pas_de_retour, test_ota_fs_attente_retour,
                  test_ota_fs_persist_reformate, test_ota_fs_progression, test_ota_fs_progression_octets,

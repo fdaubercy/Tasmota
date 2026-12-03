@@ -817,6 +817,13 @@ if not is_safeboot and not hors_build:
     # et tout Berry (berry_conf.h inclut ce .h) n'etaient jamais repris du cache objet.
     import cfg_holder
     if cfg_holder.construit_firmware(COMMAND_LINE_TARGETS):
+        # Mots de passe des cartes (plan secrets-hors-depot) : le .h n'emploie que les macros PASS_* du fichier local
+        # ignore ; sans elles le .h compile (macros vides), mais ce firmware ne doit pas partir
+        import secrets_locaux
+        refus = secrets_locaux.message_refus(env.subst("$PROJECT_DIR"))
+        if refus:
+            print(Fore.RED + "✗ " + refus + Style.RESET_ALL)
+            env.Exit(1)
         chemin_h = os.path.join(env.subst("$PROJECT_SRC_DIR"), "user_config_override.h")
         noms = cfg_holder.defines(env.get("BUILD_FLAGS", []))
         incrementer, motif = cfg_holder.doit_incrementer(chemin_h, env["PIOENV"], noms)
@@ -856,5 +863,14 @@ if not is_safeboot and not hors_build:
     env.AddPreAction(os.path.join(".pio", "build", Global.environnement, "littlefs.bin"), copy_fs_image)
     # DataToBin emballe tout le data_dir : les fichiers exclus du dossier de la carte sont retires ensuite de l'image
     env.AddPostAction(os.path.join(".pio", "build", Global.environnement, "littlefs.bin"), interface_ecran.retire_exclus)
+    # Mots de passe des cartes (plan secrets-hors-depot) : les marqueurs @secret: des persist sont remplaces dans l'IMAGE,
+    # jamais dans data/ ; marqueur sans valeur = image supprimee, build arrete (image_secrets.py). L'image suit le
+    # fichier local : sans cette dependance, une image non reconstruite garderait un ancien mot de passe. Depends est du
+    # SCons brut : chemins absolus (un chemin relatif designerait un noeud du dossier de ce script).
+    import image_secrets
+    env.AddPostAction(os.path.join(".pio", "build", Global.environnement, "littlefs.bin"), image_secrets.substitue_secrets)
+    secrets_h = os.path.join(env.subst("$PROJECT_DIR"), "tasmota", "user_config_secrets.h")
+    if os.path.isfile(secrets_h):
+        env.Depends(os.path.join(env.subst("$BUILD_DIR"), "littlefs.bin"), secrets_h)
 
 print(Fore.GREEN + "✔ Script pre-utilitaires_platformio.py chargé")

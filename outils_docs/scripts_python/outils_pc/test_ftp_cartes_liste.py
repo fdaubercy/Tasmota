@@ -154,6 +154,11 @@ def cas_identifiants():
     d2 = depot(sec(fw, redef), {"tasmota32s3-cave-a": persist()}, {"tasmota32s3-cave-a": fw})
     verifie(fl.identifiants(d2, fw), ("autre", "autre-mdp"), "identifiants redefinis dans la section de l'env")
     verifie(fl.identifiants(d2, "FIRMWARE_Y"), ("admin", FAUX_MDP), "autre firmware : identifiants communs")
+    macro = '#undef PW_FTP\n#define PW_FTP PASS_FTP\n'           # plan secrets-hors-depot : macro du fichier local
+    d3 = depot(sec(fw, macro), {"tasmota32s3-cave-a": persist()}, {"tasmota32s3-cave-a": fw})
+    verifie(fl.identifiants(d3, fw), ("admin", ""), "PW_FTP par macro, sans fichier local : mot de passe vide")
+    (d3 / "tasmota" / "user_config_secrets.h").write_text('#define PASS_FTP "mdp-local"\n', encoding="utf-8")
+    verifie(fl.identifiants(d3, fw), ("admin", "mdp-local"), "PW_FTP par macro : resolu par le fichier local")
     verifie(FAUX_MDP in json.dumps(fl.liste(d)), False, "liste() ne contient pas le mot de passe")
     verifie("autre-mdp" in json.dumps(fl.liste(d2)), False, "liste() ne contient pas le mot de passe redefini")
 

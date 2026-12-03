@@ -62,11 +62,11 @@
 			"timerRebootSansWifi": 300,
 			"reseau1": {
 				"nomReseauWifi": "MAISON",
-				"mdpWifi": "obdormisti-pervigile%.-ficiendus"
+				"mdpWifi": "@secret:PASS_WIFI_MAISON"
 			},
 			"reseau2": {
 				"nomReseauWifi": "MAISON_5GHz",
-				"mdpWifi": "obdormisti-pervigile%.-ficiendus"
+				"mdpWifi": "@secret:PASS_WIFI_MAISON"
 			}
 		},
 		"mqtt": {
@@ -75,7 +75,7 @@
 			"port": 1883,
 			"client": "DISJONCTEUR-DIFF-BUREAU",
 			"utilisateur": "fdaubercy",
-			"mdp": "Lune5676",
+			"mdp": "@secret:PASS_MQTT",
 			"topic": "bureau/pc",
 			"groupTopic1": "tasmotas/bureau",
 			"groupTopic2": "",
@@ -91,13 +91,13 @@
 				"Subnet": "255.255.255.0",
 				"routeNAPT": "OFF",
 				"SSID": "DISJONCTEUR-DIFF-BUREAU-GATEWAY",
-				"mdp": "Lune5676"
+				"mdp": "@secret:PASS_RGX"
 			}
 		},
 		"serveurFTP": {
 			"activation": "OFF",
 			"utilisateur": "fdaubercy",
-			"mdp": "Lune5676"
+			"mdp": "@secret:PASS_FTP"
 		},
 		"udp": {
 			"activation": "ON",

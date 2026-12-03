@@ -13,8 +13,11 @@ du parc ne suit pas cette forme (cave : hostname SERVEUR-RLY-CAVE-V2, AP SERVEUR
   - `mqtt`, `ap`, `ftp` : la valeur commune a tout le parc.
 Un nom absent du parc, ou associe a deux valeurs differentes, leve ValueError : le message NOMME le reseau ou la cle,
 jamais une valeur.
+Depuis le plan secrets-hors-depot, les persist du parc portent des marqueurs `@secret:PASS_*` : `secrets()` ne rend que
+ces marqueurs, et une valeur en clair (persist non converti) leve ValueError. Aucune vraie valeur n'est lue ni ecrite.
 """
 
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -155,4 +158,10 @@ def secrets(racine, reseau1, reseau2):
     for cle, chemin in commun.items():
         res[cle] = _unique([v for v in (_sous(s, *chemin) for s in cartes) if isinstance(v, str) and v],
                            f"cle {cle!r} commune")
+    for cle, v in res.items():
+        if not MARQUEUR.fullmatch(v):
+            raise ValueError(f"mot de passe en clair dans le parc : {cle} (persist a convertir en @secret:PASS_*)")
     return res
+
+
+MARQUEUR = re.compile(r"@secret:PASS_\w+")

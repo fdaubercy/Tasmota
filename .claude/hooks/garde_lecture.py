@@ -41,7 +41,7 @@ SECRETS = [(n, re.compile(r)) for n, r in [
     ('mot de passe PuTTY', r'(?:plink|pscp|psftp)\b.*\s-pw\s+' + VAL), ('mot de passe sudo', r'echo\s+' + VAL + r'\S*\s*\|\s*sudo\s+-S'),
     ('mot de passe sshpass', r'sshpass\s+-p\s*' + VAL),
     ('commande Tasmota', r'\b(?:MqttPassword|WebPassword|RgxPassword|Password[12])\s+[^\s;"$%<{]')]]
-PROTEGE_RE = re.compile(r'persist|user_config_override|defines_for_berry|sauvegardes_cartes', re.I)
+PROTEGE_RE = re.compile(r'persist|user_config_override|user_config_secrets\.h|defines_for_berry|sauvegardes_cartes', re.I)
 DECLENCHE = re.compile(PROTEGE_RE.pattern + r'|\bgrep\b|\brg\b|select-string|\bsls\b|findstr|\bgit\b|\bbash\b|\bsh\b|pwsh|powershell', re.I)
 IMPRIME = re.compile(r'print\s*\(|pprint|sys\.stdout|console\.log|process\.stdout|Write-(?:Output|Host)', re.I)
 CONSEIL = ("Lire un fichier a secrets : python .claude/hooks/garde_lecture.py --lire <fichier> [--lignes A-B] [--cle a.b] "
@@ -56,6 +56,7 @@ def est_protege(chemin):
     if nom.endswith('.schema.json'):   # schema JSON : ses "type": "string" sous mdp ne sont pas des valeurs
         return False
     return bool(('persist' in nom and re.search(r'\.json(\.|$)', nom)) or nom.startswith('user_config_override.h')
+                or nom.startswith('user_config_secrets.h')         # fichier local ignore : les valeurs en service
                 or nom.startswith('tasmota_defines_for_berry.') or 'sauvegardes_cartes' in p.split('/')[:-1])
 
 
@@ -636,10 +637,16 @@ def valeurs_depot(racine):
             for _, _, _, cle, v in secrets_du_fichier(p):
                 if v and len(v) >= 4 and set(v) != {'*'} and not v.startswith('@secret:') and '{{' not in v:   # marqueurs du modele
                     vals.setdefault(v, []).append((n.replace('\\', '/'), cle))
+    # fichier local ignore par git (plan secrets-hors-depot) : les mots de passe en service, a ne trouver nulle part ailleurs
+    local = os.path.join(racine, 'tasmota', 'user_config_secrets.h')
+    if os.path.isfile(local):
+        for _, _, _, cle, v in secrets_du_fichier(local):
+            if v and len(v) >= 4 and set(v) != {'*'}:
+                vals.setdefault(v, []).append(('tasmota/user_config_secrets.h', cle))
     if not vals:
-        sys.stderr.write("garde_lecture : aucune valeur secrete extraite des fichiers proteges suivis : controle impossible\n")
+        sys.stderr.write("garde_lecture : aucune valeur secrete extraite des fichiers proteges : controle impossible\n")
         raise SystemExit(2)
-    return vals, {os.path.normcase(os.path.abspath(os.path.join(racine, n))) for n in noms}
+    return vals, {os.path.normcase(os.path.abspath(os.path.join(racine, n))) for n in noms + [local]}
 
 
 def cherche_valeurs(chemins, diff=None, cached=False, racine='.'):

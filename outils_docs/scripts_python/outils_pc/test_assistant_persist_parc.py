@@ -92,6 +92,21 @@ def test_secrets_esclave():
     m = parc.secrets(RACINE, "MAISON", "Relai Wifi Cave")
     verifie(m["wifi1"] == m["wifi2"] and m["wifi1"] == p4["wifi"]["reseau1"]["mdpWifi"], True, "secrets : MAISON = Relai Wifi Cave")
     verifie(m["wifi1"] != s["wifi1"], True, "secrets : les deux familles different")
+    # plan secrets-hors-depot : le parc ne porte que des marqueurs, une macro par usage
+    verifie(s, {"wifi1": "@secret:PASS_RGX", "wifi2": "@secret:PASS_RGX", "mqtt": "@secret:PASS_MQTT",
+                "ap": "@secret:PASS_RGX", "ftp": "@secret:PASS_FTP"}, "secrets esclave : marqueurs du parc")
+    verifie(m["wifi1"], "@secret:PASS_WIFI_MAISON", "secrets MAISON : marqueur du reseau de la maison")
+
+
+def test_parc_en_clair(racine):
+    for f in Path(racine).glob("data/*/*/_persist.json"):     # meme valeur EN CLAIR partout : unique, mais refusee
+        d = json.loads(f.read_text(encoding="utf-8-sig"))
+        if isinstance(d.get("serveur", {}).get("serveurFTP"), dict) and d["serveur"]["serveurFTP"].get("mdp"):
+            d["serveur"]["serveurFTP"]["mdp"] = "en-clair-pour-l-essai"
+            f.write_text(json.dumps(d, indent="\t", ensure_ascii=False), encoding="utf-8")
+    msg, leve = refus(parc.secrets, racine, "MAISON", "MAISON")
+    verifie((leve, "ftp" in msg, "en-clair-pour-l-essai" in msg), (True, True, False),
+            "parc en clair : refus qui nomme la cle, sans valeur")
 
 
 def test_secret_ambigu(racine):
@@ -133,7 +148,7 @@ def principal():
             test()
         except Exception as exc:
             verifie(type(exc).__name__, "pas d'exception", test.__name__)
-    for test in (test_secret_ambigu, test_reseau_inconnu, test_persist_illisible):
+    for test in (test_secret_ambigu, test_reseau_inconnu, test_persist_illisible, test_parc_en_clair):
         with tempfile.TemporaryDirectory() as t:
             os.environ["OUTILS_TASMOTA_DOSSIER"] = os.path.join(t, "outils")
             try:

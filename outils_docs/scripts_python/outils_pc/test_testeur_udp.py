@@ -486,8 +486,26 @@ def groupe_http():
     t.arrete()
 
 
+def groupe_secret():
+    """lit_wifi_persist : marqueur @secret: du persist resolu par le fichier local (plan secrets-hors-depot)."""
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "_persist.json")
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump({"serveur": {"wifi": {"reseau1": {"nomReseauWifi": "R", "mdpWifi": "@secret:PASS_RGX"}}}}, f)
+        try:
+            tu.lit_wifi_persist(p, d)
+            res = "aucune erreur"
+        except ValueError as erreur:
+            res = ("ValueError", "PASS_RGX" in str(erreur))
+        verifie(res, ("ValueError", False), "marqueur sans fichier local : ValueError, sans nom ni valeur")
+        os.makedirs(os.path.join(d, "tasmota"))
+        with open(os.path.join(d, "tasmota", "user_config_secrets.h"), "w", encoding="utf-8") as f:
+            f.write('#define PASS_RGX "mdp-ap"\n')
+        verifie(tu.lit_wifi_persist(p, d), ("R", "mdp-ap"), "marqueur resolu par le fichier local")
+
+
 def main():
-    for nom, groupe in (("essais", groupe_essais), ("carte", groupe_carte), ("testeur", groupe_testeur),
+    for nom, groupe in (("secret", groupe_secret), ("essais", groupe_essais),("carte", groupe_carte), ("testeur", groupe_testeur),
                         ("ancien", groupe_firmware_ancien), ("pont", lambda: test_testeur_udp_pont.groupe_pont(verifie, attend)), ("http", groupe_http),
                         ("acces", lambda: test_testeur_udp_acces.groupe_acces(verifie, monte_testeur)),
                         ("muette", lambda: test_testeur_udp_muette.groupe_muette(verifie, attend, monte_testeur)),

@@ -302,11 +302,12 @@ def reseau_change(t):
     w = json.loads(lit(racine, d + "/_persist.json"))["serveur"]["wifi"]
     verifie((w["reseau1"]["nomReseauWifi"], w["reseau1"]["mdpWifi"] == apres), ("iPhone de Frederic", True), "reseau_change : persist, SSID et mot de passe ensemble")
     h = "\n".join(section(racine, env, fbc.FICHIER_H))
-    verifie((re.search(r'#define\s+STA_SSID1\s+"iPhone de Frederic"', h) is not None, re.search(r'#define\s+STA_PASS1\s+"' + re.escape(apres) + '"', h) is not None), (True, True), "reseau_change : .h, SSID et mot de passe ensemble")
+    macro = apres[len("@secret:"):]           # plan secrets-hors-depot : le parc porte @secret:PASS_X, le .h la macro nue
+    verifie((re.search(r'#define\s+STA_SSID1\s+"iPhone de Frederic"', h) is not None, re.search(r'#define\s+STA_PASS1\s+' + re.escape(macro) + r'\b', h) is not None), (True, True), "reseau_change : .h, SSID et mot de passe ensemble")
     # ligne du mot de passe retouchee a la main : refus masque, ni le mot de passe ni le temoin ne sortent
     h_txt = lit(racine, fbc.FICHIER_H).decode("utf-8", errors="surrogateescape")
     deb = h_txt.index(f"#elif defined({fbx_define(racine, env)})")        # la section de l'env, pas celle d'une autre carte
-    h_txt = h_txt[:deb] + re.sub(r'(#define\s+STA_PASS1\s+)"' + re.escape(apres) + '"', lambda m: m.group(1) + f'"{TEMOIN}"',
+    h_txt = h_txt[:deb] + re.sub(r'(#define\s+STA_PASS1\s+)' + re.escape(macro) + r'\b', lambda m: m.group(1) + f'"{TEMOIN}"',
                                  h_txt[deb:], count=1)
     (racine / fbc.FICHIER_H).write_bytes(h_txt.encode("utf-8", errors="surrogateescape"))
     origine = fichiers(racine, env)

@@ -71,8 +71,17 @@ def empreinte(chemin_h, noms=()):
         return ""
     sienne = _section(lignes, noms)
     autres = {i for d, f, _ in sections(lignes) if (d, f) != sienne for i in range(d, f)}
-    return hashlib.sha1(b"\n".join(l for i, l in enumerate(lignes)
-                                   if i not in autres and not LIGNE_CFG_HOLDER.match(l))).hexdigest()
+    return hashlib.sha1(b"\n".join([l for i, l in enumerate(lignes)
+                                    if i not in autres and not LIGNE_CFG_HOLDER.match(l)] + _fichier_local(chemin_h))).hexdigest()
+
+
+def _fichier_local(chemin_h):
+    """Lignes du fichier local des mots de passe, voisin du .h (plan secrets-hors-depot) : le .h n'emploie que ses
+    macros, un mot de passe change doit donc compter comme un .h change. Absent : []."""
+    try:
+        return Path(chemin_h).with_name("user_config_secrets.h").read_bytes().replace(b"\r\n", b"\n").split(b"\n")
+    except OSError:
+        return []
 
 
 def _empreinte_commune(chemin_h):
@@ -81,7 +90,7 @@ def _empreinte_commune(chemin_h):
         texte = Path(chemin_h).read_bytes().replace(b"\r\n", b"\n")
     except OSError:
         return ""
-    return hashlib.sha1(b"\n".join(l for l in texte.split(b"\n") if not re.match(rb"^\s*#define\s+CFG_HOLDER\b", l))).hexdigest()
+    return hashlib.sha1(b"\n".join([l for l in texte.split(b"\n") if not re.match(rb"^\s*#define\s+CFG_HOLDER\b", l)] + _fichier_local(chemin_h))).hexdigest()
 
 
 def incremente_section(chemin_h, noms):

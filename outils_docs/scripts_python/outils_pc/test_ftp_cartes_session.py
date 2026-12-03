@@ -381,6 +381,17 @@ def cas_place():
         verifie((b.srv.racine / "x.bin").exists(), True, "place inconnue : envoi tente")
 
 
+def cas_marqueur_secret():
+    """Plan secrets-hors-depot : un persist du depot (marqueur @secret:) n'est jamais envoye a la carte."""
+    with Banc() as b:
+        b.s.ouvre(CARTE, "flash")
+        msg = leve(fs.RefusFtp, b.s.envoie, "/", "_persist.json", io.BytesIO(b'{"mdp": "@secret:PASS_RGX"}'), True)
+        verifie(msg is not None and "@secret:" in msg and not msg.startswith("AUTRE"), True, "marqueur @secret: : RefusFtp")
+        verifie([c for c, _ in b.srv.commandes if c == "STOR"], [], "marqueur @secret: : aucun STOR")
+        b.s.envoie("/", "_persist.json", io.BytesIO(b'{"mdp": "vrai"}'), True)
+        verifie((b.srv.racine / "_persist.json").read_bytes(), b'{"mdp": "vrai"}', "temoin sans marqueur : envoye en entier")
+
+
 def cas_ecrasement():
     with Banc() as b:
         b.fichier("/a.bin", b"vieux")
@@ -440,7 +451,7 @@ def cas_mot_de_passe():
 if __name__ == "__main__":
     for cas in (cas_ouvre, cas_sd_inconnue, cas_ferme_toujours, cas_inactivite, cas_reconnexion, cas_carte_perdue,
                 cas_chemins, cas_protege, cas_supprime_detours, cas_noms_speciaux, cas_noms_hostiles,
-                cas_ouvre_refus_eteint, cas_allumage_delai, cas_geste_pendant_changement_de_carte, cas_concurrence, cas_liste_champs, cas_zip, cas_place, cas_ecrasement,
+                cas_ouvre_refus_eteint, cas_allumage_delai, cas_geste_pendant_changement_de_carte, cas_concurrence, cas_liste_champs, cas_zip, cas_place, cas_marqueur_secret, cas_ecrasement,
                 cas_deplace, cas_sans_session, cas_adresse_invalide, cas_mot_de_passe):
         print(f"-- {cas.__name__}")
         cas()

@@ -14,11 +14,15 @@ persist des cartes) gardent (chemin, date, taille) ; `prechauffe()` la calcule e
 """
 import json
 import re
+import sys
 import threading
 from pathlib import Path
 
 import build_envs
 import lieux
+# Exception documentee (plan secrets-hors-depot, A4), comme autoexec_gardes.py : module commun de ../build/
+sys.path.append(str(Path(__file__).resolve().parents[1] / "build"))
+import secrets_locaux  # noqa: E402
 
 PUCES_FTP = ("ESP32", "ESP32-S3", "ESP32-P4")
 SUIVIS = ("USE_FTP", "USER_FTP", "PW_FTP")                 # macros dont on suit l'etat dans le .h
@@ -160,11 +164,12 @@ def _parcourt(texte_h, firmware):
             nom = reste.split("//")[0].split()[0] if reste.split("//")[0].split() else ""
             if nom not in suivi or courant is False:
                 continue
-            valeur = re.match(r'"((?:[^"\\]|\\.)*)"', reste.split(None, 1)[1].strip()) if " " in reste.strip() else None
+            valeur = re.match(r'"((?:[^"\\]|\\.)*)"|(PASS_\w+)\b', reste.split(None, 1)[1].strip()) if " " in reste.strip() else None
             if courant is None:
                 suivi[nom]["etat"], suivi[nom]["valeur"] = None, ""
-            elif mot == "define":
-                suivi[nom]["etat"], suivi[nom]["valeur"] = True, valeur.group(1) if valeur else ""
+            elif mot == "define":       # macro du fichier local : gardee en « @secret:<nom> », resolue par identifiants()
+                suivi[nom]["etat"], suivi[nom]["valeur"] = True, (
+                    "" if not valeur else valeur.group(1) if valeur.group(1) is not None else "@secret:" + valeur.group(2))
             else:
                 suivi[nom]["etat"], suivi[nom]["valeur"] = False, ""
     return None if pile or commentaire else suivi
@@ -206,7 +211,10 @@ def identifiants(racine, firmware):
     suivi = _parcourt(_lit_h(racine), firmware)
     if suivi is None:
         return "", ""
-    return suivi["USER_FTP"]["valeur"], suivi["PW_FTP"]["valeur"]
+    utilisateur, mdp = suivi["USER_FTP"]["valeur"], suivi["PW_FTP"]["valeur"]
+    if mdp.startswith("@secret:"):          # PW_FTP defini par une macro de tasmota/user_config_secrets.h
+        mdp = secrets_locaux.valeurs(racine).get(mdp[len("@secret:"):], "")
+    return utilisateur, mdp
 
 
 def _hote(persist):

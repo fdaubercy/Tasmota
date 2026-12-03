@@ -97,12 +97,13 @@ def _identite_h(v):
 
 
 def _remplit(ligne, v, secrets):
-    """{{variable}} et {{@secret}} d'une ligne de gabarit ; secrets=None -> '***'."""
+    """{{variable}} et {{@secret}} d'une ligne de gabarit ; {{@secret}} -> la macro PASS_* nue de son marqueur
+    (`@secret:PASS_X` -> PASS_X, valeur dans tasmota/user_config_secrets.h) ; secrets=None -> '***'."""
     def sub(m):
         nom = m.group(1)
         if nom.startswith("@"):
             gen.secret_connu(nom[1:])
-            return "***" if secrets is None else secrets[nom[1:]]
+            return "***" if secrets is None else secrets[nom[1:]][len("@secret:"):]
         if nom not in v:
             raise ValueError(f"gabarit inconnu dans le modele : {m.group(0)}")
         return str(v[nom])

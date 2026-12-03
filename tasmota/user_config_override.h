@@ -26,6 +26,19 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
 #ifndef _USER_CONFIG_OVERRIDE_H_
     #define _USER_CONFIG_OVERRIDE_H_
 
+    // Mots de passe des cartes : fichier local ignore par git (plan secrets-hors-depot). Ce .h n'emploie que les
+    // macros PASS_* ; gabarit et mode d'emploi : user_config_secrets_sample.h. Fichier absent : macros vides, et le
+    // pre-script du fork refuse de construire un firmware (secrets_locaux.message_refus).
+    #if __has_include("user_config_secrets.h")
+        #include "user_config_secrets.h"
+    #else
+        #warning "user_config_secrets.h absent : mots de passe vides (copier user_config_secrets_sample.h)"
+        #define PASS_WIFI_MAISON  ""
+        #define PASS_MQTT         ""
+        #define PASS_FTP          ""
+        #define PASS_RGX          ""
+    #endif
+
     /*****************************************************************************************************\
     * USAGE:
     * Pour modifier la configuration par défaut sans modifier le fichier my_user_config.h :
@@ -96,7 +109,7 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
         #ifdef STA_PASS1
             #undef STA_PASS1
         #endif
-        #define STA_PASS1              "obdormisti-pervigile%.-ficiendus"          // [Password1] Wi-Fi password
+        #define STA_PASS1              PASS_WIFI_MAISON          // [Password1] Wi-Fi password
         #ifdef STA_SSID2
             #undef STA_SSID2
         #endif
@@ -104,7 +117,7 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
         #ifdef STA_PASS2
             #undef STA_PASS2
         #endif
-        #define STA_PASS2              "obdormisti-pervigile%.-ficiendus"          // [Password2] Optional alternate AP Wi-Fi password
+        #define STA_PASS2              PASS_WIFI_MAISON          // [Password2] Optional alternate AP Wi-Fi password
 
         #ifdef WIFI_AP_PASSPHRASE
             #undef WIFI_AP_PASSPHRASE
@@ -195,7 +208,7 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
         #ifdef MQTT_PASS
             #undef MQTT_PASS
         #endif
-        #define MQTT_PASS         "Lune5676"       		 // [MqttPassword] MQTT password
+        #define MQTT_PASS         PASS_MQTT       		 // [MqttPassword] MQTT password
 
         // -- MQTT - Telemetry ----------------------------
         #ifdef TELE_PERIOD
@@ -252,7 +265,7 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
             #ifdef PW_FTP
                 #undef PW_FTP
             #endif
-            #define PW_FTP "Lune5676"
+            #define PW_FTP PASS_FTP
         #endif
 
         // -- Telegram Protocol ---------------------------
@@ -799,7 +812,7 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
 
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             // 2026-11-22 : ESP32 SANS PSRAM : point d'acces (AP + NAPT) = ~30 Ko de RAM interne, gels et redemarrages en boucle. La section
             // commune de fin de fichier force WIFI_RGX_STATE 1 sans condition (on n'y touche pas : le CFG_HOLDER de toutes les cartes changerait),
@@ -809,7 +822,7 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
             #endif
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "SERVEUR-RLY-CAVE-GATEWAY"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
         
             // -- Setup your own Wifi settings  ---------------
@@ -985,12 +998,12 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
 
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             #define USE_WIFI_RANGE_EXTENDER
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "SERVEUR-GRENIER-RDC-GATEWAY"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
         
             // -- Setup your own Wifi settings  ---------------
@@ -1181,12 +1194,12 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
         
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             // #define USE_WIFI_RANGE_EXTENDER
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "DISJONCTEUR-DIFF-BUREAU-GATEWAY"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
         
             // You might even pass some parameters from the command line ----------------------------
@@ -1314,13 +1327,13 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
         
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             // Point d'acces de secours (telephone si le Wi-Fi tombe), SANS routage : routeNAPT OFF dans le persist (2026-11-12)
             #define USE_WIFI_RANGE_EXTENDER
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "PROJECTEUR-JARDIN-GATEWAY"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
         
             // You might even pass some parameters from the command line ----------------------------
@@ -1448,13 +1461,13 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
         
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             // Point d'acces de secours (telephone si le Wi-Fi tombe), SANS routage : routeNAPT OFF dans le persist (2026-11-12)
             #define USE_WIFI_RANGE_EXTENDER
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "PROJECTEUR-BARBECUE-GATEWAY"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
         
             // You might even pass some parameters from the command line ----------------------------
@@ -1571,12 +1584,12 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
 
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             #define USE_WIFI_RANGE_EXTENDER
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "SERVEUR-GRENIER-2EME"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
 
             // You might even pass some parameters from the command line ----------------------------
@@ -1723,12 +1736,12 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
         
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             #define USE_WIFI_RANGE_EXTENDER
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "SERVEUR-GARAGE-GATEWAY"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
         
             // You might even pass some parameters from the command line ----------------------------
@@ -1884,11 +1897,11 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
             #undef STA_SSID1
                 #define STA_SSID1              "SERVEUR-GARAGE-GATEWAY"                // [Ssid1] Wi-Fi SSID
             #undef STA_PASS1
-                #define STA_PASS1              "Lune5676"                // [Password1] Wi-Fi password
+                #define STA_PASS1              PASS_RGX                // [Password1] Wi-Fi password
             #undef STA_SSID2
                 #define STA_SSID2              "iPhone de Frederic"                // [Ssid2] Optional alternate AP Wi-Fi SSID
             #undef STA_PASS2
-                #define STA_PASS2              "Lune5676"                // [Password2] Optional alternate AP Wi-Fi password
+                #define STA_PASS2              PASS_RGX                // [Password2] Optional alternate AP Wi-Fi password
         
             #undef WIFI_CONFIG_TOOL
                 #define WIFI_CONFIG_TOOL       WIFI_WAIT        // [WifiConfig] Default tool if Wi-Fi fails to connect (default option: 4 - WIFI_RETRY)
@@ -1897,12 +1910,12 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
         
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             #define USE_WIFI_RANGE_EXTENDER
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "CAPTEURS-CUVE-GATEWAY"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
         
             // You might even pass some parameters from the command line ----------------------------
@@ -2064,11 +2077,11 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
             #undef STA_SSID1
                 #define STA_SSID1              "SERVEUR-GARAGE-GATEWAY"                // [Ssid1] Wi-Fi SSID
             #undef STA_PASS1
-                #define STA_PASS1              "Lune5676"                // [Password1] Wi-Fi password
+                #define STA_PASS1              PASS_RGX                // [Password1] Wi-Fi password
             #undef STA_SSID2
                 #define STA_SSID2              "iPhone de Frederic"                // [Ssid2] Optional alternate AP Wi-Fi SSID
             #undef STA_PASS2
-                #define STA_PASS2              "Lune5676"                // [Password2] Optional alternate AP Wi-Fi password
+                #define STA_PASS2              PASS_RGX                // [Password2] Optional alternate AP Wi-Fi password
         
             #undef WIFI_CONFIG_TOOL
                 #define WIFI_CONFIG_TOOL       WIFI_WAIT        // [WifiConfig] Default tool if Wi-Fi fails to connect (default option: 4 - WIFI_RETRY)
@@ -2077,12 +2090,12 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
         
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             #define USE_WIFI_RANGE_EXTENDER
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "RIDEAU-GARAGE-GATEWAY"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
         
             // You might even pass some parameters from the command line ----------------------------
@@ -2239,11 +2252,11 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
             #undef STA_SSID1
                 #define STA_SSID1              "SERVEUR-GARAGE-GATEWAY"                // [Ssid1] Wi-Fi SSID
             #undef STA_PASS1
-                #define STA_PASS1              "Lune5676"                // [Password1] Wi-Fi password
+                #define STA_PASS1              PASS_RGX                // [Password1] Wi-Fi password
             #undef STA_SSID2
                 #define STA_SSID2              "iPhone de Frederic"                // [Ssid2] Optional alternate AP Wi-Fi SSID
             #undef STA_PASS2
-                #define STA_PASS2              "Lune5676"                // [Password2] Optional alternate AP Wi-Fi password
+                #define STA_PASS2              PASS_RGX                // [Password2] Optional alternate AP Wi-Fi password
         
             #undef WIFI_CONFIG_TOOL
                 #define WIFI_CONFIG_TOOL       WIFI_WAIT        // [WifiConfig] Default tool if Wi-Fi fails to connect (default option: 4 - WIFI_RETRY)
@@ -2252,12 +2265,12 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
         
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             #define USE_WIFI_RANGE_EXTENDER
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "PORTAIL-JARDIN-GATEWAY"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
         
             // You might even pass some parameters from the command line ----------------------------
@@ -2413,11 +2426,11 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
             #undef STA_SSID1
                 #define STA_SSID1              "SERVEUR-GARAGE-GATEWAY"                // [Ssid1] Wi-Fi SSID
             #undef STA_PASS1
-                #define STA_PASS1              "Lune5676"                // [Password1] Wi-Fi password
+                #define STA_PASS1              PASS_RGX                // [Password1] Wi-Fi password
             #undef STA_SSID2
                 #define STA_SSID2              "iPhone de Frederic"                // [Ssid2] Optional alternate AP Wi-Fi SSID
             #undef STA_PASS2
-                #define STA_PASS2              "Lune5676"                // [Password2] Optional alternate AP Wi-Fi password
+                #define STA_PASS2              PASS_RGX                // [Password2] Optional alternate AP Wi-Fi password
         
             #undef WIFI_CONFIG_TOOL
                 #define WIFI_CONFIG_TOOL       WIFI_WAIT        // [WifiConfig] Default tool if Wi-Fi fails to connect (default option: 4 - WIFI_RETRY)
@@ -2426,12 +2439,12 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
         
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             #define USE_WIFI_RANGE_EXTENDER
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "PORTAIL-JARDIN-GATEWAY"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
         
             // You might even pass some parameters from the command line ----------------------------
@@ -2550,7 +2563,7 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
         // -- Options for tasmota32p4-wifi6 ------
         #elif defined(FIRMWARE_ESP32P4_GARAGE_SERVEUR_MODBUS)
             #undef CFG_HOLDER
-            #define CFG_HOLDER  1612    // propre a cet env, incremente par le pre-script (cfg_holder.py)
+            #define CFG_HOLDER  1611    // propre a cet env, incremente par le pre-script (cfg_holder.py)
             // -- CODE_IMAGE_STR is the name shown between brackets on the 
             //    Information page or in INFO MQTT messages
             #ifdef CODE_IMAGE_STR
@@ -2607,12 +2620,12 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
 
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             #define USE_WIFI_RANGE_EXTENDER
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "SERVEUR-GARAGE-GATEWAY"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
 
             // You might even pass some parameters from the command line ----------------------------
@@ -2993,21 +3006,21 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
             #undef STA_SSID1
                 #define STA_SSID1              "ECRAN-DEBITS-PAC-GATEWAY"                // [Ssid1] point d'acces de la carte d'affichage (maitre id 0)
             #undef STA_PASS1
-                #define STA_PASS1              "Lune5676"                // [Password1] Wi-Fi password
+                #define STA_PASS1              PASS_RGX                // [Password1] Wi-Fi password
             #undef STA_SSID2
                 #define STA_SSID2              "MAISON"                // [Ssid2] Optional alternate AP Wi-Fi SSID
             #undef STA_PASS2
-                #define STA_PASS2              "obdormisti-pervigile%.-ficiendus"                // [Password2] Optional alternate AP Wi-Fi password
+                #define STA_PASS2              PASS_WIFI_MAISON                // [Password2] Optional alternate AP Wi-Fi password
 
 
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             #define USE_WIFI_RANGE_EXTENDER
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "ACQUISITION-DEBITS-PAC-GATEWAY"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
 
             // You might even pass some parameters from the command line ----------------------------
@@ -3136,21 +3149,21 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
             #undef STA_SSID1
                 #define STA_SSID1              "MAISON"                // [Ssid1] Wi-Fi SSID
             #undef STA_PASS1
-                #define STA_PASS1              "obdormisti-pervigile%.-ficiendus"                // [Password1] Wi-Fi password
+                #define STA_PASS1              PASS_WIFI_MAISON                // [Password1] Wi-Fi password
             #undef STA_SSID2
                 #define STA_SSID2              "MAISON"                // [Ssid2] Optional alternate AP Wi-Fi SSID
             #undef STA_PASS2
-                #define STA_PASS2              "obdormisti-pervigile%.-ficiendus"                // [Password2] Optional alternate AP Wi-Fi password
+                #define STA_PASS2              PASS_WIFI_MAISON                // [Password2] Optional alternate AP Wi-Fi password
 
 
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             #define USE_WIFI_RANGE_EXTENDER
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "ECRAN-DEBITS-PAC-GATEWAY"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
 
             // You might even pass some parameters from the command line ----------------------------
@@ -3279,21 +3292,21 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
             #undef STA_SSID1
                 #define STA_SSID1              "SERVEUR-RLY-CAVE-GATEWAY"                // [Ssid1] point d'acces du serveur de la cave (maitre id 0)
             #undef STA_PASS1
-                #define STA_PASS1              "Lune5676"                // [Password1] Wi-Fi password
+                #define STA_PASS1              PASS_RGX                // [Password1] Wi-Fi password
             #undef STA_SSID2
                 #define STA_SSID2              "MAISON"                // [Ssid2] Optional alternate AP Wi-Fi SSID
             #undef STA_PASS2
-                #define STA_PASS2              "obdormisti-pervigile%.-ficiendus"                // [Password2] Optional alternate AP Wi-Fi password
+                #define STA_PASS2              PASS_WIFI_MAISON                // [Password2] Optional alternate AP Wi-Fi password
 
 
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier
-            // Backlog RgxSSID rangeextender ; RgxPassword securepassword ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
+            // Backlog RgxSSID rangeextender ; RgxPassword <mdp> ; RgxAddress 192.168.123.1 ; RgxSubnet 255.255.255.0; RgxState 1 ; RgxNAPT 1
             // RgxPort tcp, 8080, 192.168.4.1, 80
             #define USE_WIFI_RANGE_EXTENDER
             #ifdef USE_WIFI_RANGE_EXTENDER
                 #define WIFI_RGX_SSID           "ECRAN-CAVE-GATEWAY"
-                #define WIFI_RGX_PASSWORD       "Lune5676"
+                #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
 
             // You might even pass some parameters from the command line ----------------------------
@@ -3477,7 +3490,7 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
             #define WIFI_RGX_SSID           "RANGE-EXTENDER-AP"
             #endif
             #ifndef WIFI_RGX_PASSWORD
-            #define WIFI_RGX_PASSWORD       "Lune5676"
+            #define WIFI_RGX_PASSWORD       PASS_RGX
             #endif
             #ifndef WIFI_RGX_IP_ADDRESS
             #define WIFI_RGX_IP_ADDRESS     "192.168.4.1"

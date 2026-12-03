@@ -61,11 +61,11 @@
 			"timerRebootSansWifi": 0,
 			"reseau1": {
 				"nomReseauWifi": "SERVEUR-GARAGE-GATEWAY",
-				"mdpWifi": "Lune5676"
+				"mdpWifi": "@secret:PASS_RGX"
 			},
 			"reseau2": {
 				"nomReseauWifi": "iPhone de Frederic",
-				"mdpWifi": "Lune5676"
+				"mdpWifi": "@secret:PASS_RGX"
 			}
 		},
 		"mqtt": {
@@ -74,7 +74,7 @@
 			"port": 1883,
 			"client": "PORTAIL-JARDIN",
 			"utilisateur": "fdaubercy",
-			"mdp": "Lune5676",
+			"mdp": "@secret:PASS_MQTT",
 			"topic": "jardin/portail",
 			"groupTopic1": "tasmotas/garage",
 			"groupTopic2": "",
@@ -90,13 +90,13 @@
 				"Subnet": "255.255.255.0",
 				"routeNAPT": "ON",
 				"SSID": "PORTAIL-JARDIN-GATEWAY",
-				"mdp": "Lune5676"
+				"mdp": "@secret:PASS_RGX"
 			}
 		},
 		"serveurFTP": {
 			"activation": "OFF",
 			"utilisateur": "fdaubercy",
-			"mdp": "Lune5676"
+			"mdp": "@secret:PASS_FTP"
 		},
 		"udp": {
 			"activation": "ON",

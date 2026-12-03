@@ -289,6 +289,9 @@ def _envoie(racine, env, jeton, instant, redemarrer, builds_en_cours, depot, adr
         raise RuntimeError("le fichier du depot, celui de la carte, l'adresse ou le transport ont change depuis la preparation : "
                            "relancer la preparation")
     _builds(builds_en_cours)                       # la phase reseau a pu durer
+    if b"@secret:" in depot:                       # plan secrets-hors-depot : l'envoi direct ne substitue rien
+        raise RuntimeError("marqueur @secret: dans l'autoexec.bat du depot : il deviendrait une valeur de la carte ; "
+                           "rien n'a ete envoye")
     sauvegarde = _sauvegarde(env, carte) if carte is not None else None
     with tempfile.TemporaryDirectory(prefix=f"autoexec-{env}-", ignore_cleanup_errors=True) as dossier:
         (Path(dossier) / FICHIER).write_bytes(depot)

@@ -85,8 +85,12 @@ tasmota-qemu
 .claude/settings.local.json
 .claude/agent-memory-local/
 .claude/.derniere-verif-synchro
+## Defines Berry generes a chaque build ESP32 (non suivis, comme en amont ; plan secrets-hors-depot A2)
 tasmota/tasmota_defines_for_berry.be
 tasmota/tasmota_defines_for_berry.h
+## Mots de passe des cartes (Wi-Fi, MQTT, FTP, point d'acces) : fichier local, jamais suivi (plan secrets-hors-depot).
+## Gabarit suivi : tasmota/user_config_secrets_sample.h
+tasmota/user_config_secrets.h
 ## Sauvegardes de configuration des cartes (page build) : mots de passe en clair, depot public.
 outils_docs/sauvegardes_cartes/
 .env

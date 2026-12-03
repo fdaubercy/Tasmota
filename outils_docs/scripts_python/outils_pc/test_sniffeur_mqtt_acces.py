@@ -81,7 +81,25 @@ def refus(ip, port, cookie_faux):
     return n
 
 
+def config_broker():
+    """lit_config_broker : MQTT_PASS defini par une macro du fichier local (plan secrets-hors-depot)."""
+    with tempfile.TemporaryDirectory() as racine:
+        os.makedirs(os.path.join(racine, "tasmota"))
+        h = os.path.join(racine, "tasmota", "user_config_override.h")
+        with open(h, "w", encoding="utf-8") as f:
+            f.write('#define MQTT_HOST "10.0.0.1"\n#define MQTT_PORT 1883\n#define MQTT_PASS PASS_MQTT\n')
+        verifie("MQTT_PASS" in sniffeur_mqtt.lit_config_broker(h), False, "broker : macro sans fichier local -> pas de MQTT_PASS")
+        with open(os.path.join(racine, "tasmota", "user_config_secrets.h"), "w", encoding="utf-8") as f:
+            f.write(f'#define PASS_MQTT "{SECRET}"\n')
+        verifie(sniffeur_mqtt.lit_config_broker(h), {"MQTT_HOST": "10.0.0.1", "MQTT_PORT": "1883", "MQTT_PASS": SECRET},
+                "broker : macro PASS_MQTT resolue par le fichier local")
+        with open(h, "w", encoding="utf-8") as f:
+            f.write('#define MQTT_PASS "litteral"\n')
+        verifie(sniffeur_mqtt.lit_config_broker(h), {"MQTT_PASS": "litteral"}, "broker : litteral garde (temoin)")
+
+
 def principal():
+    config_broker()
     dossier = tempfile.mkdtemp(prefix="banc_sniffeur_mqtt_")
     os.environ["OUTILS_TASMOTA_DOSSIER"] = dossier             # jamais de fiche dans le vrai dossier de l'annuaire
     serveur, acces, port = monte(dossier)

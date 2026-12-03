@@ -39,6 +39,9 @@ import acces_web                    # noqa: E402
 import testeur_udp_carte as tc      # noqa: E402
 import testeur_udp_essais as te     # noqa: E402
 import testeur_udp_grille as tg     # noqa: E402
+# Exception documentee (plan secrets-hors-depot, A4), comme autoexec_gardes.py : module commun de ../build/
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build"))
+import secrets_locaux               # noqa: E402
 
 RACINE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 PERSIST_MAITRE = os.path.join(RACINE, "data", "garage", "tasmota32p4-serveur-modbus", "_persist.json")
@@ -62,12 +65,16 @@ RESEAU_AP_MAITRE = IP_AP_MAITRE.rsplit(".", 1)[0] + "."
 RE_UDP = re.compile(r"ENVOI_MSG_UDP|LIRE_UDP|REPOND_UDP|POUSSE_ETAT|ENVOI_MSG_MODBUS")
 
 
-def lit_wifi_persist(chemin):
-    """(ssid, mot de passe) du reseau1 du maitre. ValueError si le persist est illisible ou incomplet."""
+def lit_wifi_persist(chemin, racine=RACINE):
+    """(ssid, mot de passe) du reseau1 du maitre ; un marqueur @secret: est resolu par tasmota/user_config_secrets.h.
+    ValueError si le persist est illisible ou incomplet, ou si le marqueur n'a pas de valeur."""
     try:
         with open(chemin, encoding="utf-8") as f:
             reseau = json.load(f)["serveur"]["wifi"]["reseau1"]
-        return str(reseau["nomReseauWifi"]), str(reseau["mdpWifi"])
+        mdp = str(reseau["mdpWifi"])
+        if mdp.startswith("@secret:"):
+            mdp = secrets_locaux.resout(mdp, secrets_locaux.valeurs(racine))      # KeyError sans valeur sinon
+        return str(reseau["nomReseauWifi"]), mdp
     except (OSError, ValueError, KeyError, TypeError) as erreur:
         raise ValueError(f"persist du maitre inutilisable ({chemin}) : {type(erreur).__name__}") from None
 

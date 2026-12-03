@@ -72,11 +72,11 @@
 			"timerRebootSansWifi": 300,
 			"reseau1": {
 					"nomReseauWifi": "MAISON",
-					"mdpWifi": "obdormisti-pervigile%.-ficiendus"
+					"mdpWifi": "@secret:PASS_WIFI_MAISON"
 			},
 			"reseau2": {
 					"nomReseauWifi": "Relai Wifi 2.4G KuWFi",
-					"mdpWifi": "obdormisti-pervigile%.-ficiendus"
+					"mdpWifi": "@secret:PASS_WIFI_MAISON"
 			}
 		},
 		"mqtt": {
@@ -85,7 +85,7 @@
 			"port": 1883,
 			"client": "SERVEUR-GRENIER-RDC",
 			"utilisateur": "fdaubercy",
-			"mdp": "Lune5676",
+			"mdp": "@secret:PASS_MQTT",
 			"topic": "rdc/grenier",
 			"groupTopic1": "tasmotas/rdc",
 			"groupTopic2": "",
@@ -101,13 +101,13 @@
 				"Subnet": "255.255.255.0",
 				"routeNAPT": "ON",
 				"SSID": "SERVEUR-GRENIER-RDC-GATEWAY",
-				"mdp": "Lune5676"
+				"mdp": "@secret:PASS_RGX"
 			}
 		},
 		"serveurFTP": {
 			"activation": "OFF",
 			"utilisateur": "fdaubercy",
-			"mdp": "Lune5676"
+			"mdp": "@secret:PASS_FTP"
 		},
 		"udp": {
 			"activation": "ON",

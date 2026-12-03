@@ -45,6 +45,9 @@ import client_mqtt              # noqa: E402
 import sniffeur_mqtt_config     # noqa: E402
 import sniffeur_mqtt_panneaux   # noqa: E402
 import sniffeur_mqtt_web        # noqa: E402
+# Exception documentee (plan secrets-hors-depot, A4), comme autoexec_gardes.py : module commun de ../build/
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build"))
+import secrets_locaux           # noqa: E402
 
 RACINE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 CONFIG = os.path.join(RACINE, "tasmota", "user_config_override.h")
@@ -55,15 +58,20 @@ RE_LOGGING = re.compile(r"^[^/]+/(.+)/LOGGING$")                     # stat/<top
 
 
 def lit_config_broker(chemin=CONFIG):
-    """1re definition de MQTT_HOST/PORT/USER/PASS dans user_config_override.h (bloc general)."""
+    """1re definition de MQTT_HOST/PORT/USER/PASS dans user_config_override.h (bloc general). Une macro PASS_* est lue
+    dans le fichier local voisin (secrets_locaux) ; absente ou vide : la cle manque."""
     valeurs = {}
     try:
         texte = open(chemin, encoding="utf-8", errors="replace").read()
     except OSError:
         return valeurs
     for cle in ("MQTT_HOST", "MQTT_PORT", "MQTT_USER", "MQTT_PASS"):
-        m = re.search(r'^\s*#define\s+' + cle + r'\s+("([^"]*)"|(\d+))', texte, re.M)
-        if m:
+        m = re.search(r'^\s*#define\s+' + cle + r'\s+("([^"]*)"|(\d+)|(PASS_\w+)\b)', texte, re.M)
+        if m and m.group(4):
+            v = secrets_locaux.valeurs(os.path.dirname(os.path.dirname(os.path.abspath(chemin)))).get(m.group(4))
+            if v:
+                valeurs[cle] = v
+        elif m:
             valeurs[cle] = m.group(2) if m.group(2) is not None else m.group(3)
     return valeurs
 

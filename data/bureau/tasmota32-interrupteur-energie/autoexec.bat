@@ -8,7 +8,7 @@
 SetOption1 OFF
 
 ; Paramétrage du wifi et de l'IP :
-;Backlog WifiPower 17; SSId1 MAISON; Password1 obdormisti-pervigile%.-ficiendus;
+;Backlog WifiPower 17; SSId1 MAISON; Password1 <mdp>
 
 ; Recherche du signal wifi le plus fort :
 SetOption56 ON
@@ -36,7 +36,7 @@ SetOption55 ON
 Backlog IPAddress1 192.168.0.49; IPAddress2 192.168.0.254; IPAddress3 255.255.255.0; IPAddress4 192.168.0.254;
 
 ; Règle les paramètres MQTT :
-;Backlog MqttHost 192.168.0.5; MqttPort 1883; MqttClient DISJONCTEUR-DIFFERENTIEL-BUREAU; MqttUser fdaubercy; MqttPassword Lune5676; Topic bureau/pc; GroupTopic1 tasmotas/bureau;
+;Backlog MqttHost 192.168.0.5; MqttPort 1883; MqttClient DISJONCTEUR-DIFFERENTIEL-BUREAU; MqttUser fdaubercy; MqttPassword <mdp> Topic bureau/pc; GroupTopic1 tasmotas/bureau;
 
 ; Active ou non la LED de status et définie son niveau :
 Backlog LedPower OFF; SetOption31 OFF; LedState 6;

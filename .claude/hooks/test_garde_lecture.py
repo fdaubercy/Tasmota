@@ -12,7 +12,8 @@ import tempfile
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 MODULE = os.path.join(ICI, 'garde_lecture.py')
-FAUX = ['FauxMqtt123', 'FauxWifi456', 'FauxImbrique789', 'FauxSta1Pass', 'FauxFtpPw']
+FAUX = ['FauxMqtt123', 'FauxWifi456', 'FauxImbrique789', 'FauxSta1Pass', 'FauxFtpPw', 'FauxLocal789']
+LOCAL = 'tasmota/user_config_secrets.h'          # fichier local ignore (plan secrets-hors-depot), jamais commite
 PERSIST = '''{
   "mqtt": {
     "hote": "192.168.0.10",
@@ -184,6 +185,21 @@ def suite(module):
         if ('WEB_PASSWORD (14 car.) : NON publique' not in r.stdout or 'mqtt.mdp (11 car.) : deja publique' not in r.stdout
                 or 'FauxNouveau000' in r.stdout or any(v in r.stdout for v in FAUX)):
             echecs.append('--public : etats faux ou valeur affichee')
+
+        # fichier local NON suivi : protege a la lecture, ses valeurs cherchees partout et par --public
+        ecrit(depot, LOCAL, '#define PASS_MQTT "FauxLocal789"\n#define PASS_FTP ""\n')
+        hook('Read', {'file_path': os.path.join(depot, LOCAL)}, 2)
+        B(f'cat {LOCAL}', 2)
+        ecrit(depot, 'fuite.txt', 'avant\nmot FauxLocal789 ici\n')
+        r = cli('--cherche-valeurs', 'fuite.txt')
+        if r.returncode != 1 or 'fuite.txt:2' not in r.stdout or any(v in r.stdout for v in FAUX):
+            echecs.append(f'--cherche-valeurs : valeur du fichier local non trouvee (code {r.returncode})')
+        r = cli('--cherche-valeurs', 'tasmota')
+        if r.returncode != 0:
+            echecs.append('--cherche-valeurs : le fichier local signale comme sa propre fuite')
+        r = cli('--public', 'HEAD')
+        if 'user_config_secrets.h::PASS_MQTT (12 car.) : NON publique' not in r.stdout or any(v in r.stdout for v in FAUX):
+            echecs.append('--public : valeur du fichier local absente ou affichee')
     finally:
         shutil.rmtree(depot, ignore_errors=True)
     return echecs, n[0]
@@ -197,6 +213,8 @@ MUTANTS = [
     ('contexte du Grep ignore', 'touchees & lignes_secretes(f)', 'touchees & set()'),
     ('echec de git ignore par la CLI', '    if r.returncode != 0:\n        sys.stderr', '    if False:\n        sys.stderr'),
     ('heredoc ignore','    if prog in PYTHONS and (corps or', '    if prog in PYTHONS and (False or'),
+    ('fichier local ignore', '    if os.path.isfile(local):', '    if False:'),
+    ('fichier local non protege', "                or nom.startswith('user_config_secrets.h')", "                or False"),
 ]
 
 

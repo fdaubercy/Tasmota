@@ -162,6 +162,11 @@ def _inventaire(dossier_fs, choix=None):
         fichiers = sorted(set(choix))
     elif PERSIST not in fichiers:
         raise RuntimeError(f"{ETAPE_ENVOI} : {PERSIST} absent de {dossier_fs}")
+    # Mots de passe (plan secrets-hors-depot) : un marqueur non substitue deviendrait le mot de passe Wi-Fi de la carte
+    marques = [f for f in fichiers if b"@secret:" in (dossier_fs / f).read_bytes()]
+    if marques:
+        raise RuntimeError(f"{ETAPE_ENVOI} : marqueur @secret: non substitué dans {', '.join(marques)} (image construite "
+                           "sans tasmota/user_config_secrets.h ?) ; rien n'a été envoyé")
     # Persist en dernier : un echec en cours de route laisse a la carte son persist d'origine.
     fichiers = [f for f in fichiers if f != PERSIST] + ([PERSIST] if PERSIST in fichiers else [])
     # Chemin ecrit par Tasmota : <dossier courant> + "/" + <nom>, soit "//nom" a la racine.

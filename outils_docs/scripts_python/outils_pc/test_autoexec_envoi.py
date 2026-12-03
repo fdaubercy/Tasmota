@@ -196,6 +196,10 @@ def refus(racine, hote):
     verifie(erreur(prepare, racine)[0], "ValueError", "pas d'autoexec.bat au depot -> prepare refuse")
     verifie(erreur(envoie, racine, jeton)[0], "ValueError", "pas d'autoexec.bat au depot -> envoi refuse")
     depot.write_bytes(FICHIER)
+    depot.write_bytes(FICHIER + b"Backlog MqttPassword @secret:PASS_MQTT\n")   # plan secrets-hors-depot
+    t, msg = erreur(envoie, racine, prepare(racine)["jeton"], rouges=99)
+    verifie((t, "@secret:" in msg, envois(carte)), ("RuntimeError", True, []), "marqueur @secret: au depot -> envoi refuse, rien d'envoye")
+    depot.write_bytes(FICHIER)
     carte.ferme()
 
 
@@ -434,6 +438,7 @@ MUTANTS = [
     ("Canal.ferme retire", "    finally:\n        canal.ferme()\n", "    finally:\n        pass\n"),
     ("jeton sans le transport", "json.dumps([instant, env, adresse, *empreintes, transport])", "json.dumps([instant, env, adresse, *empreintes])"),
     ("fichier de la carte non masque", "autoexec_fichier.masque(", "str("),
+    ("marqueur @secret: accepte", '    if b"@secret:" in depot:', "    if False:"),
 ]
 
 

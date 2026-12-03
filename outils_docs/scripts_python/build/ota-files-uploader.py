@@ -154,6 +154,10 @@ def _televerser_fichier(ip: str, chemin_local: str, nom_distant: str) -> bool:
     dans la page (Echoue / Failed).
     """
     try:
+        with open(chemin_local, "rb") as f:        # plan secrets-hors-depot : fichier du depot jamais substitue ici
+            if b"@secret:" in f.read():
+                print(Fore.RED + f"  Refus : marqueur @secret: dans {nom_distant}, il deviendrait une valeur de la carte.")
+                return False
         requests.get(f"http://{ip}/ufsd", timeout=10, headers=_entetes(ip))
         with open(chemin_local, "rb") as f:
             r = requests.post(

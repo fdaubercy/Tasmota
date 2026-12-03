@@ -400,6 +400,9 @@ class Session:
         if not nom or "/" in nom or valide_chemin("/" + nom) != "/" + nom or nom in (".", ".."):
             raise ValueError("nom de fichier invalide")
         cible = dossier.rstrip("/") + "/" + nom
+        if b"@secret:" in flux.read():   # plan secrets-hors-depot : persist du depot, marqueur au lieu du mot de passe
+            raise RefusFtp("marqueur @secret: dans « %s » : fichier du depot non substitue, il deviendrait le mot de passe "
+                           "de la carte ; envoyer l'image construite (page Build), pas data/" % nom)
         flux.seek(0, io.SEEK_END)
         taille = flux.tell()
         flux.seek(0)
