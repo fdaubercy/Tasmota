@@ -1,7 +1,7 @@
 ---
 chantier: secrets-hors-depot
 titre: Secrets hors des fichiers suivis du fork public
-statut: actif
+statut: clos
 cree: 2026-12-02
 maj: 2026-12-03
 source: velvet-finding-crane-of-90a9c644-0bb0-4ea7-bcf6-79edad472398.md
@@ -159,12 +159,12 @@ de ce plan vaut cet accord, pour ce qui y est décrit. `/graphify` ne s'applique
 
 ## A6 — Compilations, commit, push et retour à serveurs-pi-6b
 - [x] Compilation d'un env ESP32 et d'un env ESP8266 par la page Build (:7700, envs choisis avec l'utilisateur, hors build d'une autre session ; ESP32 = build du P4 par la session Rgx le 03/12, journal `20261203-020314-tasmota32p4-garage-serveur-modbus-compiler.log` : « ✔ Defines Berry : mots de passe retires (… .h : 9, .be : 9) » et « ✔ Mots de passe des cartes substitues dans littlefs.bin (_persist.json) ; factory.bin : remplace », aucune ligne ✗ ; image contrôlée par script : 5 mots de passe substitués, factory.bin contient l'image, aucun fichier de l'image avec un marqueur (5 marqueurs restent dans des blocs libres de l'ancienne version, copie sur écriture de LittleFS : pas des secrets) ; ESP8266 choisi : `tasmota-jardin-pompe-piscine`) ; defines Berry de l'ESP32 sans macro `PASS_*` ni valeur du fichier local (`garde_lecture.py --cherche-valeurs` sur les deux fichiers) ; un second build du même env reprend la solidification du cache (`gen-berry-structures` hache le `.be` avant le filtre) — preuve complémentaire (03/12) : ESP8266 `tasmota-jardin-pompe-piscine` SUCCESS 8 min 49 (journal `20261203-031734-…-compiler.log`, sans le #warning du fichier absent), firmware avec PASS_MQTT et PASS_WIFI_MAISON (vrai/faux), aucune macro non développée ; defines Berry sans macro ni valeur du fichier local (script, faux/faux) ; second build du P4 (OTA de 02:52, journal `…-upload.log`) : 6 solidifications « cached, skipped », defines filtrés, image substituée
-- [ ] Message aux sessions Tasmota, avant et après le commit : plus aucun littéral secret dans le `.h` (macros `PASS_*` seulement), defines Berry plus suivis (jamais `git add -f`), marqueurs `@secret:` dans les persist — avant : fait le 03/12 (sessions Rgx et débits, accords reçus) ; après : à faire
+- [x] Message aux sessions Tasmota, avant et après le commit : plus aucun littéral secret dans le `.h` (macros `PASS_*` seulement), defines Berry plus suivis (jamais `git add -f`), marqueurs `@secret:` dans les persist — avant : fait le 03/12 (sessions Rgx et débits, accords reçus) ; après : fait (session des débits ; la session Rgx était fermée)
 - [x] Agent `controleur-secrets` lancé seul, rapport lu, puis commits au message suivant (`git commit -- <chemins>`, relecture de `git show --stat HEAD`) — preuve : 03/12, rapport RAS sur les 3 commits (62 fichiers, pptx et plage non poussée parcourus, nouveau mot de passe MQTT absent partout) ; `--cherche-valeurs --cached` code 0 avant chaque commit ; commits 61fa7b4d9 (defines), 6c8d9b2be (code et données, 51 fichiers), puis documents
-- [ ] `garde_lecture.py --public HEAD` : chaque valeur du fichier local « NON publique » dans l'arbre commité
-- [ ] Agent `preparateur-push`, verdict lu, push `<sha>:development`
-- [ ] `garde_lecture.py --public origin/development` : aucune valeur en service publique dans l'arbre publié
-- [ ] Message à serveurs-pi-6b : hash, sortie de `--public origin/development`, preuve de connexion MQTT, et rappel que A et B restent dans l'historique public et en service jusqu'à P0-18
+- [x] `garde_lecture.py --public HEAD` : chaque valeur du fichier local « NON publique » dans l'arbre commité — preuve : 03/12, HEAD 463eec032, code 0, les 4 valeurs « NON publique »
+- [x] Agent `preparateur-push`, verdict lu, push `<sha>:development` — preuve : verdict « on peut pousser » jusqu'à 463eec032 (e08c59f3f de la session Rgx, apparu pendant le contrôle, laissé hors du push), `git push origin 463eec032…:development` : 8022bf2ff..463eec032, avec les 4 commits de la session des débits (accord reçu)
+- [x] `garde_lecture.py --public origin/development` : aucune valeur en service publique dans l'arbre publié — preuve : après le push, code 0, les 4 valeurs « NON publique »
+- [x] Message à serveurs-pi-6b : hash, sortie de `--public origin/development`, preuve de connexion MQTT, et rappel que A et B restent dans l'historique public et en service jusqu'à P0-18 — envoyé le 03/12 à serveurs-pi-cd (6b n'est plus en ligne) : hash, sortie de `--public`, CONNACK 0, rappel historique et P0-18
 
 ## Améliorations restantes
 - [ ] [projet] Correctif de la boucle `/.settings.lkg` (`settings.ino` SettingsLoad : LKG acceptée seulement si son `cfg_holder` égale `CFG_HOLDER`), plan séparé ; d'ici là, prochain flash de chaque carte avec le système de fichiers
@@ -191,3 +191,46 @@ de ce plan vaut cet accord, pour ce qui y est décrit. `/graphify` ne s'applique
   fichier local « NON publique ».
 - Relectures : `relecteur-outils-python` sur les `.py` touchés, `relecteur-docs` sur les documents ; pas de `.be`
   modifié, donc ni `verificateur-solidification` ni `relecteur-berry`.
+
+## Bilan
+
+**Ce qui a marché.**
+- Ordre tenu : substitution dans l'image et refus à l'envoi posés et testés AVANT la conversion des persist ;
+  include et fichier local AVANT le remplacement des littéraux.
+- Ré-étalonnage de `cfg_holder.json` : aucun incrément de CFG_HOLDER causé par le chantier.
+- Contrôles d'équivalence par script, sans jamais afficher une valeur.
+- Bancs à témoin et mutants (dont 14 mutants pour `image_secrets`).
+- Preuves réelles sur trois chemins : build du P4 (post_esp32), `buildfs` du portail (DataToBin) et ESP8266.
+- La relecture `relecteur-outils-python` a trouvé un vrai bloquant.
+- Coordination des sessions par messages (fenêtres sans build, accords de push).
+
+**Ce qui a raté.**
+1. Le build du P4 de la session Rgx a tourné après la conversion du `.h` mais AVANT le câblage de `post_secrets.py`.
+   Les defines Berry de l'arbre ont recopié le nouveau mot de passe MQTT. La session des débits l'a signalé, et le
+   nettoyage a eu lieu avant tout commit. Rien n'est parti.
+2. Les producteurs d'image ont été trouvés par morceaux :
+   - le factory de `post_esp32` tard, après qu'un sous-agent eut affirmé à tort que `custom_files_upload` ne
+     contenait pas de persist ;
+   - la copie `build_output` de `name-firmware.py` seulement à la relecture ;
+   - les envs ESP8266 sans pré-script du fork en cours de route.
+3. J'ai répondu « OTA du P4 sans risque MQTT » sans croiser le constat de ce même plan sur le .43 (réserve de textes
+   pleine). Corrigé après relecture par le conseiller ; leçon du 2026-12-02.
+4. L'étape « second buildfs après un commentaire dans le fichier local » était mal conçue : ce fichier entre dans
+   l'empreinte de CFG_HOLDER. Elle a été remplacée par le banc (décision de l'utilisateur).
+
+**Règle retenue** (remontée dans `tasks/lessons.md`, 2026-12-03) :
+- un fichier généré qui recopie des macros (defines Berry) est filtré AVANT le premier build qui suit
+  l'introduction d'un secret ;
+- les producteurs d'un artefact se trouvent en lisant TOUTES les post-actions de `firmware.bin` dans l'ordre de
+  chargement des scripts, amont compris (`post_esp32.py`, puis `name-firmware.py`, puis le fork), jamais d'après
+  un résumé.
+
+**Cases ouvertes.** Toutes reportées, aucune abandonnée :
+- vers le plan P0-18 (dépôt serveurs-pi) : la rotation, le partage « iPhone de Frederic », les valeurs A et B de
+  l'historique ;
+- vers le plan `debits-pac-deux-cartes` : le .51 qui publie le mot de passe de son point d'accès ;
+- sans plan destinataire : le correctif `/.settings.lkg`, la garde côté carte, le premier envoi réel d'un FS
+  substitué, les données personnelles de l'override, la réserve de textes du .43.
+- Transitoire, sans case : la copie `build_output/firmware/tasmota32p4-garage-serveur-modbus.factory.bin` reste
+  non substituée tant que le P4 n'est pas recompilé (ne pas la flasher). `tasmota/user_config_override.h.bak`
+  (local, ignoré) porte encore A et B en clair.

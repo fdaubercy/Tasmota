@@ -1389,8 +1389,8 @@
    ],
    "cree": "2026-12-02",
    "maj": "2026-12-03 (A6 : module livré par le cenv et le manifeste)",
-   "pct": 59,
-   "etapes": "28/49",
+   "pct": 62,
+   "etapes": "30/49",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/menu-sandwich-ecrans.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-12-02-menu-sandwich-design.md"
@@ -1400,15 +1400,15 @@
    "nom": "secrets-hors-depot",
    "titre": "Secrets hors des fichiers suivis du fork public",
    "objectif": "Plus aucun mot de passe en clair dans un fichier suivi du fork ; les valeurs vivent dans un fichier local ignore, lu par le firmware, les envois de persist et les outils PC",
-   "statut": "actif",
+   "statut": "clos",
    "famille": "build",
    "parent": "",
    "liens": [],
    "specs": [],
-   "cree": "2026-12-02",
+   "cree": "2026-12-03",
    "maj": "2026-12-03",
-   "pct": 88,
-   "etapes": "35/40",
+   "pct": 100,
+   "etapes": "40/40",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/secrets-hors-depot.md",
    "urls_spec": []
   }
