@@ -144,7 +144,7 @@ Interfaces produites : `ecranMenu.demarre(enPlus)` (`enPlus` : map état -> list
 `ecranMenu.DELAI = 6000` ; ids `TUILE = 200`, `SYMBOLE = 210`, `NOM = 220`, `VOILE = 230`, `PANNEAU = 231`, `TRAIT = 232`,
 `SANDWICH = 233`. La largeur pleine du trait est relevée sur p0b232 dans `demarre`. Touchers sur l'événement « up » seulement.
 
-- [ ] Banc écrit d'abord (bouchon HASPmota : objets à attributs, `lvh_page_cur_idx`, `page_show` enregistré, règles
+- [x] Banc écrit d'abord (bouchon HASPmota : objets à attributs, `lvh_page_cur_idx`, `page_show` enregistré, règles — preuve : `banc_ecran_menu.be` (27 vérifications, 7 sections, dont « sans sandwich : aucune règle ») et `banc_ecran_menu.py` (couleurs comparées à la navigation des ecran.json : seul le 7B en a une avant A8 ; témoin de couleur rouge), bouchons `bouchons_berry/ecran_menu/`
   déclenchables, compteur d'écritures ; `ecranFonctions.inactivite` piloté). Cas : « ouverture » (up sur 233 : état 1 ; 230,
   231, 232 et les tuiles visibles) ; « ouvert à 5 900 ms, fermé à 6 000 ms » ; « tuile touchée » (up sur 203 :
   `page_show("p3", 0, 0)` et état 0) ; « trait » (3 000 ms : largeur pleine / 2) ; « tuile active » (page 2 : couleurs
@@ -154,9 +154,9 @@ Interfaces produites : `ecranMenu.demarre(enPlus)` (`enPlus` : map état -> list
   « confirmation fermée à 6 s » (état 2, 6 000 ms : état 0, 35 à 38 cachés) ; « sandwich menu ouvert » et « voile » (up :
   état 0) ; « sandwich actif » (couleurs actif menu ouvert) ; « down ignoré » ; « couleurs = ecran.json » (constantes du
   module comparées à `navigation.attributs` et `navigation.actif` des deux descriptions, côté Python)
-- [ ] Lancer le banc : rouge (module absent)
-- [ ] Écrire `ecranMenu.be` ; banc vert (`BANC_ECRAN_MENU (enveloppe): VERT`, code 0)
-- [ ] Témoins par mutants, chacun rouge : délai ignoré ; tuile qui ne ferme pas ; état 2 qui montre les tuiles ; voile
+- [x] Lancer le banc : rouge (module absent) — preuve : le 2026-12-03, « module absent : data/fs/ecranMenu.be », `BANC_ECRAN_MENU (enveloppe): ROUGE`, code 1
+- [x] Écrire `ecranMenu.be` ; banc vert (`BANC_ECRAN_MENU (enveloppe): VERT`, code 0) — preuve : le 2026-12-03, `BANC_ECRAN_MENU: OK` (27 vérifications), enveloppe VERT, code 0 ; `verifie_berry.py data/fs/ecranMenu.be` : 0 erreur, 0 avertissement de charte
+- [x] Témoins par mutants, chacun rouge : délai ignoré ; tuile qui ne ferme pas ; état 2 qui montre les tuiles ; voile — preuve : `banc_ecran_menu.py` le 2026-12-03 (33 vérifications), les 7 mutants du plan rouges, plus 12 : action des tuiles gardée, cache gardé au démarrage, sandwich jamais actif, états en plus ignorés, et après `relecteur-berry` (5 survivants qu'il avait trouvés, chacun avec son cas) menu non fermé au démarrage, trait qui grandit, trait pas remis à pleine largeur, objet absent non gardé, `enPlus` mal formé (log et menu actif), exception de démarrage (log et menu actif)
   jamais montré ; écriture à chaque seconde ; trait figé ; règle posée sur « down »
 - [ ] `verificateur-solidification` et `relecteur-berry`, puis commit `feat(ecrans): module commun ecranMenu et son banc`
 
@@ -177,6 +177,10 @@ Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-bureau-ecran-debits-pa
 `ecranHaspmota.be`, `autoexec.be` du 7B, `outils_docs/atelier_ecrans/banc_ecran_debits_barre.json` (copie figée, décision 9),
 `test_atelier_ecrans_lvgl.py`, `test_atelier_ecrans_systeme.py`, bancs `banc_ecran_debits`, `banc_dalle_memo`,
 `banc_demarrage` (références), `build/test_interface_ecran.py`.
+Notes d'A5 (`relecteur-berry`) : appeler `ecranMenu.affiche()` en DERNIER dans l'`affiche` de l'interface (sans try dans le
+module, une exception couperait le reste) ; `ecranMenu.demarre` après chaque parse des objets (rejoué sur les mêmes objets, il ne
+trouve plus d'action) ; vérifier sur la carte la largeur lue sur p0b232 (`t.w`, log DEBUG « trait de N px ») ; le menu se ferme
+entre 6 et 7 s (`affiche` à 1 Hz), à dire dans la doc d'A9.
 
 - [ ] Copie figée de la description actuelle avant tout changement ; tests LVGL et Système repointés sur elle ; verts
 - [ ] Cas rouges : `banc_ecran_debits` « menu : `ecranMenu.demarre` appelé, plus de `NAV` » et « `navigue` ne connaît que
