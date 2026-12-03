@@ -2916,12 +2916,14 @@
 			"inactif": {},
 			"solidify": [],
 			"exclude_si_inactif": [
-				"${berry_commun.ecran}"
+				"${berry_commun.ecran}",
+				"${berry_commun.ecran_menu}"
 			],
 			"autoexec": [],
 			"h": [],
 			"fichiers": [
-				"data/fs/ecranFonctions.be"
+				"data/fs/ecranFonctions.be",
+				"data/fs/ecranMenu.be"
 			],
 			"pages": [],
 			"defines": [],

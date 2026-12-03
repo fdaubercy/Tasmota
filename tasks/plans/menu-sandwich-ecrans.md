@@ -158,17 +158,17 @@ Interfaces produites : `ecranMenu.demarre(enPlus)` (`enPlus` : map état -> list
 - [x] Écrire `ecranMenu.be` ; banc vert (`BANC_ECRAN_MENU (enveloppe): VERT`, code 0) — preuve : le 2026-12-03, `BANC_ECRAN_MENU: OK` (27 vérifications), enveloppe VERT, code 0 ; `verifie_berry.py data/fs/ecranMenu.be` : 0 erreur, 0 avertissement de charte
 - [x] Témoins par mutants, chacun rouge : délai ignoré ; tuile qui ne ferme pas ; état 2 qui montre les tuiles ; voile — preuve : `banc_ecran_menu.py` le 2026-12-03 (33 vérifications), les 7 mutants du plan rouges, plus 12 : action des tuiles gardée, cache gardé au démarrage, sandwich jamais actif, états en plus ignorés, et après `relecteur-berry` (5 survivants qu'il avait trouvés, chacun avec son cas) menu non fermé au démarrage, trait qui grandit, trait pas remis à pleine largeur, objet absent non gardé, `enPlus` mal formé (log et menu actif), exception de démarrage (log et menu actif)
   jamais montré ; écriture à chaque seconde ; trait figé ; règle posée sur « down »
-- [ ] `verificateur-solidification` et `relecteur-berry`, puis commit `feat(ecrans): module commun ecranMenu et son banc`
+- [x] `verificateur-solidification` et `relecteur-berry`, puis commit `feat(ecrans): module commun ecranMenu et son banc` — preuve : commit 04a019f10 ; solidification : aucun bloquant (berry.exe -s -c code 0, aucun builtin masqué ; sa remarque sur les règles empilées écartée : `tasmota_class.be::add_rule` appelle `remove_rule` pour le même id) ; `relecteur-berry` : 5 cas manquants ajoutés avec leur mutant, `enPlus` validé avant les actions, largeur 0 traitée comme absente ; `controleur-secrets` : rien à signaler
 
 ## A6 — Livraison du module : cenv et manifeste
 Fichiers : `platformio_tasmota_cenv.ini`, `outils_docs/schemas/modele_persist.json`.
 
-- [ ] `[berry_commun]` : `ecran_menu = data/fs/ecranMenu.be` sous `ecran_systeme` ; `${berry_commun.ecran_menu}` ajouté à
+- [x] `[berry_commun]` : `ecran_menu = data/fs/ecranMenu.be` sous `ecran_systeme` ; — preuve : 2026-12-03, liste ajoutée avec son commentaire, 20 exclusions dans les `custom_files_exclude` qui excluent `${berry_commun.ecran}` (les 2 autres occurrences sont les `custom_berry_solidify` des écrans, laissés tels quels) ; `test_fichiers_berry_ini.py` VERT (Python de PlatformIO) ; `${berry_commun.ecran_menu}` ajouté à
   côté de chaque `${berry_commun.ecran}` des `custom_files_exclude` (20 envs sans écran), jamais dans un
   `custom_berry_solidify`
-- [ ] Bloc `ecran` du manifeste : `data/fs/ecranMenu.be` dans `fichiers`, `${berry_commun.ecran_menu}` dans
+- [x] Bloc `ecran` du manifeste : `data/fs/ecranMenu.be` dans `fichiers`, — preuve : bloc 21 relu, fichiers `ecranFonctions.be, ecranMenu.be`, exclusions `ecran, ecran_menu`, reste du fichier inchangé (JSON comparé) ; `${berry_commun.ecran_menu}` dans
   `exclude_si_inactif`
-- [ ] `python outils_docs/scripts_python/outils_pc/verifie_manifeste.py --verifier` : 0 (« ACCORD ») ; témoin : sans la
+- [x] `python outils_docs/scripts_python/outils_pc/verifie_manifeste.py --verifier` : 0 (« ACCORD ») ; — preuve : cenv seul, code 1 (« liste [berry_commun].ecran_menu inconnue du manifeste ») ; avec le bloc, code 0 « ACCORD » ; `test_verifie_manifeste.py` 0 échec ; témoin : sans la
   ligne du bloc, 1
 - [ ] Commit `chore(ecrans): ecranMenu dans le cenv et le manifeste`
 
