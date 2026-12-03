@@ -133,7 +133,7 @@ F0127 chart-areaspline, F058F water-pump, F0709 restart. Source : `lib/libesp32_
 - [x] Entrée `mdi-menu` du catalogue (`"source": "sd"`, `"taille_libre": true`, `"ecriture": "A:sd/polices/mdi-menu.ttf-<taille>"`, — preuve : entrée écrite par `--ecrire` (`atelier_ecrans_catalogue.genere`), `--verifier` du catalogue 0 ; `test_atelier_ecrans_catalogue.py` VERT (rouge avant : tailles de RobotoCondensed mises à jour au passage) ; `test_atelier_ecrans_polices.py` 24 OK sur deux passes (une troisième coupée par ConnectionAbortedError, voir Améliorations) ; ligne d'`ICONES_IMAGES_SOURCES.md` ; la taille 44 entrera au catalogue en A7, quand `pages.jsonl` l'emploiera (taille libre d'ici là)
   tailles avec 44) ; `test_atelier_ecrans_catalogue.py` et `test_atelier_ecrans_polices.py` verts ; ligne de
   `ICONES_IMAGES_SOURCES.md` (Pictogrammers, Apache 2.0, les 10 noms)
-- [ ] `relecteur-outils-python`, puis commit `feat(ecrans): police mdi-menu des tuiles du menu`
+- [x] `relecteur-outils-python`, puis commit `feat(ecrans): police mdi-menu des tuiles du menu` — preuve : commit abe26261d ; relecture sans bloquant, 3 points corrigés avec cas rouge (banc hermétique par `OUTILS_TASMOTA_DOSSIER`, `--verifier` sur police illisible et ecran.json non objet, `ImportError` de fontTools en message) ; `controleur-secrets` : rien à signaler
 
 ## A5 — Module commun `data/fs/ecranMenu.be` et son banc
 Fichiers : créer `data/fs/ecranMenu.be`, `outils_docs/scripts_python/berry/banc_ecran_menu.be` et `banc_ecran_menu.py`
