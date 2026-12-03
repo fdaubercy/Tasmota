@@ -13,12 +13,13 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-67 plans : 25 actif, 0 en-pause, 42 clos.
+68 plans : 25 actif, 0 en-pause, 43 clos.
 
 ### build
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
+| [secrets-hors-depot](plans/secrets-hors-depot.md) | Plus aucun mot de passe en clair dans un fichier suivi du fork ; les valeurs vivent dans un fichier local ign… | 88 % (35/40) | 1 à vous | 2026-12-03 |
 | [cartes-simulees](plans/cartes-simulees.md) | Simuler n'importe quelle carte du parc hors ligne (pages réelles, routes Berry réelles, valeurs rejouées ou d… | 75 % (18/24) | 2 sur carte | 2026-11-14 |
 
 ### cave
@@ -41,7 +42,7 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [menu-sandwich-ecrans](plans/menu-sandwich-ecrans.md) | Changer de page sur les écrans 7B des débits et de la cave par une icône sandwich qui ouvre une grille de tui… | 52 % (24/49) | 2 à vous | 2026-12-02 |
+| [menu-sandwich-ecrans](plans/menu-sandwich-ecrans.md) | Changer de page sur les écrans 7B des débits et de la cave par une icône sandwich qui ouvre une grille de tui… | 59 % (28/49) | 2 à vous | 2026-12-03 |
 | [garage-interieur-plateformes](plans/garage-interieur-plateformes.md) | Montrer l'intérieur du garage sur l'accueil du P4 (porte, deux plateformes, LED, caméra, projecteur) et comma… | 8 % (3/56) | 8 à vous, 4 sur carte | 2026-11-29 |
 | [atelier-ecrans](plans/atelier-ecrans.md) | Modifier sur le PC la disposition d'un écran tactile de carte (objets, boutons, pages) et y épingler des rema… | 88 % (74/91) | 8 sur carte, 1 à vous | 2026-11-28 |
 | [atelier-visuels](plans/atelier-visuels.md) | Depuis une photo réelle, produire par carte un fond (photo allégée ou dessin vectorisé) et des points chauds… | 84 % (58/69) | 2 sur carte, 1 à vous | 2026-11-15 |
@@ -61,7 +62,6 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [rgx-ethernet-uplink](plans/rgx-ethernet-uplink.md) | Faire démarrer l'AP du Range Extender quand seul l'Ethernet a une IP, en un PR propre accepté par arendst | 99 % (45/46) | 1 à vous | 2026-12-02 |
 | [tasmesh-evolution-amont](plans/tasmesh-evolution-amont.md) | Sonder arendst/Tasmota par une discussion courte, puis proposer de petits PR isolés sur TasMesh si les mainte… | 52 % (22/36) | 1 à vous, 1 sur carte | 2026-11-29 |
 | [voie-reseau-ethernet](plans/voie-reseau-ethernet.md) | Qu'une carte en voie Ethernet garde tous ses services et ses esclaves, et ne devienne jamais injoignable si l… | 50 % (19/33) | 7 sur carte | 2026-11-28 |
 | [voie-mqtt](plans/voie-mqtt.md) | Commander des esclaves, lire leurs capteurs et être averti de leurs changements d'état par MQTT, à côté de Mo… | 95 % (60/64) | 2 à vous, 1 sur carte | 2026-11-21 |
@@ -76,7 +76,7 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 - debits-energie (5) : [debitmetres-chauffage](plans/debitmetres-chauffage.md), [debits-deux-cartes](plans/debits-deux-cartes.md), [energie-differentiel](plans/energie-differentiel.md), [jauges-cuve](plans/jauges-cuve.md), [energie-atelier](plans/energie-atelier.md)
 - graphiques-ecrans (3) : [graphiques-web](plans/graphiques-web.md), [atelier-graphiques](plans/atelier-graphiques.md), [atelier-destinations](plans/atelier-destinations.md)
 - methode (8) : [navigateur-ftp-cartes](plans/navigateur-ftp-cartes.md), [navigateur-ftp-cartes-a5-reprise](plans/navigateur-ftp-cartes-a5-reprise.md), [menage-appliquer](plans/menage-appliquer.md), [menage-page](plans/menage-page.md), [sondes-en-cours](plans/sondes-en-cours.md), [audit-berry](plans/audit-berry.md), [plan-par-conversation](plans/plan-par-conversation.md), [suivi-plan](plans/suivi-plan.md)
-- modbus-reseau (6) : [rgx-ethernet-commande](plans/rgx-ethernet-commande.md), [blocage-trappe-mpu6050](plans/blocage-trappe-mpu6050.md), [inclinaison-trappe-mpu6050](plans/inclinaison-trappe-mpu6050.md), [ethernet-p4](plans/ethernet-p4.md), [alerte-firmware-c6](plans/alerte-firmware-c6.md), [modbus-garage](plans/modbus-garage.md)
+- modbus-reseau (7) : [rgx-ethernet-uplink](plans/rgx-ethernet-uplink.md), [rgx-ethernet-commande](plans/rgx-ethernet-commande.md), [blocage-trappe-mpu6050](plans/blocage-trappe-mpu6050.md), [inclinaison-trappe-mpu6050](plans/inclinaison-trappe-mpu6050.md), [ethernet-p4](plans/ethernet-p4.md), [alerte-firmware-c6](plans/alerte-firmware-c6.md), [modbus-garage](plans/modbus-garage.md)
 - voie-mqtt (1) : [voie-mqtt-bloc1](plans/voie-mqtt-bloc1.md)
 
 <!-- fin-index-plans -->

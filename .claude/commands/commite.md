@@ -17,8 +17,8 @@ Regles sources, a ne pas contredire : `CLAUDE.md` du depot (section « Commits �
    - **Reecrits par le build** — `platformio_override.ini`, `tasmota/user_config_override.h`,
      `lib/libesp32/berry_custom/src/modules.h` : **toujours inclus** (lecon du 2026-09-29), ne pas
      proposer de les exclure.
-   - **`tasmota/tasmota_defines_for_berry.be` et `.h`** : ne PAS les ajouter (mot de passe Wi-Fi en clair,
-     le classifieur refuse ; l'utilisateur les commite lui-meme). Le dire en une ligne.
+   - **`tasmota/tasmota_defines_for_berry.be` et `.h`, `tasmota/user_config_secrets.h`** : JAMAIS ajoutes
+     (plan secrets-hors-depot : defines plus suivis, fichier local des mots de passe ignore ; jamais `git add -f`).
    - **`data/fs/*.be`, `.vscode/settings.json`, ou tout fichier qu'on n'a pas touche dans cette session** :
      ne pas les ajouter sans accord ; les lister et demander.
 3. Si un nouveau dossier est ajoute : `git check-ignore -v <dossier>/x` (un nom generique comme `build`
@@ -33,8 +33,9 @@ Dans un appel **SEUL**, jamais enchaine au commit, sur les fichiers qui seront a
 git diff HEAD -- <fichiers> | grep -n -i -E "pass(word)?|pwd|secret|token|api[_-]?key|STA_PASS" | sed 's/"[^"]*"/"***"/g'
 ```
 
-Lire le resultat. Une valeur nouvelle qui ressemble a un secret → s'arreter et demander. Les mots de
-passe deja publics de `user_config_override.h` ne bloquent pas (lecon du 2026-09-29).
+Lire le resultat. Une valeur nouvelle qui ressemble a un secret → s'arreter et demander. Depuis le plan
+secrets-hors-depot (decision du 2026-12-01), aucun mot de passe en clair dans un fichier suivi : le `.h` n'emploie
+que les macros `PASS_*`, les persist des marqueurs `@secret:PASS_*` ; un litteral de mot de passe → s'arreter.
 
 Puis lancer en PLUS, avant de commiter (lecture seule, leur rapport se lit avant le commit ; un « bloquant » arrete) :
 - `controleur-secrets` sur les fichiers retenus, toujours ;

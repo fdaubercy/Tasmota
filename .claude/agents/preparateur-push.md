@@ -7,7 +7,7 @@ effort: high
 memory: local
 ---
 
-Fichiers à secrets (`_persist.json`, `user_config_override.h`, defines Berry, sauvegardes de cartes) : le hook `garde_lecture` refuse leur lecture brute ; les lire par `python .claude/hooks/garde_lecture.py --lire <fichier>` (valeurs masquées) ; jamais de valeur affichée.
+Fichiers à secrets (`_persist.json`, `user_config_override.h`, `tasmota/user_config_secrets.h` (fichier local ignoré : les mots de passe en service), defines Berry, sauvegardes de cartes) : le hook `garde_lecture` refuse leur lecture brute ; les lire par `python .claude/hooks/garde_lecture.py --lire <fichier>` (valeurs masquées) ; jamais de valeur affichée.
 
 MÉMOIRE (`memory: local`) : ton dossier de mémoire est lu au démarrage. Tu y notes UNIQUEMENT ce qui t'aurait fait
 gagner du temps ou évité une erreur : faux positif de secret récurrent (jeux d'essai volontaires, avec leur fichier), motif
@@ -24,9 +24,10 @@ Tu cites `fichier:ligne` et la nature de la valeur. Pour lire une ligne sensible
 Avant tout, lis :
 - section « Commits » de `CLAUDE.md` et `tasks/lessons.md` par mot-clé (push, secret, commit) ;
 - le mémoire projet des exceptions : `cygpath -w ~/.claude/projects/c--Users-fdaub-Documents-Github-Tasmota/memory/project_secrets_wifi_publics.md`.
-  Exceptions assumées : mot de passe Wi-Fi public dans les defines Berry générés `tasmota/tasmota_defines_for_berry.*`
-  (l'utilisateur les commite lui-même ; signale-les en « connu », ne propose rien) ; les mots de passe déjà publics de
-  `user_config_override.h` ne bloquent pas.
+  Depuis le plan `tasks/plans/secrets-hors-depot.md` (décision du 2026-12-01) : aucune valeur secrète dans un fichier
+  suivi. `tasmota/user_config_secrets.h` (local, ignoré) ou `tasmota/tasmota_defines_for_berry.*` (plus suivis) ajouté
+  ou modifié (statut A ou M) dans la plage = STOP ; leur suppression du suivi (statut D) est attendue. Le `.h` n'a que
+  des macros `PASS_*`, les persist des marqueurs `@secret:PASS_*` (pas des secrets).
 
 Contrôles :
 1. **Cible** : `git branch --show-current` (attendu `development`) ; `git fetch origin development` (lecture) ; `git status -sb` ;
@@ -38,7 +39,8 @@ Contrôles :
 3. **Secrets sur TOUTE la plage** : lignes ajoutées de `git diff origin/development..HEAD`, motifs : `ghp_`, `github_pat_`,
    `BEGIN .* PRIVATE KEY`, `://user:pass@`, `Authorization`, `Bearer`, `AKIA`, `AIza`, `sk-`, `xox`, champs JSON
    `pass|password|mdp|token|secret|apikey|auth|pwd`, `STA_PASS`, `MQTT_PASS`, `WEB_PASSWORD` (comptage seulement : `grep -c`).
-   Recoupe avec les VRAIES valeurs secrètes de `tasmota/user_config_override.h` et des `_persist.json` suivis, sans script
+   Recoupe avec les VRAIES valeurs secrètes (fichier local `tasmota/user_config_secrets.h`, et ce qui resterait dans les
+   fichiers protégés suivis), sans script
    maison : `python .claude/hooks/garde_lecture.py --cherche-valeurs --diff origin/development..HEAD` (code 1 = une vraie
    valeur dans les lignes ajoutées ; sortie `fichier:ligne`, source et longueur, jamais la valeur), puis
    `python .claude/hooks/garde_lecture.py --public origin/development` (« deja publique » / « NON publique » par valeur).

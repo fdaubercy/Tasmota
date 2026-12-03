@@ -4,7 +4,7 @@ Tire de `CLAUDE.md` le 2026-11-23 (plan `binomes-berry`, A11).
 
 ## MONTER UN NOUVEAU POSTE
 
-Trois choses, dans cet ordre. Rien d'autre n'est necessaire.
+Six choses, dans cet ordre. Rien d'autre n'est necessaire.
 
 ### 1. VS Code — Settings Sync (la voie native)
 
@@ -65,6 +65,13 @@ powershell -ExecutionPolicy Bypass -File outils_docs\scripts_python\maintenance\
 ```
 
 Exclut `.pio`, `.cache` et `~/.platformio` de l'analyse en temps reel ; `-Verifier` = lecture seule.
+
+### 6. Mots de passe des cartes — le fichier local `tasmota/user_config_secrets.h`
+
+Il n'est PAS dans le depot (ignore par git, plan `tasks/plans/secrets-hors-depot.md`) : le recopier depuis l'autre poste
+par un moyen prive (cle USB, gestionnaire de mots de passe), jamais par git ni par un service en ligne. A defaut, copier
+`tasmota/user_config_secrets_sample.h` sous ce nom et remplir les 4 macros `PASS_*`. Sans lui, le pre-script refuse de
+construire un firmware, et les outils PC n'ont ni le broker MQTT ni le FTP des cartes.
 
 ---
 

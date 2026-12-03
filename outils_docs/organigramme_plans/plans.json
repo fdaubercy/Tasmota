@@ -1149,7 +1149,7 @@
    "nom": "rgx-ethernet-uplink",
    "titre": "PR amont Range Extender, Ethernet comme liaison montante (discussion arendst/Tasmota#25280)",
    "objectif": "Faire démarrer l'AP du Range Extender quand seul l'Ethernet a une IP, en un PR propre accepté par arendst",
-   "statut": "actif",
+   "statut": "clos",
    "famille": "modbus-reseau",
    "parent": "",
    "liens": [
@@ -1157,7 +1157,7 @@
    ],
    "specs": [],
    "cree": "2026-11-17",
-   "maj": "2026-12-02",
+   "maj": "2026-12-03",
    "pct": 99,
    "etapes": "45/46",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/rgx-ethernet-uplink.md",
@@ -1388,13 +1388,29 @@
     "2026-12-02-menu-sandwich-design.md"
    ],
    "cree": "2026-12-02",
-   "maj": "2026-12-02 (A3 : aperçu du menu dans la page)",
-   "pct": 27,
-   "etapes": "12/49",
+   "maj": "2026-12-03 (A6 : module livré par le cenv et le manifeste)",
+   "pct": 59,
+   "etapes": "28/49",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/menu-sandwich-ecrans.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-12-02-menu-sandwich-design.md"
    ]
+  },
+  {
+   "nom": "secrets-hors-depot",
+   "titre": "Secrets hors des fichiers suivis du fork public",
+   "objectif": "Plus aucun mot de passe en clair dans un fichier suivi du fork ; les valeurs vivent dans un fichier local ignore, lu par le firmware, les envois de persist et les outils PC",
+   "statut": "actif",
+   "famille": "build",
+   "parent": "",
+   "liens": [],
+   "specs": [],
+   "cree": "2026-12-02",
+   "maj": "2026-12-03",
+   "pct": 88,
+   "etapes": "35/40",
+   "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/secrets-hors-depot.md",
+   "urls_spec": []
   }
  ]
 }

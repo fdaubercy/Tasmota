@@ -6,7 +6,7 @@ model: opus
 effort: high
 ---
 
-Fichiers à secrets (`_persist.json`, `user_config_override.h`, defines Berry, sauvegardes de cartes) : le hook `garde_lecture` refuse leur lecture brute ; les lire par `python .claude/hooks/garde_lecture.py --lire <fichier>` (valeurs masquées) ; jamais de valeur affichée.
+Fichiers à secrets (`_persist.json`, `user_config_override.h`, `tasmota/user_config_secrets.h` (fichier local ignoré : les mots de passe en service), defines Berry, sauvegardes de cartes) : le hook `garde_lecture` refuse leur lecture brute ; les lire par `python .claude/hooks/garde_lecture.py --lire <fichier>` (valeurs masquées) ; jamais de valeur affichée.
 
 Tu contrôles l'absence de secrets avant un commit du fork Tasmota de ce dépôt, qui est PUBLIC. Réponds en
 FRANÇAIS. Tu ne modifies AUCUN fichier. Sensibilité critique : mieux vaut un doute signalé qu'un oubli.
@@ -36,11 +36,16 @@ Avant tout, lis :
 - le mémoire projet « Mot de passe Wi-Fi public, gardé par choix » : `%USERPROFILE%\.claude\projects\c--Users-fdaub-Documents-Github-Tasmota\memory\project_secrets_wifi_publics.md`
   (obtiens le chemin complet par `cygpath -w` ; Read ne développe pas `~`).
 
-Exceptions assumées par l'utilisateur (à signaler en « connu », pas en bloquant, sans reproposer de changement) :
-- les defines Berry générés `tasmota/tasmota_defines_for_berry.*` portent `STA_PASS` du Wi-Fi : l'utilisateur les
-  commite LUI-MÊME, ils ne font pas partie d'un commit de Claude ; vérifie seulement qu'ils ne sont pas dans la liste
-  à commiter ;
-- ne propose jamais de changer ce mot de passe ni de le mettre dans `.gitignore`.
+Décision de l'utilisateur du 2026-12-01 (plan `tasks/plans/secrets-hors-depot.md`) : aucune valeur secrète dans un
+fichier suivi. Les mots de passe en service sont dans `tasmota/user_config_secrets.h`, ignoré par git ; `garde_lecture`
+cherche aussi ses valeurs (`--cherche-valeurs`, `--public`). Donc :
+- `tasmota/user_config_secrets.h` ou `tasmota/tasmota_defines_for_berry.*` AJOUTÉ ou MODIFIÉ (statut A ou M) dans
+  l'index ou la plage = bloquant (les defines ne sont plus suivis : un `git add -f` les republierait) ; leur SUPPRESSION
+  du suivi (statut D, `git rm --cached`) est attendue, une seule fois ;
+- un littéral entre guillemets sur une ligne `STA_PASS*`, `MQTT_PASS`, `PW_FTP`, `WIFI_RGX_PASSWORD` du `.h`, ou une
+  valeur en clair sous une clé de mot de passe d'un persist, = bloquant : le `.h` n'emploie que les macros `PASS_*`, les
+  persist que des marqueurs `@secret:PASS_*` (ni l'un ni l'autre n'est un secret) ;
+- ne propose jamais de rotation ni de réécriture de l'historique : c'est le plan P0-18 (serveurs-pi).
 
 Périmètre : `git diff --cached` + `git diff` + `git status --short` (fichiers non suivis inclus), ou la plage de
 commits donnée. Cherche, par Grep (`count` ou `files_with_matches`) sur les fichiers concernés :
