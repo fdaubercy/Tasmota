@@ -4,7 +4,7 @@ titre: Vue intérieure du garage et plateformes motorisées
 objectif: Montrer l'intérieur du garage sur l'accueil du P4 (porte, deux plateformes, LED, caméra, projecteur) et commander les plateformes, pilotées par une carte esclave dédiée en mode 1 reliée par le ModBus du garage
 statut: actif
 cree: 2026-11-29
-maj: 2026-11-29
+maj: 2026-12-03
 famille: graphiques-ecrans
 parent: facade-garage-capteurs
 liens: facade-garage-portail-commande, visuel-reglage-volets, rgx-ethernet-uplink, modbus-garage
@@ -151,6 +151,9 @@ Fichiers : `xdrv_58_range_extender.ino`, `tasmota/user_config_override.h`, `MODI
   après une synchro du fork)
 - [ ] Commit : `controleur-secrets`, puis `git commit -- tasmota/tasmota_xdrv_driver/xdrv_58_range_extender.ino
   tasmota/user_config_override.h outils_docs/reference_berry/MODIFICATIONS_FIRMWARE.md tasks/plans/garage-interieur-plateformes.md`
+  — en partie fait (constat du 03/12, `git log -S RGX_MAX_CLIENTS`) : define du `.h` dans f37f6d987 (29/11), code de
+  `xdrv_58` dans 20119d4d7 (02/12, session Rgx), tous deux sur `origin/development` ; restent l'entrée de
+  `MODIFICATIONS_FIRMWARE.md` (aucune mention de `RGX_MAX_CLIENTS`) et ce plan
 
 ## A1 — Vue intérieure sur le P4 avec l'existant (plateformes et LED grisées)
 
