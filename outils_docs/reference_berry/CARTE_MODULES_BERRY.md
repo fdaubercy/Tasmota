@@ -4,7 +4,7 @@
 > Sortie deterministe (ni date, ni ordre de hachage) : regeneree sans changement de fond, elle ne
 > donne aucun diff. La date de generation est celle du commit.
 
-87 modules (56 dans `data/fs`, 31 propres a une carte), 16 cartes.
+88 modules (57 dans `data/fs`, 31 propres a une carte), 16 cartes.
 
 ## Tableau
 
@@ -87,7 +87,8 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | `cuvePageFonctions` | Autres | page_cuve | 1,7 / 2,4 |  |  |  |  |  |  |  |  | S D | S D |  |  |  |  |  |  |
 | `demarrage` | Autres |  | 3,2 / 4,6 | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S | S I | S I | S I |
 | `ecranFonctions` | Autres | ecran | 5,4 / 7,1 |  | S D |  |  | S D |  |  |  |  |  |  |  |  |  |  |  |
-| `ecranSysteme` | Autres | ecranSysteme | non solid. / 17,2 |  | C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ecranMenu` | Autres | ecran |  |  | C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ecranSysteme` | Autres | ecranSysteme | non solid. / 17,3 |  | C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `energieFonctions` | Autres | energie | 12,2 / 16,1 | S D |  |  |  |  |  |  |  |  |  |  |  |  | S D | S D |  |
 | `fsMqtt` | Autres | fsMqtt | 6,2 / 7,6 | S | S I | S I | S I | S I | S I | S | S | S I | S I | S I | S I | S | S | S | S I |
 | `graphiquesFonctions` | Autres | historique | 8,7 / 11,6 |  |  | S I |  |  | S I | S I |  | S I | S I | S I | S I | S I |  |  | S I |
@@ -157,6 +158,7 @@ Constats factuels, sans jugement : un module peut etre volontairement dans cet e
 - `bureau/tasmota32-interrupteur-energie` : `controleDiscovery` : import / chargement conditionne par l'autoexec, condition evaluee OFF (non execute).
 - `bureau/tasmota32-interrupteur-energie` : `discoveryFonctions` : charge alors que sa garde vaut OFF.
 - `bureau/tasmota32s3-ecran-debits-pac` : `controleEcranSysteme` charge depuis `data/fs` sans etre solidifie (copie sur le FS, compile au demarrage).
+- `bureau/tasmota32s3-ecran-debits-pac` : `ecranMenu` charge depuis `data/fs` sans etre solidifie (copie sur le FS, compile au demarrage).
 - `bureau/tasmota32s3-ecran-debits-pac` : `ecranSysteme` charge depuis `data/fs` sans etre solidifie (copie sur le FS, compile au demarrage).
 - `cave/tasmota32-serveur-rly` : `controleDiscovery` : import / chargement conditionne par l'autoexec, condition evaluee OFF (non execute).
 - `cave/tasmota32-serveur-rly` : `controleRangeExtender` : import / chargement conditionne par l'autoexec, condition evaluee OFF (non execute).
@@ -322,6 +324,7 @@ flowchart LR
         m_controleEcranSysteme["controleEcranSysteme"]
         m_demarrage["demarrage"]
         m_ecranFonctions["ecranFonctions"]
+        m_ecranMenu["ecranMenu"]
         m_ecranSysteme["ecranSysteme"]
         m_fsMqtt["fsMqtt"]
         m_qrcodePage["qrcodePage"]
@@ -371,7 +374,9 @@ flowchart LR
     CARTE --> m_demarrage
     m_controleEcranDebits -.->|import| m_ecranFonctions
     m_ecranDebitsFonctions -.->|import| m_ecranFonctions
+    m_ecranMenu -.->|import| m_ecranFonctions
     m_ecranSysteme -.->|import| m_ecranFonctions
+    CARTE --> m_ecranMenu
     CARTE --> m_ecranSysteme
     CARTE --> m_fsMqtt
     CARTE --> m_qrcodePage

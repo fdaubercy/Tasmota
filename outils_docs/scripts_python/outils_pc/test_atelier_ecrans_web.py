@@ -26,6 +26,8 @@ from pathlib import Path
 import acces_web
 import atelier_ecrans_catalogue as cat
 import atelier_ecrans_description as aed
+import atelier_ecrans_ecriture as aee
+import atelier_ecrans_haspmota as ah
 import atelier_ecrans_icones as aic
 import atelier_ecrans_lvgl as al
 import atelier_ecrans_navigation as nav
@@ -72,6 +74,15 @@ def copie(racine):
                 shutil.copy2(f, racine / f.relative_to(DEPOT))
 
 
+def met_barre(racine):
+    """Copie en mode barre : description figee du 7B (plan menu-sandwich-ecrans, decision 9) et son pages.jsonl regenere ;
+    l'ecranLvgl.be du depot en est deja la sortie (test_atelier_ecrans_lvgl.py). Le mode menu se teste par tan.en_menu."""
+    barre = DEPOT / "outils_docs/atelier_ecrans/banc_ecran_debits_barre.json"
+    shutil.copy2(barre, aed.chemin(racine, DEBITS))
+    d = json.loads(barre.read_text(encoding="utf-8"))
+    (racine / aee.chemins(DEBITS)["pages.jsonl"]).write_bytes(ah.genere(d, cat.charge(racine)).encode("utf-8"))
+
+
 def instantane(racine):
     return {p.relative_to(racine).as_posix(): p.read_bytes() for p in sorted(racine.rglob("*")) if p.is_file()}
 
@@ -81,6 +92,7 @@ class Banc:
         self.racine = Path(t) / "depot"
         self.racine.mkdir()
         copie(self.racine)
+        met_barre(self.racine)              # 7B en mode barre (decision 9 du plan menu-sandwich-ecrans)
         self.morte, self.appels = False, []
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))

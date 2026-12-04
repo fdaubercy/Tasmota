@@ -4,7 +4,7 @@ titre: Menu sandwich des deux écrans 7B (débits et cave) à la place de la bar
 objectif: Changer de page sur les écrans 7B des débits et de la cave par une icône sandwich qui ouvre une grille de tuiles, fermée au choix d'une page ou après 6 s sans toucher
 statut: actif
 cree: 2026-12-02
-maj: 2026-12-02 (A3 : aperçu du menu dans la page)
+maj: 2026-12-03 (A6 : module livré par le cenv et le manifeste)
 famille: graphiques-ecrans
 parent: atelier-ecrans
 liens: debits-pac-deux-cartes, ecran-cave-vues-commandes
@@ -170,7 +170,7 @@ Fichiers : `platformio_tasmota_cenv.ini`, `outils_docs/schemas/modele_persist.js
   `exclude_si_inactif`
 - [x] `python outils_docs/scripts_python/outils_pc/verifie_manifeste.py --verifier` : 0 (« ACCORD ») ; — preuve : cenv seul, code 1 (« liste [berry_commun].ecran_menu inconnue du manifeste ») ; avec le bloc, code 0 « ACCORD » ; `test_verifie_manifeste.py` 0 échec ; témoin : sans la
   ligne du bloc, 1
-- [ ] Commit `chore(ecrans): ecranMenu dans le cenv et le manifeste`
+- [x] Commit `chore(ecrans): ecranMenu dans le cenv et le manifeste` — preuve : commit ead7b5da5 (4 fichiers : cenv +23, manifeste 2 lignes, plan, index ; les lignes de l'autre session laissées dans l'arbre) ; `controleur-secrets` lancé avant le commit, aucun bloquant
 
 ## A7 — Écran des débits (7B)
 Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-bureau-ecran-debits-pac/ecran.json`, `pages.jsonl` régénéré,
@@ -182,17 +182,11 @@ module, une exception couperait le reste) ; `ecranMenu.demarre` après chaque pa
 trouve plus d'action) ; vérifier sur la carte la largeur lue sur p0b232 (`t.w`, log DEBUG « trait de N px ») ; le menu se ferme
 entre 6 et 7 s (`affiche` à 1 Hz), à dire dans la doc d'A9.
 
-- [ ] Copie figée de la description actuelle avant tout changement ; tests LVGL et Système repointés sur elle ; verts
-- [ ] Cas rouges : `banc_ecran_debits` « menu : `ecranMenu.demarre` appelé, plus de `NAV` » et « `navigue` ne connaît que
-  `SAUTS` » ; `banc_demarrage` : `ecranMenu` avant `ecranHaspmota` dans la ligne de l'interface
-- [ ] `ecran.json` : `navigation` en mode menu (valeurs de la conception), `icone` des 6 pages du menu, en-tête décalé de
-  72 px (p0b1, p0b2, p0b3, p0b6 à p0b8, positions de la maquette C2), `click` 0 sur p0b2 et p0b6 ; enregistrement par
-  l'atelier ; `genere_police_menu.py --verifier` = 0
-- [ ] `ecranHaspmota.be` : `NAV`, la boucle 201..209 de `demarre` et les couleurs de la barre dans `affiche` remplacés par
-  `ecranMenu.demarre({})` et `ecranMenu.affiche()` ; `navigue` sur `SAUTS` seuls ; commentaire d'en-tête des objets à jour ;
-  moins de 500 lignes ; autoexec du 7B (décision 1)
-- [ ] Bancs verts : `banc_ecran_debits`, `banc_dalle_memo`, `banc_demarrage`, `banc_ecran_systeme`, `banc_page_systeme`,
-  `build/test_interface_ecran.py`, tous les `test_atelier_ecrans_*.py`, `banc_ecran_menu`
+- [x] Copie figée de la description actuelle avant tout changement ; tests LVGL et Système repointés sur elle ; verts — preuve : 2026-12-03, `outils_docs/atelier_ecrans/banc_ecran_debits_barre.json` identique octet pour octet à `ecran.json` (`cmp`) ; `test_atelier_ecrans_lvgl.py` (compilation, fichier à jour, taille sur `BARRE`) code 0 `BANC_ECRANS_LVGL: OK` ; `test_atelier_ecrans_systeme.py` (`DESC` = copie, `REEL` = carte pour `pages.jsonl` et la page du persist, `valide(REEL)` ajouté) « 0 echec(s) : VERT »
+- [x] Cas rouges : `banc_ecran_debits` « menu : `ecranMenu.demarre` appelé, plus de `NAV` » et « `navigue` ne connaît que `SAUTS` » ; `banc_demarrage` : `ecranMenu` avant `ecranHaspmota` dans la ligne de l'interface — preuve : 2026-12-03, `banc_ecran_debits.be` avant le code : 6 ECHEC (règles du menu, tuiles relevées, `navigue` sur p0b203, saut « down », tuile Réglages) puis exception sur p0b211 absent ; `banc_demarrage` rouge sur le 7B (compiles + `/ecranMenu.bec`, globales + `.ecranMenu` et les 8 fonctions du module) et sur la cave (sources + `/ecranMenu.be`, livré par le cenv depuis A6, compilé en A8), écarts relus puis `--enregistre`. L'ordre n'est pas visible dans l'instantané (listes triées) : il est lu dans l'autoexec par `verificateur-solidification`. `import ecranMenu` du banc remonté près de `import ecranHaspmota` (juste avant la boucle sur `global.REGLES`, `berry.exe` levait « 'string' value is not callable », cause non trouvée)
+- [x] `ecran.json` : `navigation` en mode menu (valeurs de la conception), `icone` des 6 pages du menu, en-tête décalé de 72 px (p0b1, p0b2, p0b3, p0b6 à p0b8, positions de la maquette C2), `click` 0 sur p0b2 et p0b6 ; enregistrement par l'atelier ; `genere_police_menu.py --verifier` = 0 — preuve : 2026-12-03, `atelier_ecrans_ecriture.prevu` puis `ecrit` (garde `build_serie.builds_en_cours_defaut` ; un premier refus « impossible de savoir si un build tourne », rien écrit, puis écrit au second essai) : `ecran.json` et `pages.jsonl` (308 -> 327 lignes), remarque « ecranLvgl.be non régénéré » ; en-tête x 96, 312, 332, 308, 322, 364 ; menu repris de `NAV_MENU` du banc de navigation (tuiles rayon 16, police 26, panneau rayon 20, bord 2 px) ; `genere_police_menu.py --verifier` : « police du menu a jour », code 0
+- [x] `ecranHaspmota.be` : `NAV`, la boucle 201..209 de `demarre` et les couleurs de la barre dans `affiche` remplacés par `ecranMenu.demarre({})` et `ecranMenu.affiche()` ; `navigue` sur `SAUTS` seuls ; commentaire d'en-tête des objets à jour ; moins de 500 lignes ; autoexec du 7B (décision 1) — preuve : 2026-12-03, 499 -> 487 lignes ; `import ecranMenu` en tête de `demarre` et d'`affiche` (`import haspmota` d'`affiche` retiré, inutile), `ecranMenu.affiche()` en dernier ; hook `verifie_berry_edition` sans erreur ; autoexec `demarrage.compile(["ecranMenu", "ecranHaspmota", "ecranLvgl"], ...)`
+- [x] Bancs verts : `banc_ecran_debits`, `banc_dalle_memo`, `banc_demarrage`, `banc_ecran_systeme`, `banc_page_systeme`, `build/test_interface_ecran.py`, tous les `test_atelier_ecrans_*.py`, `banc_ecran_menu` — preuve : 2026-12-03, code 0 pour `banc_ecran_debits` (enveloppe VERT, 188 OK, mutants « menu non demarre », « menu jamais affiche », « navigue cherche encore dans les tuiles du menu » rouges ; les 2 mutants de la tuile active passés à `banc_ecran_menu`), `banc_dalle_memo`, `banc_demarrage` (VERT après enregistrement), `banc_ecran_menu`, `banc_ecran_systeme`, `banc_page_systeme`, `test_interface_ecran`, et 15 `test_atelier_ecrans_*` (sondes Chrome hors lot) ; décision 9 étendue : `test_atelier_ecrans_web.met_barre` pose la copie figée et son `pages.jsonl` dans la copie du dépôt des bancs `web`, `ecriture` et `ecran` (trois fichiers, mise à l'échelle de la barre) ; catalogue régénéré (`--generer`, tailles 26 et 44 servies). Restent rouges, comme avant le chantier : `test_atelier_ecrans_description` (liste des pages) et `test_atelier_ecrans_ecran` (police 24 -> 12, broche ModBus)
 - [ ] `verificateur-solidification` et `relecteur-berry`, puis commit `feat(ecran-debits): menu sandwich du 7B`
 
 ## A8 — Écran de la cave
@@ -255,6 +249,13 @@ Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-cave-ecran/ecran.json`
   `sonde_ecriture` laisse dans la copie ; un passage sur deux)
 - [ ] [projet] Menu sur petit écran (vu le 2026-12-02 en A3) : sur 480 x 320, le sandwich mis à l'échelle fait 30 x 26 px et
   ses trois traits gardent 32 px (`atelier_ecrans_navigation.py::menu`) : ils débordent du bouton. Sans effet sur les deux 7B
+- [ ] [projet] `ecranMenu.affiche` relit les 6 tuiles chaque seconde (18 appels à `ecris`, de l'ordre de l'ancienne barre) :
+  sortie rapide menu fermé et page inchangée, si la mesure du tas en A10 le justifie (suggestion de `relecteur-berry`, A7)
+- [ ] [projet] `ecranDebitsFonctions.be` parle encore d'un « pied de page tactile » dans son en-tête (vu en A7) : à reprendre avec la
+  documentation d'A9
+- [ ] [projet] `berry.exe` des bancs : un `import` tardif dans le corps de `banc_ecran_debits.be` (avant la boucle sur
+  `global.REGLES`) lève « 'string' value is not callable », quel que soit le module ; des `print` intercalés le font
+  disparaître (vu le 2026-12-03 en A7, import remonté ; cause non trouvée, code des cartes non concerné : imports dans les `def`)
 
 ## Vérification
 Points que les tests des actions ne couvrent pas tous, du plus probable au moins probable :

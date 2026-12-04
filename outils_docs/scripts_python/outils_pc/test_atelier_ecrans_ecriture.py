@@ -54,6 +54,7 @@ def main():
         racine = Path(t) / "depot"
         racine.mkdir()
         taw.copie(racine)
+        taw.met_barre(racine)               # 7B en mode barre : trois fichiers (decision 9 du plan menu-sandwich-ecrans)
         desc = aed.charge(racine, ENV)
         emp_desc = aed.empreinte(aed.chemin(racine, ENV).read_bytes())
         p = aee.prevu(racine, ENV, desc)

@@ -166,8 +166,12 @@ prepare(nil)
 haspmota.lvh_page_cur_idx = 2    ecranMenu.affiche()
 verifie("page 2 : couleurs actif sur 202, 212, 222 seulement", o(202).bg_color == FA && o(212).text_color == TA
         && o(222).text_color == TA && o(201).bg_color == F && o(211).text_color == T && o(223).text_color == T && o(206).bg_color == F)
+haspmota.lvh_page_cur_idx = 6    ecranMenu.affiche()
+verifie("page 6 (derniere tuile, bug du 2026-11-29) : couleurs actif sur 206, 216, 226 seulement", o(206).bg_color == FA
+        && o(216).text_color == TA && o(226).text_color == TA && o(202).bg_color == F && o(212).text_color == T)
 haspmota.lvh_page_cur_idx = 7    ecranMenu.affiche()
-verifie("page 7 (hors menu) : aucune tuile active, aucune erreur", o(202).bg_color == F && o(212).text_color == T && erreurs() == 0)
+verifie("page 7 (hors menu) : aucune tuile active, aucune erreur", o(202).bg_color == F && o(206).bg_color == F && o(212).text_color == T
+        && erreurs() == 0)
 prepare(nil)
 global.p0b212 = nil    haspmota.lvh_page_cur_idx = 2
 var leve = false

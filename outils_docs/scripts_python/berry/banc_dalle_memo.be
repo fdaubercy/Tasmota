@@ -19,6 +19,7 @@ def lis(f)    var h = open(f, "r")    var t = h.read()    h.close()    return t 
 def ecris(f, t)    var h = open(f, "w")    h.write(t)    h.close()    end
 os.mkdir(SORTIE + "/modules")
 ecris(SORTIE + "/modules/ecranHaspmota.be", lis(INTERFACE))
+ecris(SORTIE + "/modules/ecranMenu.be", lis("data/fs/ecranMenu.be"))     # menu sandwich, demarre par l'interface
 ecris(SORTIE + "/modules/memoCases.be", lis(CARTE + "memoCases.be"))
 ecris(SORTIE + "/modules/ecranDebitsFonctions.be", "import global\nvar e = module('ecranDebitsFonctions')\ne.COULEURS = {}\n" +
       "e.log = def (m, n) global.JOURNAL.push([m, n]) end\nreturn e\n")
@@ -51,6 +52,9 @@ global.LOG_LEVEL_ERREUR = 1
 global.LOG_LEVEL_INFO = 2
 global.LOG_LEVEL_DEBUG = 3
 global.JOURNAL = []
+var fauxLog = module("logFonctions")                  # ecranMenu journalise par logFonctions (seuil general)
+fauxLog.log = def (m, n, c) global.JOURNAL.push([m, n]) end
+global.logFonctions = fauxLog
 global.REGLES = []
 global.DEFERS = []
 global.AGIT = []

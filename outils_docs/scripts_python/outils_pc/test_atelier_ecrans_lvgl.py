@@ -1,5 +1,7 @@
 """Banc du generateur LVGL pur de l'atelier des ecrans (description -> ecranLvgl.be). Code de sortie 0 = vert.
-Python de PlatformIO. Lit le depot (ecran.json et ecranLvgl.be des debits), n'ecrit que dans un dossier temporaire.
+Python de PlatformIO. Lit le depot (ecranLvgl.be des debits et la copie figee de leur description en mode barre,
+outils_docs/atelier_ecrans/banc_ecran_debits_barre.json : le 7B est passe en mode menu, que ce generateur refuse ; plan
+menu-sandwich-ecrans, decision 9), n'ecrit que dans un dossier temporaire.
 Le comportement du module genere (objets, cache, couleurs, courbe, touchers) est verifie par berry/banc_ecran_lvgl.py."""
 import sys as _sys, pathlib as _pl  # suivi de l'avancement sur la page Sondes en cours
 _sys.path.append(str(_pl.Path(__file__).resolve().parent.parent / "outils_pc"))
@@ -18,6 +20,7 @@ import atelier_ecrans_lvgl as lvgl
 RACINE = Path(__file__).resolve().parents[3]
 ENV = "tasmota32s3-bureau-ecran-debits-pac"
 FICHIER = RACINE / "data/bureau/tasmota32s3-ecran-debits-pac/ecranLvgl.be"
+BARRE = json.loads((RACINE / "outils_docs/atelier_ecrans/banc_ecran_debits_barre.json").read_text(encoding="utf-8"))
 VERIFIE = RACINE / "outils_docs/scripts_python/berry/verifie_berry.py"
 BERRY = RACINE / "lib/libesp32/berry/berry.exe"
 BANC = "outils_docs/scripts_python/berry/banc_ecran_lvgl.be"
@@ -57,12 +60,12 @@ def banc_mini(texte, dossier):
 
 def test_compile():
     with tempfile.TemporaryDirectory() as t:
-        code, sortie = compile_berry(lvgl.genere(desc.charge(RACINE, ENV)), t)
+        code, sortie = compile_berry(lvgl.genere(BARRE), t)
         verifie(code == 0, "debits : le module genere compile", sortie[-800:])
         verifie(": avertissement:" not in sortie, "debits : charte des logs sans avertissement", sortie[-800:])
-        code, sortie = compile_berry(lvgl.genere(desc.charge(RACINE, ENV)).replace("\nend\n", "\n", 1), t)
+        code, sortie = compile_berry(lvgl.genere(BARRE).replace("\nend\n", "\n", 1), t)
         verifie(code != 0, "temoin : un module casse ne compile pas (verifie_berry lit bien le fichier)", sortie[-300:])
-        code, sortie = compile_berry(lvgl.genere(desc.charge(RACINE, ENV)).replace('"ECRAN_LVGL: ', '"ecran lvgl ', 1), t)
+        code, sortie = compile_berry(lvgl.genere(BARRE).replace('"ECRAN_LVGL: ', '"ecran lvgl ', 1), t)
         verifie(": avertissement:" in sortie, "temoin : un prefixe de log hors charte est signale", sortie[-300:])
 
 
@@ -87,12 +90,12 @@ def test_texte_special():
 
 
 def test_fichier_a_jour():
-    verifie(FICHIER.is_file() and FICHIER.read_text(encoding="utf-8") == lvgl.genere(desc.charge(RACINE, ENV)),
-            "ecranLvgl.be des debits = sortie du generateur (regenerer, ne pas editer)")
+    verifie(FICHIER.is_file() and FICHIER.read_text(encoding="utf-8") == lvgl.genere(BARRE),
+            "ecranLvgl.be des debits = sortie du generateur sur la copie figee en mode barre (regenerer, ne pas editer)")
 
 
 def test_taille():
-    n = lvgl.genere(desc.charge(RACINE, ENV)).count("\n")
+    n = lvgl.genere(BARRE).count("\n")
     # au-dela de 500 lignes depuis la page Systeme (A19) : exception du CLAUDE.md (fichier genere, 2026-11-13) ; garde-fou large
     verifie(n < 1000, "debits : fichier genere sous 1000 lignes (exception aux 500 du CLAUDE.md)", n)
 

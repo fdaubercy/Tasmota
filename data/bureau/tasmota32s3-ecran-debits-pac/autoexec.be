@@ -12,7 +12,7 @@ if demarrage.prologue()
     # memoCases, memoEquilibrage, memoRegles, memoPage : memo d'equilibrage (A9), page /equilibrage ; appel sur UNE ligne
     # (carte_modules_berry.py et banc_demarrage lisent demarrage.compile ligne par ligne)
     demarrage.compile(["ecranDebitsFonctions", "debitsVue", "ecranDebitsSimulation", "ecranDebitsAcquisition", "ecranDebitsQr", "memoCases", "memoEquilibrage", "memoRegles", "memoPage"], "modules.ecranDebits")
-    demarrage.compile(["ecranHaspmota", "ecranLvgl"], "modules.ecranDebits")   # interface : une seule sur le FS, l'absente est ignoree
+    demarrage.compile(["ecranMenu", "ecranHaspmota", "ecranLvgl"], "modules.ecranDebits")   # menu sandwich (importe par ecranHaspmota), puis l'interface : une seule sur le FS, l'absente est ignoree
     demarrage.compile(["ecranSysteme"], "modules.ecranSysteme")   # page Systeme de l'ecran
 
     demarrage.charge(["controleGeneral", "controleLedTemoin", "i2c_ads1115", "i2c_mcp23017", "modBus_Conn16channels", "modBus_TasmotaSlaveModBus", "controleWeb", "fsMqtt"])

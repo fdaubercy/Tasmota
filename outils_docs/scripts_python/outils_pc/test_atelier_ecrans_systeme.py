@@ -8,6 +8,8 @@ sans `modele`, idempotent) ; validateur (description des debits valide ; refus :
 la main, CHAMPS illisible, id hors groupe, id au-dela de 199, collision d'ids, place insuffisante) ; pages.jsonl de la carte
 (chaque objet ecrit par ecranSysteme existe avec le bon type, attributs connus du catalogue, aucune action sur 120 et 121) ;
 apercu de la page web (objets deroules envoyes). Le cote LVGL est prouve par berry/banc_page_systeme.py. Code de sortie 0 = vert.
+DESC est la copie figee de la description des debits en mode barre (outils_docs/atelier_ecrans/banc_ecran_debits_barre.json :
+le 7B est passe en mode menu, plan menu-sandwich-ecrans, decision 9) ; REEL, la description de la carte, donne le pages.jsonl.
 """
 import sys as _sys, pathlib as _pl  # suivi de l'avancement sur la page Sondes en cours
 _sys.path.append(str(_pl.Path(__file__).resolve().parent.parent / "outils_pc"))
@@ -32,7 +34,8 @@ ENV = "tasmota32s3-bureau-ecran-debits-pac"
 CARTE = RACINE / "data/bureau/tasmota32s3-ecran-debits-pac"
 ECHECS = []
 C = cat.charge(RACINE)
-DESC = aed.charge(RACINE, ENV)
+DESC = json.loads((RACINE / "outils_docs/atelier_ecrans/banc_ecran_debits_barre.json").read_text(encoding="utf-8"))
+REEL = aed.charge(RACINE, ENV)
 
 
 def verifie(cond, libelle, detail=""):
@@ -96,7 +99,8 @@ def refus(f, attendu, libelle, source=None):
 
 
 def test_validateur():
-    verifie(aed.valide(DESC, C) == [], "description des debits (page 4 Systeme) valide", aed.valide(DESC, C)[:3])
+    verifie(aed.valide(DESC, C) == [], "copie figee des debits (mode barre) valide", aed.valide(DESC, C)[:3])
+    verifie(aed.valide(REEL, C) == [], "description des debits de la carte valide", aed.valide(REEL, C)[:3])
     n = page_systeme(DESC)
     p = lambda d: next(x for x in d["pages"] if x["n"] == n)
     refus(lambda d: p(d).update(modele="autre"), "modèle « autre » inconnu", "modele inconnu")
@@ -128,7 +132,7 @@ def test_pages_jsonl():
     """Chaque (objet, attribut) ecrit par ecranSysteme existe dans le pages.jsonl de la carte, avec le bon type."""
     persist = json.loads((CARTE / "_persist.json").read_text(encoding="utf-8"))
     n = persist["modules"]["ecranSysteme"]["page"]
-    verifie(n == page_systeme(DESC), "page du persist (modules.ecranSysteme.page) = page Systeme de la description", n)
+    verifie(n == page_systeme(REEL), "page du persist (modules.ecranSysteme.page) = page Systeme de la description", n)
     lignes = {(l["page"], l.get("id")): l for l in map(json.loads, (CARTE / "pages.jsonl").read_text(encoding="utf-8").splitlines()) if "obj" in l}
     fautes = []
     for c in aes.lit()["champs"]:
@@ -142,9 +146,9 @@ def test_pages_jsonl():
     b = [lignes.get((n, i), {}) for i in (120, 121)]
     verifie(all(x.get("obj") == "btn" and "action" not in x for x in b) and cat.attribut_connu(C, "btn", "text"),
             "pages.jsonl : boutons 120 et 121 sans action (un seul appel : la regle de controleEcranSysteme)")
-    verifie(ah.genere(DESC, C) == (CARTE / "pages.jsonl").read_text(encoding="utf-8").replace("\r\n", "\n")
+    verifie(ah.genere(REEL, C) == (CARTE / "pages.jsonl").read_text(encoding="utf-8").replace("\r\n", "\n")
             and al.genere(DESC, C) == (CARTE / "ecranLvgl.be").read_text(encoding="utf-8").replace("\r\n", "\n"),
-            "pages.jsonl et ecranLvgl.be de la carte = sortie des generateurs")
+            "pages.jsonl de la carte = sortie du generateur ; ecranLvgl.be = sortie sur la copie figee en mode barre")
     haspmota = (CARTE / "ecranHaspmota.be").read_text(encoding="utf-8")
     verifie("ecranHaspmota.page " not in haspmota and "ecranHaspmota.page=" not in haspmota,
             "ecranHaspmota sans membre page : ecranSysteme y ecrit des couleurs #RRGGBB")

@@ -43,6 +43,7 @@ def main():
         racine = Path(t) / "depot"
         racine.mkdir()
         taw.copie(racine)
+        taw.met_barre(racine)               # 7B en mode barre (decision 9 du plan menu-sandwich-ecrans)
         catalogue, complete = cat.charge(racine), aed.charge(racine, ENV)
         # la page Systeme (modele) ne tient pas sur 480 x 320 : refus a part ; le reste du banc part de la description sans elle
         desc = dict(complete, pages=[x for x in complete["pages"] if "modele" not in x])

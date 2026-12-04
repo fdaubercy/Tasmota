@@ -2,7 +2,7 @@
 # (API en tete de ecranDebitsFonctions.be) sur les objets de pages.jsonl, lu en /json/pages.jsonl (rangement de l'image plate
 # du FS par gestionFileFolder). Choisie a la compilation : seule sur le FS (option custom_interface_ecran du cenv), sinon
 # ecranLvgl.be. Compile en .bec par demarrage.compile, importe par controleEcranDebits.be. Non solidifie.
-# Objets : page 0 (sur toutes les pages) p0b1 titre, p0b2 pastille, p0b3 releve, p0b4 total, p0b201-205 barre de navigation (construite par l'atelier, id 200 + page) ;
+# Objets : page 0 (sur toutes les pages) p0b1 titre, p0b2 pastille, p0b3 releve, p0b4 total, p0b201 a p0b236 menu sandwich (construit par l'atelier, gere par ecranMenu.be) ;
 # page 1 voie n : p1b<10n+1> nom, +2 barre, +3 debit, +4 unite, +5 part ; page 2 voie n : +1 puce, +2 nom, +3 debit, +4 unite,
 # p2b70 courbe, p2b71 haut de l'axe ; page 3 : p3b<k>3 valeur, p3b<k>2 bouton -, p3b<k>4 bouton + (k = 2 fenetre, 3 veille,
 # 4 luminosite), p3b52 bouton de simulation ; p0b6 fond du bandeau de simulation, p0b7 son icone, p0b8 son texte. Le chart HASPmota n'a que 2 series natives (_ser1 sur l'axe primaire, seule _ser2 sur le secondaire ; lv_haspmota.be::lvh_chart::post_init, laissees vides) : les 6 courbes
@@ -13,9 +13,6 @@ ecranHaspmota.AMORCE = "/json/pagesAmorce.jsonl"   # page 1 vide : HASPmota dema
 # Boutons - / + de la page Reglages -> ecranDebitsFonctions.ajuste(cle, pas), par une regle HASPmota (evenement "up")
 ecranHaspmota.BOUTONS = {"p3b22": ["fenetre", -1], "p3b24": ["fenetre", 1], "p3b32": ["veille", -1], "p3b34": ["veille", 1],
                          "p3b42": ["luminosite", -10], "p3b44": ["luminosite", 10]}
-# Barre de navigation (p0b201..p0b209, action "p<n>" posee par l'atelier) : page changee SANS animation. Le glissement de
-# 500 ms de HASPmota redessine toute la dalle en PSRAM et la fait decrocher (essai sur la carte du 2026-11-29, horloge 22 MHz)
-ecranHaspmota.NAV = {}         # "p0b201" -> "p1"
 # Boutons qui lancent une commande Tasmota (toucher « commande » de l'atelier), par une regle HASPmota (evenement "up")
 ecranHaspmota.COMMANDES = {"p3b52": "ReglageEcranDebits simulation"}
 ecranHaspmota.cache = {}       # "p1b13.text" -> valeur deja ecrite (objets neufs : cache vide)
@@ -26,7 +23,9 @@ ecranHaspmota.cache = {}       # "p1b13.text" -> valeur deja ecrite (objets neuf
 # 183 texte du conseil, 184 minuteur, 185 sa barre, 186 Radiateurs ; tuile i (0 a 5) : 190+10i cadre, +1 nom, +2 λ, +3 mot,
 # +4 vanne. Page 7 : 12 depart (11 <, 13 >), 22 radiateur (21, 23), 31 type (liste), 41 a 44 et 51 a 54 : libelle, -, valeur,
 # + ; 62 puissance du radiateur, 64 du depart, 65 note ; 91 Retour.
-ecranHaspmota.SAUTS = {}       # "p4b186" -> "p7" : boutons de saut de page, action videe comme ceux de la barre
+# Boutons de saut de page (action "p<n>" posee par l'atelier, videe) : page changee SANS animation, comme le menu. Le glissement
+# de 500 ms de HASPmota redessine toute la dalle en PSRAM et la fait decrocher (essai sur la carte du 2026-11-29, horloge 22 MHz)
+ecranHaspmota.SAUTS = {}       # "p4b186" -> "p7"
 ecranHaspmota.MEMO_TYPES = ["a22", "a21", "a11", "a10", "a33", "f2", "f3", "f4", "alu", "connu", "aucun"]   # ordre de p7b31
 ecranHaspmota.TUILES = {"max": ["#FFA53F", "#3A2A16"], "hi": ["#B9783A", "#2E2418"], "idx": ["#3FA7FF", "#14283C"],
                         "lo": ["#2F78C4", "#142236"], "ok": ["#3FD08A", "#163A2C"], "exclu": ["#5B6B7C", "#1F2B38"]}
@@ -70,13 +69,13 @@ def ecranHaspmota_commande(valeur, declencheur)
 end
 ecranHaspmota.commande = ecranHaspmota_commande
 
-# Regle d'un bouton de la barre de navigation (declencheur "hasp#p0b201#event") : page de son action, sans animation
+# Regle d'un bouton de saut (declencheur "hasp#p4b186#event") : page de son action, sans animation
 def ecranHaspmota_navigue(valeur, declencheur)
     import string
     import ecranHaspmota
     if (valeur != "up")    return    end
     var id = string.tolower(string.split(declencheur, "#")[1])
-    var a = ecranHaspmota.NAV.find(id, ecranHaspmota.SAUTS.find(id))
+    var a = ecranHaspmota.SAUTS.find(id)
     if (a != nil)
         import haspmota
         haspmota.page_show(a, 0, 0)
@@ -137,6 +136,7 @@ ecranHaspmota.trace = ecranHaspmota_trace
 # USE_ESP32_WDT 5 s, que yield ne nourrit plus si l'autoexec a desarme la limite) ; puis courbe et boutons de Reglages ; erreur journalisee sinon
 def ecranHaspmota_demarre()
     import path
+    import ecranMenu
     import ecranHaspmota
     import ecranDebitsFonctions
     if (!path.exists(ecranHaspmota.PAGES))
@@ -161,17 +161,9 @@ def ecranHaspmota_demarre()
             tasmota.add_rule("hasp#" + id + "#event", ecranHaspmota.bouton, "ecranHaspmota")
         end
         for id: ecranHaspmota.COMMANDES.keys()    tasmota.add_rule("hasp#" + id + "#event", ecranHaspmota.commande, "ecranHaspmota")    end
-        # Action videe : sinon HASPmota change aussi de page, avec animation (lv_haspmota.be::event_cb)
         import global
-        ecranHaspmota.NAV = {}
-        for n: 201 .. 209
-            var id = "p0b" + str(n)
-            var o = global.(id)
-            if (o == nil || o.action == nil || o.action == "")    continue    end
-            ecranHaspmota.NAV[id] = o.action
-            o.action = ""
-            tasmota.add_rule("hasp#" + id + "#event", ecranHaspmota.navigue, "ecranHaspmota")
-        end
+        ecranMenu.demarre({})            # tuiles du menu relevees sur les objets neufs (ecranMenu.be)
+        # Action videe : sinon HASPmota change aussi de page, avec animation (lv_haspmota.be::event_cb)
         ecranHaspmota.SAUTS = {}
         for id: ["p4b186", "p7b91"]
             var o = global.(id)
@@ -194,7 +186,7 @@ ecranHaspmota.demarre = ecranHaspmota_demarre
 # Ecrit le modele (chaque seconde) : seuls les attributs changes partent vers LVGL. Pages non creees : rien.
 def ecranHaspmota_affiche(m)
     import global
-    import haspmota
+    import ecranMenu
     import ecranHaspmota
     import ecranDebitsFonctions
     if (global.p1b13 == nil)    return    end
@@ -203,11 +195,6 @@ def ecranHaspmota_affiche(m)
     e("p0b2", "bg_color", c[m["liaison"]])
     e("p0b3", "text", m["releve"])
     e("p0b4", "text", m["total"])
-    for id: ecranHaspmota.NAV.keys()    # tous les boutons de la barre, page lue dans leur action "p<n>"
-        var actif = haspmota.lvh_page_cur_idx == int(ecranHaspmota.NAV[id][1 ..])
-        e(id, "bg_color", actif ? c["bleu"] : "#1F2B38")
-        e(id, "text_color", actif ? "#06121F" : c["normal"])
-    end
     for i: 0 .. ecranDebitsFonctions.NB_VOIES - 1
         var v = m["voies"][i]
         var col = c[v["etat"]]
@@ -241,6 +228,7 @@ def ecranHaspmota_affiche(m)
     e("p3b52", "text_color", sim ? "#10161E" : c["normal"])
     ecranHaspmota.trace(m)
     ecranHaspmota.memo()
+    ecranMenu.affiche()                # en dernier : sans try dans le module, une exception couperait le reste
 end
 ecranHaspmota.affiche = ecranHaspmota_affiche
 

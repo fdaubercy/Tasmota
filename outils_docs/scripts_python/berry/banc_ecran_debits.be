@@ -42,6 +42,7 @@ ecris(SORTIE + "/modules/diversFonctions.be", "import global\nvar d = module('di
 ecris(SORTIE + "/modules/ecranDebitsFonctions.be", lis(SOURCE))
 ecris(SORTIE + "/modules/debitsVue.be", lis(CARTE + "debitsVue.be"))      # vue A de la page d'accueil (banc_debits_vue.py)
 ecris(SORTIE + "/modules/ecranHaspmota.be", lis(INTERFACE))
+ecris(SORTIE + "/modules/ecranMenu.be", lis("data/fs/ecranMenu.be"))     # menu sandwich (son banc : banc_ecran_menu.py)
 ecris(SORTIE + "/modules/ecranFonctions.be", lis(GENERIQUE))
 ecris(SORTIE + "/modules/ecranDebitsSimulation.be", lis(SIMULATION))
 ecris(SORTIE + "/modules/ecranDebitsAcquisition.be", lis(ACQUISITION))
@@ -321,7 +322,7 @@ for j: lignes
 end
 verifie("chaque ligne lisible et chaque objet dans la dalle 1024 x 600 : " + str(dehors), size(dehors) == 0)
 verifie("aucun objet en double : " + str(doublons), size(doublons) == 0)
-verifie("pied de page : actions p1 a p6 (Debits, Courbes, Reglages, Equilibrage, Systeme, QR code), puis Radiateurs (p7) et Retour au memo (p4)",
+verifie("tuiles du menu : actions p1 a p6 (Debits, Courbes, Reglages, Equilibrage, Systeme, QR code), puis Radiateurs (p7) et Retour au memo (p4)",
         actions == ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p4"])
 verifie("page 0 sans dimming_time ni antiburn ni fond (HASPmota ne gere pas la veille, layer_top transparent)", size(reglagesP0) == 0)
 
@@ -520,7 +521,11 @@ verifie("haut de l'axe : 12,34 L/min arrondi a 14 L/min (multiple de 2)", m["cou
 
 print("--- ecran HASPmota : demarrage")
 import ecranHaspmota
-var PAGES_CARTE = ecranHaspmota.PAGES                   # chemin sur la carte, verifie ci-dessous
+import introspect
+# Imports en tete de section : un import tardif dans le corps du banc (ici, juste avant « var regles = [] ») faisait lever
+# « 'string' value is not callable » a berry.exe, avec tout module (vu le 2026-12-03, cause non trouvee)
+import ecranMenu
+var PAGES_CARTE = ecranHaspmota.PAGES                  # chemin sur la carte, verifie ci-dessous
 ecranHaspmota.PAGES = CARTE + "pages.jsonl"            # le vrai fichier du depot, lu par open() ; path.exists suit global.FICHIERS
 global.JOURNAL = []
 verifie("sans pages.jsonl : non demarre, erreur journalisee", !ecranHaspmota.demarre() && global.HASP_DEMARRE == nil && erreurs() == 1)
@@ -553,17 +558,35 @@ var ids = true
 var nBoutons = 0
 var nNav = 0
 var nCmd = 0
+var menu = []                                    # declencheurs des regles du menu sandwich (ecranMenu.touche)
 for r: global.REGLES
+    if (r[1] == ecranMenu.touche)    menu.push(r[0])    ids = ids && r[2] == "ecranMenu"    continue    end
     ids = ids && r[2] == "ecranHaspmota"
     if (r[1] == ecranHaspmota.bouton)    nBoutons += 1    elif (r[1] == ecranHaspmota.navigue)    nNav += 1    elif (r[1] == ecranHaspmota.commande)    nCmd += 1    end
 end
-verifie("6 regles des boutons - / +, 6 de la barre et 2 sauts du memo (Radiateurs, Retour), 1 commande (hasp#pNbNN#event), un id commun", nBoutons == 6 && nNav == 8 && nCmd == 1 && regles.find("hasp#p3b52#event") != nil && regles.find("hasp#p3b22#event") != nil && regles.find("hasp#p0b206#event") != nil && ids)
-verifie("navigation : actions videes (sinon HASPmota anime aussi), pages retenues", global.p0b201.action == "" && global.p0b206.action == "" && ecranHaspmota.NAV.find("p0b201") == "p1" && ecranHaspmota.NAV.find("p0b206") == "p6")
+verifie("6 regles des boutons - / +, 2 sauts du memo (Radiateurs, Retour), 1 commande (hasp#pNbNN#event), id ecranHaspmota ; celles du menu, id ecranMenu",
+        nBoutons == 6 && nNav == 2 && nCmd == 1 && regles.find("hasp#p3b52#event") != nil && regles.find("hasp#p3b22#event") != nil && ids)
+var manque = []
+for a: ["hasp#p0b201#event", "hasp#p0b202#event", "hasp#p0b203#event", "hasp#p0b204#event", "hasp#p0b205#event", "hasp#p0b206#event",
+        "hasp#p0b230#event", "hasp#p0b233#event"]
+    if (menu.find(a) == nil)    manque.push(a)    end
+end
+verifie("menu : ecranMenu.demarre appele (regles des 6 tuiles, du voile et du sandwich), plus de NAV dans l'interface " + str(manque),
+        size(manque) == 0 && size(menu) == 8 && !introspect.contains(ecranHaspmota, "NAV"))
+var tuiles = ecranMenu.etat()["tuiles"]
+verifie("menu : actif, tuiles 201 a 206 relevees (pages p1 a p6), actions videes (sinon HASPmota anime aussi)", ecranMenu.etat()["actif"]
+        && size(tuiles) == 6 && tuiles.find("p0b201") == "p1" && tuiles.find("p0b206") == "p6" && global.p0b201.action == "" && global.p0b206.action == "")
 global.PAGE_SHOW = nil
-ecranHaspmota.navigue("down", "hasp#p0b203#event")
-verifie("navigation : rien a l'appui (down)", global.PAGE_SHOW == nil)
 ecranHaspmota.navigue("up", "hasp#p0b203#event")
-verifie("navigation : page 3 sans animation (page_show(\"p3\", 0, 0))", global.PAGE_SHOW == ["p3", 0, 0])
+verifie("navigue ne connait que SAUTS : une tuile du menu n'y change pas de page", global.PAGE_SHOW == nil)
+ecranHaspmota.navigue("down", "hasp#p4b186#event")
+verifie("saut : rien a l'appui (down)", global.PAGE_SHOW == nil)
+ecranHaspmota.navigue("up", "hasp#p4b186#event")
+verifie("saut Radiateurs : page 7 sans animation (page_show(\"p7\", 0, 0))", global.PAGE_SHOW == ["p7", 0, 0])
+global.PAGE_SHOW = nil
+ecranMenu.montre(1)
+ecranMenu.touche("up", "hasp#p0b203#event")
+verifie("tuile Reglages du menu : page 3 sans animation, menu ferme", global.PAGE_SHOW == ["p3", 0, 0] && ecranMenu.etat()["etat"] == 0)
 var manquants = []
 for k: ecranHaspmota.BOUTONS.keys()    if (global.(k) == nil || global.(k).text == nil)    manquants.push(k)    end    end
 verifie("chaque bouton des regles existe dans pages.jsonl : " + str(manquants), size(manquants) == 0 && global.p3b22.text == "-" && global.p3b24.text == "+")
@@ -578,7 +601,8 @@ verifie("voie 3 imprecise : orange #FFA53F (debit, barre, nom)", global.p1b33.te
 verifie("voie 4 a l'arret : « 0,00 », « arrêt », nom normal", texte("p1b43") == "0,00" && texte("p1b45") == "arrêt" && global.p1b41.text_color == C["normal"])
 verifie("page Courbes : memes valeurs et couleurs", texte("p2b13") == "123,45" && texte("p2b23") == "muet" && global.p2b33.text_color == "#FFA53F" && texte("p2b12") == "Cuisine + WC")
 verifie("en-tete : total, releve, pastille verte", texte("p0b4") == "Total 324,0 L/min" && texte("p0b3") == "relevé il y a 0 s sur 10 s" && global.p0b2.bg_color == "#3FD08A")
-verifie("pied de page : « Débits » (page 1) en bleu, les autres en gris", global.p0b201.bg_color == "#3FA7FF" && global.p0b202.bg_color == "#1F2B38" && global.p0b203.bg_color == "#1F2B38")
+verifie("menu : tuile « Débits » (page 1) en bleu, symbole et nom fonces ; les autres en gris, texte clair", global.p0b201.bg_color == "#3FA7FF" && global.p0b202.bg_color == "#1F2B38"
+        && global.p0b203.bg_color == "#1F2B38" && global.p0b211.text_color == "#06121F" && global.p0b221.text_color == "#06121F" && global.p0b212.text_color == "#E8EDF2")
 verifie("page Reglages : 10 s, 5 min, 80 %", texte("p3b23") == "10 s" && texte("p3b33") == "5 min" && texte("p3b43") == "80 %")
 verifie("courbe : les 60 points de l'historique pousses par serie au 1er affichage, axe 0 a 14 L/min", size(ch.points[0]) == 60 && ch.points[0][59] == 1234 && ch.points[0][0] == 1234
         && size(ch.points[5]) == 60 && ch.axe == [1, 0, 1400] && texte("p2b71") == "14 L/min")
@@ -594,17 +618,36 @@ global.T += 1
 global.ECRITURES = 0
 edf.ecran()
 verifie("une seconde de plus : seul le texte du releve est reecrit", global.ECRITURES == 1 && texte("p0b3") == "relevé il y a 2 s sur 10 s")
+var manquants0 = []
+for n: [230, 231, 232, 233, 234, 235, 236]    if (global.("p0b" + str(n)) == nil)    manquants0.push(n)    end    end
+verifie("objets du menu dans pages.jsonl : voile, panneau, trait, sandwich et ses traits " + str(manquants0), size(manquants0) == 0)
+# ecranMenu.affiche n'a pas de try : appele en dernier, une exception du menu laisse le reste de l'ecran deja ecrit
+var vraiAffiche = ecranMenu.affiche
+ecranMenu.affiche = def () raise "erreur_menu", "essai" end
+global.ECRITURES = 0
+ecranHaspmota.cache = {}
+var leveMenu = false
+try    edf.ecran()    except ..    leveMenu = true    end
+ecranMenu.affiche = vraiAffiche
+verifie("menu qui leve : exception remontee, le reste deja reecrit (menu en dernier) : " + str(global.ECRITURES), leveMenu && global.ECRITURES > 40)
+ecranHaspmota.cache = {}
+edf.ecran()
+ecranMenu.touche("up", "hasp#p0b233#event")
+global.INACTIF = 6000
+edf.ecran()
+verifie("menu ouvert puis 6 s sans toucher : ferme par l'affichage de l'interface", ecranMenu.etat()["etat"] == 0 && global.p0b230.hidden == true)
+global.INACTIF = 0
 import haspmota
 haspmota.lvh_page_cur_idx = 3
 edf.ecran()
-verifie("page Reglages affichee : son bouton passe en bleu, « Débits » en gris", global.p0b203.bg_color == "#3FA7FF" && global.p0b201.bg_color == "#1F2B38")
+verifie("page Reglages affichee : sa tuile passe en bleu, « Débits » en gris", global.p0b203.bg_color == "#3FA7FF" && global.p0b201.bg_color == "#1F2B38")
 haspmota.lvh_page_cur_idx = 6
 edf.ecran()
-verifie("page QR code affichee : son bouton (6e de la barre) passe en bleu, « Réglages » en gris (signale le 2026-11-29)",
-        global.p0b206.bg_color == "#3FA7FF" && global.p0b206.text_color == "#06121F" && global.p0b203.bg_color == "#1F2B38" && global.p0b205.bg_color == "#1F2B38")
+verifie("page QR code affichee : sa tuile (6e) passe en bleu, symbole et nom fonces, « Réglages » en gris (signale le 2026-11-29)",
+        global.p0b206.bg_color == "#3FA7FF" && global.p0b216.text_color == "#06121F" && global.p0b226.text_color == "#06121F" && global.p0b203.bg_color == "#1F2B38" && global.p0b205.bg_color == "#1F2B38")
 haspmota.lvh_page_cur_idx = 5
 edf.ecran()
-verifie("page Systeme affichee : son bouton (5e) passe en bleu, « QR code » en gris", global.p0b205.bg_color == "#3FA7FF" && global.p0b206.bg_color == "#1F2B38")
+verifie("page Systeme affichee : sa tuile (5e) passe en bleu, « QR code » en gris", global.p0b205.bg_color == "#3FA7FF" && global.p0b206.bg_color == "#1F2B38")
 haspmota.lvh_page_cur_idx = 1
 global.T += 30
 edf.ecran()
@@ -617,7 +660,8 @@ poseTout([12345, 0, 50, 0, 20000, 7], 4096, 0)
 edf.ecran()
 global.HASP_DEMARRE = nil
 edf.demarreEcran(ecranHaspmota)
-verifie("objets neufs (redemarrage de l'interface) : tout reecrit, courbe reremplie", texte("p1b13") == "123,45" && size(global.p2b70._lv_obj.points[0]) == 60)
+verifie("objets neufs (redemarrage de l'interface) : tout reecrit, courbe reremplie, tuiles du menu relevees de nouveau", texte("p1b13") == "123,45"
+        && size(global.p2b70._lv_obj.points[0]) == 60 && size(ecranMenu.etat()["tuiles"]) == 6 && ecranMenu.etat()["actif"])
 ch = global.p2b70._lv_obj
 
 print("--- boutons - / + de la page Reglages")

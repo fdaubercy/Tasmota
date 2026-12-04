@@ -21,6 +21,10 @@ INTERFACE = RACINE / "data/bureau/tasmota32s3-ecran-debits-pac/ecranHaspmota.be"
 
 # (nom, texte d'origine present une seule fois dans ecranHaspmota.be, texte mute)
 MUTANTS = [
+    # import de ecranMenu dans chaque fonction qui l'appelle (menu sandwich, plan menu-sandwich-ecrans A7)
+    ("ecranMenu non importe dans affiche", "    import global\n    import ecranMenu\n    import ecranHaspmota\n    import ecranDebitsFonctions\n    if (global.p1b13",
+     "    import global\n    import ecranHaspmota\n    import ecranDebitsFonctions\n    if (global.p1b13"),
+    ("ecranMenu non importe dans demarre", "    import path\n    import ecranMenu\n", "    import path\n"),
     ("tuile sans couleur", '        e("p4b" + str(b), "border_color", t[0])\n', ""),
     ("conseil jamais grise", 'var g = c["grise"] || c["texte"] == ""', 'var g = c["texte"] == ""'),
     ("Fait sur un conseil grise", '        fait = !c["grise"]\n', "        fait = true\n"),

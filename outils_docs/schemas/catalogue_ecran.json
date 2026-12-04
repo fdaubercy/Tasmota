@@ -36,8 +36,8 @@
  {"nom":"montserrat","tailles":[10,14,20,28],"source":"firmware","ecriture":"montserrat-<taille>"},
  {"nom":"seg7","tailles":[8,10,12,14,16,18,20,24,28,36,48],"source":"firmware","ecriture":"seg7-<taille>"},
  {"nom":"mdi-eprouvette","tailles":[12,14,16,20,24,28,32,36,40,48],"source":"sd","fichier":"mdi-eprouvette.ttf","taille_libre":true,"ecriture":"A:sd/polices/mdi-eprouvette.ttf-<taille>"},
- {"nom":"mdi-menu","tailles":[12,14,16,20,24,28,32,36,40,48],"source":"sd","fichier":"mdi-menu.ttf","taille_libre":true,"ecriture":"A:sd/polices/mdi-menu.ttf-<taille>"},
- {"nom":"RobotoCondensed-Regular","tailles":[12,14,15,16,18,20,22,24,28,30,32,36,40,44,48,56],"source":"sd","fichier":"RobotoCondensed-Regular.ttf","taille_libre":true,"ecriture":"A:sd/polices/RobotoCondensed-Regular.ttf-<taille>"}
+ {"nom":"mdi-menu","tailles":[12,14,16,20,24,28,32,36,40,44,48],"source":"sd","fichier":"mdi-menu.ttf","taille_libre":true,"ecriture":"A:sd/polices/mdi-menu.ttf-<taille>"},
+ {"nom":"RobotoCondensed-Regular","tailles":[12,14,15,16,18,20,22,24,26,28,30,32,36,40,44,48,56],"source":"sd","fichier":"RobotoCondensed-Regular.ttf","taille_libre":true,"ecriture":"A:sd/polices/RobotoCondensed-Regular.ttf-<taille>"}
 ],
 "ecrans":{
  "ST7262_1024x600":{"pilote":"ST7262","largeur":1024,"hauteur":600,"bpp":16,"bus":"RGB","tactile":true,"couleur":true,"source":"carte","display_ini":"data/bureau/tasmota32s3-ecran-debits-pac/display.ini","envs":["tasmota32s3-bureau-ecran-debits-pac","tasmota32s3-cave-ecran"]},

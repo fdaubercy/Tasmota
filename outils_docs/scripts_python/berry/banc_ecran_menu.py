@@ -29,6 +29,10 @@ COULEURS = {"FOND": ("attributs", "bg_color"), "TEXTE": ("attributs", "text_colo
 
 MUTANTS = [
     ("delai ignore", "if (ina >= ecranMenu.DELAI)", "if (false)"),
+    # tuile de la page courante (bug du 2026-11-29 sur la barre : la 6e ne passait pas en bleu)
+    ("tuile active figee", 'var actif = page == int(e["tuiles"][id][1 ..])', 'var actif = id == "p0b201"'),
+    ("surlignage limite aux 3 premieres tuiles", 'var actif = page == int(e["tuiles"][id][1 ..])',
+     'var actif = int(e["tuiles"][id][1 ..]) <= 3 && page == int(e["tuiles"][id][1 ..])'),
     ("tuile qui ne ferme pas", "        ecranMenu.montre(0)\n        import haspmota\n", "        import haspmota\n"),
     ("etat 2 qui montre les tuiles", 'ec(k, "hidden", etat != 1)', 'ec(k, "hidden", etat == 0)'),
     ("voile jamais montre", "for n: [ecranMenu.VOILE, ecranMenu.PANNEAU, ecranMenu.TRAIT]", "for n: [ecranMenu.PANNEAU, ecranMenu.TRAIT]"),
