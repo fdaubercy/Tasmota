@@ -44,7 +44,7 @@ ICONES = ["F058C", "F012A", "F0493", "F05D1", "F061A", "F0432"]
 
 
 def en_menu(desc):
-    """Copie de `desc` en mode menu : NAV_MENU, une icone par page du menu, obj et btn sans toucher de la page 0 en click
+    """Copie de `desc` en mode menu : NAV_MENU, une icone par page du menu, obj et btn sans toucher de la page 0 en adjustable
     false (sinon refuses par le validateur). Servie aussi aux bancs de l'ecriture et des routes web."""
     d = copy.deepcopy(desc)
     d["navigation"] = copy.deepcopy(NAV_MENU)
@@ -52,7 +52,7 @@ def en_menu(desc):
         p["icone"] = i
     for o in d["objets"]:
         if o.get("page") == 0 and o.get("type") in ("obj", "btn") and "toucher" not in o:
-            o.setdefault("attributs", {})["click"] = False
+            o.setdefault("attributs", {})["adjustable"] = False
     return d
 
 
@@ -150,6 +150,10 @@ def test_menu(c):
             "menu : nom = court, sinon titre ; non cliquable")
     verifie((m[201]["type"], m[201]["toucher"], m[201]["actif"]), ("btn", {"page": 1}, NAV_MENU["actif"]),
             "menu : tuile = bouton vers sa page, couleurs actif")
+    # click false met l'objet en etat desactive mais le laisse cliquable : il avale le toucher (lv_obj_pos.c::lv_obj_hit_test ne
+    # teste que clickable) ; adjustable false (lv_haspmota.be::set_adjustable -> set_clickable) le rend traversable
+    verifie([i for i in (232, 234, 235, 236) if m[i]["attributs"].get("adjustable") is not False], [],
+            "menu : trait de decompte et traits du sandwich traversables (adjustable false)")
     verifie((m[230]["type"], m[230]["attributs"].get("bg_opa"), m[231]["type"], "toucher" in m[230], "toucher" in m[233]),
             ("btn", 0, "obj", False, False), "menu : voile transparent, panneau obj ; touchers poses par ecranMenu (regles)")
     verifie((nav.glyphe("F058C"), nav.glyphe("f0709"), nav.estMenu(MENU), nav.estMenu(BASE)), ("", "", True, False),
@@ -176,9 +180,11 @@ MUTANTS_MENU = [
     ("menu : police_icone inconnue", lambda d: d["navigation"].update(police_icone="A:sd/polices/zorglub.ttf-44"), "police_icone"),
     ("menu : panneau hors de l'ecran", lambda d: d["navigation"]["panneau"].update(x=500), "panneau"),
     ("menu : obj decoratif cliquable", lambda d: d["objets"].append(
-        {"id": 8, "page": 0, "type": "obj", "x": 0, "y": 0, "l": 9, "h": 9, "attributs": {}}), "click"),
+        {"id": 8, "page": 0, "type": "obj", "x": 0, "y": 0, "l": 9, "h": 9, "attributs": {}}), "adjustable"),
+    ("menu : obj decoratif en click false seul (desactive, avale le toucher)", lambda d: d["objets"].append(
+        {"id": 8, "page": 0, "type": "obj", "x": 0, "y": 0, "l": 9, "h": 9, "attributs": {"click": False}}), "adjustable"),
     ("menu : btn sans toucher cliquable", lambda d: d["objets"].append(
-        {"id": 8, "page": 0, "type": "btn", "x": 0, "y": 0, "l": 9, "h": 9, "attributs": {"text": ""}}), "click"),
+        {"id": 8, "page": 0, "type": "btn", "x": 0, "y": 0, "l": 9, "h": 9, "attributs": {"text": ""}}), "adjustable"),
     ("menu : id reserve pris par un objet", lambda d: d["objets"].append(
         {"id": 232, "page": 0, "type": "label", "x": 0, "y": 0, "l": 9, "h": 9, "attributs": {}}), "réservé"),
 ]

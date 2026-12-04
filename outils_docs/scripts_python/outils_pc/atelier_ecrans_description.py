@@ -274,10 +274,13 @@ def _menu(d, catalogue, L, H, msgs):
             msgs.append(f"navigation : page {p['n']} : icone « {p.get('icone')} » : code MDI de F0000 à F0FFF attendu")
         if "court" in p and not (isinstance(p["court"], str) and p["court"]):
             msgs.append(f"navigation : page {p['n']} : court doit être un texte non vide")
+    # adjustable false (set_clickable) et non click false : un objet desactive reste cliquable et avale le toucher
+    # (lv_obj_pos.c::lv_obj_hit_test ne teste que le drapeau clickable)
     for o in d.get("objets", []):
         if o.get("page") == 0 and o.get("type") in ("obj", "btn") and "toucher" not in o \
-                and (o.get("attributs") or {}).get("click") is not False:
-            msgs.append(f"objet 0/{o.get('id')} : {o['type']} sans toucher au-dessus du voile du menu : click false attendu")
+                and (o.get("attributs") or {}).get("adjustable") is not False:
+            msgs.append(f"objet 0/{o.get('id')} : {o['type']} sans toucher au-dessus du voile du menu : adjustable false attendu "
+                        "(traversable ; click false le laisse avaler le toucher)")
     if ok and pages:
         W, Hp = nav.panneau(b, len(pages))
         p, bt = b["panneau"], b["bouton"]

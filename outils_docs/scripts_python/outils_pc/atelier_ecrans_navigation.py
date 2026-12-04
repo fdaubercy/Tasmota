@@ -13,7 +13,7 @@ Mode menu (`"mode": "menu"`, plan menu-sandwich-ecrans, conception docs/superpow
 "attributs": {style des tuiles ; text_font et text_color = nom}, "actif"}. Une page du menu (1 a 9) porte "icone" (code MDI
 F0000 a F0FFF) et "court"? (nom de la tuile). Objets de la page 0, tous caches sauf le sandwich : tuile btn 200 + n (toucher
 {"page": n}), symbole 210 + n et nom 220 + n (labels non cliquables), voile 230 (btn plein ecran transparent), panneau 231,
-trait de decompte 232, sandwich 233 et ses traits 234 a 236. Ecrits AVANT les objets de l'utilisateur (dessines dessous : une
+trait de decompte 232, sandwich 233 et ses traits 234 a 236 (traits en adjustable false : traversables). Ecrits AVANT les objets de l'utilisateur (dessines dessous : une
 carte pose ses propres objets dans le panneau) ; leurs touchers sont des regles posees par data/fs/ecranMenu.be.
 """
 import copy
@@ -83,7 +83,9 @@ def menu(desc, catalogue=None):
                 obj(NOM + n, "label", x, y + 16 + hs + 8, t["l"], hn,
                     {**label, "text": pg.get("court") or pg.get("titre") or f"Page {n}",
                      **({"text_font": a["text_font"]} if "text_font" in a else {})})]
-    trait = {"radius": 2, "border_width": 0, "click": False}
+    # adjustable false : objet traversable (lv_haspmota.be::set_adjustable -> set_clickable) ; click false seul le laisse
+    # cliquable mais desactive, il avalerait le toucher destine au sandwich ou au voile dessous
+    trait = {"radius": 2, "border_width": 0, "click": False, "adjustable": False}
     res += [obj(TRAIT, "obj", p["x"] + MARGE, p["y"] + Hp - MARGE + 2, W - 2 * MARGE, 4,
                 {**trait, "bg_color": (nav.get("actif") or {}).get("bg_color", "#3FA7FF"), **cache}),
             obj(SANDWICH, "btn", b["x"], b["y"], b["l"], b["h"],

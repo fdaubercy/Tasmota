@@ -477,6 +477,17 @@ for t: DESC["couleurs"].keys()
     end
 end
 verifie("COULEURS = couleurs de ecran.json", "[]", str(ecartCoul))
+# Double toucher sur « Redemarrer » : le second appui ne doit tomber sur aucun bouton de la confirmation (etat 2)
+var P0 = {}
+for o: DESC["objets"]    if o["page"] == 0    P0[o["id"]] = o    end    end
+def chevauche(a, b)    return a["x"] < b["x"] + b["l"] && b["x"] < a["x"] + a["l"] && a["y"] < b["y"] + b["h"] && b["y"] < a["y"] + a["h"]    end
+verifie("ecran.json : Confirmer (36) et Annuler (37) hors de la tuile Redemarrer (34)", "false/false", str(chevauche(P0[36], P0[34])) + "/" + str(chevauche(P0[37], P0[34])))
+var cliquables = []
+for id: P0.keys()
+    var o = P0[id]
+    if (o["type"] == "obj" || o["type"] == "btn") && o.find("toucher") == nil && o["attributs"].find("adjustable") != false    cliquables.push(id)    end
+end
+verifie("ecran.json : obj et btn de la page 0 sans toucher traversables (adjustable false ; click false seul avale le toucher)", "[]", str(cliquables))
 
 print("--- a7_objets_references_existent_dans_pages_jsonl")
 verifie("demarre() rend true", true, monteHasp())

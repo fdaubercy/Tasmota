@@ -129,12 +129,20 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   jamais le supprimer à la main lors d'un ménage, ni son `.tmp` ni son `.illisible` (copie gardée d'un fichier
   illisible). Seul un flash de l'image par câble l'efface. Sur la dalle (A9c) : page 4 « Équilibrage » (cases de la
   phase affichée, étape agrandie avec Fait, conseil, minuteur, 6 tuiles avec la consigne courte de 3.3 à 3.6 et la position
-  de la vanne ailleurs ; un avis sans geste s'écrit en petit sur 2 lignes), page 7 « Radiateurs » hors barre (bouton
-  « Radiateurs » de la page 4, type par liste déroulante) ; barre `Débits | Courbes | Réglages | Équilibrage | Système |
-  QR code`, donc page Système en 5 (`modules.ecranSysteme.page` du persist) et QR code en 6. Dessinées par
+  de la vanne ailleurs ; un avis sans geste s'écrit en petit sur 2 lignes), page 7 « Radiateurs » hors menu (bouton
+  « Radiateurs » de la page 4, type par liste déroulante) ; tuiles du menu `Débits | Courbes | Réglages | Équilibrage |
+  Système | QR code`, donc page Système en 5 (`modules.ecranSysteme.page` du persist) et QR code en 6. Dessinées par
   `ecranHaspmota::memo` (HASPmota seulement : la variante `ecranLvgl.be` régénérée garde ces deux pages figées). Bancs :
   `banc_memo.py` (moteur, page, témoins), `banc_dalle_memo.py` (pages 4 et 7, toucher par `tasmota.defer`, témoins) et
-  `banc_ecran_debits.py` (appel de `memoRegles.suit` chaque seconde, barre).
+  `banc_ecran_debits.py` (appel de `memoRegles.suit` chaque seconde, menu).
+- **Menu sandwich du 7B** (plan `tasks/plans/menu-sandwich-ecrans.md`, conception
+  `docs/superpowers/specs/2026-12-02-menu-sandwich-design.md`) : l'icône en haut à gauche ouvre une grille de 6 tuiles,
+  une par page (symbole de la police `mdi-menu.ttf`, nom, page courante en bleu) ; le menu se ferme au choix d'une page,
+  par l'icône, par un toucher hors du panneau ou seul après 6 s sans toucher (trait de décompte au bas du panneau). Il
+  remplace le pied de page depuis le 2026-12-04, l'en-tête commence à x 96, à droite de l'icône. Module commun `data/fs/ecranMenu.be`
+  (`.bec` compilé au démarrage avant l'interface), appelé par `ecranHaspmota::demarre` et `::affiche` ; objets 201 à 236 de
+  la page 0 construits par l'atelier des écrans (mode menu de la clé `navigation`). L'interface LVGL pur ne gère pas le
+  menu : `ecranLvgl.be` n'est plus régénéré. Bancs : `banc_ecran_menu.py`, `banc_ecran_debits.py`.
 - **Vérifier** : bancs hors carte `python outils_docs/scripts_python/berry/banc_debits.py` (calcul, JSON, écran, capteur
   muet, réglages, veille ; témoins) et `banc_demarrage.py --carte tasmota32s3-bureau-serveur-debits-pac` (code 0 = vert).
 

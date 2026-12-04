@@ -19,8 +19,11 @@ par MQTT. Plan `tasks/plans/ecran-cave-vues-commandes.md`, spec
 | Cuve | Jauge de la cuve, flotteurs haut et bas du vide-cave, pompe du vide-cave (« Forcer la marche » / « Arrêter la marche ») |
 | Réglages | Mise en veille, extinction, luminosité, par des boutons − et + |
 
-Le bouton ☰ ouvre le menu : « Redémarrer le serveur » demande une confirmation avant d'agir. Une alerte (pannes des
-flotteurs, marche forcée) s'affiche dans un bandeau rouge au-dessus de la navigation.
+Le bouton ☰ en haut à gauche ouvre le menu : une tuile par page (la page affichée en bleu) et « Redémarrer le
+serveur », qui demande une confirmation dans le même panneau avant d'agir. Le menu se ferme au choix d'une page, par ☰,
+par un toucher hors du panneau, ou seul après 6 s sans toucher (trait de décompte au bas du panneau) ; la confirmation
+se ferme alors comme « Annuler », sans rien envoyer. Une alerte (pannes des flotteurs, marche forcée) s'affiche dans un
+bandeau rouge au bas de l'écran.
 
 ### Ce que fait une touche
 
@@ -64,9 +67,10 @@ Le serveur publie une alerte (topic d'alerte de la pompe, effacée par `Acquitte
 3. Vérifier sur l'écran : valeurs non grisées, une touche allume son relais, la tuile passe au bleu.
 
 Fichiers : `data/cave/tasmota32s3-ecran/` (`ecranCaveFonctions.be` : modèle MQTT et touches ; `controleEcranCave.be` :
-abonnements, veille, rafraîchissement ; `ecranCaveHaspmota.be` + `pages.jsonl` : interface HASPmota),
+abonnements, veille, rafraîchissement ; `ecranCaveHaspmota.be` + `pages.jsonl` : interface HASPmota ; menu sandwich
+commun `data/fs/ecranMenu.be`, compilé au démarrage avant l'interface, et police des symboles `mdi-menu.ttf`),
 `data/cave/tasmota32s3-serveur-rly/controleCommandesEcran.be` (exécution des touches) et `controlePompeVideCave.be`
 (pannes des flotteurs, état publié). La maquette se modifie dans l'atelier des écrans (page 7960), description
 `outils_docs/atelier_ecrans/cartes/tasmota32s3-cave-ecran/ecran.json`. Icônes : glyphes Material Design du firmware
-(`outils_docs/ICONES_IMAGES_SOURCES.md`). Bancs : `berry/banc_ecran_cave.py`, `banc_commandes_ecran.py`,
+(`outils_docs/ICONES_IMAGES_SOURCES.md`). Bancs : `berry/banc_ecran_cave.py`, `banc_ecran_menu.py`, `banc_commandes_ecran.py`,
 `banc_pompe_cave.py`.

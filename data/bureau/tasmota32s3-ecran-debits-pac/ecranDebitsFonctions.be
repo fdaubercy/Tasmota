@@ -23,7 +23,7 @@
 # Pages : 1 « Debits » (modele A : nom, barre, debit + unite, part du total), 2 « Courbes » (modele D : puce de la couleur
 # de la serie, nom, debit + unite ; courbe des 30 dernieres minutes des 6 voies), 3 « Reglages » (releve, veille, luminosite,
 # chacun avec un bouton - et un bouton +). Commun a toutes : en-tete (titre « Débits nourrice », pastille de liaison, texte du
-# releve, total a droite) et pied de page tactile « Débits » / « Courbes » / « Réglages », bouton de la page courante en bleu.
+# releve, total a droite) et menu sandwich en haut a gauche (data/fs/ecranMenu.be), tuile de la page courante en bleu.
 # Boutons - / + : ecranDebitsFonctions.ajuste(cle, pas) ; cle "fenetre" pas 1, "veille" pas 1, "luminosite" pas 10.
 # Veille, luminosite et voile anti-clic du reveil sont faits par ecranFonctions (lv.disp().get_inactive_time()) : rien a faire
 # dans l'interface.

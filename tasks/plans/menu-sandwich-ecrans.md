@@ -4,7 +4,7 @@ titre: Menu sandwich des deux écrans 7B (débits et cave) à la place de la bar
 objectif: Changer de page sur les écrans 7B des débits et de la cave par une icône sandwich qui ouvre une grille de tuiles, fermée au choix d'une page ou après 6 s sans toucher
 statut: actif
 cree: 2026-12-02
-maj: 2026-12-04 (A8 : menu sandwich de la cave, commit c955e4f02)
+maj: 2026-12-04 (A9 : documentation, relecture d'ensemble et ses trois correctifs)
 famille: graphiques-ecrans
 parent: atelier-ecrans
 liens: debits-pac-deux-cartes, ecran-cave-vues-commandes
@@ -201,12 +201,9 @@ Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-cave-ecran/ecran.json`
 - [x] `verificateur-solidification` et `relecteur-berry`, puis commit `feat(ecran-cave): menu sandwich de la cave` — preuve : commit c955e4f02 (11 fichiers) ; solidification : aucun bloquant (`berry.exe -s -c` silencieux sur `ecranCaveHaspmota.be`, `ecranMenu.be` et l'autoexec, ecranMenu compilé avant l'interface, livré par le cenv à l'env de la cave, manifeste « ACCORD ») ; `relecteur-berry` : aucun bloquant, 15 de ses mutants tués ; son cas manquant ajouté (sandwich touché pendant la confirmation : `banc_ecran_menu` section 6, 35 vérifications, mutant « sandwich en etat 2 qui rouvre les tuiles » rouge) ; durée de `haspmota.start` (124 lignes, deux polices de plus) à mesurer en A10 ; `controleur-secrets` : rien à signaler
 
 ## A9 — Documentation et relecture d'ensemble
-- [ ] `outils_docs/reference_berry/DEBITS_PAC.md`, `ECRAN_CAVE.md`, `outils_docs/guides_outils/atelier_ecrans.md` (mode
-  menu, clés, police), `outils_docs/ecran_debits_7B/README.md` ; une ligne d'INDEX.md (§ 2) pour `ecranMenu` ;
-  `CARTE_MODULES_BERRY.md` régénéré par son script
-- [ ] `maintenance/verifie_references_docs.py` : 0 ; `relecteur-docs`
-- [ ] Relecture du lot entier par un agent neuf (modèle le plus capable) ; constats importants corrigés avec un cas rouge puis
-  vert ; constats mineurs dans « Améliorations restantes »
+- [x] `outils_docs/reference_berry/DEBITS_PAC.md`, `ECRAN_CAVE.md`, `outils_docs/guides_outils/atelier_ecrans.md` (mode menu, clés, police), `outils_docs/ecran_debits_7B/README.md` ; une ligne d'INDEX.md (§ 2) pour `ecranMenu` ; `CARTE_MODULES_BERRY.md` régénéré par son script — preuve : 2026-12-04, puce « Menu sandwich du 7B » de `DEBITS_PAC.md` (tuiles au lieu de barre), menu, confirmation et fichiers d'`ECRAN_CAVE.md`, section « Menu sandwich (mode menu de la navigation) » du guide (clés, panneau de page, objets 201 à 236, `adjustable: false` des décors, LVGL non géré, police et `genere_police_menu.py`, bancs), phrase datée du README des maquettes du 7B et de `menu_sandwich/README.md`, ligne d'INDEX.md § 2 ; commentaire d'en-tête d'`ecranDebitsFonctions.be` (« pied de page tactile » -> menu sandwich, amélioration d'A7 réglée) ; `CARTE_MODULES_BERRY.md` régénéré, déjà à jour depuis A8
+- [x] `maintenance/verifie_references_docs.py` : 0 ; `relecteur-docs` — preuve : 2026-12-04, « 91 document(s), 0 defaut(s) », code 0, avant et après corrections ; `relecteur-docs` : 3 corrections et 2 retouches appliquées (sixième tuile au lieu du sixième bouton, pied de page daté, objets 201 à 236, x 96 au lieu d'un décalage de 72 px invérifiable, libellé « Icône (MDI) ») ; `CARTE_DOCUMENTS.md` (barre A17) laissé : document en cours de fusion dans les guides
+- [x] Relecture du lot entier par un agent neuf (modèle le plus capable) ; constats importants corrigés avec un cas rouge puis vert ; constats mineurs dans « Améliorations restantes » — preuve : 2026-12-04, agent neuf sur Opus ; 3 constats importants, vérifiés dans les sources puis corrigés. (1) `click: false` laisse l'objet cliquable (désactivé : `lv_obj_pos.c::lv_obj_hit_test` ne teste que `clickable`), les traits du sandwich avalaient un toucher sur trois : `adjustable: false` (`lv_haspmota.be::set_adjustable` -> `set_clickable`) sur les traits 232, 234 à 236 générés et les décors p0b2, p0b6 (7B), 7, 8, 20 (cave), exigé par le validateur ; `test_atelier_ecrans_navigation` 5 KO puis VERT (cas « traits traversables », mutant « obj décoratif en click false seul ») ; `banc_ecran_cave` « décors traversables » rouge puis vert. (2) « Confirmer » posé sur le coin de la tuile « Redémarrer » (double toucher = redémarrage sans relecture) : confirmation remontée (question y 84, boutons y 132 à 228, note y 300 ; tuile en y 232), choix de l'utilisateur du 2026-12-04 ; `banc_ecran_cave` « Confirmer et Annuler hors de la tuile » rouge (true/true) puis vert. (3) Largeur du trait lue à 0 au démarrage (LVGL calcule `coords` au rafraîchissement) : relue à l'ouverture dans `ecranMenu.montre` ; `banc_ecran_menu` rouge puis vert, mutant « largeur jamais relue » rouge, plus 2 mutants qu'il avait vus survivre (décompte menu fermé, garde largeur absente), rouges. Descriptions réécrites par l'atelier (après la fin du build du 7B d'une autre session, qui avait fait refuser la première écriture). Bancs : `banc_ecran_menu`, `banc_ecran_cave` (128 contrôles), `banc_demarrage`, `banc_ecran_debits`, `banc_dalle_memo` VERT ; 14 `test_atelier_ecrans_*` verts, les 2 rouges d'avant le chantier inchangés ; police à jour. Relectures des correctifs : `verificateur-solidification` et `relecteur-outils-python` sans bloquant. 7 constats mineurs dans les Améliorations
 - [ ] Commit `docs(ecrans): menu sandwich`
 
 ## A10 — Essai sur les deux cartes (avec l'accord de l'utilisateur, à chaque envoi)
@@ -243,13 +240,26 @@ Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-cave-ecran/ecran.json`
   ses trois traits gardent 32 px (`atelier_ecrans_navigation.py::menu`) : ils débordent du bouton. Sans effet sur les deux 7B
 - [ ] [projet] `ecranMenu.affiche` relit les 6 tuiles chaque seconde (18 appels à `ecris`, de l'ordre de l'ancienne barre) :
   sortie rapide menu fermé et page inchangée, si la mesure du tas en A10 le justifie (suggestion de `relecteur-berry`, A7)
-- [ ] [projet] `ecranDebitsFonctions.be` parle encore d'un « pied de page tactile » dans son en-tête (vu en A7) : à reprendre avec la
-  documentation d'A9
+- [x] [projet] `ecranDebitsFonctions.be` parle encore d'un « pied de page tactile » dans son en-tête (vu en A7) : à reprendre avec la documentation d'A9 — preuve : commentaire corrigé en A9 (« menu sandwich en haut a gauche »)
 - [ ] [projet] `berry.exe` des bancs : un `import` tardif dans le corps de `banc_ecran_debits.be` (avant la boucle sur
   `global.REGLES`) lève « 'string' value is not callable », quel que soit le module ; des `print` intercalés le font
   disparaître (vu le 2026-12-03 en A7, import remonté ; cause non trouvée, code des cartes non concerné : imports dans les `def`)
-- [ ] [projet] `banc_ecran_cave.be` fait 712 lignes (669 avant A8, absent d'`EXCEPTIONS_500_LIGNES.md`) : séparer la partie
+- [ ] [projet] `banc_ecran_cave.be` fait 723 lignes (669 avant A8, absent d'`EXCEPTIONS_500_LIGNES.md`) : séparer la partie
   interface HASPmota (A7) en un banc à part, ou demander l'exception à l'utilisateur
+- [ ] [projet] `genere_police_menu.py --verifier` ne lit que les `icone` des pages : F0709 (symbole 39 de la cave, saisi à la
+  main) retiré de `GLYPHES` passerait, symbole vide ; contrôler aussi le `text` des objets en `mdi-menu` (relecture d'ensemble, A9)
+- [ ] [projet] `ecranMenu.affiche()` appelé en dernier (choix d'A7) : une exception plus haut dans l'`affiche` de l'interface
+  empêche la fermeture à 6 s, et la confirmation de la cave resterait affichée ; à revoir si un essai le montre (A9)
+- [ ] [projet] `ecranMenu.montre(1)` ne recolore pas les tuiles : menu rouvert moins d'1 s après un changement de page,
+  l'ancienne tuile reste en bleu jusqu'au prochain `affiche` (A9)
+- [ ] [projet] Menu inactif (`enPlus` mal formé, exception de `demarre`) : tuiles cachées, sandwich sans règle, plus aucun
+  changement de page ; seulement sur erreur journalisée (A9)
+- [ ] [projet] Validateur `_menu` : ne contrôle ni les objets de la page 0 qui chevauchent le panneau, ni la hauteur de tuile
+  minimale (16 + 52 + 8 + 36 = 112 px) ; clés d'`enPlus` en texte acceptées puis jamais montrées (A9)
+- [ ] [projet] Double toucher après un changement de page par une tuile : sur le 7B, tuile Réglages -> « fenêtre − »
+  (p3b22), tuile Équilibrage -> cases du mémo ; prix de tout voile, l'ancienne barre le payait aussi (A9)
+- [ ] [projet] Mutant « tuiles 1 à 6 seulement » (`for n: 1 .. 9` de `ecranMenu_demarre`) non tué : sans effet sur les deux
+  cartes (6 et 4 tuiles) ; `ecranCaveHaspmota_confirme` ne vérifie pas l'état 2 (un objet caché ne reçoit rien) (A9)
 
 ## Vérification
 Points que les tests des actions ne couvrent pas tous, du plus probable au moins probable :

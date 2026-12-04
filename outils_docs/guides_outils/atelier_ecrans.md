@@ -105,13 +105,41 @@ de la page ; sa largeur suit la longueur du titre. Une page sort de la barre par
 page 0 ne peut pas les prendre) ; ils sont dessinés en pointillés sur l'écran et ne se sélectionnent pas. Une barre plus
 large ou plus haute que l'écran est refusée avec sa taille. Au changement d'écran, la barre est mise à l'échelle.
 
+### Menu sandwich (mode menu de la navigation)
+
+Avec `"mode": "menu"` dans la clé `navigation` de `ecran.json`, une icône sandwich remplace la barre : elle ouvre une
+grille de tuiles, une par page, qui se ferme au choix d'une page, par l'icône, par un toucher hors du panneau ou seule
+après 6 s sans toucher (module commun `data/fs/ecranMenu.be` ; conception
+`docs/superpowers/specs/2026-12-02-menu-sandwich-design.md`). Les deux écrans 7B (débits, cave) sont dans ce mode depuis
+le 2026-12-04.
+- Clés de `navigation` : `bouton` (x, y, l, h du sandwich), `panneau` (x, y, `attributs`), `tuile` (l, h, `ecart`,
+  `colonnes`), `police_icone` (`A:sd/polices/mdi-menu.ttf-44`), `attributs` (style des tuiles ; `text_font` et
+  `text_color` du nom), `actif` (couleurs de la page affichée). Le mode se pose dans `ecran.json` : la case
+  « Construite » du panneau ne pose que la barre.
+- Panneau d'une page : « Icône (MDI) » (code MDI de F0000 à F0FFF, obligatoire pour une page du menu) et « Nom court » (clé
+  `court`, nom de la tuile quand le titre déborde) ; une page sort du menu par sa case.
+- Objets générés sur la page 0, cachés sauf le sandwich : tuile 200 + n, symbole 210 + n, nom 220 + n, voile 230,
+  panneau 231, trait de décompte 232, sandwich 233 et ses traits 234 à 236. Ils sont écrits avant les objets saisis à
+  la main, qui se dessinent donc au-dessus : la cave pose ainsi sa tuile « Redémarrer » (34, 39, 40) et sa confirmation
+  (35 à 38) dans le panneau, montrées par `ecranMenu.montre`. Un `obj` ou un `btn` décoratif de la page 0 prend
+  `adjustable: false` (le validateur l'exige), qui le rend traversable : `click: false` seul le désactive mais le laisse
+  cliquable, et il avale le toucher qui devait aller au sandwich ou fermer le menu.
+- L'aperçu dessine le menu construit par le serveur ; la case « Menu ouvert » du panneau l'affiche ouvert.
+- L'interface LVGL pur ne gère pas ce mode : `ecranLvgl.be` n'est ni généré ni réécrit, et l'atelier le dit dans ses
+  remarques (« ecranLvgl.be non régénéré »).
+- Police des symboles `mdi-menu.ttf` (même fichier dans le dossier de chaque carte) : sous-ensemble MDI où le glyphe de
+  code c est rangé en U+E000 + (c & 0xFFF). Une icône nouvelle s'ajoute à `GLYPHES` de
+  `outils_docs/scripts_python/outils_pc/genere_police_menu.py`, puis `--ecrire` (Python système, fontTools) ; `--verifier`
+  rend 1 si une icône d'un `ecran.json` manque à la police.
+- Bancs : `test_atelier_ecrans_navigation.py`, `test_genere_police_menu.py`, `berry/banc_ecran_menu.py`.
+
 ### Page « Système » construite
 
 Une page de la description peut porter `"modele": "systeme"` (une seule, numéro 1 ou plus, aucun objet saisi à la main
 dessus) : l'atelier la dessine lui-même d'après la table `CHAMPS` de `data/fs/ecranSysteme.be` (mémoire, flash, charge,
 redémarrages, réseau, ModBus, écran, firmware, cinq dernières erreurs) et ajoute les boutons « Lancer le GC » et
-« Redémarrer ». La mise en page occupe la zone libre entre l'en-tête de la page 0 et la barre de navigation, en colonnes
-de groupes. Il suffit d'ajouter `{"n": 4, "titre": "Système", "modele": "systeme"}` aux pages de la description d'une
+« Redémarrer ». La mise en page occupe la zone libre entre l'en-tête de la page 0 et la barre de navigation (en mode
+menu : jusqu'au bas de l'écran), en colonnes de groupes. Il suffit d'ajouter `{"n": 4, "titre": "Système", "modele": "systeme"}` aux pages de la description d'une
 carte à écran, puis « Écrire » ; le module Berry ne pose que les valeurs sur les ids de la table. Un champ ajouté à
 `CHAMPS` hors des groupes connus, un écran trop petit pour la page (changement d'écran refusé avec le motif) ou un objet
 posé à la main sur la page sont refusés par le validateur. Aucune icône n'est encore émise sur cette page (ids 190 à 198 réservés aux icônes de groupe, `atelier_ecrans_systeme.py`) ; le panneau « Icônes » (A15) existe, mais il n'est pas branché sur elle.
@@ -126,7 +154,7 @@ c'est la page 5 de `ecran.json` : un objet `qrcode` lié à `qr.texte` (attribut
 `ecranDebitsFonctions.qr` (module du dossier de la carte, `data/bureau/tasmota32s3-ecran-debits-pac/`, pas de `data/fs`), sous-table `qr` du modèle : `/json/qrcode.json` (8 Ko au plus) et `Status 5` sont relus au
 plus une fois par 10 minutes, toutes les minutes tant que l'IP reste inconnue, jamais à chaque seconde. Sans réglage de
 l'outil des étiquettes, la page affiche « Aucun réglage ». Un fichier trop gros ou illisible est journalisé en erreur
-(cible `ecranDebits`). La barre de navigation gagne son sixième bouton toute seule (A17). La cave n'a pas encore sa page :
+(cible `ecranDebits`). La navigation construite lui donne sa sixième tuile du menu toute seule (A17). La cave n'a pas encore sa page :
 son `ecran.json` (`tasmota32s3-cave-ecran`) n'a que 5 pages, ni Système ni QR code. Pas essayée sur la carte (A20) ; le firmware est à recompiler par la page Build.
 
 ### Panneau « Icônes »

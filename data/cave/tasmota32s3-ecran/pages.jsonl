@@ -13,25 +13,25 @@
 {"page":0,"id":204,"obj":"btn","x":28,"y":232,"w":190,"h":140,"radius":16,"border_width":0,"bg_color":"#1F2B38","text":"","hidden":true,"action":"p4"}
 {"page":0,"id":214,"obj":"label","x":28,"y":248,"w":190,"h":52,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44"}
 {"page":0,"id":224,"obj":"label","x":28,"y":308,"w":190,"h":36,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"Réglages","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26"}
-{"page":0,"id":232,"obj":"obj","x":28,"y":390,"w":610,"h":4,"radius":2,"border_width":0,"click":false,"bg_color":"#3FA7FF","hidden":true}
+{"page":0,"id":232,"obj":"obj","x":28,"y":390,"w":610,"h":4,"radius":2,"border_width":0,"click":false,"adjustable":false,"bg_color":"#3FA7FF","hidden":true}
 {"page":0,"id":233,"obj":"btn","x":16,"y":8,"w":64,"h":48,"radius":14,"border_width":0,"text":"","bg_color":"#1F2B38"}
-{"page":0,"id":234,"obj":"obj","x":32,"y":20,"w":32,"h":4,"radius":2,"border_width":0,"click":false,"bg_color":"#E8EDF2"}
-{"page":0,"id":235,"obj":"obj","x":32,"y":30,"w":32,"h":4,"radius":2,"border_width":0,"click":false,"bg_color":"#E8EDF2"}
-{"page":0,"id":236,"obj":"obj","x":32,"y":40,"w":32,"h":4,"radius":2,"border_width":0,"click":false,"bg_color":"#E8EDF2"}
+{"page":0,"id":234,"obj":"obj","x":32,"y":20,"w":32,"h":4,"radius":2,"border_width":0,"click":false,"adjustable":false,"bg_color":"#E8EDF2"}
+{"page":0,"id":235,"obj":"obj","x":32,"y":30,"w":32,"h":4,"radius":2,"border_width":0,"click":false,"adjustable":false,"bg_color":"#E8EDF2"}
+{"page":0,"id":236,"obj":"obj","x":32,"y":40,"w":32,"h":4,"radius":2,"border_width":0,"click":false,"adjustable":false,"bg_color":"#E8EDF2"}
 {"page":0,"id":5,"obj":"label","x":96,"y":12,"w":200,"h":44,"text":"Cave","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","text_color":"#E8EDF2"}
 {"page":0,"id":6,"obj":"label","x":400,"y":12,"w":224,"h":44,"text":"14:32","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-40","text_color":"#E8EDF2","align":1}
-{"page":0,"id":7,"obj":"obj","x":456,"y":33,"w":112,"h":3,"radius":1,"border_width":0,"bg_color":"#FF5A5A","opa":0,"click":false,"comment":"Barre sur l'horloge : opa 255 tant que le broker MQTT n'est pas joint"}
-{"page":0,"id":8,"obj":"obj","x":640,"y":28,"w":12,"h":12,"radius":6,"border_width":0,"bg_color":"#3FD08A","click":false}
+{"page":0,"id":7,"obj":"obj","x":456,"y":33,"w":112,"h":3,"radius":1,"border_width":0,"bg_color":"#FF5A5A","opa":0,"click":false,"adjustable":false,"comment":"Barre sur l'horloge : opa 255 tant que le broker MQTT n'est pas joint"}
+{"page":0,"id":8,"obj":"obj","x":640,"y":28,"w":12,"h":12,"radius":6,"border_width":0,"bg_color":"#3FD08A","click":false,"adjustable":false}
 {"page":0,"id":9,"obj":"label","x":660,"y":18,"w":340,"h":32,"text":"données à jour","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-24","text_color":"#9FB3C8","align":2}
-{"page":0,"id":20,"obj":"obj","x":24,"y":476,"w":976,"h":52,"radius":14,"border_width":0,"bg_color":"#10161E","click":false,"comment":"Bandeau d'alerte (rouge quand une alerte existe, invisible sinon)"}
+{"page":0,"id":20,"obj":"obj","x":24,"y":476,"w":976,"h":52,"radius":14,"border_width":0,"bg_color":"#10161E","click":false,"adjustable":false,"comment":"Bandeau d'alerte (rouge quand une alerte existe, invisible sinon)"}
 {"page":0,"id":21,"obj":"label","x":44,"y":482,"w":936,"h":40,"text":"","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-32","text_color":"#10161E"}
 {"page":0,"id":34,"obj":"btn","x":234,"y":232,"w":396,"h":140,"radius":16,"border_width":2,"border_color":"#D93636","text":"","bg_color":"#1F2B38","hidden":true,"comment":"Tuile du menu (etat 1) : montre la confirmation (touche 5, 1er appui)"}
 {"page":0,"id":39,"obj":"label","x":234,"y":248,"w":396,"h":52,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44","text_color":"#FF5A5A","align":1,"click":false,"hidden":true,"comment":"Symbole restart de la tuile Redemarrer (MDI F0709, range en U+E709 dans mdi-menu.ttf)"}
 {"page":0,"id":40,"obj":"label","x":234,"y":308,"w":396,"h":36,"text":"Redémarrer le serveur","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26","text_color":"#E8EDF2","align":1,"click":false,"hidden":true}
-{"page":0,"id":35,"obj":"label","x":16,"y":104,"w":634,"h":40,"text":"Redémarrer le serveur de la cave ?","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-32","text_color":"#E8EDF2","align":1,"hidden":true}
-{"page":0,"id":36,"obj":"btn","x":56,"y":194,"w":262,"h":96,"radius":16,"border_width":0,"text":"Confirmer","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26","bg_color":"#D93636","text_color":"#FFFFFF","hidden":true,"comment":"Touche 5, 2e appui : pousse le redemarrage"}
-{"page":0,"id":37,"obj":"btn","x":346,"y":194,"w":262,"h":96,"radius":16,"border_width":0,"text":"Annuler","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26","bg_color":"#1F2B38","text_color":"#E8EDF2","hidden":true}
-{"page":0,"id":38,"obj":"label","x":16,"y":326,"w":634,"h":28,"text":"Les relais gardent leur état. Marche sans broker.","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8","align":1,"hidden":true}
+{"page":0,"id":35,"obj":"label","x":16,"y":84,"w":634,"h":40,"text":"Redémarrer le serveur de la cave ?","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-32","text_color":"#E8EDF2","align":1,"hidden":true}
+{"page":0,"id":36,"obj":"btn","x":56,"y":132,"w":262,"h":96,"radius":16,"border_width":0,"text":"Confirmer","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26","bg_color":"#D93636","text_color":"#FFFFFF","hidden":true,"comment":"Touche 5, 2e appui : pousse le redemarrage"}
+{"page":0,"id":37,"obj":"btn","x":346,"y":132,"w":262,"h":96,"radius":16,"border_width":0,"text":"Annuler","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26","bg_color":"#1F2B38","text_color":"#E8EDF2","hidden":true}
+{"page":0,"id":38,"obj":"label","x":16,"y":300,"w":634,"h":28,"text":"Les relais gardent leur état. Marche sans broker.","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8","align":1,"hidden":true}
 {"page":1,"comment":"Accueil (disposition C) : capteurs a gauche, appareils a droite (touches 1 a 4)"}
 {"page":1,"id":0,"bg_color":"#10161E","bg_grad_color":"#10161E","text_color":"#E8EDF2"}
 {"page":1,"id":1,"obj":"label","x":24,"y":74,"w":300,"h":30,"text":"Capteurs","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-24","text_color":"#9FB3C8"}

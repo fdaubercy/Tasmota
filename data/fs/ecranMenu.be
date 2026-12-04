@@ -121,6 +121,12 @@ def ecranMenu_montre(etat)
     for k: e["enPlus"].keys()
         for n: e["enPlus"][k]    ec(n, "hidden", vus.find(n) == nil)    end
     end
+    if (ouvert && e["largeur"] == nil)          # 0 a demarre : LVGL n'a pas encore fait la mise en page, relue ici
+        import global
+        var t = global.(ecranMenu.nom(ecranMenu.TRAIT))
+        var w = t != nil ? t.w : nil
+        if (w != nil && w > 0)    e["largeur"] = w    end
+    end
     if (ouvert && e["largeur"] != nil)    ec(ecranMenu.TRAIT, "w", e["largeur"])    end
     ec(ecranMenu.SANDWICH, "bg_color", ouvert ? ecranMenu.FOND_ACTIF : ecranMenu.FOND)
     for n: ecranMenu.TRAITS    ec(n, "bg_color", ouvert ? ecranMenu.TEXTE_ACTIF : ecranMenu.TEXTE)    end

@@ -145,6 +145,20 @@ global.INACTIF = 6000    ecranMenu.affiche()
 verifie("ferme a 6 000 ms : etat 0, voile, panneau, trait et tuiles caches", etat() == 0 && tousCaches([230, 231, 232] + TUILES))
 verifie("sandwich aux couleurs normales menu ferme", o(233).bg_color == F && o(235).bg_color == T)
 verifie("aucune erreur", erreurs() == 0)
+var avantFerme = ecritures()
+global.INACTIF = 2000    ecranMenu.affiche()    global.INACTIF = 4000    ecranMenu.affiche()
+verifie("menu ferme, inactivite qui change : aucune ecriture (ni trait ni fermeture rejouee)", ecritures() == avantFerme)
+# Sur la carte, LVGL ne calcule la largeur (lv_obj_get_width lit coords) qu'au rafraichissement qui suit la creation : 0 a demarre
+prepare(nil)    o(232).a["w"] = 0    global.REGLES = []    ecranMenu.demarre(nil)
+verifie("largeur 0 au demarrage (mise en page pas encore faite) : pas de largeur retenue", ecranMenu.etat()["largeur"] == nil)
+o(232).a["w"] = 610    touche(233, "up")
+global.INACTIF = 3000    ecranMenu.affiche()
+verifie("largeur relevee a l'ouverture une fois la mise en page faite : trait a 305 a 3 000 ms", o(232).w == 305)
+prepare(nil)    o(232).a["w"] = 0    global.REGLES = []    ecranMenu.demarre(nil)    touche(233, "up")
+var leveSans = false
+try    global.INACTIF = 3000    ecranMenu.affiche()    global.INACTIF = 6000    ecranMenu.affiche()    except ..    leveSans = true    end
+verifie("largeur toujours 0 : aucune exception, trait laisse tel quel, ferme a 6 000 ms", !leveSans && o(232).w == 0 && etat() == 0)
+global.INACTIF = 0
 
 print("--- 3. Toucher d'une tuile, du sandwich, du voile")
 prepare(nil)

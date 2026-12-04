@@ -8,7 +8,7 @@ côte ; `?seul=<vue>` montre un seul écran à la taille réelle (1024 × 600), 
 
 | Vue | Ce qu'elle montre |
 |---|---|
-| `actuel` | l'écran des débits avec la barre de boutons du bas d'aujourd'hui |
+| `actuel` | l'écran des débits avec la barre de boutons du bas (jusqu'au 2026-12-03) |
 | `A-ferme`, `A-ouvert` | liste sous l'icône, voile sur le reste |
 | `B-ferme`, `B-ouvert` | tiroir latéral pleine hauteur |
 | `C-ferme`, `C-ouvert` | grille 3 × 2, glyphes MDI du firmware à 28 px |
