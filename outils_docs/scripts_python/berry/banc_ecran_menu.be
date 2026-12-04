@@ -199,6 +199,8 @@ verifie("montre(2) : 35 a 38, voile, panneau et trait visibles ; tuiles, 34, 39 
         && tousVisibles([35, 36, 37, 38, 230, 231, 232]) && tousCaches(TUILES + [34, 39, 40]))
 global.INACTIF = 6000    ecranMenu.affiche()
 verifie("confirmation fermee a 6 s : etat 0, 35 a 38 caches", etat() == 0 && tousCaches([35, 36, 37, 38, 230]))
+global.INACTIF = 0    ecranMenu.montre(2)    touche(233, "up")
+verifie("sandwich pendant la confirmation : ferme (etat 0), tuiles pas rouvertes", etat() == 0 && tousCaches([35, 36, 37, 38, 230] + TUILES))
 
 print("--- 7. Erreurs de demarrage")
 def journalErreur()

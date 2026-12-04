@@ -11,7 +11,7 @@ if demarrage.prologue()
     demarrage.compile(["udpFonctions"], "serveur.udp")
     demarrage.compile(["rangeExtenderFonctions"], "serveur.rangeExtender")
     demarrage.compile(["ecranCaveFonctions"], "modules.ecranCave")   # modele MQTT (A6), AVANT le controle ; ecranFonctions est solidifie
-    demarrage.compile(["ecranCaveHaspmota"], "modules.ecranCave")         # interface HASPmota (A7), choisie par custom_interface_ecran du cenv
+    demarrage.compile(["ecranMenu", "ecranCaveHaspmota"], "modules.ecranCave")   # menu sandwich (importe par ecranCaveHaspmota), puis l'interface HASPmota (A7), choisie par custom_interface_ecran du cenv
 
     demarrage.charge(["controleGeneral", "controleLedTemoin", "i2c_ads1115", "i2c_mcp23017", "modBus_Conn16channels", "modBus_TasmotaSlaveModBus", "controleWeb", "fsMqtt"])
     demarrage.charge(["controleUDP"], "serveur.udp")

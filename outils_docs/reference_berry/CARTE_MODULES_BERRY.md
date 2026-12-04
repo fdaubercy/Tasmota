@@ -87,7 +87,7 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | `cuvePageFonctions` | Autres | page_cuve | 1,7 / 2,4 |  |  |  |  |  |  |  |  | S D | S D |  |  |  |  |  |  |
 | `demarrage` | Autres |  | 3,2 / 4,6 | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S | S I | S I | S I |
 | `ecranFonctions` | Autres | ecran | 5,4 / 7,1 |  | S D |  |  | S D |  |  |  |  |  |  |  |  |  |  |  |
-| `ecranMenu` | Autres | ecran |  |  | C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ecranMenu` | Autres | ecran |  |  | C ON |  |  | C ON |  |  |  |  |  |  |  |  |  |  |  |
 | `ecranSysteme` | Autres | ecranSysteme | non solid. / 17,3 |  | C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `energieFonctions` | Autres | energie | 12,2 / 16,1 | S D |  |  |  |  |  |  |  |  |  |  |  |  | S D | S D |  |
 | `fsMqtt` | Autres | fsMqtt | 6,2 / 7,6 | S | S I | S I | S I | S I | S I | S | S | S I | S I | S I | S I | S | S | S | S I |
@@ -168,6 +168,7 @@ Constats factuels, sans jugement : un module peut etre volontairement dans cet e
 - `cave/tasmota32-serveur-rly` : `rangeExtenderFonctions` : charge alors que sa garde vaut OFF.
 - `cave/tasmota32-serveur-rly` : `tcpFonctions` : charge alors que sa garde vaut OFF.
 - `cave/tasmota32-serveur-rly` : `udpFonctions` : charge alors que sa garde vaut OFF.
+- `cave/tasmota32s3-ecran` : `ecranMenu` charge depuis `data/fs` sans etre solidifie (copie sur le FS, compile au demarrage).
 - `cave/tasmota32s3-serveur-rly` : `controleTCP` : import / chargement conditionne par l'autoexec, condition evaluee OFF (non execute).
 - `cave/tasmota32s3-serveur-rly` : `tcpFonctions` : charge alors que sa garde vaut OFF.
 - `cave/tasmota32s3-serveur-rly` : `controleLeds` : import / chargement conditionne par l'autoexec, condition evaluee OFF (non execute).
@@ -612,6 +613,7 @@ flowchart LR
     subgraph g_Autres["Autres"]
         m_demarrage["demarrage"]
         m_ecranFonctions["ecranFonctions"]
+        m_ecranMenu["ecranMenu"]
         m_fsMqtt["fsMqtt"]
         m_qrcodePage["qrcodePage"]
     end
@@ -650,6 +652,8 @@ flowchart LR
     CARTE --> m_demarrage
     m_controleEcranCave -.->|import| m_ecranFonctions
     m_ecranCaveHaspmota -.->|import| m_ecranFonctions
+    m_ecranMenu -.->|import| m_ecranFonctions
+    CARTE --> m_ecranMenu
     CARTE --> m_fsMqtt
     CARTE --> m_qrcodePage
 ```

@@ -3,8 +3,9 @@
 # par l'atelier des ecrans), lu en /json/pages.jsonl (rangement du FS plat par gestionFileFolder). API comme ecranHaspmota.be des
 # debits : demarre() -> true si l'ecran est lance ; affiche(m) chaque seconde, m = ecranCaveFonctions.modele() ; seuls les attributs
 # changes partent vers LVGL. Compile en .bec par demarrage.compile, non solidifie.
-# Objets : page 0 (sur toutes les pages) p0b1 menu, p0b6 horloge, p0b7 barre de l'horloge, p0b8/p0b9 broker et statut, p0b91-94 navigation,
-# p0b20/21 bandeau d'alerte, p0b30-38 fenetre du menu ; page 1 accueil (tuiles p1b50/60/70/80 = touches 1 a 4) ;
+# Objets : page 0 (sur toutes les pages) p0b6 horloge, p0b7 barre de l'horloge, p0b8/p0b9 broker et statut, p0b20/21 bandeau d'alerte,
+# p0b201 a p0b236 menu sandwich (construit par l'atelier, gere par ecranMenu.be), avec la tuile Redemarrer p0b34/39/40 et sa
+# confirmation p0b35-38 ; page 1 accueil (tuiles p1b50/60/70/80 = touches 1 a 4) ;
 # page 2 courbes p2b30 (temperature, dixiemes de degre) et p2b40 (humidite) ; page 3 cuve et vide-cave ; page 4 reglages.
 # LIENS, COULEURS et BOUTONS sont la copie des cles `liaison`, `couleur_selon`, `couleurs` et `toucher` de ecran.json (le banc banc_ecran_cave les compare).
 # Le chart HASPmota n'a que 2 series natives : la serie est ajoutee sur l'objet LVGL dessous (_lv_obj.add_series), comme ecranHaspmota des debits.
@@ -12,11 +13,8 @@
 var ecranCaveHaspmota = module("ecranCaveHaspmota")
 
 ecranCaveHaspmota.PAGES = "/json/pages.jsonl"
-# Boutons -> action, par une regle HASPmota (« hasp#p1b50#event », evenement « up ») : menu(0|1), demande, annule, confirme, appui(touche), ajuste(cle, pas)
+# Boutons -> action, par une regle HASPmota (« hasp#p1b50#event », evenement « up ») : demande, annule, confirme (etats 2, 1 et 0 du menu), appui(touche), ajuste(cle, pas)
 ecranCaveHaspmota.BOUTONS = {
-    "p0b1": ["menu", 1],
-    "p0b30": ["menu", 0],
-    "p0b33": ["menu", 0],
     "p0b34": ["demande"],
     "p0b36": ["confirme"],
     "p0b37": ["annule"],
@@ -106,7 +104,6 @@ ecranCaveHaspmota.COULEURS = {
     "cuveArc": {"frais": "#3FA7FF", "perime": "#5B6B7C"}
 }
 ecranCaveHaspmota.COURBES = {"p2b30": "#FFA53F", "p2b40": "#3FA7FF"}      # couleur de la serie de chaque chart (ecran.json, liaison.couleurs)
-ecranCaveHaspmota.NAV = {"p0b91": 1, "p0b92": 2, "p0b93": 3, "p0b94": 4}  # bouton de navigation -> page
 ecranCaveHaspmota.APPAREILS = {"lumieres": ["power3", "Allumées", "Éteintes"], "laveLinge": ["power5", "En marche", "Arrêt"],
                                "pompeCuve": ["power4", "En marche", "Arrêt"], "ventilation": ["power2", "En marche", "Arrêt"]}
 ecranCaveHaspmota.REFUS_MS = 3000       # affichage du refus d'une touche (« Touche refusee »)
@@ -114,7 +111,6 @@ ecranCaveHaspmota.PAS_ROTATION = 450    # ventilation : dixiemes de degre ajoute
 ecranCaveHaspmota.VENTILATEUR = "p1b91" # objet de l'icone de ventilation (tourne par transform_rotation)
 
 ecranCaveHaspmota.cache = {}       # "p1b13.text" -> valeur deja ecrite (objets neufs : cache vide)
-ecranCaveHaspmota.menuEtat = 0     # 0 ferme, 1 ouvert, 2 confirmation du redemarrage
 ecranCaveHaspmota.refusJusqua = 0  # millis jusqu'auquel le statut dit « Touche refusee »
 ecranCaveHaspmota.angle = 0        # rotation courante de l'icone de ventilation
 ecranCaveHaspmota.series = {}      # id du chart -> serie LVGL
@@ -264,38 +260,18 @@ def ecranCaveHaspmota_ajuste(cle, pas)
 end
 ecranCaveHaspmota.ajuste = ecranCaveHaspmota_ajuste
 
-# ---- Menu (page 0) : ids 30-34 ouvert, 30-33 + 35-38 en confirmation ----
-def ecranCaveHaspmota_montre()
-    import global
-    import ecranCaveHaspmota
-    var visibles = ecranCaveHaspmota.menuEtat == 1 ? [30, 31, 32, 33, 34] : ecranCaveHaspmota.menuEtat == 2 ? [30, 31, 32, 33, 35, 36, 37, 38] : []
-    for i: 30 .. 38
-        var o = global.("p0b" + str(i))
-        if (o != nil)    o.hidden = visibles.find(i) == nil ? 1 : 0    end
-    end
-end
-ecranCaveHaspmota.montre = ecranCaveHaspmota_montre
-
-# menu(1) ouvre la fenetre, menu(0) la referme (et annule une confirmation)
-def ecranCaveHaspmota_menu(ouvert)
-    import ecranCaveHaspmota
-    ecranCaveHaspmota.menuEtat = ouvert ? 1 : 0
-    ecranCaveHaspmota.montre()
-end
-ecranCaveHaspmota.menu = ecranCaveHaspmota_menu
-
+# ---- Menu sandwich (ecranMenu.be) : tuile Redemarrer p0b34/39/40 a l'etat 1, confirmation p0b35-38 a l'etat 2 ----
 # « Redemarrer le serveur » : montre la confirmation, ne pousse RIEN
 def ecranCaveHaspmota_demandeRedemarrage()
-    import ecranCaveHaspmota
-    ecranCaveHaspmota.menuEtat = 2
-    ecranCaveHaspmota.montre()
+    import ecranMenu
+    ecranMenu.montre(2)
 end
 ecranCaveHaspmota.demandeRedemarrage = ecranCaveHaspmota_demandeRedemarrage
 
+# « Annuler » : retour aux tuiles du menu
 def ecranCaveHaspmota_annuleRedemarrage()
-    import ecranCaveHaspmota
-    ecranCaveHaspmota.menuEtat = 1
-    ecranCaveHaspmota.montre()
+    import ecranMenu
+    ecranMenu.montre(1)
 end
 ecranCaveHaspmota.annuleRedemarrage = ecranCaveHaspmota_annuleRedemarrage
 
@@ -311,9 +287,10 @@ ecranCaveHaspmota.appui = ecranCaveHaspmota_appui
 
 # « Confirmer » : touche 5 (redemarrage du serveur, jamais relancee) puis fermeture du menu
 def ecranCaveHaspmota_confirme()
+    import ecranMenu
     import ecranCaveHaspmota
     ecranCaveHaspmota.appui(5)
-    ecranCaveHaspmota.menu(0)
+    ecranMenu.montre(0)
 end
 ecranCaveHaspmota.confirme = ecranCaveHaspmota_confirme
 
@@ -324,8 +301,7 @@ def ecranCaveHaspmota_bouton(valeur, declencheur)
     if (valeur != "up")    return    end
     var a = ecranCaveHaspmota.BOUTONS.find(string.tolower(string.split(declencheur, "#")[1]))
     if (a == nil)    return    end
-    if (a[0] == "menu")    ecranCaveHaspmota.menu(a[1])
-    elif (a[0] == "demande")    ecranCaveHaspmota.demandeRedemarrage()
+    if (a[0] == "demande")    ecranCaveHaspmota.demandeRedemarrage()
     elif (a[0] == "annule")    ecranCaveHaspmota.annuleRedemarrage()
     elif (a[0] == "confirme")    ecranCaveHaspmota.confirme()
     elif (a[0] == "appui")    ecranCaveHaspmota.appui(a[1])
@@ -333,20 +309,6 @@ def ecranCaveHaspmota_bouton(valeur, declencheur)
     end
 end
 ecranCaveHaspmota.bouton = ecranCaveHaspmota_bouton
-
-# Regle d'un bouton de la barre de navigation (declencheur « hasp#p0b91#event ») : sa page (NAV), SANS animation. Le glissement
-# de 500 ms de HASPmota redessine toute la dalle en PSRAM et la fait decrocher (essai sur l'ecran des debits du 2026-11-29)
-def ecranCaveHaspmota_navigue(valeur, declencheur)
-    import string
-    import ecranCaveHaspmota
-    if (valeur != "up")    return    end
-    var n = ecranCaveHaspmota.NAV.find(string.tolower(string.split(declencheur, "#")[1]))
-    if (n != nil)
-        import haspmota
-        haspmota.page_show("p" + str(n), 0, 0)
-    end
-end
-ecranCaveHaspmota.navigue = ecranCaveHaspmota_navigue
 
 # ---- Courbes (page 2) : une serie par chart, alimentee par ecranFonctions.echantillonne ----
 def ecranCaveHaspmota_prepareCourbes()
@@ -415,6 +377,7 @@ ecranCaveHaspmota.trace = ecranCaveHaspmota_trace
 # ---- Demarrage et affichage ----
 def ecranCaveHaspmota_demarre()
     import path
+    import ecranMenu
     import ecranCaveHaspmota
     import ecranCaveFonctions
     if (!path.exists(ecranCaveHaspmota.PAGES))
@@ -430,21 +393,12 @@ def ecranCaveHaspmota_demarre()
         import haspmota
         haspmota.start(ecranCaveHaspmota.PAGES)
         ecranCaveHaspmota.cache = {}        # objets neufs : tout reecrire
-        ecranCaveHaspmota.menuEtat = 0
         ecranCaveHaspmota.angle = 0
         ecranCaveHaspmota.prepareCourbes()
         for id: ecranCaveHaspmota.BOUTONS.keys()
             tasmota.add_rule("hasp#" + id + "#event", ecranCaveHaspmota.bouton, "ecranCaveHaspmota")
         end
-        # Action videe : sinon HASPmota change aussi de page, avec animation (lv_haspmota.be::event_cb)
-        import global
-        for id: ecranCaveHaspmota.NAV.keys()
-            var o = global.(id)
-            if (o == nil)    continue    end
-            o.action = ""
-            tasmota.add_rule("hasp#" + id + "#event", ecranCaveHaspmota.navigue, "ecranCaveHaspmota")
-        end
-        ecranCaveHaspmota.montre()
+        ecranMenu.demarre({1: [34, 39, 40], 2: [35, 36, 37, 38]})   # tuiles relevees sur les objets neufs ; Redemarrer, confirmation
         return true
     except .. as e, m
         ecranCaveFonctions.log("ECRAN_CAVE_HASPMOTA_ERREUR: HASPmota non demarre : " + str(e) + " " + str(m) + " !", LOG_LEVEL_ERREUR)
@@ -453,11 +407,12 @@ def ecranCaveHaspmota_demarre()
 end
 ecranCaveHaspmota.demarre = ecranCaveHaspmota_demarre
 
-# Ecrit le modele : liaisons, boutons de navigation actifs, horloge, ventilation qui tourne, courbes. Pages non creees : rien.
+# Ecrit le modele : liaisons, horloge, ventilation qui tourne, courbes, puis le menu (tuile active, fermeture a 6 s). Pages non
+# creees : rien.
 def ecranCaveHaspmota_affiche(m)
     import global
     import string
-    import haspmota
+    import ecranMenu
     import ecranCaveHaspmota
     if (global.p1b50 == nil)    return    end
     var f = ecranCaveHaspmota
@@ -478,14 +433,10 @@ def ecranCaveHaspmota_affiche(m)
             if (x != nil)    f.ecris(id, b[0], x)    end
         end
     end
-    for id: f.NAV.keys()
-        var actif = haspmota.lvh_page_cur_idx == f.NAV[id]
-        f.ecris(id, "bg_color", actif ? "#3FA7FF" : "#1F2B38")
-        f.ecris(id, "text_color", actif ? "#06121F" : "#E8EDF2")
-    end
     if (v["ventilationEtat"] == "ON")    f.angle = (f.angle + f.PAS_ROTATION) % 3600    end
     f.ecris(f.VENTILATEUR, "transform_rotation", f.angle)
     f.trace(maxi)
+    ecranMenu.affiche()                  # en dernier : sans try dans le module, une exception couperait le reste
 end
 ecranCaveHaspmota.affiche = ecranCaveHaspmota_affiche
 

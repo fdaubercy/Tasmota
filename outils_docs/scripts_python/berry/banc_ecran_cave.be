@@ -388,6 +388,13 @@ global.FICHIERS_ECRAN = ["/json/pages.jsonl"]
 import display
 import ecranFonctions
 import ecranCaveHaspmota
+import ecranMenu        # imports en tete : un import tardif avant une boucle fait lever berry.exe (plan menu-sandwich-ecrans, A7)
+import haspmota
+import introspect
+import lv
+class FauxDisp    def get_inactive_time()    return global.INACTIF    end    end
+lv.disp = def () return FauxDisp() end          # inactivite pilotee par le banc (ecranFonctions.inactivite, fermeture du menu a 6 s)
+global.INACTIF = 0
 var H = ecranCaveHaspmota
 var DESC = json.load(lis("outils_docs/atelier_ecrans/cartes/tasmota32s3-cave-ecran/ecran.json"))
 
@@ -396,7 +403,6 @@ def monteHasp()
     monte()
     display.demarre = true
     H.cache = {}
-    H.menuEtat = 0
     H.angle = 0
     H.refusJusqua = 0
     H.series = {}
@@ -449,8 +455,7 @@ for o: DESC["objets"]
         var f = t["fonction"]
         var a = t.find("args", [])
         var e = nil
-        if string.endswith(f, ".menu")    e = ["menu", a[0]]
-        elif string.endswith(f, "demandeRedemarrage")    e = ["demande"]
+        if string.endswith(f, "demandeRedemarrage")    e = ["demande"]
         elif string.endswith(f, "annuleRedemarrage")    e = ["annule"]
         elif string.endswith(f, ".touche")    e = a == [5] ? ["confirme"] : ["appui", a[0]]
         elif string.endswith(f, ".ajuste")    e = ["ajuste", a[0], a[1]]
@@ -460,6 +465,11 @@ for o: DESC["objets"]
 end
 verifie("LIENS et BOUTONS = liaison, couleur_selon et toucher de ecran.json (aucun ecart)", "[]", str(ecartLiens))
 verifie("autant de boutons que de toucher a fonction", boutonsAttendus, size(H.BOUTONS))
+verifie("BOUTONS sans p0b1, p0b30, p0b33 (sandwich, voile et croix de l'ancien menu : menu sandwich d'ecranMenu)", "nil/nil/nil",
+        str(H.BOUTONS.find("p0b1")) + "/" + str(H.BOUTONS.find("p0b30")) + "/" + str(H.BOUTONS.find("p0b33")))
+var restes = []
+for n: ["NAV", "menuEtat", "montre", "menu", "navigue"]    if introspect.contains(H, n)    restes.push(n)    end    end
+verifie("interface sans NAV, menuEtat, montre, menu, navigue (navigation dans ecranMenu)", "[]", str(restes))
 var ecartCoul = []
 for t: DESC["couleurs"].keys()
     for k: DESC["couleurs"][t].keys()
@@ -474,10 +484,9 @@ var absents = []
 var references = []
 for id: H.LIENS.keys()    references.push(id)    end
 for id: H.BOUTONS.keys()    references.push(id)    end
-for id: H.NAV.keys()    references.push(id)    end
 for id: H.COURBES.keys()    references.push(id)    end
 references.push(H.VENTILATEUR)
-for i: 30 .. 38    references.push("p0b" + str(i))    end
+for i: [34, 35, 36, 37, 38, 39, 40, 201, 202, 203, 204, 211, 214, 221, 224, 230, 231, 232, 233]    references.push("p0b" + str(i))    end
 for id: references    if global.(id) == nil    absents.push(id)    end    end
 verifie("chaque objet reference par l'interface existe dans pages.jsonl (page + id)", "[]", str(absents))
 H.affiche(M(plein()))
@@ -486,17 +495,23 @@ for id: H.LIENS.keys()
     for b: H.LIENS[id]    if !H.cache.contains(id + "." + b[0])    nonEcrits.push(id + "." + b[0])    end    end
 end
 verifie("affiche() ecrit chaque attribut lie (cle du modele produite)", "[]", str(nonEcrits))
-var reglesHasp = 0
-for r: tasmota.regles    if string.find(r[0], "hasp#") == 0    reglesHasp += 1    end    end   # les autres modules (Mqtt#Connected...) ne comptent pas
-verifie("demarre(): une regle par bouton, plus une par bouton de navigation", size(H.BOUTONS) + size(H.NAV), reglesHasp)
+var reglesHasp = [0, 0]
+for r: tasmota.regles    if string.find(r[0], "hasp#") == 0    reglesHasp[r[2] == "ecranMenu" ? 1 : 0] += 1    end    end   # Mqtt#Connected... ne compte pas
+verifie("demarre(): une regle par bouton (id ecranCaveHaspmota), plus 4 tuiles, sandwich et voile (id ecranMenu)", str([size(H.BOUTONS), 6]), str(reglesHasp))
 # Navigation sans le glissement de 500 ms de HASPmota (il fait decrocher la dalle du 7B : essai sur l'ecran des debits du 2026-11-29)
-verifie("navigation : actions des 4 boutons videes (sinon HASPmota anime aussi)", "///", str(global.p0b91.action) + "/" + str(global.p0b92.action)
-        + "/" + str(global.p0b93.action) + "/" + str(global.p0b94.action))
+var tuiles = ""
+for n: 201 .. 204    tuiles += str(ecranMenu.etat()["tuiles"].find("p0b" + str(n))) + "[" + attr("p0b" + str(n), "action") + "] "    end
+verifie("menu : tuiles 201 a 204 relevees (pages p1 a p4), actions videes (sinon HASPmota anime aussi)", "p1[] p2[] p3[] p4[] 4",
+        tuiles + str(size(ecranMenu.etat()["tuiles"])))
 global.PAGE_SHOW = nil
-H.navigue("down", "hasp#p0b93#event")
-verifie("navigation : rien a l'appui (down)", "nil", str(global.PAGE_SHOW))
-H.navigue("up", "hasp#p0b93#event")
-verifie("navigation : page 3 sans animation (page_show(\"p3\", 0, 0))", "['p3', 0, 0]", str(global.PAGE_SHOW))
+appuie("p0b233")
+appuie("p0b203")
+verifie("tuile Cuve : page 3 sans animation (page_show(\"p3\", 0, 0)), menu ferme", "['p3', 0, 0]/0", str(global.PAGE_SHOW) + "/" + str(ecranMenu.etat()["etat"]))
+haspmota.lvh_page_cur_idx = 3
+H.affiche(M(plein()))
+verifie("page 3 : tuile 203 aux couleurs actif (fond, symbole, nom), 201 normale", "#3FA7FF/#06121F/#06121F/#1F2B38",
+        attr("p0b203", "bg_color") + "/" + attr("p0b213", "text_color") + "/" + attr("p0b223", "text_color") + "/" + attr("p0b201", "bg_color"))
+haspmota.lvh_page_cur_idx = 1
 verifie("demarre(): une serie par courbe", 2, size(H.series))
 
 print("--- a7_demarre_refuse_sans_ecran_ou_sans_pages")
@@ -510,37 +525,65 @@ JOURNAL.clear()
 verifie("pages.jsonl absent : false, une erreur", "false/1", str(H.demarre()) + "/" + str(erreurs()))
 global.FICHIERS_ECRAN = ["/json/pages.jsonl"]
 
+# caches([34, 39]) -> "false/true" : attribut hidden des objets de la page 0 ; etatMenu() : etat d'ecranMenu (0 ferme, 1 ouvert, 2 confirmation)
+def caches(ids)
+    var s = []
+    for i: ids    s.push(attr("p0b" + str(i), "hidden"))    end
+    return s.concat("/")
+end
+def etatMenu()    return str(ecranMenu.etat()["etat"])    end
+
 print("--- confirmation_avant_redemarrage")
 monteHasp()
 cave_fraiche("OFF", "OFF")
-appuie("p0b1")
-verifie("menu ouvert : bouton Redemarrer visible, confirmation cachee", "0/1/1", attr("p0b34", "hidden") + "/" + attr("p0b36", "hidden") + "/" + attr("p0b35", "hidden"))
+appuie("p0b233")
+verifie("menu ouvert (etat 1) : tuile Redemarrer (34, symbole 39, nom 40) visible, confirmation (35 a 38) cachee",
+        "1 false/false/false true/true/true/true", etatMenu() + " " + caches([34, 39, 40]) + " " + caches([35, 36, 37, 38]))
+verifie("symbole de la tuile Redemarrer : restart F0709 range en U+E709 (police mdi-menu.ttf)", "\xEE\x9C\x89", attr("p0b39", "text"))
 appuie("p0b34")
 verifie("Redemarrer seul : RIEN n'est pousse", 0, size(modbusFonctions.pushs))
-verifie("la confirmation apparait (Confirmer, Annuler, question), Redemarrer disparait", "0/0/0/1", attr("p0b36", "hidden") + "/" + attr("p0b37", "hidden") + "/" + attr("p0b35", "hidden") + "/" + attr("p0b34", "hidden"))
+verifie("demande -> etat 2 : confirmation visible, Redemarrer et tuiles caches, voile et panneau visibles",
+        "2 false/false/false/false true/true/true/true false/false", etatMenu() + " " + caches([35, 36, 37, 38]) + " " + caches([34, 39, 40, 201]) + " " + caches([230, 231]))
 appuie("p0b37")
-verifie("Annuler : retour au menu, toujours rien pousse", "0/1/0", attr("p0b34", "hidden") + "/" + attr("p0b36", "hidden") + "/" + str(size(modbusFonctions.pushs)))
+verifie("annule -> etat 1 : Redemarrer et tuiles revenus, confirmation cachee, toujours rien pousse",
+        "1 false/false true/true 0", etatMenu() + " " + caches([34, 201]) + " " + caches([35, 36]) + " " + str(size(modbusFonctions.pushs)))
 appuie("p0b34")
 appuie("p0b36", "down")
 verifie("Confirmer enfonce sans relachement : rien", 0, size(modbusFonctions.pushs))
 appuie("p0b36")
-verifie("Confirmer pousse la touche 5 (registre 36, mot 3)", "[[36, 'uint16', 3]]", pushs())
-verifie("le menu se referme apres Confirmer", "1/1/1", attr("p0b30", "hidden") + "/" + attr("p0b34", "hidden") + "/" + attr("p0b36", "hidden"))
+verifie("confirme -> touche 5 (registre 36, mot 3)", "[[36, 'uint16', 3]]", pushs())
+verifie("confirme -> etat 0 : voile, panneau, Redemarrer et confirmation caches", "0 true/true/true/true", etatMenu() + " " + caches([230, 231, 34, 36]))
 
 print("--- menu_ouvre_et_ferme")
 monteHasp()
-verifie("au depart : fenetre cachee", "1/1/1", attr("p0b30", "hidden") + "/" + attr("p0b31", "hidden") + "/" + attr("p0b34", "hidden"))
-appuie("p0b1")
-verifie("☰ ouvre : voile, fenetre, titre, croix, Redemarrer visibles", "0/0/0/0/0", attr("p0b30", "hidden") + "/" + attr("p0b31", "hidden") + "/" + attr("p0b32", "hidden") + "/" + attr("p0b33", "hidden") + "/" + attr("p0b34", "hidden"))
-appuie("p0b33")
-verifie("croix referme tout", "1/1/1/1/1", attr("p0b30", "hidden") + "/" + attr("p0b31", "hidden") + "/" + attr("p0b32", "hidden") + "/" + attr("p0b33", "hidden") + "/" + attr("p0b34", "hidden"))
-appuie("p0b1")
-appuie("p0b30")
-verifie("un appui sur le voile referme aussi", "1/1", attr("p0b31", "hidden") + "/" + attr("p0b34", "hidden"))
-appuie("p0b1")
+cave_fraiche("OFF", "OFF")
+verifie("au depart : menu ferme (voile, panneau, tuiles, Redemarrer, confirmation caches), sandwich visible",
+        "0 true/true/true/true/true nil", etatMenu() + " " + caches([230, 231, 201, 34, 35]) + " " + attr("p0b233", "hidden"))
+appuie("p0b233")
+verifie("sandwich : voile, panneau, trait, 4 tuiles et Redemarrer visibles", "1 false/false/false/false/false/false/false/false",
+        etatMenu() + " " + caches([230, 231, 232, 201, 202, 203, 204, 34]))
+appuie("p0b233")
+verifie("sandwich de nouveau : ferme", "0 true/true", etatMenu() + " " + caches([230, 34]))
+appuie("p0b233")
+appuie("p0b230")
+verifie("voile : ferme", "0 true/true", etatMenu() + " " + caches([231, 34]))
+appuie("p0b233")
 appuie("p0b34")
-appuie("p0b33")
-verifie("fermer pendant la confirmation cache aussi Confirmer, Annuler et la question", "1/1/1", attr("p0b36", "hidden") + "/" + attr("p0b37", "hidden") + "/" + attr("p0b35", "hidden"))
+appuie("p0b230")
+verifie("voile pendant la confirmation : confirmation cachee, rien pousse", "0 true/true/true/true 0",
+        etatMenu() + " " + caches([35, 36, 37, 38]) + " " + str(size(modbusFonctions.pushs)))
+ecranFonctions.interface = H          # inactivite lue seulement avec une interface demarree
+appuie("p0b233")
+appuie("p0b34")
+global.INACTIF = 5900
+H.affiche(M(plein()))
+verifie("confirmation encore la a 5,9 s sans toucher", "2", etatMenu())
+global.INACTIF = 6000
+H.affiche(M(plein()))
+verifie("6 s sans toucher : confirmation fermee comme Annuler, touche 5 jamais poussee", "0 true/true 0",
+        etatMenu() + " " + caches([36, 230]) + " " + str(size(modbusFonctions.pushs)))
+global.INACTIF = 0
+ecranFonctions.interface = nil
 
 print("--- valeur_perimee_grisee")
 monteHasp()
