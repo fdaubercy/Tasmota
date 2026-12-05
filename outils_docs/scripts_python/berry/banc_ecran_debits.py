@@ -37,6 +37,7 @@ CONF_LV = RACINE / "tasmota/lvgl_berry/tasmota_lv_conf.h"
 MUTANTS = [
     ("bit 13 ignore", '"simulation": w != nil && (w & 8192) != 0', '"simulation": false'),
     ("page sans etat de simulation", 'ecranDebitsFonctions.age(now), w["simulation"], regl)', "ecranDebitsFonctions.age(now), nil, regl)"),
+    ("pression avant le Total en simulation", 'ecranDebitsFonctions.NB_VOIES + (w["simulation"] ? 2 : 1)', 'ecranDebitsFonctions.NB_VOIES + 1'),
     ("sous-commande simulation non routee", 'elif (cle == "simulation")', 'elif (cle == "simulation_")'),
     ("centiemes pris pour des L/min", "v == nil ? nil : v / 100.0", "v == nil ? nil : v / 1.0"),
     ("etatConstate ignore", 'e.find("etatConstate") != "valide"', "false"),
@@ -162,6 +163,7 @@ MUTANTS_GENERIQUE = [
 # Temoins de l'interface ecranHaspmota.be
 MUTANTS_INTERFACE = [
     ("chemin de pages.jsonl hors de /json/", 'ecranHaspmota.PAGES = "/json/pages.jsonl"', 'ecranHaspmota.PAGES = "/pages.jsonl"'),
+    ("7e ligne de la page 1 jamais ecrite (pression, A9e)", "    pressionCircuit.ecrit(e, tasmota.millis())\n", ""),
     # Limite Berry de Tasmota (USE_BERRY_TIMEOUT, 4 s par appel) : haspmota.start(PAGES) la depassait (6,8 s, plantage, A9d)
     ("HASPmota demarre sur tout pages.jsonl d'un coup", "haspmota.start(ecranHaspmota.AMORCE)", "haspmota.start(ecranHaspmota.PAGES)"),
     ("analyse sans tasmota.yield", "if (nb % 20 == 0)    tasmota.yield()    tasmota.delay(0)    end    ", ""),
@@ -206,6 +208,7 @@ MUTANTS_INTERFACE = [
 # Temoins du driver controleEcranDebits.be
 MUTANTS_DRIVER = [
     ("commande non declaree", 'tasmota.add_cmd("ReglageEcranDebits", ecranDebitsFonctions.reglageEcranDebits)', ""),
+    ("pression du circuit non abonnee (A9e)", "            pressionCircuit.abonne()\n", ""),
     ("bloc du persist non pose", '        ecranFonctions.bloc = "ecranDebits"    # reglages de l\'ecran : modules.ecranDebits du persist\n', ""),
     ("interface non chargee", '            ecranDebitsFonctions.demarreEcran(ecranFonctions.charge(["ecranHaspmota", "ecranLvgl"]))\n', ""),
     ("LVGL prioritaire quand les deux sont la", '["ecranHaspmota", "ecranLvgl"]', '["ecranLvgl", "ecranHaspmota"]'),

@@ -27,6 +27,8 @@ ecris(SORTIE + "/modules/haspmota.be", "import global\nvar h = module('haspmota'
       "h.lvh_page_cur_idx = 4\nh.page_show = def (a, an, d) global.PAGE_SHOW = [a, an, d] end\nh.parse = def (l) end\nreturn h\n")
 ecris(SORTIE + "/modules/path.be", "var p = module('path')\np.exists = def (f) return true end\nreturn p\n")
 ecris(SORTIE + "/modules/display.be", "var d = module('display')\nd.started = def () return true end\nreturn d\n")
+ecris(SORTIE + "/modules/pressionCircuit.be", lis(CARTE + "pressionCircuit.be"))      # ligne 1.3 (son banc : banc_pression_circuit.py)
+ecris(SORTIE + "/modules/ecranFonctions.be", "var e = module('ecranFonctions')\ne.persist = def () return {} end\nreturn e\n")
 # modele et etat figes ; puissance d'un radiateur = son champ p (le calcul a son banc), agit note l'action
 ecris(SORTIE + "/modules/memoRegles.be", "import global\nvar m = module('memoRegles')\nm.modele = def (now) return global.MODELE end\n" +
       "m.TYPES = {'a22': ['longueur'], 'a21': ['longueur'], 'a11': ['longueur'], 'a10': ['longueur'], 'a33': ['longueur'], 'f2': ['elements'],\n" +
@@ -163,6 +165,24 @@ verifie("pendant l'attente : la tuile visée ne redit pas le geste déjà fait",
 global.MODELE["etape"] = "3.7"
 ecranHaspmota.memo()
 verifie("hors de la boucle (3.7) : position de chaque vanne sur les tuiles", o("p4b224").text == "Vanne : 2 tours 3/4" && o("p4b214").text == "Vanne : 3 tours")
+
+print("--- ligne 1.3 : pression du circuit (A9e, pressionCircuit a son banc : banc_pression_circuit.py)")
+import pressionCircuit
+global.MODELE = modele()
+global.MODELE["phase"] = 1
+global.MODELE["etape"] = "1.4"
+ecranHaspmota.memoPhase = nil
+ecranHaspmota.memo()
+verifie("1.3 sans mesure : texte court de la case, blanc", o("p4b163").text == "1.3 Purger, pression, filtre" && o("p4b163").text_color == "#E8EDF2")
+pressionCircuit.recoit('{"node2":{"capteur1":{"value":0.66,"error":0}}}', 0)
+ecranHaspmota.memo()
+verifie("1.3 a 0,66 bar : « Purger, filtre · 0,66 bar (1 à 1,8) » en orange, 1.1 en blanc", o("p4b163").text == "1.3 Purger, filtre · 0,66 bar (1 à 1,8)"
+        && o("p4b163").text_color == "#FFA53F" && o("p4b161").text_color == "#E8EDF2")
+global.MODELE = modele()
+ecranHaspmota.memo()
+verifie("retour en phase 3 : la 3e ligne (3.3) reprend le blanc", o("p4b163").text_color == "#E8EDF2" && string.find(o("p4b163").text, "3.3 ") == 0)
+pressionCircuit.valeur = nil    # etat neuf : sans mesure, c'est recu == nil qui le dit (capteur muet du 2026-12-05)
+pressionCircuit.recu = nil
 
 print("--- toucher de la page 4 : tasmota.defer, jamais agit dans le toucher")
 global.MODELE = modele()

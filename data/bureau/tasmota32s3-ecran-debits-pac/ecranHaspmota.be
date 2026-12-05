@@ -229,6 +229,8 @@ def ecranHaspmota_affiche(m)
     e("p3b52", "text_color", sim ? "#10161E" : c["normal"])
     ecranHaspmota.trace(m)
     ecranHaspmota.memo()
+    import pressionCircuit                # 7e ligne de la page 1 (A9e), en dernier : son exception n'arrete pas le reste
+    pressionCircuit.ecrit(e, tasmota.millis())
 end
 ecranHaspmota.affiche = ecranHaspmota_affiche
 
@@ -332,7 +334,10 @@ def ecranHaspmota_memoPage4(m)
         e("p4b15" + b, "bg_opa", oui ? 255 : 0)
         e("p4b15" + b, "border_color", oui ? "#3FD08A" : "#9FB3C8")
         e("p4b16" + b, "y", y + 9)
-        e("p4b16" + b, "text", x["n"] + " " + x["court"])
+        var t = [x["court"], "#E8EDF2"]    # 1.3 : pression du circuit (A9e), omise si elle echoue
+        if (x["n"] == "1.3")    try    import pressionCircuit    t = pressionCircuit.dalle(x["court"], tasmota.millis())    except .. as er, ms    import ecranDebitsFonctions    ecranDebitsFonctions.echecPression("dalle", er, ms)    end    end
+        e("p4b16" + b, "text", x["n"] + " " + t[0])
+        e("p4b16" + b, "text_color", t[1])
         e("p4b17" + b, "y", y + 13)
         e("p4b17" + b, "text", x["cmd"] != nil ? "carte" : "")
         if (grand)    yb = y    aide = ecranHaspmota.court(x["long"], 60)    end

@@ -467,10 +467,19 @@ verifie("f=cases : 28 cases, 5 phases, 10 lignes « avant », types de l'estimat
 r = memoPage.traite("GET", {"f": "etat"}, REF, NOW)
 var je = json.load(r[1])
 var cles = true
-for k: ["phase", "etape", "cochees", "departs", "conseil", "attente", "simulation", "message", "photos", "params", "chaud", "age", "fenetre", "seance"]
+for k: ["phase", "etape", "cochees", "departs", "conseil", "attente", "simulation", "message", "photos", "params", "chaud", "age", "fenetre", "seance", "pression"]
     cles = cles && je != nil && je.contains(k)
 end
-verifie("f=etat : clés du modèle, relevé et séance", r[0] == 200 && r[2] == "application/json" && cles && size(je["departs"]) == 6)
+verifie("f=etat : clés du modèle, relevé, séance et pression", r[0] == 200 && r[2] == "application/json" && cles && size(je["departs"]) == 6)
+var pr = je != nil ? je.find("pression", {}) : {}
+verifie("f=etat : pression sans mesure, plage et minimum conseillés (A9e)", pr.find("etat") == "inconnu" && pr.find("texte") == "-,--"
+    && pr.find("plage") == "1 à 1,8" && pr.find("min") == "1")
+import pressionCircuit
+pressionCircuit.recoit('{"node2":{"capteur1":{"value":0.66,"error":0}}}', global.tasmota.millis())
+pr = json.load(memoPage.traite("GET", {"f": "etat"}, REF, NOW)[1]).find("pression", {})
+verifie("f=etat : pression reçue, 0,66 bar basse, âge 0 min", pr.find("etat") == "basse" && pr.find("texte") == "0,66" && pr.find("age") == 0)
+pressionCircuit.valeur = nil
+pressionCircuit.recu = nil
 global.TIMERS = {}
 r = memoPage.traite("POST", {"action": "cocher", "n": "3.1"}, REF, NOW)
 verifie("POST cocher 3.1 : 200, case cochée, écriture programmée", r[0] == 200 && coche(e, "3.1") && ecritures() == 1)

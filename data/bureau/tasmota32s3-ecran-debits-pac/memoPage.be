@@ -58,6 +58,16 @@ def memoPage_etat(now)
     r["age"] = ecranDebitsFonctions.age(now)
     r["fenetre"] = ecranDebitsAcquisition.affichee()
     r["seance"] = {"ouverte": e["seance"]["ouverte"], "fenetreAvant": e["seance"]["fenetreAvant"]}
+    var pr = {"etat": "inconnu", "texte": "-,--", "age": nil, "plage": "", "min": ""}
+    try                                   # pression du circuit (A9e) : pastille, prerequis, bulle de la case 1.3
+        import pressionCircuit
+        var p = pressionCircuit.etat(tasmota.millis())
+        pr = {"etat": p["etat"], "texte": p["texte"], "age": p["age"], "plage": pressionCircuit.plage(),
+              "min": pressionCircuit.virgule(pressionCircuit.reglage("min"), "%g")}
+    except .. as er, ms
+        ecranDebitsFonctions.echecPression("memo", er, ms)
+    end
+    r["pression"] = pr
     return r
 end
 memoPage.etat = memoPage_etat

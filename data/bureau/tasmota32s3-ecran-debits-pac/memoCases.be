@@ -31,7 +31,7 @@ var memoCases_liste = [   # globale au nom du module (le .bec compile au niveau 
     ["2.4", "Phase chaude, relever", "Phase chaude : thermostat haut, attendre 30 à 60 min, relever débits, départ, retour et extérieur."],
     ["2.5", "", "", "p"],
     ["2.6", "Calculer λ de chaque départ", "Calculer λ de chaque départ, désigner la plus favorisée (λ max) et l'index (λ min)."],
-    ["3.1", "Régler d'abord chaque branche", "Départ qui dessert deux radiateurs ou plus (ici Cuisine + WC) : partager son débit avec les tés de réglage, avant de régler la nourrice. Têtes au maximum, tés ouverts, chauffer 30 à 60 min, puis toucher ou mesurer l'entrée et la sortie de chaque radiateur. Celui dont la sortie est presque aussi chaude que l'entrée prend trop d'eau : fermer son té d'un quart de tour, attendre 20 à 30 min, recommencer jusqu'à ce que les deux perdent à peu près autant de degrés entre l'entrée et la sortie. Départ à un seul radiateur : té ouvert à fond."],
+    ["3.1", "Régler d'abord chaque branche", "Départ qui dessert deux radiateurs ou plus (ici Cuisine + WC, Salon + Salle à manger) : partager son débit avec les tés de réglage, avant de régler la nourrice. Têtes au maximum, tés ouverts, chauffer 30 à 60 min, puis toucher ou mesurer l'entrée et la sortie de chaque radiateur. Celui dont la sortie est presque aussi chaude que l'entrée prend trop d'eau : fermer son té d'un quart de tour, attendre 20 à 30 min, recommencer jusqu'à ce que les deux perdent à peu près autant de degrés entre l'entrée et la sortie. Départ à un seul radiateur : té ouvert à fond."],
     ["3.2", "Index grande ouverte", "Laisser la branche index entièrement ouverte."],
     ["3.3", "Fermer la favorisée d'un pas", "Fermer d'un pas la vanne du départ λ max (1/8, 1/4 ou 1/2 tour selon l'écart) et noter la position."],
     ["3.4", "Attendre la stabilisation", "Attendre la stabilisation : 60 s à froid, 5 min à chaud."],
@@ -57,7 +57,7 @@ end
 memoCases_liste = nil
 
 # « Avant de débuter » : texte de la phase 1 sur la page
-memoCases.AVANT = ["Pression 1 à 1,5 bar à froid", "Radiateurs purgés", "Têtes thermostatiques au maximum ou retirées",
+memoCases.AVANT = ["Pression 1 à 1,8 bar à froid", "Radiateurs purgés", "Têtes thermostatiques au maximum ou retirées",
     "Tés et vannes de nourrice ouverts (positions notées)", "Filtre propre", "ECS désactivée",
     "Pas de mesure de 23:00 à 5:00 ni le vendredi soir", "Thermostat d'ambiance haut : la PAC reste en demande",
     "[A-02] noté (10 K par défaut)", "Loi d'eau notée"]

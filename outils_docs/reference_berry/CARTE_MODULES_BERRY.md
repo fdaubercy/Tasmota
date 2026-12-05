@@ -4,7 +4,7 @@
 > Sortie deterministe (ni date, ni ordre de hachage) : regeneree sans changement de fond, elle ne
 > donne aucun diff. La date de generation est celle du commit.
 
-88 modules (57 dans `data/fs`, 31 propres a une carte), 16 cartes.
+89 modules (57 dans `data/fs`, 32 propres a une carte), 16 cartes.
 
 ## Tableau
 
@@ -78,6 +78,7 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | `memoPage` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `memoRegles` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `preinit` | Carte |  |  |  | P |  |  | P |  |  |  |  |  |  |  |  |  |  |  |
+| `pressionCircuit` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `controleCoprocesseur` | Autres | coprocesseur | 7,7 / 10,7 |  |  |  |  |  |  |  |  | S I ON |  |  |  |  |  |  |  |
 | `controleEcranSysteme` | Autres | ecranSysteme | non solid. / 1,1 |  | C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `controleEnergie` | Autres | energie | 2,4 / 3,1 | S I ON |  |  |  |  |  |  |  |  |  |  |  |  | S I ON | S I ON |  |
@@ -320,6 +321,7 @@ flowchart LR
         m_memoEquilibrage["memoEquilibrage"]
         m_memoPage["memoPage"]
         m_memoRegles["memoRegles"]
+        m_pressionCircuit["pressionCircuit"]
     end
     subgraph g_Autres["Autres"]
         m_controleEcranSysteme["controleEcranSysteme"]
@@ -371,12 +373,14 @@ flowchart LR
     CARTE --> m_memoEquilibrage
     CARTE --> m_memoPage
     CARTE --> m_memoRegles
+    CARTE --> m_pressionCircuit
     CARTE --> m_controleEcranSysteme
     CARTE --> m_demarrage
     m_controleEcranDebits -.->|import| m_ecranFonctions
     m_ecranDebitsFonctions -.->|import| m_ecranFonctions
     m_ecranMenu -.->|import| m_ecranFonctions
     m_ecranSysteme -.->|import| m_ecranFonctions
+    m_pressionCircuit -.->|import| m_ecranFonctions
     CARTE --> m_ecranMenu
     CARTE --> m_ecranSysteme
     CARTE --> m_fsMqtt

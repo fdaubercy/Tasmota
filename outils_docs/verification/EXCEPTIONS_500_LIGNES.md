@@ -123,3 +123,11 @@ module (de `topics_lus_dans_le_persist` a `touche_redemarre_sans_relance`) et ce
 de `persist_de_l_ecran`) partagent le meme montage (`monte`, bouchon `TasmotaStub`, bouchon `modbusFonctions` de
 `bouchons_berry/ecran_cave`, objets HASPmota simules) ; le couper dupliquerait ce montage. 38 lignes vides, 27 de commentaires. Ne pas le
 decouper pour satisfaire le compteur, ni le tasser (lecon du 2026-10-18).
+
+`outils_docs/scripts_python/berry/banc_ecran_debits.be` fait **1193 lignes** et `banc_memo.be` **507**, et c'est **voulu** (decide le
+2026-12-05 par l'utilisateur : exceptions datees plutot qu'un decoupage ; `banc_ecran_debits.be` faisait deja 1178 lignes sans figurer
+ici, +15 pour la pression du circuit, plan `tasks/plans/debits-pac-deux-cartes.md` A9e ; `banc_memo.be` est passe de 498 a 507 lignes avec
+la cle `pression` de `/equilibrage?f=etat`). Bancs uniques du module de l'ecran des debits (modele, page web, dalle HASPmota, driver,
+simulation, acquisition : un seul faux firmware et les objets de `pages.jsonl`) et du memo d'equilibrage (cases, regles R0 a R10, page,
+montage commun `banc_memo_commun.be`) ; les couper dupliquerait leur montage. Ne pas les decouper pour satisfaire le compteur, ni les
+tasser (lecon du 2026-10-18).

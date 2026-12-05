@@ -64,6 +64,18 @@ def ecranDebitsFonctions_log(msg, niveau)
 end
 ecranDebitsFonctions.log = ecranDebitsFonctions_log
 
+# Echec de la pression du circuit (A9e) dans une page ou sur la dalle : la page reste servie sans elle ; une ligne erreur par
+# CHANGEMENT de message, pas une par rafraichissement
+ecranDebitsFonctions.echecPressionVu = nil
+def ecranDebitsFonctions_echecPression(ou, e, m)
+    import ecranDebitsFonctions
+    var msg = str(e) + " " + str(m)
+    if (ecranDebitsFonctions.echecPressionVu == msg)    return    end
+    ecranDebitsFonctions.echecPressionVu = msg
+    ecranDebitsFonctions.log("PRESSION_CIRCUIT_ERREUR: ligne de pression omise (" + ou + ") : " + msg + " !", LOG_LEVEL_ERREUR)
+end
+ecranDebitsFonctions.echecPression = ecranDebitsFonctions_echecPression
+
 # Bornes du reglage `cle` : celles des debits (fenetre), sinon celles de ecranFonctions (veille, extinction, luminosite) ; nil si inconnu
 def ecranDebitsFonctions_bornes(cle)
     import ecranFonctions
@@ -326,7 +338,14 @@ def ecranDebitsFonctions_lignesWeb(now)
         var n = ecranDebitsFonctions.courant(r[1])
         regl.push([r[0], r[1], t[r[1]], n > b[0] ? (n - r[2] < b[0] ? b[0] : n - r[2]) : nil, n < b[1] ? (n + r[2] > b[1] ? b[1] : n + r[2]) : nil])
     end
-    return debitsVue.lignes(voies, ecranDebitsAcquisition.fenetre(), ecranDebitsFonctions.age(now), w["simulation"], regl)
+    var l = debitsVue.lignes(voies, ecranDebitsAcquisition.fenetre(), ecranDebitsFonctions.age(now), w["simulation"], regl)
+    try                                   # pression du circuit (A9e) juste sous le Total : (bandeau en tete), 6 voies, Total
+        import pressionCircuit
+        l.insert(ecranDebitsFonctions.NB_VOIES + (w["simulation"] ? 2 : 1), pressionCircuit.ligneWeb(tasmota.millis()))
+    except .. as e, m
+        ecranDebitsFonctions.echecPression("page d'accueil", e, m)
+    end
+    return l
 end
 ecranDebitsFonctions.lignesWeb = ecranDebitsFonctions_lignesWeb
 

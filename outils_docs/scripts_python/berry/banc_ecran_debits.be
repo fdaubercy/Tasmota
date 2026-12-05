@@ -47,6 +47,8 @@ ecris(SORTIE + "/modules/ecranFonctions.be", lis(GENERIQUE))
 ecris(SORTIE + "/modules/ecranDebitsSimulation.be", lis(SIMULATION))
 ecris(SORTIE + "/modules/ecranDebitsAcquisition.be", lis(ACQUISITION))
 ecris(SORTIE + "/modules/ecranDebitsQr.be", lis(QR))
+ecris(SORTIE + "/modules/mqtt.be", "import global\nvar m = module('mqtt')\nm.subscribe = def (t, f) global.ABONNES.push(t) end\nreturn m\n")
+ecris(SORTIE + "/modules/pressionCircuit.be", lis(CARTE + "pressionCircuit.be"))   # 7e ligne de la page 1 (son banc : banc_pression_circuit.py)
 # memo d'equilibrage (A9, banc_memo.py) : seul l'appel de every_second est verifie ici
 ecris(SORTIE + "/modules/memoRegles.be", "import global\nvar m = module('memoRegles')\nm.suit = def (now) global.MEMO_SUIT.push(now) end\nreturn m\n")
 ecris(SORTIE + "/modules/webserver.be", "import global\nvar w = module('webserver')\n"
@@ -76,6 +78,7 @@ sys.path().push(SORTIE + "/modules")
 global.JOURNAL = []
 global.SAUVES = 0
 global.MEMO_SUIT = []                   # heures passees a memoRegles.suit
+global.ABONNES = []                     # topics passes a mqtt.subscribe
 global.LOG_LEVEL_ERREUR = 1
 global.LOG_LEVEL_INFO = 2
 global.LOG_LEVEL_DEBUG = 3
@@ -394,10 +397,12 @@ e3["nom"] = nom3
 verifie("total de 6 voies valides : « Total 324,0 L/min » sans « partiel »", m["total"] == "Total 324,0 L/min")
 verifie("releve recu a l'instant : « relevé il y a 0 s », pastille verte", m["age"] == 0 && m["releve"] == "relevé il y a 0 s sur 10 s" && m["liaison"] == "vert")
 var lw = edf.lignesWeb(global.T)
-verifie("lignesWeb (vue A) : 11 lignes (3 reglages, bouton de simulation en dernier), 123,45 en voie 1, voie 2 muette, voie 3 imprecise, releve il y a 0 s sur 10 s",
-        size(lw) == 11 && string.find(lw[10], "dbSimu=rampe") >= 0 && string.find(lw[0], ">123,45<") >= 0 && string.find(lw[1], "capteur muet ?") >= 0
+verifie("lignesWeb (vue A) : 12 lignes (pression sous le total, 3 reglages, bouton de simulation en dernier), 123,45 en voie 1, voie 2 muette, voie 3 imprecise, releve il y a 0 s sur 10 s",
+        size(lw) == 12 && string.find(lw[11], "dbSimu=rampe") >= 0 && string.find(lw[0], ">123,45<") >= 0 && string.find(lw[1], "capteur muet ?") >= 0
         && string.find(lw[2], "imprécis") >= 0 && string.find(lw[6], "relevé il y a 0 s sur 10 s") >= 0)
 verifie("lignesWeb : nom complet du persist (« Débit » garde sur la page web)", string.find(lw[0], "Débit Cuisine + WC") >= 0)
+verifie("lignesWeb : pression du circuit juste sous le total (A9e), sans mesure", string.find(lw[6], "Total") >= 0
+        && string.find(lw[7], "Pression du circuit") >= 0 && string.find(lw[7], "aucune mesure") >= 0)
 verifie("reglages en texte : 10 s, 5 min, 80 %", m["reglages"]["fenetre"] == "10 s" && m["reglages"]["veille"] == "5 min" && m["reglages"]["luminosite"] == "80 %" && size(m["reglages"]) == 3)
 # Page « QR code » : sous-map `qr` du modele, lue du fichier /json/qrcode.json et de la box, pas a chaque seconde
 print("--- page QR code")
@@ -615,6 +620,13 @@ global.T += 1
 edf.ecran()
 verifie("voie 6 perimee : « -,-- » gris #5B6B7C, barre vide", texte("p1b63") == "-,--" && global.p1b63.text_color == "#5B6B7C" && global.p1b62.val == 0)
 verifie("une seconde plus tard, sans nouveau point : rien pousse sur la courbe", size(ch.points[0]) == 60)
+verifie("pression du circuit (A9e) : 7e ligne de la page 1 (p1b70 a p1b76), sans mesure « -,-- » gris, barre vide", global.p1b70 != nil
+        && global.p1b71 != nil && global.p1b74 != nil && global.p1b76 != nil && texte("p1b73") == "-,--" && global.p1b73.text_color == "#5B6B7C" && global.p1b72.val == 0)
+import pressionCircuit
+pressionCircuit.recoit('{"node2":{"capteur1":{"value":0.66,"error":0}}}', global.tasmota.millis())
+edf.ecran()
+verifie("pression recue, 0,66 bar : valeur, barre 37 et « basse » en orange", texte("p1b73") == "0,66" && global.p1b72.val == 37
+        && global.p1b72.bg_color10 == "#FFA53F" && texte("p1b75") == "basse" && global.p1b73.text_color == "#FFA53F")
 global.ECRITURES = 0
 edf.ecran()
 verifie("rien de change (meme seconde) : aucune ecriture sur l'ecran", global.ECRITURES == 0)
@@ -879,6 +891,8 @@ verifie("bit 13 frais : bandeau opaque, eprouvette U+E668, « SIMULATION · rele
         && sm["opa"] == 255 && sm["icone"] == "\xee\x99\xa8" && sm["texte"] == "SIMULATION · relevé il y a 0 s sur 10 s" && sm["bouton"] == "Arrêter la simulation")
 verifie("bit 13 : page avec bandeau en tete et bouton vers dbSimu=off", string.find(edf.lignesWeb(global.T)[0], "SIMULATION") >= 0
         && string.find(edf.lignesWeb(global.T)[-1], "dbSimu=off") >= 0)
+var lws = edf.lignesWeb(global.T)
+verifie("bit 13 : bandeau, 6 voies, Total, puis la pression du circuit (A9e)", string.find(lws[7], "Total") >= 0 && string.find(lws[8], "Pression du circuit") >= 0)
 edf.ecran()
 verifie("dalle (HASPmota) : fond orange opaque, icone, texte, bouton orange « Arrêter la simulation »", global.p0b6.bg_opa == 255 && texte("p0b7") == "\xee\x99\xa8"
         && texte("p0b8") == "SIMULATION · relevé il y a 0 s sur 10 s" && texte("p3b52") == "Arrêter la simulation" && global.p3b52.bg_color == "#FFA53F" && global.p3b52.text_color == "#10161E")
@@ -988,14 +1002,14 @@ global.modules["ecranDebits"]["veille"] = 5
 global.modules["ecranDebits"]["luminosite"] = 80
 poseTout([100, 100, 100, 100, 100, 100], 4096 + (30 << 16), 5)
 var lw6 = edf.lignesWeb(global.T)
-verifie("page web : releve 30 s (- vers 29, + vers 31), veille 5 min (4, 6), luminosite 80 % (70, 90), simulation en dernier", size(lw6) == 11
-        && string.find(lw6[7], "Relevé des débits") >= 0 && string.find(lw6[7], "dbReg=fenetre:29") >= 0 && string.find(lw6[7], "dbReg=fenetre:31") >= 0
-        && string.find(lw6[7], ">30 s<") >= 0 && string.find(lw6[8], "dbReg=veille:4") >= 0 && string.find(lw6[8], "dbReg=veille:6") >= 0
-        && string.find(lw6[9], "dbReg=luminosite:70") >= 0 && string.find(lw6[9], "dbReg=luminosite:90") >= 0 && string.find(lw6[10], "dbSimu=") >= 0)
+verifie("page web : releve 30 s (- vers 29, + vers 31), veille 5 min (4, 6), luminosite 80 % (70, 90), simulation en dernier", size(lw6) == 12
+        && string.find(lw6[8], "Relevé des débits") >= 0 && string.find(lw6[8], "dbReg=fenetre:29") >= 0 && string.find(lw6[8], "dbReg=fenetre:31") >= 0
+        && string.find(lw6[8], ">30 s<") >= 0 && string.find(lw6[9], "dbReg=veille:4") >= 0 && string.find(lw6[9], "dbReg=veille:6") >= 0
+        && string.find(lw6[10], "dbReg=luminosite:70") >= 0 && string.find(lw6[10], "dbReg=luminosite:90") >= 0 && string.find(lw6[11], "dbSimu=") >= 0)
 verifie("pied de la page : « relevé il y a 5 s sur 30 s »", string.find(lw6[6], "relevé il y a 5 s sur 30 s") >= 0)
 poseTout([100, 100, 100, 100, 100, 100], 4096 + (60 << 16), 5)
 lw6 = edf.lignesWeb(global.T)
-verifie("page web, 60 s : bouton + desactive, aucune cible au-dela", string.find(lw6[7], "fenetre:61") < 0 && string.find(lw6[7], "disabled") >= 0)
+verifie("page web, 60 s : bouton + desactive, aucune cible au-dela", string.find(lw6[8], "fenetre:61") < 0 && string.find(lw6[8], "disabled") >= 0)
 eda.demande = nil
 
 print("--- « fenetre ? » quand toutes les voies passent inconnues ensemble")
@@ -1064,6 +1078,7 @@ global.FICHIERS = [ecranHaspmota.PAGES, "/ecranHaspmota.bec"]
 var pilote = chargeDriver()
 verifie("ecranHaspmota.bec seul : HASPmota demarre, commande declaree, driver ajoute, bloc ecranDebits", ecf.bloc == "ecranDebits" && size(global.DRIVERS) == 1 && global.COMMANDES.contains("ReglageEcranDebits")
         && global.HASP_DEMARRE == ecranHaspmota.AMORCE && str(ecf.interface) == str(ecranHaspmota) && erreurs() == 0 && infos() == 1)
+verifie("init : abonne a cave/capteurs (pression du circuit, A9e)", global.ABONNES.find("cave/capteurs") != nil)
 global.FICHIERS = [ecranHaspmota.PAGES, "/ecranHaspmota.be", "/ecranLvgl.bec"]
 chargeDriver()
 verifie("les deux interfaces : HASPmota retenue, une ligne info de plus", str(ecf.interface) == str(ecranHaspmota) && global.LVGL_DEMARRE == nil && infos() == 2 && erreurs() == 0)
@@ -1084,7 +1099,7 @@ verifie("every_second : l'ecran est rafraichi, aucun log dans ce callback freque
 verifie("every_second : memoRegles.suit appele a l'heure locale", size(global.MEMO_SUIT) > 0 && global.MEMO_SUIT[-1] == global.T)
 global.WEB = []
 pilote.web_sensor()
-verifie("web_sensor : 8 lignes de la vue A (bouton de simulation compris) envoyees, aucun log", size(global.WEB) == 11 && string.find(global.WEB[0], ">543,21<") >= 0 && size(global.JOURNAL) == 0)
+verifie("web_sensor : 12 lignes de la vue A (pression du circuit et bouton de simulation compris) envoyees, aucun log", size(global.WEB) == 12 && string.find(global.WEB[0], ">543,21<") >= 0 && size(global.JOURNAL) == 0)
 global.ARGS = {"dbSimu": "rampe"}
 global.TIMERS = {}
 global.URLS = []

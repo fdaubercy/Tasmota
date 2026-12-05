@@ -143,6 +143,28 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   (`.bec` compilé au démarrage avant l'interface), appelé par `ecranHaspmota::demarre` et `::affiche` ; objets 201 à 236 de
   la page 0 construits par l'atelier des écrans (mode menu de la clé `navigation`). L'interface LVGL pur ne gère pas le
   menu : `ecranLvgl.be` n'est plus régénéré. Bancs : `banc_ecran_menu.py`, `banc_ecran_debits.py`.
+- **Pression du circuit sur le 7B** (plan `debits-pac-deux-cartes`, A9e) : le Pi de la cave (flux Node-RED) publie toutes les
+  5 min sur `cave/capteurs` (non retenu) un JSON dont `node2.capteur1.value` est la pression en bar ; la clé `pression` du
+  message vaut toujours 0 et n'est pas lue. `node2.capteur1.error` : 0 normal ; 1, 2, 3 panne annoncée par le nœud MySensors
+  (écart de plus de 2 bar entre deux mesures, déconnecté, pression nulle) ; 4 alarme de plage du Pi (sous 0,6 ou au-dessus de
+  1,8 bar, capteur en état de marche), dont le 7B ne tient pas compte : il juge la valeur lui-même. Capteur muet (aucune
+  mesure depuis 5 min, il en envoie une toutes les 10 à 20 s) : le Pi ne republie plus sa vieille valeur, il publie `value`
+  null et `error` 2 (nœud `b53b13ff.ab945` « Set msg.payload capteurs_nodes » de l'onglet « Taches planifiées », modifié le
+  2026-12-05 ; `capteurs_node2` n'est pas touché ; retour arrière : `~/.node-red/flows_serveur-cave.json.avant-pression-muette-2026-12-05`
+  du Pi, puis `sudo systemctl restart nodered`) ; le 7B l'affiche « -,-- » en rouge « erreur capteur ». Le 7B
+  s'abonne au démarrage (`pressionCircuit.be` du dossier du 7B, appelé par `controleEcranDebits.init`, logs sur la cible
+  `ecranDebits`) ; l'acquisition n'est pas concernée. Affichage : 7e ligne de la page 1 de la dalle sous un trait (objets 70
+  à 77 de `ecran.json`, barre de 0 à 1,8 bar pleine au-delà, repère fixe à 1 bar), ligne sous le Total de la page d'accueil
+  (`ecranDebitsFonctions::lignesWeb`), pastille, prérequis et bulle de la case 1.3 du mémo web, ligne 1.3 de la dalle
+  terminée par « · 0,66 bar (1 à 1,8) ». Couleurs : normale en bleu, sous 1 bar orange « basse », au-dessus de 1,8 bar
+  orange « haute », `error` 1 à 3 rouge « erreur capteur », aucun message depuis 15 min (ou avant le premier) gris « -,-- »
+  (la perte des messages est journalisée une fois en `erreur`). Réglages facultatifs, bloc
+  `modules.ecranDebits` du persist : `"pression": {"topic", "min", "max", "peremption"}` (min et max en bar, péremption en
+  min, à une décimale au plus : la ligne 1.3 de la dalle fait 300 px) ; valeur absente ou invalide = défaut (`cave/capteurs`,
+  1, 1,8, 15). Le repère de la dalle reste à 1 bar sur 1,8. Un échec du module omet sa ligne sans casser la page, la dalle ni
+  le mémo (une ligne `PRESSION_CIRCUIT_ERREUR:` par changement de message).
+  Bancs : `banc_pression_circuit.py` (module, largeur de la ligne 1.3 à la police de l'écran, témoins), plus un cas dans
+  `banc_ecran_debits.py`, `banc_dalle_memo.py` et `banc_memo.py`.
 - **Vérifier** : bancs hors carte `python outils_docs/scripts_python/berry/banc_debits.py` (calcul, JSON, écran, capteur
   muet, réglages, veille ; témoins) et `banc_demarrage.py --carte tasmota32s3-bureau-serveur-debits-pac` (code 0 = vert).
 

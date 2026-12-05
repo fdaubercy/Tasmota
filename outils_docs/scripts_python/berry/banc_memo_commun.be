@@ -52,7 +52,12 @@ b.prepare = def (sortie, modules)
           "p.exists = def (f) try open(f, 'r').close() return true except .. return false end end\n" +
           "p.remove = def (f) try os.remove(f) return true except .. return false end end\n" +
           "p.rename = def (s, d) try var f = open(s, 'r') var t = f.read() f.close() f = open(d, 'w') f.write(t) f.close() os.remove(s) return true except .. return false end end\nreturn p\n")
-    for m: ["memoCases", "memoEquilibrage", "memoRegles", "memoPage", "debitsVue"]
+    # pression du circuit (A9e, son banc : banc_pression_circuit.py) : reglages par defaut, journal dans global.JOURNAL
+    ecris(sortie + "/modules/ecranFonctions.be", "var e = module('ecranFonctions')\ne.persist = def () return {} end\nreturn e\n")
+    var fauxLog = module("logFonctions")
+    fauxLog.log = def (m, n, c) global.JOURNAL.push([m, n]) end
+    global.logFonctions = fauxLog
+    for m: ["memoCases", "memoEquilibrage", "memoRegles", "memoPage", "debitsVue", "pressionCircuit"]
         var t = nil
         try    t = bancMemo.lis(modules + "/" + m + ".be")    except ..    print("  ECHEC module absent : " + modules + "/" + m + ".be")    global.ok = false    end
         if (t != nil)    ecris(sortie + "/modules/" + m + ".be", t)    end

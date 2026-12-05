@@ -18,7 +18,7 @@ RACINE = Path(__file__).resolve().parents[3]
 BERRY = RACINE / "lib/libesp32/berry/berry.exe"
 BANC = "outils_docs/scripts_python/berry/banc_memo.be"
 CARTE = RACINE / "data/bureau/tasmota32s3-ecran-debits-pac"
-MODULES = ["memoCases", "memoEquilibrage", "memoRegles", "memoPage", "debitsVue"]
+MODULES = ["memoCases", "memoEquilibrage", "memoRegles", "memoPage", "debitsVue", "pressionCircuit"]
 
 # (nom, module, texte d'origine present une seule fois, texte mute)
 MUTANTS = [

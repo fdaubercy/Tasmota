@@ -26,7 +26,11 @@ async function post(champs) {
 }
 
 function construit() {
-  C.avant.forEach(t => $('avant').appendChild(el('li', '', t)));
+  C.avant.forEach(t => {
+    const li = el('li', '', t);
+    if (/^Pression/.test(t)) { li.id = 'avPres'; const g = el('span', 'tag'); g.style.marginLeft = '6px'; g.hidden = true; li.appendChild(g); }
+    $('avant').appendChild(li);
+  });
   C.phases.forEach((titre, i) => {
     const d = el('details', 'ph'); d.id = 'ph' + (i + 1);
     const s = el('summary');
@@ -38,6 +42,7 @@ function construit() {
       const lab = el('label'), box = el('input'), txt = el('span', '', c.cmd ? c.court : c.long);
       box.type = 'checkbox';
       if (c.cmd) txt.appendChild(el('span', 'hint', c.long));
+      if (c.n === '1.3') { const h = el('span', 'hint pr'); h.hidden = true; txt.appendChild(h); }   // bulle de la pression (A9e)
       lab.append(box, el('b', '', c.n), txt);
       li.appendChild(lab);
       if (c.cmd) li.appendChild(el('span', 'bolt', '⚡'));
@@ -119,6 +124,7 @@ function rend() {
   $('seance').textContent = (now.seance.ouverte ? 'séance ouverte' : 'séance fermée') + ', relevé ' + now.fenetre + ' s';
   const qs = now.departs.map(d => d.q).filter(q => q != null);
   $('total').textContent = qs.length ? 'Total ' + fr(qs.reduce((a, b) => a + b, 0), 1) + ' L/min' : 'Total ?';
+  pression(now.pression || {});
   C.phases.forEach((t, i) => {
     const p = i + 1, cs = C.cases.filter(c => c.phase === p), nd = cs.filter(c => now.cochees.includes(c.n)).length;
     const d = $('ph' + p);
@@ -163,6 +169,35 @@ function rend() {
   $('eCh').value = now.chaud ? '1' : '0';
   premier = false;
   tic();
+}
+
+// Pression du circuit (A9e, message du Pi de la cave relu par le 7B) : pastille du haut, étiquette du prérequis, bulle sous la
+// case 1.3. Valeurs de la carte posées en textContent ; carte sans la clé pression : rien.
+function pression(p) {
+  if (!p.etat) { $('pres').hidden = true; return; }
+  const de = (o, k) => Object.hasOwn(o, k) ? o[k] : undefined;
+  const col = de({ normal: 'var(--bleu)', basse: 'var(--org)', haute: 'var(--org)', erreur: 'var(--rouge)' }, p.etat) || 'var(--inc)';
+  const mot = de({ basse: 'basse', haute: 'haute', erreur: 'erreur capteur' }, p.etat) || '', connue = col !== 'var(--inc)';
+  const val = () => { const b = el('b', '', (p.texte || '-,--') + ' bar'); b.style.color = col; b.style.fontWeight = 400; return b; };
+  const dot = el('span', 'dot'); dot.style.background = col;
+  $('pres').replaceChildren(dot, 'Pression ', val(), connue ? (mot ? ' · ' + mot : '') : ' · aucune mesure');
+  $('pres').hidden = false;
+  const g = $('avPres') && $('avPres').querySelector('.tag');
+  if (g) { g.hidden = !connue; g.style.setProperty('--k', col); g.textContent = p.texte === '-,--' ? 'capteur muet ou en panne' : 'mesuré ' + p.texte + ' bar' + (mot ? ' : ' + mot : ''); }
+  const h = $('c1.3') && $('c1.3').querySelector('.hint.pr');
+  if (!h) return;
+  h.hidden = !connue; h.style.borderColor = col; h.style.background = 'color-mix(in srgb,' + col + ' 14%,var(--fond))';
+  if (!connue) return;
+  const quand = p.age ? 'il y a ' + p.age + ' min' : 'à l\'instant';
+  if (p.etat === 'erreur') {
+    if (p.texte === '-,--') h.replaceChildren('Le Pi de la cave signale le capteur de pression muet ou en panne : aucune mesure récente.');
+    else h.replaceChildren('Le Pi de la cave signale une panne du capteur de pression (dernière valeur ', val(), ').');
+    return;
+  }
+  const suite = { basse: ', sous ' + p.min + ' bar : compléter le remplissage avant de cocher',
+    haute: ', au-dessus de la plage conseillée à froid (' + p.plage + ' bar)' };
+  h.replaceChildren('Pression mesurée par le Pi de la cave : ', val(), (de(suite, p.etat) || ', dans la plage conseillée (' + p.plage + ' bar)') +
+    ' (relevé ' + quand + ').');
 }
 
 // Compte à rebours entre deux lectures du modèle

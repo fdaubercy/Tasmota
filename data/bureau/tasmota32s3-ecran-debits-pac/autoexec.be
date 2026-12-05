@@ -9,9 +9,10 @@ if demarrage.prologue()
     demarrage.compile(["udpFonctions"], "serveur.udp")
     demarrage.compile(["rangeExtenderFonctions"], "serveur.rangeExtender")
     # ecranFonctions est solidifie ; debitsVue : vue A de la page ; ecranDebitsAcquisition : relais et duree de releve (A6i) ;
-    # memoCases, memoEquilibrage, memoRegles, memoPage : memo d'equilibrage (A9), page /equilibrage ; appel sur UNE ligne
+    # memoCases, memoEquilibrage, memoRegles, memoPage : memo d'equilibrage (A9), page /equilibrage ; pressionCircuit : pression
+    # du circuit (A9e, abonne par controleEcranDebits.init) ; appel sur UNE ligne
     # (carte_modules_berry.py et banc_demarrage lisent demarrage.compile ligne par ligne)
-    demarrage.compile(["ecranDebitsFonctions", "debitsVue", "ecranDebitsSimulation", "ecranDebitsAcquisition", "ecranDebitsQr", "memoCases", "memoEquilibrage", "memoRegles", "memoPage"], "modules.ecranDebits")
+    demarrage.compile(["ecranDebitsFonctions", "debitsVue", "ecranDebitsSimulation", "ecranDebitsAcquisition", "ecranDebitsQr", "memoCases", "memoEquilibrage", "memoRegles", "memoPage", "pressionCircuit"], "modules.ecranDebits")
     demarrage.compile(["ecranMenu", "ecranHaspmota", "ecranLvgl"], "modules.ecranDebits")   # menu sandwich (importe par ecranHaspmota), puis l'interface : une seule sur le FS, l'absente est ignoree
     demarrage.compile(["ecranSysteme"], "modules.ecranSysteme")   # page Systeme de l'ecran
 

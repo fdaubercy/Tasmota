@@ -4,7 +4,7 @@ titre: Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maît
 objectif: Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs
 statut: actif
 cree: 2026-11-28
-maj: 2026-12-05 (A9d : reprise des puissances en attente, case 3.1 du mémo précisée et envoyée au 7B)
+maj: 2026-12-05 (A9e : page web et mémo web de la pression faits, capteur muet du Pi pris en charge ; reste relectures, commit, FS du 7B)
 famille: debits-energie
 liens: debitmetres-chauffage, debits-deux-cartes, atelier-ecrans, historique-debits, equilibrage-par-la-carte, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
 spec: 2026-11-09-debits-deux-cartes-design.md, 2026-11-29-debits-vue-a-design.md, 2026-11-30-memo-equilibrage-design.md
@@ -526,19 +526,83 @@ Interfaces : consomme `memoRegles.modele` et `memoEquilibrage.agit` (A9a). Pages
   `http://192.168.4.2/` exigé par le contrôle du firmware derrière la redirection) ; l'acquisition rend `{}` (aucun réglage
   enregistré, effacé par un envoi du FS en image), mémo aux valeurs par défaut de `memoEquilibrage.be` ; l'utilisateur
   rouvre la page de l'acquisition pour réenregistrer depuis son navigateur, sinon saisie directe au mémo. Départ 1
-  « Cuisine + WC » : deux radiateurs en parallèle (cuisine, WC), radiateur 2 à ajouter au mémo
+  « Cuisine + WC » et départ 2 « Salon + Salle à manger » : deux radiateurs en parallèle chacun, radiateur 2 à ajouter au
+  mémo sur ces deux départs (case 3.1 du mémo : les deux départs cités, le 2026-12-05)
 - [ ] Séance courte en vrai : ouvrir (relevé passé à 30 s), photo, un conseil, Fait sur la dalle, case vue cochée sur la
   page, attente grisée, fermer (relevé revenu à la durée d'avant) ; une simulation lancée refuse « Fait »
 - [ ] Question à l'utilisateur : retirer ou non la page `/equilibrage` de l'acquisition ; A8 et l'A5 de
   `equilibrage-par-la-carte` cochés, ce plan-là clos avec son bilan ; commit par `/commite`
 
+## A9e — Pression du circuit sur le 7B (écran, page, mémo)
+Décidé avec l'utilisateur le 2026-12-05 sur aperçus (captures réelles retouchées) :
+- **Carte** : le 7B s'abonne (écran, page et mémo y sont ; accès direct au broker) ; l'acquisition n'est pas touchée.
+- **Source** : `cave/capteurs` du Pi de la cave (Node-RED, toutes les 5 min, non retenu), pression en bar dans
+  `node2.capteur1.value`, défaut dans `node2.capteur1.error` (≠ 0 : hors limites du Pi [0 ; 1,8]) ; la clé `pression` du
+  message vaut toujours 0 : ignorée.
+- **Seuils** : barre de 0 à 1,8 bar (pleine au-delà), repère à 1 bar ; sous 1 bar orange « basse » ; `error` ≠ 0 rouge
+  « erreur capteur » ; aucun message depuis 15 min (ou avant le premier) gris « -,-- ». Défauts dans le code, surchargeables
+  par la clé facultative `modules.ecranDebits.pression` {`topic`, `min`, `max`, `peremption`} (persist du 7B inchangé).
+  Revu après les relectures du 2026-12-05 : `error` 4 est l'alarme de plage du Pi (sous 0,6 ou au-dessus de 1,8 bar, nœud
+  `45ca785f` du flux), seuls 1 à 3 sont des pannes (nœud `25cba95c`) : rouge pour 1 à 3, l'état vient de la valeur sinon ;
+  état orange « haute » au-dessus de 1,8 bar (choix de l'utilisateur) ; imports de `pressionCircuit` sous garde (ligne omise,
+  page intacte) ; `banc_ecran_debits.be` et `banc_memo.be` en exception datée des 500 lignes (choix de l'utilisateur).
+  Prérequis « Avant de débuter » du mémo aligné : « Pression 1 à 1,8 bar à froid » (choix confirmé le 2026-12-05) ; le guide
+  `EQUILIBRAGE_CHAUFFAGE_NOURRICE.md` garde son conseil général (1 à 1,5 bar, la notice de la PAC prime).
+- **Affichage** : écran page 1, 7e ligne sous les six départs, séparée par un trait (nom, barre, valeur, « bar », état) ;
+  page web du 7B, ligne sous « Total » au style de `debitsVue` (insérée par `lignesWeb`, `debitsVue.be` inchangé : copie
+  identique de l'acquisition) ; mémo web : pastille dans la barre du haut, valeur à côté du prérequis de pression, bulle
+  sous la case 1.3 ; dalle : ligne 1.3 terminée par « · 0,66 bar (1 à 1,8) », en orange sous 1 bar.
+- **Code** : module neuf `pressionCircuit.be` (dossier du 7B, compilé en `.bec` avec `modules.ecranDebits`) ; une ligne
+  ou deux dans `controleEcranDebits.be`, `ecranDebitsFonctions.be`, `ecranHaspmota.be` (487 lignes : rester sous 500),
+  `memoPage.be`, `memo.js` ; objets de la page 1 ajoutés par la description de l'atelier (`prevu` puis `ecrit`).
+- [x] Banc `berry/banc_pression_circuit.py` + `.be` écrit d'abord, rouge — preuve : 2026-12-05, premier passage « module
+  absent … ROUGE », code 1 ; couvre le message au format du flux Node-RED (valeur, `error`, nœud ou capteur absent, JSON
+  illisible), la péremption, les bornes de la barre, les textes des quatre états, le suffixe de la dalle, la ligne web ;
+  37 vérifications, largeur de la ligne 1.3 mesurée à la police de l'écran (279 px sur 300), couleurs comparées aux deux
+  palettes ; 10 témoins rouges sur 10 (dont l'échec logué sans `_ERREUR`, contrôle ajouté avant le module)
+- [x] `pressionCircuit.be` et son abonnement compilés par l'autoexec — preuve : 2026-12-05, `banc_pression_circuit.py` VERT ;
+  abonnement dans `controleEcranDebits.init` (try, cible `ecranDebits`) ; `verifie_berry.py` 0 erreur 0 avertissement (module, driver, autoexec) ;
+  `banc_demarrage` : seul écart du 7B `/pressionCircuit.bec` et ses 11 globales, référence réenregistrée
+  (`--carte … --enregistre`), les 9 autres cartes OK
+- [x] Écran : 7e ligne de la page 1 et ligne 1.3 de la dalle — preuve : 2026-12-05, objets p1b70 à p1b77 (trait, nom,
+  barre, valeur, « bar », état, repère de 1 bar et son chiffre, sans liaison au modèle) ajoutés à `ecran.json` par l'atelier
+  (`prevu` : 8 lignes de plus dans chaque fichier, rien d'autre ; `ecrit`), `pages.jsonl` réécrit ; `ecranHaspmota.affiche`
+  appelle `pressionCircuit.ecrit` en dernier, `memoPage4` écrit texte et couleur de chaque ligne (492 lignes) ;
+  `banc_ecran_debits` VERT (221, dont 3 cas neufs : objets présents et gris sans mesure, 0,66 bar orange, abonnement ;
+  faux `mqtt` ajouté), `banc_dalle_memo` VERT (3 cas neufs : 1.3 sans mesure, à 0,66 bar en orange, retour au blanc)
+- [x] Page web du 7B et mémo web, un cas par banc — preuve : 2026-12-05, `lignesWeb` insère la ligne sous « Total »
+  (12 lignes, Total avant la pression en simulation), `memoPage.etat` rend `pression` (repli « -,-- » si le module échoue),
+  `memo.js` : pastille, valeur au prérequis, bulle sous 1.3 (`node --check` OK) ; capteur muet du Pi (value null, error 2)
+  pris en charge : rouge « -,-- », rien journalisé ; `banc_pression_circuit` VERT (49, 16 témoins rouges),
+  `banc_ecran_debits` VERT (223), `banc_memo` VERT (115), `banc_dalle_memo` VERT (36, nettoyage de fin de cas remis à
+  `recu = nil`), `banc_debits_vue` VERT (29) ; `banc_demarrage` VERT après réenregistrement (seul écart :
+  `ecranDebitsFonctions_echecPression`) ; `CARTE_MODULES_BERRY.md` régénérée, `verifie_references_docs.py` 0 défaut
+- [ ] Docs : `DEBITS_PAC.md` (pression : source, seuils, clé du persist) ; relectures `relecteur-berry`,
+  `verificateur-solidification`, `relecteur-pages-web` (memo.js) ; `controleur-secrets` ; commit
+- [ ] Avec l'accord de l'utilisateur : FS du 7B par la page Build ; captures page 1 et dalle, page web et mémo relus ;
+  première valeur reçue dans les 5 min après le démarrage ; tas noté avant et après
+
 ## Améliorations restantes
+- [x] [projet] Pression du circuit : capteur muet republié par le Pi avec sa vieille valeur (vu par l'audit du Pi du 2026-12-05) — preuve : décision de l'utilisateur du
+  2026-12-05 (le Pi ne le republie pas : `value` null, `error` 2, après 5 min sans mesure, pression seule) ; nœud
+  `b53b13ff.ab945` du flux du Pi de la cave modifié par SSH (sauvegarde `flows_serveur-cave.json.avant-pression-muette-2026-12-05`,
+  Node-RED redémarré à 20:50, publications revues à 20:55 et 21:00) ; code testé sur ce PC (6 cas) puis sur l'état réel du Pi
+  (mesure de 20 s : 0,65 bar, error 0 ; même état vieilli de 10 min : null, 2) ; le 7B l'affiche en rouge « -,-- »
 - [x] [conversation] Case 3.1 du mémo précisée (demande de l'utilisateur du 2026-12-05) : départ qui dessert plusieurs
   radiateurs en parallèle (Cuisine + WC), partage par les tés avant la nourrice, radiateur qui prend trop d'eau repéré à sa
   sortie presque aussi chaude que son entrée ; texte court de la dalle inchangé — preuve : 2026-12-05, `memoCases.be`
   (texte long, 538 caractères) ; `verifie_berry.py` 0 erreur ; `banc_memo` et `banc_dalle_memo` VERT ; envoyé au 7B par la
   page Build (buildfs, puis action « fichiers » avec `memoCases.be` seul et `BrRestart`, 7,9 s) ; `/equilibrage?f=cases`
   relu sur la carte : nouveau texte servi, état du mémo intact, `memoCases.bec` présent, menu actif, BootCount 106 inchangé
+- [ ] [projet] Mémo : `memoRegles.be::memoRegles_conseil` dit « Pas de mesure : l'acquisition ne répond pas » dès qu'aucun
+  débit n'est retenu, y compris quand les 6 voies sont « muettes » (0 L/min depuis 10 min, circulateur arrêté) alors que la
+  liaison est bonne (vu le 2026-12-05 : `etats` frais, âge 1 s, 6 débits à 0, 6 muets) ; distinguer « pas de relevé » de
+  « aucune circulation » dans le texte, avec un cas de `banc_memo`
+- [ ] [projet] Pression du circuit, remarques de `relecteur-berry` du 2026-12-05 laissées de côté : la ligne d'erreur de perte
+  n'est émise que par `pressionCircuit.be::pressionCircuit_ecrit` (appelé en dernier par `ecranHaspmota.affiche`, rien si la
+  page 1 n'existe pas) ; aucun message depuis le démarrage = aucune ligne ; silence de plus de 24,8 jours = âge négatif,
+  vieille valeur vue fraîche (remettre `recu` à nil à la perte) ; `ecranDebitsFonctions.be::ecranDebitsFonctions_echecPression`
+  garde un seul message pour les trois sites, jamais oublié après un succès
 - [ ] [projet] `data/fs` (maître Range Extender) : reposer la redirection `<maître>:<routagePort>` quand la fiche ImAlive d'un de SES esclaves arrive avec une IP changée (`discoveryFonctions_rangeFicheImAlive` → `rangeExtenderFonctions.redirige`), au lieu du seul `System#Boot` et de l'affichage de `/discovery` ; vu le 2026-11-30 après une bascule MAISON → AP du 7B de l'acquisition (A5b). Demande l'accord (data/fs) et la recompilation des maîtres (7B, P4)
 - [ ] [projet] Simulation (A2b) : le SENSOR du 7B (`TasmotaSlaveModBus1.ANALOG`, json_append du module ModBus de `data/fs`) publie A1 à A6 fictifs pendant une simulation (vu le 2026-11-30 : 500 à 1 100) ; à taire quand le bit 13 est levé si le Pi ou l'historique les lisent (accord requis : `data/fs`)
 - [ ] [projet] `data/fs/discoveryFonctions.be` : la fiche d'un esclave n'est reconstruite qu'à la connexion Wi-Fi du démarrage (`changementEtatDemarrage`) ; passé de MAISON au point d'accès du 7B sans redémarrer, l'acquisition gardait 192.168.0.68 dans la table du 7B et `RoutageRangeExtender` la redirigeait vers cette IP (corrigé le 2026-11-30 par un redémarrage). Son `Status 5` montrait aussi la passerelle de MAISON (192.168.0.254) sur 192.168.4.2. Reconstruire la fiche à chaque `Wifi#Connected`
