@@ -4,7 +4,7 @@ titre: Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maît
 objectif: Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs
 statut: actif
 cree: 2026-11-28
-maj: 2026-12-05 (A9e : page web et mémo web de la pression faits, capteur muet du Pi pris en charge ; reste relectures, commit, FS du 7B)
+maj: 2026-12-05 (A9e : FS du 7B envoyé, pression reçue sur cave/pression ; reste le commit)
 famille: debits-energie
 liens: debitmetres-chauffage, debits-deux-cartes, atelier-ecrans, historique-debits, equilibrage-par-la-carte, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
 spec: 2026-11-09-debits-deux-cartes-design.md, 2026-11-29-debits-vue-a-design.md, 2026-11-30-memo-equilibrage-design.md
@@ -538,7 +538,13 @@ Décidé avec l'utilisateur le 2026-12-05 sur aperçus (captures réelles retouc
 - **Carte** : le 7B s'abonne (écran, page et mémo y sont ; accès direct au broker) ; l'acquisition n'est pas touchée.
 - **Source** : `cave/capteurs` du Pi de la cave (Node-RED, toutes les 5 min, non retenu), pression en bar dans
   `node2.capteur1.value`, défaut dans `node2.capteur1.error` (≠ 0 : hors limites du Pi [0 ; 1,8]) ; la clé `pression` du
-  message vaut toujours 0 : ignorée.
+  message vaut toujours 0 : ignorée. Revu à l'essai sur la carte (2026-12-05, choix de l'utilisateur) : `cave/capteurs` fait
+  2,8 Ko, au-delà du tampon MQTT de 2 Ko (`MQTT_MAX_PACKET_SIZE` 2048) : le 7B coupait sa connexion à chaque publication
+  (`MqttCount` 3 en 7 min, reconnexions à 22:20:22 et 22:25:22) sans rien recevoir. Le Pi publie en plus `cave/pression`
+  (même format réduit à `node2.capteur1.value` et `.error`, 47 octets ; nœuds `a9e00001.c0ffee` et `a9e00002.c0ffee`), topic
+  par défaut du 7B. Réduit à ces deux champs après un second essai : `timestamp_majCompteur` (13 chiffres) dépasse les entiers
+  de 32 bits de Berry sur l'ESP32, `json.load` rendait `nil` (console : « Message sans pression numerique » à 22:39:25) ;
+  le module journalise désormais à part un message illisible.
 - **Seuils** : barre de 0 à 1,8 bar (pleine au-delà), repère à 1 bar ; sous 1 bar orange « basse » ; `error` ≠ 0 rouge
   « erreur capteur » ; aucun message depuis 15 min (ou avant le premier) gris « -,-- ». Défauts dans le code, surchargeables
   par la clé facultative `modules.ecranDebits.pression` {`topic`, `min`, `max`, `peremption`} (persist du 7B inchangé).
@@ -577,10 +583,18 @@ Décidé avec l'utilisateur le 2026-12-05 sur aperçus (captures réelles retouc
   `banc_ecran_debits` VERT (223), `banc_memo` VERT (115), `banc_dalle_memo` VERT (36, nettoyage de fin de cas remis à
   `recu = nil`), `banc_debits_vue` VERT (29) ; `banc_demarrage` VERT après réenregistrement (seul écart :
   `ecranDebitsFonctions_echecPression`) ; `CARTE_MODULES_BERRY.md` régénérée, `verifie_references_docs.py` 0 défaut
-- [ ] Docs : `DEBITS_PAC.md` (pression : source, seuils, clé du persist) ; relectures `relecteur-berry`,
-  `verificateur-solidification`, `relecteur-pages-web` (memo.js) ; `controleur-secrets` ; commit
-- [ ] Avec l'accord de l'utilisateur : FS du 7B par la page Build ; captures page 1 et dalle, page web et mémo relus ;
-  première valeur reçue dans les 5 min après le démarrage ; tas noté avant et après
+- [x] Docs, relectures et commit — preuve : commit 3937f31d2 (2026-12-05, 26 fichiers) ; `DEBITS_PAC.md` (puce
+  « Pression du circuit »), ligne d'`INDEX.md`, `CARTE_MODULES_BERRY.md` régénérée ; `verificateur-solidification` : aucun
+  bloquant (modules du 7B en `.bec`, rien de solidifié ne change) ; `relecteur-berry` : prêt, correctifs pris (topic réglable
+  dans le message de perte, en-tête), le reste en amélioration [projet] ; `relecteur-pages-web` : prêt, étiquette du prérequis
+  « capteur muet ou en panne » ; `controleur-secrets` : rien de bloquant ; bancs relancés après correctifs, tous VERTS
+- [x] FS du 7B, captures, première valeur, tas — preuve : 2026-12-05, accord de l'utilisateur (« continue ») ; FS par la page
+  Build à 22:16 (succès, mais aucune valeur : message de 2,8 Ko, puis entier de 13 chiffres, voir la note « Source ») et à
+  22:52 (succès, 238 s, topic `cave/pression`) ; avertissement « persist relu différent » expliqué par
+  `demarrage.be::demarrage_prologue` (listes vides élaguées, drivers inactifs mis en veille) ; première valeur 0,75 bar
+  `error` 0 à 1 min 40 de marche, `MqttCount` 1 ; captures LVGL page 1 (7e ligne « 0,80 bar basse », barre orange, repère à
+  1) et page 4 (« 1.3 Purger, filtre · 0,80 bar (1 à 1,8) » en orange), Chrome : accueil (ligne sous le Total) et mémo
+  (pastille, étiquette du prérequis, bulle de 1.3) ; tas 102 Ko avant, 101 en marche, 102 après redémarrage
 
 ## Améliorations restantes
 - [x] [projet] Pression du circuit : capteur muet republié par le Pi avec sa vieille valeur (vu par l'audit du Pi du 2026-12-05) — preuve : décision de l'utilisateur du

@@ -144,8 +144,14 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   la page 0 construits par l'atelier des écrans (mode menu de la clé `navigation`). L'interface LVGL pur ne gère pas le
   menu : `ecranLvgl.be` n'est plus régénéré. Bancs : `banc_ecran_menu.py`, `banc_ecran_debits.py`.
 - **Pression du circuit sur le 7B** (plan `debits-pac-deux-cartes`, A9e) : le Pi de la cave (flux Node-RED) publie toutes les
-  5 min sur `cave/capteurs` (non retenu) un JSON dont `node2.capteur1.value` est la pression en bar ; la clé `pression` du
-  message vaut toujours 0 et n'est pas lue. `node2.capteur1.error` : 0 normal ; 1, 2, 3 panne annoncée par le nœud MySensors
+  5 min sur `cave/pression` (non retenu) `{"node2": {"capteur1": {"value": 0.72, "error": 0}}}` (47 octets), `value` étant la
+  pression en bar. `cave/pression` est `cave/capteurs` réduit à ces deux champs (nœuds `a9e00001.c0ffee` et `a9e00002.c0ffee`
+  du flux, branchés sur `b53b13ff.ab945`, ajoutés le 2026-12-05 ; retour arrière :
+  `~/.node-red/flows_serveur-cave.json.avant-topic-pression-2026-12-05`). Deux raisons, vues sur la carte : `cave/capteurs`
+  fait 2,8 Ko, au-delà du tampon MQTT des cartes (`MQTT_MAX_PACKET_SIZE` 2048), et le 7B coupait sa connexion MQTT à chaque
+  message (reconnexion en console à l'heure de publication, `MqttCount` qui monte toutes les 5 min) ; et `timestamp_majCompteur`
+  (ms, 13 chiffres) dépasse les entiers de 32 bits de Berry sur l'ESP32 : `json.load` rend `nil` pour tout le message (le banc,
+  sur PC en 64 bits, ne le voit pas ; le test du nœud du Pi vérifie qu'aucun entier ne déborde). `node2.capteur1.error` : 0 normal ; 1, 2, 3 panne annoncée par le nœud MySensors
   (écart de plus de 2 bar entre deux mesures, déconnecté, pression nulle) ; 4 alarme de plage du Pi (sous 0,6 ou au-dessus de
   1,8 bar, capteur en état de marche), dont le 7B ne tient pas compte : il juge la valeur lui-même. Capteur muet (aucune
   mesure depuis 5 min, il en envoie une toutes les 10 à 20 s) : le Pi ne republie plus sa vieille valeur, il publie `value`
@@ -160,7 +166,7 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   orange « haute », `error` 1 à 3 rouge « erreur capteur », aucun message depuis 15 min (ou avant le premier) gris « -,-- »
   (la perte des messages est journalisée une fois en `erreur`). Réglages facultatifs, bloc
   `modules.ecranDebits` du persist : `"pression": {"topic", "min", "max", "peremption"}` (min et max en bar, péremption en
-  min, à une décimale au plus : la ligne 1.3 de la dalle fait 300 px) ; valeur absente ou invalide = défaut (`cave/capteurs`,
+  min, à une décimale au plus : la ligne 1.3 de la dalle fait 300 px) ; valeur absente ou invalide = défaut (`cave/pression`,
   1, 1,8, 15). Le repère de la dalle reste à 1 bar sur 1,8. Un échec du module omet sa ligne sans casser la page, la dalle ni
   le mémo (une ligne `PRESSION_CIRCUIT_ERREUR:` par changement de message).
   Bancs : `banc_pression_circuit.py` (module, largeur de la ligne 1.3 à la police de l'écran, témoins), plus un cas dans

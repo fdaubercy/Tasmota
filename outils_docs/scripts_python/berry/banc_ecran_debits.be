@@ -1078,7 +1078,7 @@ global.FICHIERS = [ecranHaspmota.PAGES, "/ecranHaspmota.bec"]
 var pilote = chargeDriver()
 verifie("ecranHaspmota.bec seul : HASPmota demarre, commande declaree, driver ajoute, bloc ecranDebits", ecf.bloc == "ecranDebits" && size(global.DRIVERS) == 1 && global.COMMANDES.contains("ReglageEcranDebits")
         && global.HASP_DEMARRE == ecranHaspmota.AMORCE && str(ecf.interface) == str(ecranHaspmota) && erreurs() == 0 && infos() == 1)
-verifie("init : abonne a cave/capteurs (pression du circuit, A9e)", global.ABONNES.find("cave/capteurs") != nil)
+verifie("init : abonne a cave/pression (pression du circuit, A9e)", global.ABONNES.find("cave/pression") != nil)
 global.FICHIERS = [ecranHaspmota.PAGES, "/ecranHaspmota.be", "/ecranLvgl.bec"]
 chargeDriver()
 verifie("les deux interfaces : HASPmota retenue, une ligne info de plus", str(ecf.interface) == str(ecranHaspmota) && global.LVGL_DEMARRE == nil && infos() == 2 && erreurs() == 0)

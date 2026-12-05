@@ -38,7 +38,7 @@ class CONTROLE_EcranDebits : Driver
         except .. as e, m
             ecranDebitsFonctions.log("CONTROLE_ECRAN_DEBITS_ERREUR: interface non chargee : " + str(e) + " " + str(m) + " !", LOG_LEVEL_ERREUR)
         end
-        try                                  # pression du circuit (A9e) : cave/capteurs du Pi de la cave, ecranFonctions.bloc pose
+        try                                  # pression du circuit (A9e) : cave/pression du Pi de la cave, ecranFonctions.bloc pose
             import pressionCircuit
             pressionCircuit.abonne()
         except .. as e, m

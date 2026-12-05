@@ -1,5 +1,5 @@
 # Banc de la pression du circuit sur le 7B (data/bureau/tasmota32s3-ecran-debits-pac/pressionCircuit.be ; plan
-# tasks/plans/debits-pac-deux-cartes.md A9e) : lecture du message cave/capteurs du Pi de la cave, etats (normal, basse,
+# tasks/plans/debits-pac-deux-cartes.md A9e) : lecture du message cave/pression du Pi de la cave, etats (normal, basse,
 # erreur, inconnu), peremption, barre bornee, reglages facultatifs du persist, abonnement MQTT, ligne web, ligne 1.3 de la
 # dalle, objets de la page 1. Faux firmware : tasmota.millis, mqtt.subscribe, ecranFonctions.persist, logFonctions.
 # Lancer DEPUIS LA RACINE DU DEPOT :
@@ -140,6 +140,8 @@ pressionCircuit.recoit('{"node2":{"capteur1":{"value":"haute"}}}', 5000)
 verifie("value en texte : refusee, une erreur de plus", pressionCircuit.valeur == 1.2 && erreurs() == 2)
 pressionCircuit.recoit("pas du json", 5000)
 verifie("JSON illisible : refuse, une erreur de plus", pressionCircuit.valeur == 1.2 && erreurs() == 3)
+# message distinct : sur l'ESP32 (entiers de 32 bits), un entier de 13 chiffres rend tout le JSON illisible (2026-12-05)
+verifie("JSON illisible : erreur qui le dit", string.find(global.JOURNAL[-1][0], "PRESSION_CIRCUIT_ERREUR: Message illisible") == 0)
 pressionCircuit.recoit('{"node2":{"capteur1":{"value":0.9}}}', 6000)
 verifie("error absent : vaut 0", pressionCircuit.erreur == 0 && pressionCircuit.valeur == 0.9 && pressionCircuit.recu == 6000)
 var cibles = true
@@ -173,16 +175,19 @@ pressionCircuit.recoit(message(1.1, 0), 0)
 e = pressionCircuit.etat(1000)
 verifie("valeurs invalides ignorees : defauts (1,1 normale, barre 61)", e["etat"] == "normal" && e["barre"] == 61)
 global.PERSIST = {"pression": "pas une map"}
-verifie("cle pression qui n'est pas une map : defauts", pressionCircuit.reglage("max") == 1.8 && pressionCircuit.reglage("topic") == "cave/capteurs")
+verifie("cle pression qui n'est pas une map : defauts", pressionCircuit.reglage("max") == 1.8 && pressionCircuit.reglage("topic") == "cave/pression")
 
 print("--- Abonnement MQTT")
 remet()
 global.ABONNES = []
 pressionCircuit.abonne()
-verifie("abonne a cave/capteurs par defaut", size(global.ABONNES) == 1 && global.ABONNES[0][0] == "cave/capteurs")
+# cave/pression et non cave/capteurs : 2,8 Ko, au-dela du tampon MQTT de 2 Ko, la carte coupait sa connexion (2026-12-05)
+verifie("abonne a cave/pression par defaut", size(global.ABONNES) == 1 && global.ABONNES[0][0] == "cave/pression")
 global.MS = 42000
-global.ABONNES[0][1]("cave/capteurs", 0, message(1.3, 0), nil)
+global.ABONNES[0][1]("cave/pression", 0, message(1.3, 0), nil)
 verifie("le message recu met la valeur a jour, heure = tasmota.millis()", pressionCircuit.valeur == 1.3 && pressionCircuit.recu == 42000)
+global.ABONNES[0][1]("cave/pression", 0, '{"node2":{"capteur1":{"value":0.72,"error":0,"pression":0}}}', nil)
+verifie("format de cave/pression (node2.capteur1 seul) : lu", pressionCircuit.valeur == 0.72 && pressionCircuit.erreur == 0)
 global.ABONNES = []
 global.PERSIST = {"pression": {"topic": "essai/pression"}}
 pressionCircuit.abonne()

@@ -1,6 +1,9 @@
 # Pression du circuit de chauffage sur le 7B (plan tasks/plans/debits-pac-deux-cartes.md, A9e). Source : le Pi de la cave
-# (flux Node-RED du serveur de cave) publie toutes les 5 min sur cave/capteurs un JSON {"node1": {...}, "node2": {"capteur1":
-# {"value": 0.68, "error": 0, "pression": 0, ...}}} : la pression est node2.capteur1.value (la cle "pression" vaut toujours 0).
+# (flux Node-RED du serveur de cave) publie toutes les 5 min sur cave/pression un JSON {"node2": {"capteur1":
+# {"value": 0.68, "error": 0}}} : la pression est node2.capteur1.value. cave/pression est cave/capteurs reduit a ces deux
+# champs (noeud a9e00001 du flux, 2026-12-05) : cave/capteurs fait 2,8 Ko, au-dela du tampon MQTT du firmware
+# (MQTT_MAX_PACKET_SIZE 2048, la carte coupait sa connexion a chaque message), et son timestamp_majCompteur (ms, 13 chiffres)
+# depasse les entiers de 32 bits de Berry sur l'ESP32 : json.load rend alors nil pour tout le message.
 # Champ error (noeuds 3c819bea, 45ca785f et 25cba95c du flux, lus le 2026-12-05) : 0 = normal ; 1, 2, 3 = panne annoncee par
 # le noeud MySensors (ecart de plus de 2 bar entre deux mesures, capteur deconnecte, pression nulle) ; 4 = alarme de plage du
 # Pi (valeur sous 0,6 ou au-dessus de 1,8 bar, capteur en etat de marche) : l'etat se deduit alors de la valeur.
@@ -18,7 +21,7 @@
 
 var pressionCircuit = module("pressionCircuit")
 
-pressionCircuit.TOPIC = "cave/capteurs"
+pressionCircuit.TOPIC = "cave/pression"
 pressionCircuit.DEFAUTS = {"topic": pressionCircuit.TOPIC, "min": 1, "max": 1.8, "peremption": 15}
 # Ecran : palette de ecranDebitsFonctions.COULEURS (bleu, imprecis, muet, inconnu, normal) ; page : celle de debitsVue.COULEURS
 pressionCircuit.COULEURS = {"normal": "#3FA7FF", "basse": "#FFA53F", "haute": "#FFA53F", "erreur": "#FF5A5A", "inconnu": "#5B6B7C",
@@ -53,12 +56,16 @@ def pressionCircuit_reglage(cle)
 end
 pressionCircuit.reglage = pressionCircuit_reglage
 
-# Message de cave/capteurs recu a `ms` : garde la valeur et l'heure ; message inutilisable = erreur journalisee, rien ne change
+# Message du Pi recu a `ms` : garde la valeur et l'heure ; message inutilisable = erreur journalisee, rien ne change
 def pressionCircuit_recoit(texte, ms)
     import json
     import string
     import pressionCircuit
     var m = json.load(texte)
+    if (m == nil)
+        pressionCircuit.log("PRESSION_CIRCUIT_ERREUR: Message illisible (JSON invalide, ou entier de plus de 32 bits) !", LOG_LEVEL_ERREUR)
+        return false
+    end
     var n = isinstance(m, map) ? m.find("node2") : nil
     var c = isinstance(n, map) ? n.find("capteur1") : nil
     var v = isinstance(c, map) ? c.find("value") : nil
