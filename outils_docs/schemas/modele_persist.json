@@ -580,7 +580,8 @@
 				"mode": 3,
 				"facade": {
 					"activation": "OFF",
-					"toit": "deuxPans"
+					"toit": "deuxPans",
+					"interieur": {"activation": "OFF"}
 				},
 				"log": "info",
 				"environnement": {
@@ -2348,7 +2349,8 @@
 				"mode": 3,
 				"facade": {
 					"activation": "OFF",
-					"toit": "deuxPans"
+					"toit": "deuxPans",
+					"interieur": {"activation": "OFF"}
 				},
 				"log": "info",
 				"environnement": {

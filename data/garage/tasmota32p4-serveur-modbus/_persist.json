@@ -1548,7 +1548,15 @@
 				"toit": "unPan",
 				"decor": ["chevrefeuille", "porte", "pergola", "finition"],
 				"camera": {"module": "garage", "id": 4},
-				"lampe": {"module": "garage", "id": 5}
+				"lampe": {"module": "garage", "id": 5},
+				"interieur": {
+					"activation": "ON",
+					"longueur": 10,
+					"hauteur": 2.30,
+					"porte": {"hauteur": 2.0, "finRail": 2.2},
+					"poutres": [[2.30, 2.50], [5.00, 5.20]],
+					"plateformes": [{"x0": 2.60, "x1": 4.90, "bas": 0.10}, {"x0": 5.30, "x1": 7.60, "bas": 0.10}]
+				}
 			},
 			"log": "info",
 			"environnement": {

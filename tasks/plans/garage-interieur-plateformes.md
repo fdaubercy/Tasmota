@@ -246,9 +246,12 @@ ordrePlateforme, ordreLed, demarre}`.
   `activation` : « KO interieur OFF : façade affichée, aucune coupe », code 1 ; 0 Chrome `sonde_interieur_*` restant ;
   mesure : coupe 330 px contre 330 px pour la façade (hauteur 86 px dans la colonne de 340 px de l'accueil : à montrer
   à l'utilisateur)
-- [ ] Persist du P4 (accord de l'utilisateur) : `drivers.voletRoulants.facade.interieur` = cotes de la conception § 5.2
+- [x] Persist du P4 (accord de l'utilisateur) : `drivers.voletRoulants.facade.interieur` = cotes de la conception § 5.2 — preuve : 05/12, `_persist.json` du P4 (cotes estimées, accord du 05/12), modèle : `interieur.activation` `OFF` au socle et au bloc `voletRoulants` ; `banc_garage_interieur.py` VERT avec « interieur tel que le persist du P4 le donne », 9 mutants rouges
   (`activation` `ON`, `longueur` 10, `hauteur` 2.30, `porte`, `poutres`, `plateformes` avec `x0`, `x1`, `bas`, sans
-  `source`) ; entrée correspondante dans `outils_docs/schemas/modele_persist.json`
+  `source`) ; entrée correspondante dans `outils_docs/schemas/modele_persist.json`. Les cotes, propres au garage, restent
+  hors du modèle (comme `camera` et `lampe`) : `ecarts()` les sort en « nouvelles » (30 au lieu de 24), la page 7900 les
+  fusionnera ; bancs de l'assistant (`_modele`, `_fidelite`, `_parc`, `_generation`) déjà rouges avant, échecs identiques
+  après ; `banc_rideau_facade`, `banc_portail_facade`, `banc_reglage_volets` codes 0
 - [x] Relectures (sur Sonnet, Opus limité jusqu'au 6/12, choix de l'utilisateur du 05/12) — preuve : 05/12,
   `verificateur-solidification` : solidifiable (compilation stricte `-s -c`, vrPages dans `custom_berry_solidify` du P4 et
   des deux greniers) ; `relecteur-berry` : un crochet qui lève perdait toute la réponse `f=capteurs` -> `try`, une ligne
