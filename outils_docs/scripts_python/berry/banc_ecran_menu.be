@@ -45,8 +45,15 @@ fauxTasmota.add_rule = def (p, f, id)
     if (global.REGLE_ECHOUE)    raise "internal_error", "regle refusee"    end
     global.REGLES.push([p, f, id])
 end
+global.TIMERS = []                       # tasmota.set_timer : [delai ms, fonction, id] ; remove_timer retire par id
+fauxTasmota.set_timer = def (ms, f, id) global.TIMERS.push([ms, f, id]) end
+fauxTasmota.remove_timer = def (id)
+    var l = []
+    for t: global.TIMERS    if (t[2] != id)    l.push(t)    end    end
+    global.TIMERS = l
+end
 tasmota = fauxTasmota
-global.INACTIF = 0                       # ecranFonctions.inactivite() (bouchon), ms
+global.INACTIF = 0                      # ecranFonctions.inactivite() (bouchon), ms
 global.PAGES = []                        # haspmota.page_show (bouchon) : [page, anim, duree]
 
 import haspmota
@@ -84,11 +91,17 @@ def erreurs()
     for j: global.JOURNAL    if (j[1] == LOG_LEVEL_ERREUR)    nb += 1    end    end
     return nb
 end
+# Declenche les timers en attente (fin de la garde du voile)
+def declenche()
+    var l = global.TIMERS
+    global.TIMERS = []
+    for t: l    t[1]()    end
+end
 
 # Objets neufs (comme apres un demarrage de HASPmota) : tuiles des pages 1 a 6 cachees avec leur action, voile, panneau, trait
 # (610 de large), sandwich et ses traits visibles, objets de la cave (34 a 40) caches ; puis ecranMenu.demarre(enPlus)
 def prepare(enPlus)
-    global.REGLES = []    global.PAGES = []    global.INACTIF = 0    global.JOURNAL = []
+    global.REGLES = []    global.PAGES = []    global.INACTIF = 0    global.JOURNAL = []    global.TIMERS = []
     haspmota.lvh_page_cur_idx = 1
     var objs = {}
     for p: 1 .. 6
@@ -126,6 +139,11 @@ verifie("largeur pleine du trait relevee sur p0b232", ecranMenu.etat()["largeur"
 verifie("constantes : DELAI 6000, ids 200, 210, 220, 230 a 233", ecranMenu.DELAI == 6000 && ecranMenu.TUILE == 200
         && ecranMenu.SYMBOLE == 210 && ecranMenu.NOM == 220 && ecranMenu.VOILE == 230 && ecranMenu.PANNEAU == 231
         && ecranMenu.TRAIT == 232 && ecranMenu.SANDWICH == 233)
+prepare(nil)
+global.p0b209 = Objet({"action": "p9", "hidden": true})    global.REGLES = []    ecranMenu.demarre(nil)
+verifie("tuile 209 (page 9, derniere du menu) relevee, sa regle posee", touche(209, "x") == 1
+        && ecranMenu.etat()["tuiles"].find("p0b209") == "p9")
+global.p0b209 = nil    prepare(nil)
 
 print("--- 2. Ouverture, delai, trait")
 touche(233, "down")
@@ -157,7 +175,8 @@ verifie("largeur relevee a l'ouverture une fois la mise en page faite : trait a 
 prepare(nil)    o(232).a["w"] = 0    global.REGLES = []    ecranMenu.demarre(nil)    touche(233, "up")
 var leveSans = false
 try    global.INACTIF = 3000    ecranMenu.affiche()    global.INACTIF = 6000    ecranMenu.affiche()    except ..    leveSans = true    end
-verifie("largeur toujours 0 : aucune exception, trait laisse tel quel, ferme a 6 000 ms", !leveSans && o(232).w == 0 && etat() == 0)
+verifie("largeur toujours 0 : aucune exception ni erreur journalisee, trait laisse tel quel, ferme a 6 000 ms", !leveSans && o(232).w == 0
+        && etat() == 0 && erreurs() == 0)
 global.INACTIF = 0
 
 print("--- 3. Toucher d'une tuile, du sandwich, du voile")
@@ -167,11 +186,23 @@ touche(203, "down")
 verifie("down sur une tuile ignore", etat() == 1 && size(global.PAGES) == 0)
 touche(203, "up")
 verifie("tuile touchee (up sur 203) : page_show(\"p3\", 0, 0) et etat 0", size(global.PAGES) == 1 && global.PAGES[0] == ["p3", 0, 0]
-        && etat() == 0 && cache(230))
+        && etat() == 0 && tousCaches([231, 232] + TUILES))
+verifie("double toucher : voile garde 400 ms apres la tuile (un timer, id ecranMenuVoile)", !cache(230) && ecranMenu.GARDE == 400
+        && size(global.TIMERS) == 1 && global.TIMERS[0][0] == 400 && global.TIMERS[0][2] == "ecranMenuVoile")
+touche(230, "up")
+verifie("double toucher : le second tombe sur le voile, aucune page changee, garde relancee sans timer empile", etat() == 0
+        && size(global.PAGES) == 1 && !cache(230) && size(global.TIMERS) == 1)
+declenche()
+verifie("fin de la garde : voile cache", cache(230) && etat() == 0)
 touche(233, "up")    touche(233, "up")
 verifie("sandwich menu ouvert : se ferme", etat() == 0 && cache(231))
 touche(233, "up")    touche(230, "up")
-verifie("voile touche : se ferme, aucune page changee", etat() == 0 && cache(230) && size(global.PAGES) == 1)
+verifie("voile touche : se ferme, aucune page changee", etat() == 0 && cache(231) && size(global.PAGES) == 1)
+declenche()
+verifie("voile touche : cache a la fin de la garde", cache(230))
+touche(233, "up")    touche(201, "up")    touche(233, "up")    declenche()
+verifie("menu rouvert par le sandwich pendant la garde : la fin de la garde laisse le voile", etat() == 1 && !cache(230))
+touche(233, "up")
 touche(233, "up")    global.INACTIF = 4500    ecranMenu.affiche()    touche(202, "up")    global.INACTIF = 0    touche(233, "up")
 verifie("reouvert apres un trait raccourci : trait a pleine largeur avant tout affiche", etat() == 1 && o(232).w == 610)
 
@@ -190,7 +221,13 @@ prepare(nil)
 global.p0b212 = nil    haspmota.lvh_page_cur_idx = 2
 var leve = false
 try    ecranMenu.affiche()    except ..    leve = true    end
-verifie("objet absent (symbole 212) : aucune exception, la tuile 202 prend les couleurs actif", !leve && o(202).bg_color == FA)
+verifie("objet absent (symbole 212) : aucune exception ni erreur journalisee, la tuile 202 prend les couleurs actif", !leve
+        && o(202).bg_color == FA && erreurs() == 0)
+prepare(nil)
+haspmota.lvh_page_cur_idx = 2    ecranMenu.affiche()
+touche(233, "up")    touche(203, "up")    touche(233, "up")
+verifie("menu rouvert juste apres la tuile 203, avant tout affiche : 203 deja aux couleurs actif, 202 normale", etat() == 1
+        && o(203).bg_color == FA && o(213).text_color == TA && o(223).text_color == TA && o(202).bg_color == F && o(212).text_color == T)
 
 print("--- 5. Ecritures limitees a ce qui change")
 prepare(nil)
@@ -226,16 +263,29 @@ def sansException()
     try    ecranMenu.affiche()    ecranMenu.montre(1)    touche(233, "up")    except ..    return false    end
     return true
 end
-prepare({1: 5})
-var l = journalErreur()
-verifie("enPlus mal forme : une erreur ECRAN_MENU_ERREUR, menu inactif, aucune regle, actions gardees", size(l) == 1
-        && string.find(l[0], "ECRAN_MENU_ERREUR:") == 0 && !ecranMenu.etat()["actif"] && etat() == 0 && size(global.REGLES) == 0
-        && o(201).action == "p1")
-verifie("enPlus mal forme : affiche, montre et touche ne levent pas", sansException() && etat() == 0)
+var l
+for cas: [[{1: 5}, "liste attendue"], [{"1": [34, 39, 40]}, "cle texte"], [[1, 2], "pas une map"],
+          [[[34, 39, 40], [35, 36, 37, 38]], "liste de listes"]]
+    prepare(cas[0])
+    l = journalErreur()
+    verifie("enPlus mal forme (" + cas[1] + ") : une erreur ECRAN_MENU_ERREUR, menu actif sans etat en plus, 8 regles", size(l) == 1
+            && string.find(l[0], "ECRAN_MENU_ERREUR:") == 0 && ecranMenu.etat()["actif"] && size(ecranMenu.etat()["enPlus"]) == 0
+            && size(global.REGLES) == 8)
+    verifie("enPlus mal forme (" + cas[1] + ") : affiche, montre et touche ne levent pas", sansException() && etat() == 0)
+    touche(233, "up")    touche(203, "up")
+    verifie("enPlus mal forme (" + cas[1] + ") : une tuile change encore de page", size(global.PAGES) == 1 && global.PAGES[0] == ["p3", 0, 0])
+end
 global.REGLE_ECHOUE = true    prepare(nil)    global.REGLE_ECHOUE = false
 l = journalErreur()
 verifie("exception au demarrage : une erreur ECRAN_MENU_ERREUR, menu inactif", size(l) == 1 && string.find(l[0], "ECRAN_MENU_ERREUR:") == 0
         && !ecranMenu.etat()["actif"] && sansException() && etat() == 0)
+o(230).a["hidden"] = true    global.PAGES = []    global.TIMERS = []
+ecranMenu.touche("up", "HASP#P0B201#EVENT")      # tuile relevee juste avant l'echec de sa regle
+verifie("menu inactif : un toucher arrive quand meme ne montre pas le voile, ne change pas de page, aucun timer", cache(230)
+        && size(global.PAGES) == 0 && size(global.TIMERS) == 0)
+ecranMenu.ferme()
+verifie("menu inactif : ferme() appele directement ne montre pas le voile (libere ne le cacherait jamais), aucun timer", cache(230)
+        && size(global.TIMERS) == 0)
 
 print("--- 8. Description sans menu (barre ou carte sans ecran du menu)")
 global.REGLES = []    global.JOURNAL = []
@@ -243,5 +293,21 @@ global.p0b233 = nil    global.p0b201 = nil
 ecranMenu.demarre(nil)
 ecranMenu.affiche()    ecranMenu.montre(1)
 verifie("sans sandwich : aucune regle, rien d'ecrit, aucune erreur", size(global.REGLES) == 0 && erreurs() == 0 && etat() == 0)
+
+print("--- 9. Exception pendant affiche (l'interface l'appelle en premier, puis ecrit la suite)")
+class ObjetQuiLeve
+    def member(k)    return nil    end
+    def setmember(k, v)    raise "erreur_lvgl", "essai"    end
+end
+prepare(nil)    touche(233, "up")
+global.p0b232 = ObjetQuiLeve()    global.INACTIF = 3000
+var leveAffiche = false
+try    ecranMenu.affiche()    ecranMenu.affiche()    except ..    leveAffiche = true    end
+l = journalErreur()
+verifie("objet qui leve pendant affiche, deux secondes de suite : une seule erreur journalisee (ECRAN_MENU_ERREUR), jamais remontee",
+        !leveAffiche && size(l) == 1 && string.find(l[0], "ECRAN_MENU_ERREUR: Menu non affiche") == 0)
+global.p0b232 = Objet({"hidden": false, "w": 610})    ecranMenu.affiche()
+global.p0b232 = ObjetQuiLeve()    global.INACTIF = 4000    ecranMenu.affiche()
+verifie("affichage retabli puis nouvelle panne : l'erreur est journalisee de nouveau", size(journalErreur()) == 2)
 
 print("BANC_ECRAN_MENU: " + (ok ? "OK" : "ECHEC"))

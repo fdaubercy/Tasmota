@@ -587,6 +587,10 @@ global.PAGE_SHOW = nil
 ecranMenu.montre(1)
 ecranMenu.touche("up", "hasp#p0b203#event")
 verifie("tuile Reglages du menu : page 3 sans animation, menu ferme", global.PAGE_SHOW == ["p3", 0, 0] && ecranMenu.etat()["etat"] == 0)
+var garde = global.TIMERS.find("ecranMenuVoile")
+verifie("tuile du menu : voile garde 400 ms (un second toucher ne tombe pas sur « fenetre - »), puis cache", garde != nil && garde[0] == 400
+        && global.p0b230.hidden == false && (garde[1]() == nil) && global.p0b230.hidden == true)
+global.TIMERS.remove("ecranMenuVoile")
 var manquants = []
 for k: ecranHaspmota.BOUTONS.keys()    if (global.(k) == nil || global.(k).text == nil)    manquants.push(k)    end    end
 verifie("chaque bouton des regles existe dans pages.jsonl : " + str(manquants), size(manquants) == 0 && global.p3b22.text == "-" && global.p3b24.text == "+")
@@ -621,15 +625,27 @@ verifie("une seconde de plus : seul le texte du releve est reecrit", global.ECRI
 var manquants0 = []
 for n: [230, 231, 232, 233, 234, 235, 236]    if (global.("p0b" + str(n)) == nil)    manquants0.push(n)    end    end
 verifie("objets du menu dans pages.jsonl : voile, panneau, trait, sandwich et ses traits " + str(manquants0), size(manquants0) == 0)
-# ecranMenu.affiche n'a pas de try : appele en dernier, une exception du menu laisse le reste de l'ecran deja ecrit
-var vraiAffiche = ecranMenu.affiche
-ecranMenu.affiche = def () raise "erreur_menu", "essai" end
+# ecranMenu.affiche appele en premier, protege par son try : une exception du menu n'empeche pas d'ecrire l'ecran, une exception de
+# l'interface n'empeche pas la fermeture du menu a 6 s
+var vraiColore = ecranMenu.colore
+ecranMenu.colore = def () raise "erreur_menu", "essai" end
 global.ECRITURES = 0
 ecranHaspmota.cache = {}
 var leveMenu = false
 try    edf.ecran()    except ..    leveMenu = true    end
-ecranMenu.affiche = vraiAffiche
-verifie("menu qui leve : exception remontee, le reste deja reecrit (menu en dernier) : " + str(global.ECRITURES), leveMenu && global.ECRITURES > 40)
+ecranMenu.colore = vraiColore
+verifie("menu qui leve : exception gardee par le menu, tout l'ecran reecrit : " + str(global.ECRITURES), !leveMenu && global.ECRITURES > 40)
+ecranHaspmota.cache = {}
+edf.ecran()
+ecranMenu.touche("up", "hasp#p0b233#event")
+var vraiEcris = ecranHaspmota.ecris
+ecranHaspmota.ecris = def (id, a, v) raise "erreur_ecran", "essai" end
+global.INACTIF = 6000
+try    edf.ecran()    except ..    end
+ecranHaspmota.ecris = vraiEcris
+global.INACTIF = 0
+verifie("interface qui leve des sa premiere ecriture, menu ouvert depuis 6 s : menu ferme quand meme (affiche en premier)",
+        ecranMenu.etat()["etat"] == 0 && global.p0b230.hidden == true)
 ecranHaspmota.cache = {}
 edf.ecran()
 ecranMenu.touche("up", "hasp#p0b233#event")

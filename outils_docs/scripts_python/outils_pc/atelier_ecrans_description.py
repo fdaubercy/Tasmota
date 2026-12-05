@@ -288,6 +288,17 @@ def _menu(d, catalogue, L, H, msgs):
             msgs.append(f"navigation : panneau du menu : {p['x'] + W} x {p['y'] + Hp} px pour un écran de {L} x {H}")
         if bt["x"] + bt["l"] > L or bt["y"] + bt["h"] > H:
             msgs.append(f"navigation : bouton du menu hors de l'écran {L} x {H}")
+        hs, hn = nav.hauteurs(b)
+        mini = 16 + hs + 8 + hn                     # symbole en y + 16, nom 8 px dessous (atelier_ecrans_navigation.menu)
+        if b["tuile"]["h"] < mini:
+            msgs.append(f"navigation : tuile de {b['tuile']['h']} px de haut : {mini} px au moins pour le symbole et le nom")
+        # objets saisis a la main ecrits apres ceux du menu : un objet visible sur le panneau serait dessine par-dessus les tuiles
+        for o in d.get("objets", []):
+            if o.get("page") == 0 and (o.get("attributs") or {}).get("hidden") is not True \
+                    and all(_entier(o.get(k)) for k in ("x", "y", "l", "h")) \
+                    and o["x"] < p["x"] + W and p["x"] < o["x"] + o["l"] and o["y"] < p["y"] + Hp and p["y"] < o["y"] + o["h"]:
+                msgs.append(f"objet 0/{o.get('id')} : visible, chevauche le panneau du menu ({p['x']}, {p['y']}, {W} x {Hp}) : "
+                            "hidden true ou ailleurs")
     return len(msgs) == n_av
 
 

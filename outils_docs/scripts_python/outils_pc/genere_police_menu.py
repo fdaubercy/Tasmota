@@ -4,13 +4,14 @@ Sous-ensemble de la police Material Design Icons du depot (`SOURCE`, Pictogramme
 `GLYPHES` ; le glyphe de code MDI `c` (F0000 a F0FFF) est range en U+E000 + (c & 0xFFF), comme mdi-eprouvette.ttf (cmap
 format 4, plateformes (0,3) et (3,1)). Memes octets dans les deux dossiers de cartes (`CIBLES`) : la police part sur le FS
 et `ecranFonctions.rangePolices` la range sous /sd/polices/ au demarrage ; HASPmota l'appelle "A:sd/polices/mdi-menu.ttf-<n>".
-Les `icone` des ecran.json en mode menu (atelier des ecrans) doivent etre dans `GLYPHES` : ajouter une icone = l'ajouter
-ici, puis --ecrire.
+Les `icone` des ecran.json en mode menu (atelier des ecrans) et le `text` des objets en police mdi-menu (symbole saisi a la
+main, ex. p0b39 de la cave) doivent etre dans `GLYPHES` : ajouter une icone = l'ajouter ici, puis --ecrire.
 
 Usage (Python SYSTEME, fontTools : C:\\Python312\\python.exe ; le Python de PlatformIO ne l'a pas) :
   python genere_police_menu.py --ecrire     les deux polices et le catalogue de l'atelier (refus pendant un build)
   python genere_police_menu.py --verifier   code 1 si une police manque, si elles different, si leurs codes ne sont pas
-                                            exactement ceux de GLYPHES, ou si une icone d'un ecran.json n'y est pas
+                                            exactement ceux de GLYPHES, ou si une icone ou un symbole en police mdi-menu
+                                            d'un ecran.json n'y est pas
 """
 import io
 import json
@@ -89,6 +90,7 @@ def verifie(racine=RACINE):
         if vus != attendus:
             ecarts.append(f"{presentes[0]} : codes manquants {sorted(f'U+{c:04X}' for c in attendus - vus)}, "
                           f"en trop {sorted(f'U+{c:04X}' for c in vus - attendus)}")
+    symboles = {range_(c) for c in GLYPHES}
     for p in sorted(racine.glob(DESCRIPTIONS)):
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
@@ -98,6 +100,15 @@ def verifie(racine=RACINE):
         nav = d.get("navigation") if isinstance(d, dict) else None
         if not isinstance(d, dict):
             ecarts.append(f"{p.relative_to(racine).as_posix()} : objet JSON attendu")
+        objets = d.get("objets") if isinstance(d, dict) else None
+        for o in objets if isinstance(objets, list) else []:     # symbole saisi a la main, tout mode
+            a = o.get("attributs") if isinstance(o, dict) else None
+            if isinstance(a, dict) and "mdi-menu" in str(a.get("text_font", "")):
+                texte = a.get("text") if isinstance(a.get("text"), str) else ""
+                manque = sorted({f"U+{ord(ch):04X}" for ch in texte if ord(ch) not in symboles})
+                if manque:
+                    ecarts.append(f"{p.parent.name} objet {o.get('page')}/{o.get('id')} : {', '.join(manque)} absent(s) de "
+                                  "la police du menu (GLYPHES de genere_police_menu.py)")
         if not (isinstance(nav, dict) and nav.get("mode") == "menu"):
             continue
         for page in d.get("pages") or []:

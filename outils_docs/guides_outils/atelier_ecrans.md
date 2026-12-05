@@ -110,8 +110,9 @@ large ou plus haute que l'écran est refusée avec sa taille. Au changement d'é
 Avec `"mode": "menu"` dans la clé `navigation` de `ecran.json`, une icône sandwich remplace la barre : elle ouvre une
 grille de tuiles, une par page, qui se ferme au choix d'une page, par l'icône, par un toucher hors du panneau ou seule
 après 6 s sans toucher (module commun `data/fs/ecranMenu.be` ; conception
-`docs/superpowers/specs/2026-12-02-menu-sandwich-design.md`). Les deux écrans 7B (débits, cave) sont dans ce mode depuis
-le 2026-12-04.
+`docs/superpowers/specs/2026-12-02-menu-sandwich-design.md`). Après le toucher d'une tuile ou hors du panneau, le voile
+reste 400 ms : un double toucher tombe sur lui, pas sur le bouton de la page placé sous la tuile. Les deux écrans 7B
+(débits, cave) sont dans ce mode depuis le 2026-12-04.
 - Clés de `navigation` : `bouton` (x, y, l, h du sandwich), `panneau` (x, y, `attributs`), `tuile` (l, h, `ecart`,
   `colonnes`), `police_icone` (`A:sd/polices/mdi-menu.ttf-44`), `attributs` (style des tuiles ; `text_font` et
   `text_color` du nom), `actif` (couleurs de la page affichée). Le mode se pose dans `ecran.json` : la case
@@ -121,7 +122,10 @@ le 2026-12-04.
 - Objets générés sur la page 0, cachés sauf le sandwich : tuile 200 + n, symbole 210 + n, nom 220 + n, voile 230,
   panneau 231, trait de décompte 232, sandwich 233 et ses traits 234 à 236. Ils sont écrits avant les objets saisis à
   la main, qui se dessinent donc au-dessus : la cave pose ainsi sa tuile « Redémarrer » (34, 39, 40) et sa confirmation
-  (35 à 38) dans le panneau, montrées par `ecranMenu.montre`. Un `obj` ou un `btn` décoratif de la page 0 prend
+  (35 à 38) dans le panneau, montrées par `ecranMenu.montre`. Un objet saisi à la main sur le panneau part caché
+  (`hidden: true`) : visible, il couvrirait les tuiles, et le validateur le refuse. Une tuile mesure au moins
+  16 + (taille de `police_icone` + 8) + 8 + (taille du `text_font` + 10) px de haut, 112 px avec les polices 44 et 26
+  (contrôlé aussi). Un `obj` ou un `btn` décoratif de la page 0 prend
   `adjustable: false` (le validateur l'exige), qui le rend traversable : `click: false` seul le désactive mais le laisse
   cliquable, et il avale le toucher qui devait aller au sandwich ou fermer le menu.
 - L'aperçu dessine le menu construit par le serveur ; la case « Menu ouvert » du panneau l'affiche ouvert.
@@ -130,7 +134,7 @@ le 2026-12-04.
 - Police des symboles `mdi-menu.ttf` (même fichier dans le dossier de chaque carte) : sous-ensemble MDI où le glyphe de
   code c est rangé en U+E000 + (c & 0xFFF). Une icône nouvelle s'ajoute à `GLYPHES` de
   `outils_docs/scripts_python/outils_pc/genere_police_menu.py`, puis `--ecrire` (Python système, fontTools) ; `--verifier`
-  rend 1 si une icône d'un `ecran.json` manque à la police.
+  rend 1 si une icône d'un `ecran.json`, ou le symbole d'un objet saisi en police `mdi-menu`, manque à la police.
 - Bancs : `test_atelier_ecrans_navigation.py`, `test_genere_police_menu.py`, `berry/banc_ecran_menu.py`.
 
 ### Page « Système » construite

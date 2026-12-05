@@ -285,10 +285,12 @@ def ecranCaveHaspmota_appui(n)
 end
 ecranCaveHaspmota.appui = ecranCaveHaspmota_appui
 
-# « Confirmer » : touche 5 (redemarrage du serveur, jamais relancee) puis fermeture du menu
+# « Confirmer » : touche 5 (redemarrage du serveur, jamais relancee) puis fermeture du menu ; seulement depuis la confirmation
+# (etat 2 d'ecranMenu) : un toucher arrive apres sa fermeture ne redemarre rien
 def ecranCaveHaspmota_confirme()
     import ecranMenu
     import ecranCaveHaspmota
+    if (ecranMenu.etat()["etat"] != 2)    return    end
     ecranCaveHaspmota.appui(5)
     ecranMenu.montre(0)
 end
@@ -407,7 +409,7 @@ def ecranCaveHaspmota_demarre()
 end
 ecranCaveHaspmota.demarre = ecranCaveHaspmota_demarre
 
-# Ecrit le modele : liaisons, horloge, ventilation qui tourne, courbes, puis le menu (tuile active, fermeture a 6 s). Pages non
+# Ecrit le menu (tuile active, fermeture a 6 s), puis le modele : liaisons, horloge, ventilation qui tourne, courbes. Pages non
 # creees : rien.
 def ecranCaveHaspmota_affiche(m)
     import global
@@ -415,6 +417,7 @@ def ecranCaveHaspmota_affiche(m)
     import ecranMenu
     import ecranCaveHaspmota
     if (global.p1b50 == nil)    return    end
+    ecranMenu.affiche()                  # en premier : une exception plus bas n'empeche pas la fermeture a 6 s (le menu garde les siennes)
     var f = ecranCaveHaspmota
     var v = f.valeurs(m, tasmota.millis())
     var maxi = f.echantillonne(m)
@@ -436,7 +439,6 @@ def ecranCaveHaspmota_affiche(m)
     if (v["ventilationEtat"] == "ON")    f.angle = (f.angle + f.PAS_ROTATION) % 3600    end
     f.ecris(f.VENTILATEUR, "transform_rotation", f.angle)
     f.trace(maxi)
-    ecranMenu.affiche()                  # en dernier : sans try dans le module, une exception couperait le reste
 end
 ecranCaveHaspmota.affiche = ecranCaveHaspmota_affiche
 

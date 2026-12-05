@@ -187,11 +187,21 @@ MUTANTS_MENU = [
         {"id": 8, "page": 0, "type": "btn", "x": 0, "y": 0, "l": 9, "h": 9, "attributs": {"text": ""}}), "adjustable"),
     ("menu : id reserve pris par un objet", lambda d: d["objets"].append(
         {"id": 232, "page": 0, "type": "label", "x": 0, "y": 0, "l": 9, "h": 9, "attributs": {}}), "réservé"),
+    # constats mineurs de la relecture d'A9 (plan menu-sandwich-ecrans) : objet saisi a la main dessine par-dessus les tuiles,
+    # tuile trop basse pour son symbole et son nom (16 + 52 + 8 + 36 = 112 px avec les polices 44 et 26)
+    ("menu : objet visible de la page 0 sur le panneau", lambda d: d["objets"].append(
+        {"id": 8, "page": 0, "type": "label", "x": 600, "y": 380, "l": 100, "h": 40, "attributs": {"text": "x"}}), "chevauche"),
+    ("menu : tuile trop basse pour le symbole et le nom", lambda d: d["navigation"]["tuile"].update(h=111), "112"),
 ]
 
 
 def test_validateur_menu(c):
     verifie(aed.valide(MENU, c), [], "description en mode menu valide")
+    d = copy.deepcopy(MENU)
+    d["navigation"]["tuile"]["h"] = 112
+    d["objets"].append({"id": 8, "page": 0, "type": "label", "x": 600, "y": 380, "l": 100, "h": 40, "attributs": {"text": "x", "hidden": True}})
+    d["objets"].append({"id": 9, "page": 0, "type": "label", "x": 651, "y": 64, "l": 100, "h": 40, "attributs": {"text": "x"}})
+    verifie(aed.valide(d, c), [], "menu : tuile de 112 px, objet cache sur le panneau (Redemarrer de la cave), objet visible juste a droite")
     for nom, f, fragment in MUTANTS_MENU:
         d = copy.deepcopy(MENU)
         f(d)

@@ -190,6 +190,7 @@ def ecranHaspmota_affiche(m)
     import ecranHaspmota
     import ecranDebitsFonctions
     if (global.p1b13 == nil)    return    end
+    ecranMenu.affiche()                # en premier : une exception plus bas n'empeche pas la fermeture a 6 s (le menu garde les siennes)
     var e = ecranHaspmota.ecris
     var c = ecranDebitsFonctions.COULEURS
     e("p0b2", "bg_color", c[m["liaison"]])
@@ -228,7 +229,6 @@ def ecranHaspmota_affiche(m)
     e("p3b52", "text_color", sim ? "#10161E" : c["normal"])
     ecranHaspmota.trace(m)
     ecranHaspmota.memo()
-    ecranMenu.affiche()                # en dernier : sans try dans le module, une exception couperait le reste
 end
 ecranHaspmota.affiche = ecranHaspmota_affiche
 

@@ -583,6 +583,12 @@ appuie("p0b34")
 appuie("p0b230")
 verifie("voile pendant la confirmation : confirmation cachee, rien pousse", "0 true/true/true/true 0",
         etatMenu() + " " + caches([35, 36, 37, 38]) + " " + str(size(modbusFonctions.pushs)))
+H.confirme()
+appuie("p0b233")
+H.confirme()
+verifie("Confirmer hors de la confirmation (etats 0 et 1) : touche 5 jamais poussee, menu laisse ouvert", "1 0",
+        etatMenu() + " " + str(size(modbusFonctions.pushs)))
+appuie("p0b233")
 ecranFonctions.interface = H          # inactivite lue seulement avec une interface demarree
 appuie("p0b233")
 appuie("p0b34")
@@ -593,6 +599,16 @@ global.INACTIF = 6000
 H.affiche(M(plein()))
 verifie("6 s sans toucher : confirmation fermee comme Annuler, touche 5 jamais poussee", "0 true/true 0",
         etatMenu() + " " + caches([36, 230]) + " " + str(size(modbusFonctions.pushs)))
+global.INACTIF = 0
+appuie("p0b233")
+var vraiValeurs = H.valeurs
+H.valeurs = def (m, ms) raise "erreur_ecran", "essai" end
+global.INACTIF = 6000
+var leveCave = false
+try    H.affiche(M(plein()))    except ..    leveCave = true    end
+H.valeurs = vraiValeurs
+verifie("interface qui leve des ses premieres valeurs, menu ouvert depuis 6 s : menu ferme quand meme (affiche en premier)", "true 0 true",
+        str(leveCave) + " " + etatMenu() + " " + attr("p0b230", "hidden"))
 global.INACTIF = 0
 ecranFonctions.interface = nil
 

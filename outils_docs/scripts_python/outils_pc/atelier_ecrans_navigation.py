@@ -68,7 +68,7 @@ def menu(desc, catalogue=None):
     res = [obj(VOILE, "btn", 0, 0, L, H, {"bg_opa": 0, "border_width": 0, "radius": 0, "shadow_width": 0, "text": "", **cache}),
            obj(PANNEAU, "obj", p["x"], p["y"], W, Hp, {**(p.get("attributs") or {}), **cache})]
     style = {k: v for k, v in a.items() if k not in ("text_font", "text_color")}
-    hs, hn = taille(nav["police_icone"]) + 8, taille(a.get("text_font")) + 10
+    hs, hn = hauteurs(nav)
     for i, pg in enumerate(pages):
         n = pg["n"]
         x = p["x"] + MARGE + (i % t["colonnes"]) * (t["l"] + t["ecart"])
@@ -94,6 +94,12 @@ def menu(desc, catalogue=None):
     res += [obj(i, "obj", b["x"] + (b["l"] - 32) // 2, haut + 10 * k, 32, 4, {**trait, "bg_color": a.get("text_color", "#E8EDF2")})
             for k, i in enumerate(TRAITS)]
     return res
+
+
+def hauteurs(nav):
+    """(symbole, nom) : hauteurs posees par menu() dans une tuile, symbole en y + 16 puis nom 8 px dessous ; une tuile tient
+    16 + symbole + 8 + nom px au moins (contrôle d'atelier_ecrans_description._menu)."""
+    return taille(nav["police_icone"]) + 8, taille((nav.get("attributs") or {}).get("text_font")) + 10
 
 
 def taille(v):

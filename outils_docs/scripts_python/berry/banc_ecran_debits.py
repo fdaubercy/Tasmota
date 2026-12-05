@@ -178,9 +178,11 @@ MUTANTS_INTERFACE = [
     # Menu sandwich (plan menu-sandwich-ecrans A7) : relever, colorer et fermer, c'est ecranMenu.be (banc_ecran_menu.py)
     ("menu non demarre", "ecranMenu.demarre({})", "0"),
     ("menu jamais affiche (tuile active, fermeture a 6 s)", "ecranMenu.affiche()", "0"),
-    ("menu affiche avant le reste (une exception du menu couperait l'ecran)",
-     "    if (global.p1b13 == nil)    return    end\n    var e = ecranHaspmota.ecris\n",
-     "    if (global.p1b13 == nil)    return    end\n    ecranMenu.affiche()\n    var e = ecranHaspmota.ecris\n"),
+    ("menu affiche apres la premiere ecriture (une exception de l'interface empecherait la fermeture a 6 s)",
+     "    ecranMenu.affiche()                # en premier : une exception plus bas n'empeche pas la fermeture a 6 s (le menu garde les siennes)\n"
+     "    var e = ecranHaspmota.ecris\n    var c = ecranDebitsFonctions.COULEURS\n    e(\"p0b2\", \"bg_color\", c[m[\"liaison\"]])\n",
+     "    var e = ecranHaspmota.ecris\n    var c = ecranDebitsFonctions.COULEURS\n    e(\"p0b2\", \"bg_color\", c[m[\"liaison\"]])\n"
+     "    ecranMenu.affiche()\n"),
     ("navigue cherche encore dans les tuiles du menu", "var a = ecranHaspmota.SAUTS.find(id)",
      'import ecranMenu    var a = ecranHaspmota.SAUTS.find(id, ecranMenu.etat()["tuiles"].find(id))'),
     ("bouton + qui diminue", '"p3b24": ["fenetre", 1]', '"p3b24": ["fenetre", -1]'),

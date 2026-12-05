@@ -107,6 +107,22 @@ def test(d):
         verifie(gpm.main(["--verifier"], d), attendu, libelle)
     desc.write_text(json.dumps({"pages": [{"n": 1, "icone": "F0001"}]}), encoding="utf-8")
     verifie(gpm.main(["--verifier"], d), 0, "description sans mode menu : icone non controlee")
+    # symbole saisi a la main (cave : p0b39 « Redemarrer » en U+E709), quel que soit le mode de navigation
+    for texte, police, attendu, libelle in (
+            ("", "A:sd/polices/mdi-menu.ttf-44", 1, "temoin : objet en police mdi-menu dont le symbole n'est pas dans GLYPHES -> 1"),
+            ("", "A:sd/polices/mdi-menu.ttf-44", 0, "objet en police mdi-menu, symbole de GLYPHES (F0709 -> U+E709) -> 0"),
+            ("", "A:sd/polices/mdi-eprouvette.ttf-44", 0, "symbole hors GLYPHES dans une autre police : non controle")):
+        desc.write_text(json.dumps({"objets": [{"id": 39, "page": 0, "type": "label",
+                                                "attributs": {"text": texte, "text_font": police}}]}), encoding="utf-8")
+        verifie(gpm.main(["--verifier"], d), attendu, libelle)
+    for objets, libelle in (([{"id": 39, "page": 0, "attributs": {"text": None, "text_font": "A:sd/polices/mdi-menu.ttf-44"}}],
+                             "objet en police mdi-menu sans texte (null) -> 0, pas de faux ecart « None »"),
+                            (5, "objets qui n'est pas une liste -> 0, sans exception")):
+        desc.write_text(json.dumps({"objets": objets}), encoding="utf-8")
+        try:
+            verifie(gpm.main(["--verifier"], d), 0, libelle)
+        except Exception as e:      # noqa: BLE001 - une exception compte rouge
+            verifie(type(e).__name__, None, libelle)
     desc.write_text("[1, 2]", encoding="utf-8")
     verifie(gpm.main(["--verifier"], d), 1, "temoin : ecran.json dont la racine n'est pas un objet -> 1, sans exception")
 

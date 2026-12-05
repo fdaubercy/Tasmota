@@ -115,3 +115,11 @@ avant le correctif OTA des cartes a partition safeboot, commit fdbc3ca40, +8 pou
 la page « Systeme » des ecrans : la table `CHAMPS` (relue par l'atelier, `atelier_ecrans_systeme.py::champs`) et le rendu de ces champs,
 d'un seul tenant ; banc `banc_ecran_systeme.py` (temoins par mutants). Ne pas le decouper pour satisfaire le compteur, ni le tasser (lecon
 du 2026-10-18).
+
+`outils_docs/scripts_python/berry/banc_ecran_cave.be` fait **739 lignes**, et c'est **voulu** (decide le 2026-12-04 a la demande de
+l'utilisateur : exception plutot qu'un decoupage ; 669 lignes avant le menu sandwich de la cave, 712 apres A8, 723 apres la relecture
+d'A9, 739 apres ses constats mineurs, plan `tasks/plans/menu-sandwich-ecrans.md`). Banc unique de l'ecran de la cave : les scenarios du
+module (de `topics_lus_dans_le_persist` a `touche_redemarre_sans_relance`) et ceux de l'interface HASPmota et du menu sandwich (a partir
+de `persist_de_l_ecran`) partagent le meme montage (`monte`, bouchon `TasmotaStub`, bouchon `modbusFonctions` de
+`bouchons_berry/ecran_cave`, objets HASPmota simules) ; le couper dupliquerait ce montage. 38 lignes vides, 27 de commentaires. Ne pas le
+decouper pour satisfaire le compteur, ni le tasser (lecon du 2026-10-18).
