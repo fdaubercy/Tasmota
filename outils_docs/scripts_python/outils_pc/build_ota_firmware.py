@@ -4,7 +4,8 @@
       .pio/build/<env>/firmware.bin.gz (s'il n'est pas plus ancien que firmware.bin), sinon
       firmware.bin, par POST /u2 (champ `file`), comme le navigateur sur la page /up de Tasmota
       (bascule en safeboot comprise, voir plus bas) ; puis attente du retour de la carte et preuve
-      par `Status 2` (version + date de compilation changees).
+      par `Status 2` (version + date de compilation changees ; si elles ne changent pas, succes seulement si
+      l'image porte la date de compilation de la carte, _meme_build : Status 2 ne peut alors rien prouver).
 
 Pourquoi la page envoie le firmware elle-meme (spec, choix 7 revise) : ota-files-uploader.py lance
 depuis le pre-script passerait AVANT post_esp32.py, qui remet esptool dans UPLOADCMD a chaque edition
@@ -29,6 +30,7 @@ Erreurs : RuntimeError("<étape> : <motif>"). `rapporte` recoit {"etape", "pourc
 
 import http.client
 import json
+import re
 import time
 from pathlib import Path
 
@@ -42,6 +44,22 @@ def _version(ip, delai):
     if not fwr.get("Version"):
         raise ValueError("pas de StatusFWR.Version dans la réponse")
     return fwr.get("Version"), fwr.get("BuildDateTime")
+
+
+MOIS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def _meme_build(image, compile_le):
+    """True si `image` (firmware.bin) porte les __DATE__ et __TIME__ dont support_rtc.ino::GetBuildDateAndTime
+    tire le BuildDateTime `compile_le` de la carte (« 2026-12-04T20:16:46 » <- « Dec  4 2026 », « 20:16:46 »)."""
+    try:
+        date, heure = str(compile_le).split("T")
+        annee, mois, jour = (int(x) for x in date.split("-"))
+    except ValueError:
+        return False
+    if not 1 <= mois <= 12 or not re.fullmatch(r"\d\d:\d\d:\d\d", heure):   # « 6:46 » serait une sous-chaine
+        return False
+    return f"{MOIS[mois - 1]} {jour:2d} {annee}\0".encode() in image and f"{heure}\0".encode() in image
 
 
 ESSAIS_SAFEBOOT = 4
@@ -73,7 +91,7 @@ def envoie_firmware_ota(env, ip, dossier_build, rapporte, *, delai_retour=90.0, 
 
     Sequence : Status 2 (version avant) -> [image 0xE9 : /u4?u4=fct&api=, bascule en safeboot si la
     carte a une partition OTA unique] -> GET /up -> POST /u2 -> attente du retour -> Status 2, qui doit
-    differer (sinon « firmware inchangé ») et ne plus etre le safeboot.
+    differer (sinon « firmware inchangé », sauf image de meme date que la carte : _meme_build) et ne plus etre le safeboot.
     """
     dossier_build = Path(dossier_build)
     gz, binaire = dossier_build / "firmware.bin.gz", dossier_build / "firmware.bin"
@@ -139,9 +157,16 @@ def envoie_firmware_ota(env, ip, dossier_build, rapporte, *, delai_retour=90.0, 
             raise RuntimeError(f"{ETAPE_VERIFICATION} : la carte est restée en safeboot : renvoyer un firmware "
                                f"par http://{ip}/up") from None
         raise RuntimeError(f"{ETAPE_VERIFICATION} : Status 2 illisible après l'envoi ({erreur})") from None
-    if apres == avant:
+    # Status 2 identique sans echec : l'image porte la date de la carte (ELF non relie, ou relie pour une bibliotheque
+    # seule sans recompiler support_rtc). Status 2 ne peut alors rien prouver (envoi au 7B du 2026-12-05).
+    meme_date = apres == avant and _meme_build(donnees if fichier == binaire else
+                                               (binaire.read_bytes() if binaire.is_file() else b""), apres[1])
+    if apres == avant and not meme_date:
         raise RuntimeError(f"{ETAPE_VERIFICATION} : firmware inchangé ({apres[0]}, compilé {apres[1]}) : "
                            "la carte n'a pas pris le nouveau firmware")
     if "safeboot" in str(apres[0]).lower():
         raise RuntimeError(f"{ETAPE_VERIFICATION} : la carte est restée en safeboot ({apres[0]})")
-    rapporte({"etape": ETAPE_VERIFICATION, "pourcent": None, "detail": f"nouveau firmware : {apres[0]}, compilé {apres[1]}"})
+    rapporte({"etape": ETAPE_VERIFICATION, "pourcent": None, "detail": (
+        f"firmware envoyé, même date de compilation que la carte ({apres[0]}, compilé {apres[1]}) : image identique "
+        "ou bibliothèques seules changées, Status 2 ne peut pas prouver le changement") if meme_date
+        else f"nouveau firmware : {apres[0]}, compilé {apres[1]}"})

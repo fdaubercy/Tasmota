@@ -38,7 +38,9 @@ Si la carte n'a qu'une partition OTA (image `0xE9`), la page la bascule d'abord 
 échoue ensuite, le message dit que la carte est restée en safeboot (renvoyer un firmware par `http://<ip>/up`).
 Succès **prouvé par `Status 2`** : la carte doit
 revenir (90 s maximum) avec une version et une date de compilation changées ; le texte de la réponse seul ne
-suffit pas. Aucun script de build n'est modifié et il n'y a plus de variable `TASMOTA_OTA_IP`.
+suffit pas. Exception : si `Status 2` ne change pas mais que l'image porte la date de compilation de la carte
+(ELF non relié, ou relié pour une bibliothèque seule sans recompiler `tasmota.ino.cpp`), l'envoi est réussi avec
+« même date de compilation » : `Status 2` ne peut rien prouver dans ce cas. Aucun script de build n'est modifié et il n'y a plus de variable `TASMOTA_OTA_IP`.
 
 ### OTA du file system
 

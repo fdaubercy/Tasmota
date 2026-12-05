@@ -583,6 +583,29 @@ def test_ota_firmware_inchange():
         carte.ferme()
 
 
+def test_ota_firmware_meme_date():
+    """Status 2 inchange, image portant les __DATE__ et __TIME__ de la carte (GetBuildDateAndTime) : envoye, pas d'echec."""
+    # temoins : autre __DATE__, autre __TIME__ -> « inchangé » ; .gz envoye -> date lue dans firmware.bin
+    for date, heure, gz, reussi in ((b"Dec  4 2026\0", b"20:16:46\0", False, True), (b"Dec 04 2026\0", b"20:16:46\0", False, False),
+                                    (b"Dec  4 2026\0", b"20:16:47\0", False, False), (b"Dec  4 2026\0", b"20:16:46\0", True, True)):
+        with tempfile.TemporaryDirectory() as t:
+            carte = Carte(safeboot=not gz)           # image .gz : pas de bascule en safeboot (comme gz_prefere)
+            carte.compilation, carte.inchange = "2026-12-04T20:16:46", True
+            d = build_essai(t, gz=gz)
+            (d / "firmware.bin").write_bytes(b"\xe9" + bytes(300) + date + b"x" * 7 + heure + bytes(300))
+            if gz:                                   # .gz au moins aussi recent que firmware.bin : c'est lui qui part
+                (d / "firmware.bin.gz").write_bytes((d / "firmware.bin.gz").read_bytes())
+            erreur, rapports = envoie_firmware(carte, d)
+            envoye = (carte.firmware or ("", b""))[1][:2]
+            verifie((erreur is None, "inchangé" in (erreur or ""), envoye), (reussi, not reussi, b"\x1f\x8b" if gz else b"\xe9\x00"),
+                    f"ota_firmware_meme_date : {date!r} {heure!r}{' .gz' if gz else ''} -> "
+                    f"{'reussi' if reussi else 'echec firmware inchange'}, envoi fait")
+            if reussi:
+                verifie(any("même date de compilation" in r.get("detail", "") for r in rapports), True,
+                        "ota_firmware_meme_date : « même date de compilation » rapporte")
+            carte.ferme()
+
+
 def test_ota_firmware_deja_en_safeboot():
     """Envoi coupe (A11, 2026-10-28) : carte laissee en safeboot, qui ne connait pas Status 2 -> l'envoi se relance."""
     with tempfile.TemporaryDirectory() as t:
@@ -930,7 +953,7 @@ def principal():
                  test_image_extraite, test_image_illisible, test_ota_firmware_echec_en_safeboot,
                  test_ota_firmware_gz_perime,
                  test_ota_firmware_envoi, test_ota_firmware_safeboot, test_ota_firmware_coupure, test_ota_firmware_sans_safeboot,
-                 test_ota_firmware_inchange, test_ota_firmware_referer, test_ota_firmware_gz_prefere,
+                 test_ota_firmware_inchange, test_ota_firmware_meme_date, test_ota_firmware_referer, test_ota_firmware_gz_prefere,
                  test_ota_firmware_echec):
         try:
             test()
