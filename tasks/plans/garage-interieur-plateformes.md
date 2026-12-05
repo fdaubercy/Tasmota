@@ -4,7 +4,7 @@ titre: Vue intérieure du garage et plateformes motorisées
 objectif: Montrer l'intérieur du garage sur l'accueil du P4 (porte, deux plateformes, LED, caméra, projecteur) et commander les plateformes, pilotées par une carte esclave dédiée en mode 1 reliée par le ModBus du garage
 statut: actif
 cree: 2026-11-29
-maj: 2026-12-03
+maj: 2026-12-05
 famille: graphiques-ecrans
 parent: facade-garage-capteurs
 liens: facade-garage-portail-commande, visuel-reglage-volets, rgx-ethernet-uplink, modbus-garage
@@ -141,14 +141,24 @@ Fichiers : `xdrv_58_range_extender.ino`, `tasmota/user_config_override.h`, `MODI
 - [x] Lire `tasks/plans/rgx-ethernet-uplink.md` (même fichier amont, PR en préparation) et écrire ici, en une ligne, si le changement se pose sur `development` ou attend la branche de ce plan — preuve : posé sur `development` du fork. Le PR 1 vit dans le worktree `../Tasmota-pr-rgx` issu de `upstream/development` (plan rgx-ethernet-uplink, Contexte et A1) ; le `development` du fork porte déjà ses propres écarts de ce fichier (d96d95ca1, 5aca5ec9c, b85e8bcf6) ; aucune ligne du PR n'est touchée
 - [ ] Témoin avant changement : P4 actuel (maximum 4), trois esclaves en ligne, connecter deux stations de plus
   (téléphone, PC) ; la cinquième doit être refusée. Sinon le test ne prouve rien : noter ce qui a été vu et arrêter
+  — abandonnée le 05/12, décision de l'utilisateur (« essai direct sans témoin ») : le P4 tourne avec le maximum à 6
+  depuis l'OTA du 03/12 (case suivante), un témoin à 4 demanderait de reflasher l'ancien firmware
 - [x] Dans `xdrv_58_range_extender.ino` : `#ifndef RGX_MAX_CLIENTS` / `#define RGX_MAX_CLIENTS 4` / `#endif`, et l'appel `WiFi.softAP(ssid, mdp, 1, 0, RGX_MAX_CLIENTS)` (canal 1 et SSID visible : défauts actuels d'Arduino, inchangés) — preuve : 29/11, `git diff` du fichier : define lignes 64 à 67, appel ligne 492 (seul `softAP` du fichier, commun à l'ESP32 et à l'ESP8266) ; signatures lues : `WiFiAP.h` (ESP32, `max_connection` en 5e argument) et `ESP8266WiFiAP.h` (idem). Compilation prouvée au build (étape suivante)
 - [x] Accord de l'utilisateur, puis `#define RGX_MAX_CLIENTS 6` dans la section `FIRMWARE_ESP32P4_GARAGE_SERVEUR_MODBUS` de `user_config_override.h` (édition par l'outil Edit, sans afficher le fichier : `garde_lecture.py --lire --lignes`) — preuve : accord du 29/11 (« Oui, valeur 6 ») ; Grep `RGX_MAX_CLIENTS` : `user_config_override.h:2573`, dans la section qui commence ligne 2551, après `WIFI_NO_SLEEP` (le SSID du P4 figure aussi dans la section du S3 : ancre propre au P4) ; aucune autre définition hors de `xdrv_58`
-- [ ] Build du P4 par la page Build (:7700), flash avec l'accord de l'utilisateur
+- [x] Build du P4 par la page Build (:7700), flash avec l'accord de l'utilisateur — preuve : fait par la session Rgx
+  (plan `rgx-ethernet-uplink`, essai ESP32-P4, demande « fais le test p4 ») : OTA du firmware par la page Build, série
+  terminée le 03/12 à 03:07:53 (SUCCESS, code 0), `BuildDateTime` de la carte 03/12 02:16:19, donc compilé après le
+  define (f37f6d987, 29/11) et le code de `xdrv_58` (20119d4d7, 02/12 02:09) ; `git log -S RGX_MAX_CLIENTS` : aucun
+  commit ne l'a retiré depuis, `grep -c "define RGX_MAX_CLIENTS"` du `.h` : 1. Ce build réussi prouve aussi la
+  compilation du 5e argument sur ESP32-P4
 - [ ] Essai : trois esclaves et deux stations de plus ; la cinquième obtient une IP et joint la page du P4 — preuve
   attendue : IP de la station, journal du P4. Échec (le C6 en 2.6.6 ignore le maximum) : arrêter le plan, rendre la
-  décision à l'utilisateur (repli : l'Ethernet de la carte des plateformes)
-- [ ] Entrée datée dans `outils_docs/reference_berry/MODIFICATIONS_FIRMWARE.md` (fichier, define, comment le retrouver
-  après une synchro du fork)
+  décision à l'utilisateur (repli : l'Ethernet de la carte des plateformes). 05/12, décision de l'utilisateur : essai
+  direct, sans témoin ; l'AP n'avait aucun client le 03/12 (cuve et rideau absents), donc cinq stations quelconques.
+  Limite : une cinquième station acceptée prouve la capacité utile, pas que le C6 applique `RGX_MAX_CLIENTS`
+- [x] Entrée datée dans `MODIFICATIONS_FIRMWARE.md` (fichier, define, comment le retrouver) — preuve : section
+  « Nombre de clients du point d'accès du Range Extender (2026-11-29) » de `outils_docs/reference_berry/MODIFICATIONS_FIRMWARE.md`,
+  ligne de l'amont relue par `git show upstream/development:` (appel sans 5e argument) ; `verifie_references_docs.py` : 0 défaut
 - [ ] Commit : `controleur-secrets`, puis `git commit -- tasmota/tasmota_xdrv_driver/xdrv_58_range_extender.ino
   tasmota/user_config_override.h outils_docs/reference_berry/MODIFICATIONS_FIRMWARE.md tasks/plans/garage-interieur-plateformes.md`
   — en partie fait (constat du 03/12, `git log -S RGX_MAX_CLIENTS`) : define du `.h` dans f37f6d987 (29/11), code de

@@ -39,3 +39,17 @@ Fork : les deux lignes sont entourées de `#if SET_ESP32_STACK_SIZE < (24 * 1024
 Pourquoi : FreeType pose 16 Ko sur la pile à chaque rendu de glyphe (`ftgrays.c`, `FT_RENDER_POOL_SIZE`). Sur l'écran 7B des débits, il ne restait que 1,8 Ko libres au plus bas à 24 Ko (`tasmota.memory()["stack_low"]`), contre 9,8 Ko à 32 Ko, pour 8 Ko de tas interne en moins. Sa section fixe 32 Ko (plan `debits-pac-deux-cartes`, A9d). C'est une marge de sécurité : la pile n'était pas la cause du plantage au démarrage des pages 4 et 7, qui se produit encore à 32 Ko. Contrôle sur la carte : `Br tasmota.memory()['stack_size']` doit rendre la valeur de la section.
 
 Après une synchro, si l'amont a retouché ce bloc, remettre la condition.
+
+## Nombre de clients du point d'accès du Range Extender (2026-11-29)
+
+Fichier : `tasmota/tasmota_xdrv_driver/xdrv_58_range_extender.ino`. Retrouver : `git grep -n "RGX_MAX_CLIENTS" tasmota/`.
+
+Amont : `WiFi.softAP(SettingsText(SET_RGX_SSID), SettingsText(SET_RGX_PASSWORD));`, donc le maximum d'Arduino, 4 clients.
+
+Fork : deux changements.
+1. Un bloc `#ifndef RGX_MAX_CLIENTS` / `#define RGX_MAX_CLIENTS 4` / `#endif`, juste après `NAPT_PORT`.
+2. L'appel devient `WiFi.softAP(SettingsText(SET_RGX_SSID), SettingsText(SET_RGX_PASSWORD), 1, 0, RGX_MAX_CLIENTS);`. Le canal 1 et le SSID visible sont les valeurs par défaut d'Arduino, inchangées.
+
+Le défaut reste 4. Une carte qui veut plus de clients définit `RGX_MAX_CLIENTS` dans sa section de `user_config_override.h`. Le maître du garage (`FIRMWARE_ESP32P4_GARAGE_SERVEUR_MODBUS`) en a 6 : la cuve, le rideau, la future carte des plateformes et des stations de passage (plan `garage-interieur-plateformes`, A0). L'appel est commun à l'ESP32 et à l'ESP8266, qui prennent tous deux le nombre maximum de clients en 5e argument. Sur le P4, le Wi-Fi passe par le coprocesseur C6 (esp-hosted). Personne n'a encore vérifié sur la carte que le C6 applique ce maximum.
+
+Après une synchro, si l'amont a retouché l'appel `WiFi.softAP` ou les defines `NAPT`, remettre le bloc et les trois arguments.
