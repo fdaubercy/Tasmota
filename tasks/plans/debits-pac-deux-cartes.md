@@ -4,7 +4,7 @@ titre: Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maît
 objectif: Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs
 statut: actif
 cree: 2026-11-28
-maj: 2026-12-05 (A9d : renvoi au plan menu-sandwich-ecrans, clos)
+maj: 2026-12-05 (A9d : reprise des puissances en attente, case 3.1 du mémo précisée et envoyée au 7B)
 famille: debits-energie
 liens: debitmetres-chauffage, debits-deux-cartes, atelier-ecrans, historique-debits, equilibrage-par-la-carte, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
 spec: 2026-11-09-debits-deux-cartes-design.md, 2026-11-29-debits-vue-a-design.md, 2026-11-30-memo-equilibrage-design.md
@@ -522,13 +522,23 @@ Interfaces : consomme `memoRegles.modele` et `memoEquilibrage.agit` (A9a). Pages
   `menu-sandwich-ecrans` (clos le 2026-12-05 ; la partie cave est reportée à `ecran-cave-vues-commandes` A9)
 - [ ] Reprise des puissances de l'acquisition : script jetable du dossier de travail qui lit
   `http://192.168.0.51:8080/equilibrage?f=reglages`, convertit (radiateur 1 de chaque départ, sinon type « connu ») et
-  poste les radiateurs au mémo du 7B ; relu sur la page et la dalle
+  poste les radiateurs au mémo du 7B ; relu sur la page et la dalle. État du 2026-12-05 : script prêt (Referer
+  `http://192.168.4.2/` exigé par le contrôle du firmware derrière la redirection) ; l'acquisition rend `{}` (aucun réglage
+  enregistré, effacé par un envoi du FS en image), mémo aux valeurs par défaut de `memoEquilibrage.be` ; l'utilisateur
+  rouvre la page de l'acquisition pour réenregistrer depuis son navigateur, sinon saisie directe au mémo. Départ 1
+  « Cuisine + WC » : deux radiateurs en parallèle (cuisine, WC), radiateur 2 à ajouter au mémo
 - [ ] Séance courte en vrai : ouvrir (relevé passé à 30 s), photo, un conseil, Fait sur la dalle, case vue cochée sur la
   page, attente grisée, fermer (relevé revenu à la durée d'avant) ; une simulation lancée refuse « Fait »
 - [ ] Question à l'utilisateur : retirer ou non la page `/equilibrage` de l'acquisition ; A8 et l'A5 de
   `equilibrage-par-la-carte` cochés, ce plan-là clos avec son bilan ; commit par `/commite`
 
 ## Améliorations restantes
+- [x] [conversation] Case 3.1 du mémo précisée (demande de l'utilisateur du 2026-12-05) : départ qui dessert plusieurs
+  radiateurs en parallèle (Cuisine + WC), partage par les tés avant la nourrice, radiateur qui prend trop d'eau repéré à sa
+  sortie presque aussi chaude que son entrée ; texte court de la dalle inchangé — preuve : 2026-12-05, `memoCases.be`
+  (texte long, 538 caractères) ; `verifie_berry.py` 0 erreur ; `banc_memo` et `banc_dalle_memo` VERT ; envoyé au 7B par la
+  page Build (buildfs, puis action « fichiers » avec `memoCases.be` seul et `BrRestart`, 7,9 s) ; `/equilibrage?f=cases`
+  relu sur la carte : nouveau texte servi, état du mémo intact, `memoCases.bec` présent, menu actif, BootCount 106 inchangé
 - [ ] [projet] `data/fs` (maître Range Extender) : reposer la redirection `<maître>:<routagePort>` quand la fiche ImAlive d'un de SES esclaves arrive avec une IP changée (`discoveryFonctions_rangeFicheImAlive` → `rangeExtenderFonctions.redirige`), au lieu du seul `System#Boot` et de l'affichage de `/discovery` ; vu le 2026-11-30 après une bascule MAISON → AP du 7B de l'acquisition (A5b). Demande l'accord (data/fs) et la recompilation des maîtres (7B, P4)
 - [ ] [projet] Simulation (A2b) : le SENSOR du 7B (`TasmotaSlaveModBus1.ANALOG`, json_append du module ModBus de `data/fs`) publie A1 à A6 fictifs pendant une simulation (vu le 2026-11-30 : 500 à 1 100) ; à taire quand le bit 13 est levé si le Pi ou l'historique les lisent (accord requis : `data/fs`)
 - [ ] [projet] `data/fs/discoveryFonctions.be` : la fiche d'un esclave n'est reconstruite qu'à la connexion Wi-Fi du démarrage (`changementEtatDemarrage`) ; passé de MAISON au point d'accès du 7B sans redémarrer, l'acquisition gardait 192.168.0.68 dans la table du 7B et `RoutageRangeExtender` la redirigeait vers cette IP (corrigé le 2026-11-30 par un redémarrage). Son `Status 5` montrait aussi la passerelle de MAISON (192.168.0.254) sur 192.168.4.2. Reconstruire la fiche à chaque `Wifi#Connected`

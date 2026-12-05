@@ -244,8 +244,9 @@ Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-cave-ecran/ecran.json`
 - [x] Ligne de renvoi dans `tasks/plans/debits-pac-deux-cartes.md` (A9d : menu sandwich livré par ce plan) — preuve : ligne
   « Renvoi : la barre de boutons du bas du 7B est remplacée par le menu sandwich… » sous la première case d'A9d ; cases de la
   cave ajoutées à l'A9 de `ecran-cave-vues-commandes`
-- [ ] Conversation rattachée de nouveau par `/suivi suivre debits-pac-deux-cartes` ; prochaine étape proposée à
-  l'utilisateur : reprise des puissances de l'acquisition (A9d)
+- [x] Conversation rattachée de nouveau par `/suivi suivre debits-pac-deux-cartes` — preuve : 2026-12-05, sortie de
+  `/suivi` : « Cette conversation suit tasks/plans/debits-pac-deux-cartes.md » ; l'utilisateur a demandé de poursuivre ce
+  plan (reprise des puissances de l'acquisition, A9d)
 
 ## Améliorations restantes
 - [ ] [projet] Interface LVGL du 7B en mode menu (hors chantier, décision de l'utilisateur du 2026-12-02)
