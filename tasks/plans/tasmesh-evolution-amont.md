@@ -3,7 +3,7 @@ chantier: tasmesh-evolution-amont
 titre: Faire évoluer TasMesh en amont (commandes de nœud à nœud, charge utile, clés par pair)
 statut: actif
 cree: 2026-11-16
-maj: 2026-11-29
+maj: 2026-12-05
 objectif: Sonder arendst/Tasmota par une discussion courte, puis proposer de petits PR isolés sur TasMesh si les mainteneurs y sont favorables
 famille: modbus-reseau
 liens: rgx-ethernet-uplink
@@ -43,7 +43,7 @@ Ordre retenu : ESP32 nœud, puis commandes de nœud à nœud, puis clés par pai
 - [x] Lire `info/xdrv_57_tasmesh.md` (amont) et les lignes 140 à 770 de `xdrv_57_9_tasmesh.ino` — preuve : tout le côté nœud (réception, boucle 50 ms, boucle 1 s, `MESHrouteMQTTtoMESH` hors file, `MESHreceiveMQTT`, `MESHstartNode`) est sous `#ifdef ESP8266` / branche `#else // ESP8266` ; la branche ESP32 ne fait que le broker
 - [x] Comparer avec `upstream/development` — preuve : `git diff upstream/development` vide sur les 3 fichiers (le fork est identique à l'amont) ; dernier commit amont 7a2fbbe7b du 2026-05-30 par s-hadinger (« Tasmesh safety fixes », #24809 : strcpy vers strlcpy, comparaison de longueur de topic corrigée), donc le code est entretenu
 - [x] Relever la version d'ESP-IDF du framework — preuve : Arduino-ESP32 3.3.12 installé, `esp_now.h` définit `ESP_NOW_MAX_DATA_LEN_V2 1470` (la v2.0 est donc disponible côté ESP32 ; elle ne l'est pas côté ESP8266)
-- [ ] Confirmer à l'utilisateur ce qu'il a réellement essayé de TasMesh (le message ne doit rien prétendre d'un essai sur carte)
+- [x] Confirmer à l'utilisateur ce qu'il a réellement essayé de TasMesh (le message ne doit rien prétendre d'un essai sur carte) — preuve : 2026-12-05, deux questions à l'utilisateur. Sa première réponse (« rien sur carte réelle ») contredisait l'A4b ; mis devant les journaux gardés (`outils_docs/historique/essais_tasmesh_2026-11-27/`, ESP32 broker sur COM3 + ESP8266 nœud, 4 bogues trouvés puis corrigés par les PR 25342, 25349, 25351, 25352), il a retenu la formulation « testé sur banc le 27/11 avec un ESP32 broker et un ESP8266 nœud, jamais utilisé en service ; ESP32 comme nœud, P4, C6 et H2 non essayés ». C'est la seule description d'essai permise dans la relance de la discussion 25297
 
 Trouvaille de A1 : `MESHstartBroker` (`xdrv_57_9_tasmesh.ino`, ligne 432 de l'amont) teste `if (esp_err_t() != ESP_OK)`. `esp_err_t()` vaut toujours 0, la
 condition est donc toujours fausse : l'échec de `esp_now_init()` n'est jamais détecté, et le message d'erreur formate un entier avec `%s`. Correctif

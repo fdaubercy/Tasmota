@@ -60,7 +60,7 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [tasmesh-evolution-amont](plans/tasmesh-evolution-amont.md) | Sonder arendst/Tasmota par une discussion courte, puis proposer de petits PR isolés sur TasMesh si les mainte… | 52 % (22/36) | 1 à vous, 1 sur carte | 2026-11-29 |
+| [tasmesh-evolution-amont](plans/tasmesh-evolution-amont.md) | Sonder arendst/Tasmota par une discussion courte, puis proposer de petits PR isolés sur TasMesh si les mainte… | 55 % (23/36) | 1 sur carte | 2026-12-05 |
 | [voie-reseau-ethernet](plans/voie-reseau-ethernet.md) | Qu'une carte en voie Ethernet garde tous ses services et ses esclaves, et ne devienne jamais injoignable si l… | 50 % (19/33) | 7 sur carte | 2026-11-28 |
 | [voie-mqtt](plans/voie-mqtt.md) | Commander des esclaves, lire leurs capteurs et être averti de leurs changements d'état par MQTT, à côté de Mo… | 95 % (60/64) | 2 à vous, 1 sur carte | 2026-11-21 |
 | [plan-maison-echelle](plans/plan-maison-echelle.md) | Remplacer les pièces schématiques du plan de la maison par un vrai plan à l'échelle (en mètres), un étage par… | 3 % (1/25) | — | 2026-11-19 |
