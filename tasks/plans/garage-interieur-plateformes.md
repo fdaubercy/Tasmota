@@ -264,10 +264,14 @@ ordrePlateforme, ordreLed, demarre}`.
   « Extérieur » contre le débord du toit, ordre relu après la confirmation (A3). Prévu : `verificateur-solidification` et
   `relecteur-berry` sur `vrPages.be` ; `relecteur-pages-web` sur les deux JS et la sonde
 - [ ] Build du P4 et des deux greniers (`vrPages.be` y est solidifié) par la page Build, l'un après l'autre ; flash et
-  envoi du FS avec l'accord de l'utilisateur ; vérifier `/voletsInterieur.js` présent sur le P4 (navigateur FTP :7450)
+  envoi du FS avec l'accord de l'utilisateur ; vérifier `/voletsInterieur.js` présent sur le P4 (navigateur FTP :7450).
+  Fait le 05/12 : série de la page Build (compiler + buildfs), code 0 pour les 6 lancements, `vrPages` solidifié et
+  `substitue_secrets` passé sur les trois ; firmwares `build_output/firmware/` (P4 11:25, RDC 11:53, étage 2 13:43).
+  `CFG_HOLDER` : P4 et RDC inchangés, étage 2 incrémenté (1610 -> 1611 : réglages remis à zéro à son prochain flash).
+  Reste : flash, envoi du FS, contrôle de l'image (`.pio/build` purgé par le build suivant, image à reconstruire à l'envoi)
 - [ ] Sur le P4 réel : bascule, porte qui suit le rideau réel, fins de course, caméra et projecteur commandés par clic
   (accord de l'utilisateur pour chaque ordre) ; façades des greniers inchangées
-- [ ] Entrée datée au journal de `outils_docs/visuels_accueil/CONSIGNES_VISUELS.md` : cônes de l'intérieur affichés dès
+- [x] Entrée datée au journal de `outils_docs/visuels_accueil/CONSIGNES_VISUELS.md` : cônes de l'intérieur affichés dès — preuve : 05/12, entrée « 2026-12-05 : vue interieure du garage » du journal des affinements ; cônes dessinés sur `E.camera`, `E.lampe`, `E.led` == `ON` sans voile (`voletsInterieur.js::organes`, en-tête « pas de voile de nuit »)
   que l'appareil est allumé, sans voile de nuit (raison : validé sur la maquette le 2026-11-29)
 - [ ] Commit (agents ci-dessus, puis `controleur-secrets`) : fichiers de cette action, maquette et conception comprises
 

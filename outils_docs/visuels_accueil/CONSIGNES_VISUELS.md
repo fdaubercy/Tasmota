@@ -113,3 +113,7 @@ Façade du dépôt (`volets.js`, viewBox 540 x 320) : caméra vers (29, 52), lam
   reglage reste identique partout. Cones de la camera et de la lampe elargis et descendus jusqu'au sol, camera de la maison comprise. Aucun pourcentage
   d'ouverture sur l'image. Portail a deux vantaux : le vantail droit part 5 s avant le gauche (`PORTAIL_DECALAGE`), le capteur de fermeture suit le vantail
   gauche. Rideau : garage et petite porte seuls, sans pergola du mur. Grenier du RDC : decor `maison` avec `finition` pour la nuit seulement.
+- 2026-12-05 : vue interieure du garage (coupe longitudinale, `data/garage/tasmota32p4-serveur-modbus/voletsInterieur.js`, bouton « Intérieur » /
+  « Extérieur » sur l'accueil du P4). Les cones de la camera, du projecteur et du carre LED s'affichent des que l'appareil est allume, sans voile de
+  nuit : l'interieur est eclaire par ses propres appareils, pas par le soleil. Raison : valide par l'utilisateur sur la maquette le 2026-11-29.
+  Toujours aucun pourcentage sur l'image.
