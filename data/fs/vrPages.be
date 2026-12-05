@@ -15,15 +15,20 @@
  *             de drivers.voletRoulants.facade.decor (ex. ["chevrefeuille", "porte", "pergola"], ["maison"] ; nil si absente),
  *             "camera": {"nom", "id"} si drivers.voletRoulants.facade.camera = {"module", "id": <id du relais>} designe un relais
  *             ACTIF de modules[module].environnement.relais (id N = Power<N>, controleGeneral.be::set_power_handler), sinon nil ;
- *             "lampe": meme forme, drivers.voletRoulants.facade.lampe (projecteur du garage)}
+ *             "lampe": meme forme, drivers.voletRoulants.facade.lampe (projecteur du garage),
+ *             "interieur": drivers.voletRoulants.facade.interieur tel quel (cotes de la vue interieure du garage, P4), nil sans}
  *             trie par place ; nil si la facade est inactive. Seuls les volets actifs qui portent un bloc facade comptent.
  * finsDeCourse() : {id du volet (texte): {"ouverture": "ON"|"OFF", "fermeture": ...}} lu dans le champ "etat" des interrupteurs
  *             de modules[module].environnement.interrupteurs ; une cle absente = etat inconnu. Sans construire la facade.
- * accueil() : ajout a la page d'accueil : <div id='vf'> + window.VOLETS (facade()) + /sd/js/volets.js. Rien sans facade.
+ * accueil() : ajout a la page d'accueil : <div id='vf'> + window.VOLETS (facade()) + /sd/js/volets.js, puis, dans son propre
+ *             script, /voletsInterieur.js (FS de la carte) si interieur.activation = ON. Rien sans facade.
  * bouton()  : bouton « Réglage des volets » de la page de configuration. Rien sans facade.
  * route()   : GET /volets (page de reglage ; ?f=etat : vrReglage.etatPage() en JSON ; ?f=capteurs : finsDeCourse() en JSON, plus
- *             "camera" et "lampe": "ON"|"OFF" (tasmota.get_power) si declarees) ; ordre() : POST /volets
- *             (action = debut | appui | annuler, id ; ou camera | lampe, etat = ON | OFF : Power du relais de la camera ou de la lampe)
+ *             "camera", "lampe" et "led" (carre LED, facade.led) : "ON"|"OFF" (tasmota.get_power) si declarees ; "plateformes" :
+ *             global.interieurGarage.etatPlateformes() si ce crochet existe (garageFonctions du P4)) ; ordre() : POST /volets
+ *             (action = debut | appui | annuler, id ; ou camera | lampe | led, etat = ON | OFF : Power du relais de l'appareil ;
+ *             ou plateforme, id = numero, ordre = monte | descend | arret : global.interieurGarage.commandePlateforme(id, ordre),
+ *             400 « Plateformes non déclarées » sans crochet)
  *             -> {"ok", "message", "etat"} ; 400 si action inconnue ou camera refusee, 500 JSON sur
  *             exception ; appui : temoin etape = etape affichee par la page, 409 sans appui s'il differe de l'etape courante.
  *             Les deux derriere webserver.check_privileged_access() (Referer qui designe la carte). Facade testee par
@@ -75,7 +80,7 @@ def vrPages_facade()
     var lampe = vrPages.relaisAppareil("lampe")
     return {"toit": f.find("toit", "aucun"), "rafraichissement": (type(ms) == "int" && ms > 0 ? ms : vrPages.RAFRAICHISSEMENT), "ouvertures": ouvertures,
             "decor": f.find("decor"), "camera": (cam != nil ? {"nom": cam.find("nom"), "id": cam["id"]} : nil),
-            "lampe": (lampe != nil ? {"nom": lampe.find("nom"), "id": lampe["id"]} : nil)}
+            "lampe": (lampe != nil ? {"nom": lampe.find("nom"), "id": lampe["id"]} : nil), "interieur": f.find("interieur")}
 end
 vrPages.facade = vrPages_facade
 
@@ -129,7 +134,7 @@ def vrPages_finsDeCourse()
 end
 vrPages.finsDeCourse = vrPages_finsDeCourse
 
-# Relais d'un appareil de facade (drivers.voletRoulants.facade.<cle> = {"module", "id"}, cle "camera" ou "lampe"), nil s'il manque ou s'il est inactif
+# Relais d'un appareil de facade (drivers.voletRoulants.facade.<cle> = {"module", "id"}, cle "camera", "lampe" ou "led"), nil s'il manque ou s'il est inactif
 def vrPages_relaisAppareil(cle)
     var volets = drivers.find("voletRoulants")
     var f = (type(volets) == "instance" ? volets.find("facade") : nil)
@@ -159,12 +164,13 @@ vrPages.etatAppareil = vrPages_etatAppareil
 def vrPages_commandeAppareil(cle, etat)
     import vrPages
     var r = vrPages.relaisAppareil(cle)
-    if r == nil    return [false, (cle == "lampe" ? "Lampe" : "Caméra") + " de façade non déclarée"]    end
+    if r == nil    return [false, (cle == "led" ? "Carré LED non déclaré" : (cle == "lampe" ? "Lampe" : "Caméra") + " de façade non déclarée")]    end
     if etat != "ON" && etat != "OFF"    return [false, "État attendu : ON ou OFF"]    end
     var p = tasmota.get_power()
     if !isinstance(p, list) || r["id"] > size(p)    return [false, "Power" + str(r["id"]) + " absent : relais non déclaré (tca9554.dat ?)"]    end
     tasmota.set_power(r["id"] - 1, etat == "ON")
-    return [true, str(r.find("nom", cle)) + (etat == "ON" ? (cle == "lampe" ? " allumé" : " allumée") : (cle == "lampe" ? " éteint" : " éteinte"))]
+    var masculin = (cle != "camera")            # le projecteur, le carre LED ; la camera
+    return [true, str(r.find("nom", cle)) + (etat == "ON" ? (masculin ? " allumé" : " allumée") : (masculin ? " éteint" : " éteinte"))]
 end
 vrPages.commandeAppareil = vrPages_commandeAppareil
 
@@ -232,9 +238,14 @@ def vrPages_accueil()
     import vrPages
     var f = vrPages.facade()
     if (f == nil)    return    end
+    var interieur = f["interieur"]
     try
         webserver.content_send("<div id='vf'></div><script>window.VOLETS=" + vrPages.json(f) + ";</script><script>")
         gestionFileFolder.readFileByLineAndContentSend("/sd/js/volets.js")
+        if (type(interieur) == "instance" && interieur.find("activation", "OFF") == "ON")     # vue interieure du garage, script a part
+            webserver.content_send("</script><script>")
+            gestionFileFolder.readFileByLineAndContentSend("/voletsInterieur.js")
+        end
     except .. as erreur, message
         vrFonctions.log("VR_PAGES_ERREUR: Accueil : " + str(erreur) + " " + str(message) + " !", LOG_LEVEL_ERREUR)
     end
@@ -253,6 +264,7 @@ vrPages.bouton = vrPages_bouton
 
 # GET /volets : la page de reglage, ou ?f=etat (etat du mode en JSON)
 def vrPages_route()
+    import global
     import webserver
     import gestionFileFolder
     import vrFonctions
@@ -275,6 +287,19 @@ def vrPages_route()
             if (cam != nil)    c["camera"] = cam    end
             var lampe = vrPages.etatAppareil("lampe")
             if (lampe != nil)    c["lampe"] = lampe    end
+            var led = vrPages.etatAppareil("led")
+            if (led != nil)    c["led"] = led    end
+            var crochetPf = global.interieurGarage          # plateformes du garage (garageFonctions du P4), absent ailleurs
+            if (crochetPf != nil)                           # une panne du crochet ne coute que les plateformes (grisees par la page)
+                var suivi = vrFonctions.etat()              # module solidifie : l'etat vit dans vrFonctions.etat()
+                try
+                    c["plateformes"] = crochetPf.etatPlateformes()
+                    suivi["pfEnPanne"] = false
+                except .. as erreur, message
+                    if (!suivi.find("pfEnPanne", false))    vrFonctions.log("VR_PAGES_ERREUR: Plateformes : " + str(erreur) + " " + str(message) + " !", LOG_LEVEL_ERREUR)    end
+                    suivi["pfEnPanne"] = true                # une ligne d'erreur par panne, pas par rafraichissement
+                end
+            end
             vrPages.envoie(200, c)
             return
         end
@@ -304,6 +329,7 @@ vrPages.route = vrPages_route
 
 # POST /volets : action = debut | appui | annuler, id = numero du volet
 def vrPages_ordre()
+    import global
     import webserver
     import vrFonctions
     import vrReglage
@@ -334,10 +360,22 @@ def vrPages_ordre()
         elif (action == "annuler")
             vrReglage.annule("annule")
             r = [true, vrReglage.etatPage().find("message", "")]
-        elif (action == "camera" || action == "lampe")
+        elif (action == "camera" || action == "lampe" || action == "led")
             r = vrPages.commandeAppareil(action, webserver.has_arg("etat") ? webserver.arg("etat") : "")
             code = (r[0] ? 200 : 400)
             vrFonctions.log("VR_PAGES: " + r[1] + " (page d'accueil) !", (r[0] ? LOG_LEVEL_INFO : LOG_LEVEL_ERREUR))
+        elif (action == "plateforme")
+            var crochet = global.interieurGarage
+            var ordrePf = (webserver.has_arg("ordre") ? webserver.arg("ordre") : "")
+            if (crochet == nil)
+                r = [false, "Plateformes non déclarées"]
+            elif (ordrePf != "monte" && ordrePf != "descend" && ordrePf != "arret")
+                r = [false, "Ordre inconnu pour une plateforme"]
+            else
+                r = crochet.commandePlateforme(id, ordrePf)
+            end
+            code = (r[0] ? 200 : 400)
+            vrFonctions.log("VR_PAGES: " + str(r[1]) + " (intérieur du garage) !", (r[0] ? LOG_LEVEL_INFO : LOG_LEVEL_ERREUR))
         elif (action == "volet")
             r = vrPages.commandeVolet(id, webserver.has_arg("ordre") ? webserver.arg("ordre") : "")
             code = (r[0] ? 200 : 400)
@@ -346,7 +384,7 @@ def vrPages_ordre()
             code = 400
             r = [false, "Action inconnue"]
         end
-        if (action != "camera" && action != "lampe" && action != "volet")    vrFonctions.log("VR_PAGES: Ordre " + action + " du volet " + str(id) + " : " + str(r[0]) + " !", LOG_LEVEL_DEBUG)    end
+        if (action != "camera" && action != "lampe" && action != "led" && action != "volet" && action != "plateforme")    vrFonctions.log("VR_PAGES: Ordre " + action + " du volet " + str(id) + " : " + str(r[0]) + " !", LOG_LEVEL_DEBUG)    end
         var reponse = {"ok": r[0], "message": r[1], "etat": vrReglage.etatPage()}     # evaluee AVANT l'ouverture
         ouverte = true
         vrPages.envoie(code, reponse)

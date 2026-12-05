@@ -921,6 +921,7 @@
     }
     var svg = dessine(vf, facade), avant = null;
     var periode = facade.rafraichissement > 0 ? facade.rafraichissement : 2345, lecture = {j: null};
+    svg.lecture = lecture;                                 // lue par la vue interieure du P4 (voletsInterieur.js)
     svg.volets.forEach(function (v) { if (v.o.source) interroge(v, periode); });
     var soleil = {s: null};
     if (svg.modeNuit) {
@@ -969,6 +970,6 @@
     enMouvement: enMouvement, ordreClic: ordreClic, brancheClics: brancheClics,
     soleilDe: soleilDe, modeValide: modeValide, modeSuivant: modeSuivant, poseMode: poseMode};
   if (typeof document !== 'undefined' && window.VOLETS) {
-    try { demarre(window.VOLETS); } catch (e) { if (window.console) console.error('volets.js : ' + e.message); }
+    try { window.Volets.facade = demarre(window.VOLETS); } catch (e) { if (window.console) console.error('volets.js : ' + e.message); }
   }
 })();

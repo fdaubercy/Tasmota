@@ -172,8 +172,11 @@ Le dessin reprend les fonctions de la maquette (`decor`, `organes`, `z900`, `vel
 `VOLETS.interieur` au lieu des constantes `COTES`). API exposée : `window.VoletsInterieur = {surRail, poursuitPf,
 ordrePlateforme, ordreLed, demarre}`.
 
-- [ ] Banc node `test_volets_interieur.mjs` (modèle `test_volets.mjs` : `vm`, DOM minimal, `--js` pour un témoin), qui
-  échoue faute de fichier. Cas à écrire :
+- [x] Banc node `test_volets_interieur.mjs` — preuve : 05/12, `outils_docs/scripts_python/outils_pc/test_volets_interieur.mjs`,
+  27 vérifications (tous les cas ci-dessous, plus hachures et LED), charge `volets.js` puis la vue comme la page.
+  Modèle `test_volets.mjs` (`vm`, DOM minimal, `--js` pour un témoin), échoue faute de fichier. Écart à l'API prévue :
+  `surRail(s, g)` prend la géométrie `g = geometrie(interieur)` (cotes du persist), et `dessine`, `pose` sont exposés
+  pour le dessin sur DOM minimal. Cas à écrire :
   - `surRail(0)` = bas du rail vertical ; `surRail(LV + LA)` = début du rail horizontal ; continuité à ±1 u aux deux raccords ;
   - `poursuitPf(20, 80, 1000, 40, 40)` = 22,5 (100 % en 40 s) ; jamais au-delà de la cible ; bornée à [0, 100] ;
   - `ordrePlateforme({p: 30, sens: 0, etat: "valide"}, false)` → `{ordre: "monte", confirme: true}` ; `p: 70` →
@@ -182,17 +185,27 @@ ordrePlateforme, ordreLed, demarre}`.
   - texte de confirmation d'un mouvement contient « Vérifiez que rien ni personne n'est sous la plateforme » ;
   - sans `plateformes` dans la réponse : plateformes dessinées grisées, titre « non raccordée » ;
   - aucun texte en `%` dans le SVG produit (règle du 2026-11-15)
-- [ ] `node outils_docs/scripts_python/outils_pc/test_volets_interieur.mjs` → code 1 (fichier absent)
-- [ ] Écrire `voletsInterieur.js` (IIFE, seule globale `window.VoletsInterieur`, aucun `</` ni `<!` dans le texte, moins
-  de 500 lignes) : bouton Extérieur / Intérieur du style de Auto / Jour / Nuit, retenu en `localStorage`
-  (`volets_vue`, défaut `exterieur`) ; porte = `dessinee` du VR1 lue sur `window.Volets.facade.volets` ; fins de course,
-  caméra, projecteur, LED, plateformes lus sur `window.Volets.facade.lecture.j` ; clic porte par
-  `window.Volets.ordreClic` et l'action `volet` ; clics caméra, projecteur, LED par les actions `camera`, `lampe`, `led`
-- [ ] Dans `volets.js` : `svg.lecture = lecture;` dans `demarre`, et `window.Volets.facade = demarre(window.VOLETS);`
+- [x] `node outils_docs/scripts_python/outils_pc/test_volets_interieur.mjs` → code 1 (fichier absent) — preuve : 05/12,
+  « KO chargement de …voletsInterieur.js : ENOENT », code 1
+- [x] Écrire `voletsInterieur.js` — preuve : `data/garage/tasmota32p4-serveur-modbus/voletsInterieur.js`, 377 lignes,
+  `grep -c '</\|<!'` = 0, `node --check` sans erreur, posé dans `data/` après `builds_en_cours_defaut()` = `[]`.
+  IIFE, seule globale `window.VoletsInterieur`, aucun `</` ni `<!` dans le texte, moins de 500 lignes ; bouton
+  Extérieur / Intérieur du style de Auto / Jour / Nuit (« Intérieur » en haut à gauche de la façade, « Extérieur » sur
+  la coupe), retenu en `localStorage` (`volets_vue`, défaut `exterieur`) ; porte = `dessinee` du VR1 lue sur
+  `window.Volets.facade.volets` ; fins de course, caméra, projecteur, LED, plateformes lus sur
+  `window.Volets.facade.lecture.j` ; clic porte par `window.Volets.ordreClic` et l'action `volet` ; clics caméra,
+  projecteur, LED par les actions `camera`, `lampe`, `led` (délégation sur le SVG)
+- [x] Dans `volets.js` — preuve : `git diff --stat` de `data/sd/js/volets.js` : 2 insertions, 1 suppression (script du
+  scratchpad, hors build) ; `svg.lecture = lecture;` dans `demarre`, et `window.Volets.facade = demarre(window.VOLETS);`
   à l'appel final (rien d'autre ; exception des 500 lignes déjà accordée)
-- [ ] `node .../test_volets_interieur.mjs` → code 0 ; témoin : `--js` sur une copie où `ordrePlateforme` ne refuse plus
-  le muet → code 1 ; `node .../test_volets.mjs` → code 0 (façade inchangée)
-- [ ] Banc Berry `banc_garage_interieur.be` + enveloppe `.py` avec mutants (modèle `banc_portail_facade`), sur le vrai
+- [x] Bancs node verts et témoin rouge — preuve : 05/12, `test_volets_interieur.mjs` « 0 echec(s) sur 27 », code 0 ;
+  mutants sur copie (`--js`), tous code 1 : muet accepté, non raccordée non grisée, hachures toujours, arrêt ignoré si
+  le dessin bouge, seuil 50 ; `test_volets.mjs` « 0 echec(s) sur 185 », code 0 (façade inchangée). Prévu : code 0 ;
+  témoin `--js` sur une copie où `ordrePlateforme` ne refuse plus le muet → code 1 ; `test_volets.mjs` → code 0
+- [x] Banc Berry `banc_garage_interieur.be` + enveloppe `.py` — preuve : 05/12, `outils_docs/scripts_python/berry/banc_garage_interieur.be`
+  et `.py`, 25 cas, 5 mutants (les 3 prévus, plus « voletsInterieur.js envoyé même OFF » et « led au féminin ») ; vrais
+  `vrFonctions.be` et `vrReglage.be` ; le cas « interieur tel que le persist le donne » ne joue qu'une fois la clé posée.
+  Avec mutants (modèle `banc_portail_facade`), sur le vrai
   `vrPages.be` et le vrai persist du P4 lu en mémoire. Cas :
   - `facade()` porte `interieur` tel que le persist le donne, `nil` sans clé ;
   - `accueil()` envoie `/voletsInterieur.js` après `/sd/js/volets.js` seulement si `interieur.activation` = `ON` ;
@@ -202,14 +215,24 @@ ordrePlateforme, ordreLed, demarre}`.
   - `POST action=plateforme` sans crochet → 400 « Plateformes non déclarées » ; avec crochet → appel `(n, ordre)` relayé ;
   - les deux routes refusent sans `check_privileged_access`.
   Mutants : `interieur` jamais chargé ; `led` ignorée ; crochet appelé même absent
-- [ ] `python outils_docs/scripts_python/berry/banc_garage_interieur.py` → rouge sur `vrPages.be` actuel
-- [ ] `vrPages.be` : `"interieur": f.find("interieur")` dans `facade()` ; lecture de `/voletsInterieur.js` dans
+- [x] `python outils_docs/scripts_python/berry/banc_garage_interieur.py` → rouge sur `vrPages.be` actuel — preuve : 05/12,
+  « ECHEC interieur pose en memoire », « ECHEC interieur ON : volets.js puis voletsInterieur.js », puis `key_error: led`, ROUGE
+- [x] `vrPages.be` — preuve : `git diff --stat` 35 insertions, 9 suppressions (script du scratchpad, hors build, fins de ligne
+  gardées) ; `verifie_berry.py data/fs/vrPages.be` : 0 erreur, 0 avertissement de charte ; `/voletsInterieur.js` envoyé
+  dans son propre `<script>` (une erreur de l'un n'arrête pas l'autre). Prévu : `"interieur": f.find("interieur")` dans
+  `facade()` ; lecture de `/voletsInterieur.js` dans
   `accueil()` si actif ; `led` dans `f=capteurs` ; `cle != "camera"` pour le genre du message de `commandeAppareil` et
   « Carré LED » dans le message de non-déclaration ; actions `led` (avec `camera`, `lampe`) et `plateforme` dans `ordre()`,
   le crochet lu par `import global` puis `global.interieurGarage` ; mise à jour de l'en-tête du module
-- [ ] `banc_garage_interieur.py` → code 0, chaque mutant rouge ; `banc_rideau_facade.py`, `banc_portail_facade.py`,
+- [x] Bancs Berry verts — preuve : 05/12, `banc_garage_interieur.py` VERT code 0, 5 mutants rouges ;
+  `banc_rideau_facade.py` VERT, `banc_portail_facade.py` VERT, `banc_reglage_volets.py` BANC_REGLAGE_VOLETS: OK, codes 0.
+  Prévu : `banc_garage_interieur.py` → code 0, chaque mutant rouge ; `banc_rideau_facade.py`, `banc_portail_facade.py`,
   `banc_reglage_volets.py` → code 0
-- [ ] Sonde `test_volets_interieur_chrome.py` (importe le client et le serveur de `test_volets_chrome.py`, même dossier ;
+- [x] Sonde `test_volets_interieur_chrome.py` — preuve : 05/12, `outils_docs/scripts_python/outils_pc/test_volets_interieur_chrome.py`,
+  23 vérifications : les scénarios ci-dessous, plus fin de course lue, plateforme lue puis clic (`action=plateforme`, `id` 1,
+  « descend »), plateforme non raccordée (aucun POST, message), aucun pourcentage. Elle a trouvé un vrai défaut que le banc
+  node ne voyait pas (`svg.id` est l'attribut du DOM : état rangé dans `svg.vi`). Importe le client et le serveur de
+  `test_volets_chrome.py`, même dossier ;
   Chrome `sonde_interieur_*` tué en fin de sonde). Scénarios :
   - bascule vers Intérieur puis rechargement : la vue reste « Intérieur » ;
   - `interieur.activation` `OFF` avec `volets_vue` = `interieur` : façade affichée, console sans erreur (vigilance 5) ;
@@ -218,11 +241,25 @@ ordrePlateforme, ordreLed, demarre}`.
   - plateformes grisées sans `plateformes` ;
   - mesure (pas lecture du HTML) : SVG dans le cadre de la façade, largeur à ±2 px de celle de la façade.
   Témoin : `voletsInterieur.js` sans le garde `OFF` → scénario 2 rouge
-- [ ] Sonde lancée (aucun pio/scons dans la même commande, abandon sinon) → verte ; témoin rouge ; Chrome arrêtés
+- [x] Sonde lancée (aucun pio/scons dans la même commande, abandon sinon) → verte ; témoin rouge ; Chrome arrêtés — preuve :
+  05/12, `builds_en_cours_defaut()` = `[]` dans la commande, VERT code 0 ; témoin `--js-interieur` sans le garde
+  `activation` : « KO interieur OFF : façade affichée, aucune coupe », code 1 ; 0 Chrome `sonde_interieur_*` restant ;
+  mesure : coupe 330 px contre 330 px pour la façade (hauteur 86 px dans la colonne de 340 px de l'accueil : à montrer
+  à l'utilisateur)
 - [ ] Persist du P4 (accord de l'utilisateur) : `drivers.voletRoulants.facade.interieur` = cotes de la conception § 5.2
   (`activation` `ON`, `longueur` 10, `hauteur` 2.30, `porte`, `poutres`, `plateformes` avec `x0`, `x1`, `bas`, sans
   `source`) ; entrée correspondante dans `outils_docs/schemas/modele_persist.json`
-- [ ] `verificateur-solidification` et `relecteur-berry` sur `vrPages.be` ; `relecteur-pages-web` sur les deux JS et la sonde
+- [x] Relectures (sur Sonnet, Opus limité jusqu'au 6/12, choix de l'utilisateur du 05/12) — preuve : 05/12,
+  `verificateur-solidification` : solidifiable (compilation stricte `-s -c`, vrPages dans `custom_berry_solidify` du P4 et
+  des deux greniers) ; `relecteur-berry` : un crochet qui lève perdait toute la réponse `f=capteurs` -> `try`, une ligne
+  d'erreur par panne (drapeau dans `vrFonctions.etat()`), ordre filtré (`monte`, `descend`, `arret`), `str(r[1])` ;
+  `relecteur-pages-web` : lecture en échec confondue avec « non raccordée » (arrêt refusé) -> `pf` undefined = arrêt seul ;
+  LED grisée « non raccordé » ; compte de `volets.js` dans `EXCEPTIONS_500_LIGNES.md` (975). Après corrections :
+  `test_volets_interieur.mjs` 32 vérifications, code 0, 4 mutants de plus rouges ; `banc_garage_interieur.py` VERT,
+  9 mutants rouges ; sonde VERT 27, témoin rouge, 0 Chrome ; `banc_rideau_facade`, `banc_portail_facade`,
+  `banc_reglage_volets` codes 0. Laissé pour la suite : libellés « Rue », « Fond », « 1 m » illisibles à 330 px, bouton
+  « Extérieur » contre le débord du toit, ordre relu après la confirmation (A3). Prévu : `verificateur-solidification` et
+  `relecteur-berry` sur `vrPages.be` ; `relecteur-pages-web` sur les deux JS et la sonde
 - [ ] Build du P4 et des deux greniers (`vrPages.be` y est solidifié) par la page Build, l'un après l'autre ; flash et
   envoi du FS avec l'accord de l'utilisateur ; vérifier `/voletsInterieur.js` présent sur le P4 (navigateur FTP :7450)
 - [ ] Sur le P4 réel : bascule, porte qui suit le rideau réel, fins de course, caméra et projecteur commandés par clic

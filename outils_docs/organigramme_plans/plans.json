@@ -1366,8 +1366,8 @@
    ],
    "cree": "2026-12-02",
    "maj": "2026-12-05",
-   "pct": 13,
-   "etapes": "5/56",
+   "pct": 27,
+   "etapes": "17/56",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/garage-interieur-plateformes.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-29-garage-interieur-plateformes-design.md"
@@ -1388,9 +1388,9 @@
     "2026-12-02-menu-sandwich-design.md"
    ],
    "cree": "2026-12-02",
-   "maj": "2026-12-05 (A10 : FS du 7B envoyé et contrôlé, menu actif sur la carte)",
-   "pct": 84,
-   "etapes": "42/49",
+   "maj": "2026-12-05 (A10 : essais du 7B faits, captures et touchers ; reste la cave)",
+   "pct": 85,
+   "etapes": "43/49",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/menu-sandwich-ecrans.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-12-02-menu-sandwich-design.md"
