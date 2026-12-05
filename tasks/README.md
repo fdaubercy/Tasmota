@@ -13,7 +13,7 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-68 plans : 24 actif, 0 en-pause, 44 clos.
+68 plans : 23 actif, 0 en-pause, 45 clos.
 
 ### build
 
@@ -25,15 +25,15 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
+| [ecran-cave-vues-commandes](plans/ecran-cave-vues-commandes.md) | Commander les appareils de la cave et voir son état sur l'écran 7B esclave, sans rien changer au comportement… | 87 % (34/42) | 1 sur carte, 1 à vous | 2026-12-05 |
 | [relais-cave-s3](plans/relais-cave-s3.md) | Remplacer la carte ESP32 de la cave en ligne par une S3 8 relais (Waveshare 8DI-8RO) : envs alignés, audit de… | 56 % (34/58) | 2 sur carte, 3 à vous | 2026-11-23 |
-| [ecran-cave-vues-commandes](plans/ecran-cave-vues-commandes.md) | Commander les appareils de la cave et voir son état sur l'écran 7B esclave, sans rien changer au comportement… | 87 % (34/41) | 1 sur carte, 1 à vous | 2026-11-13 |
 | [envs-grenier-rdc-sonoff-cave](plans/envs-grenier-rdc-sonoff-cave.md) | Paramétrer deux environnements, la carte Waveshare 8DI-8RO du grenier du rez-de-chaussée qui commande les vol… | 43 % (44/95) | 8 sur carte, 7 à vous | 2026-11-12 |
 
 ### debits-energie
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [debits-pac-deux-cartes](plans/debits-pac-deux-cartes.md) | Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B… | 68 % (78/117) | 6 à vous, 8 sur carte | 2026-12-02 |
+| [debits-pac-deux-cartes](plans/debits-pac-deux-cartes.md) | Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B… | 68 % (78/117) | 6 à vous, 8 sur carte | 2026-12-05 |
 | [equilibrage-par-la-carte](plans/equilibrage-par-la-carte.md) | Ouvrir le guide d'équilibrage depuis la carte des débits et y lire les 6 débits mesurés, sans les taper à la… | 83 % (20/22) | 1 sur carte | 2026-11-28 |
 | [historique-debits](plans/historique-debits.md) | Garder en flash l'historique des 6 débits et du total, et les voir en courbes sur la page /graphiques de la c… | 75 % (8/10) | — | 2026-11-28 |
 
@@ -41,7 +41,6 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [menu-sandwich-ecrans](plans/menu-sandwich-ecrans.md) | Changer de page sur les écrans 7B des débits et de la cave par une icône sandwich qui ouvre une grille de tui… | 85 % (43/49) | 1 à vous | 2026-12-05 |
 | [garage-interieur-plateformes](plans/garage-interieur-plateformes.md) | Montrer l'intérieur du garage sur l'accueil du P4 (porte, deux plateformes, LED, caméra, projecteur) et comma… | 27 % (17/56) | 4 sur carte, 7 à vous | 2026-12-05 |
 | [atelier-ecrans](plans/atelier-ecrans.md) | Modifier sur le PC la disposition d'un écran tactile de carte (objets, boutons, pages) et y épingler des rema… | 88 % (74/91) | 8 sur carte, 1 à vous | 2026-11-28 |
 | [atelier-visuels](plans/atelier-visuels.md) | Depuis une photo réelle, produire par carte un fond (photo allégée ou dessin vectorisé) et des points chauds… | 84 % (58/69) | 2 sur carte, 1 à vous | 2026-11-15 |
@@ -73,7 +72,7 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 - build (20) : [secrets-hors-depot](plans/secrets-hors-depot.md), [binomes-berry](plans/binomes-berry.md), [build-reparations](plans/build-reparations.md), [lib-ignore-cuve](plans/lib-ignore-cuve.md), [lib-ignore-envs](plans/lib-ignore-envs.md), [temps-compilation](plans/temps-compilation.md), [page-build-televersement](plans/page-build-televersement.md), [sauvegarde-config-cartes](plans/sauvegarde-config-cartes.md), [compilations-nuit](plans/compilations-nuit.md), [build-fin-partitions](plans/build-fin-partitions.md), [classement-par-lieu](plans/classement-par-lieu.md), [lieu-partage-syslog-mqtt](plans/lieu-partage-syslog-mqtt.md), [autoexec-bat](plans/autoexec-bat.md), [autoexec-mqtt-tapp](plans/autoexec-mqtt-tapp.md), [default-envs-page](plans/default-envs-page.md), [assistant-persist-modification](plans/assistant-persist-modification.md), [assistant-persist](plans/assistant-persist.md), [assistant-synchro-fork](plans/assistant-synchro-fork.md), [fichiers-berry-env](plans/fichiers-berry-env.md), [fichiers-berry-suppression](plans/fichiers-berry-suppression.md)
 - debits-energie (5) : [debitmetres-chauffage](plans/debitmetres-chauffage.md), [debits-deux-cartes](plans/debits-deux-cartes.md), [energie-differentiel](plans/energie-differentiel.md), [jauges-cuve](plans/jauges-cuve.md), [energie-atelier](plans/energie-atelier.md)
-- graphiques-ecrans (3) : [graphiques-web](plans/graphiques-web.md), [atelier-graphiques](plans/atelier-graphiques.md), [atelier-destinations](plans/atelier-destinations.md)
+- graphiques-ecrans (4) : [menu-sandwich-ecrans](plans/menu-sandwich-ecrans.md), [graphiques-web](plans/graphiques-web.md), [atelier-graphiques](plans/atelier-graphiques.md), [atelier-destinations](plans/atelier-destinations.md)
 - methode (8) : [navigateur-ftp-cartes](plans/navigateur-ftp-cartes.md), [navigateur-ftp-cartes-a5-reprise](plans/navigateur-ftp-cartes-a5-reprise.md), [menage-appliquer](plans/menage-appliquer.md), [menage-page](plans/menage-page.md), [sondes-en-cours](plans/sondes-en-cours.md), [audit-berry](plans/audit-berry.md), [plan-par-conversation](plans/plan-par-conversation.md), [suivi-plan](plans/suivi-plan.md)
 - modbus-reseau (7) : [rgx-ethernet-uplink](plans/rgx-ethernet-uplink.md), [rgx-ethernet-commande](plans/rgx-ethernet-commande.md), [blocage-trappe-mpu6050](plans/blocage-trappe-mpu6050.md), [inclinaison-trappe-mpu6050](plans/inclinaison-trappe-mpu6050.md), [ethernet-p4](plans/ethernet-p4.md), [alerte-firmware-c6](plans/alerte-firmware-c6.md), [modbus-garage](plans/modbus-garage.md)
 - voie-mqtt (1) : [voie-mqtt-bloc1](plans/voie-mqtt-bloc1.md)

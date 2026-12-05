@@ -4,7 +4,7 @@ titre: Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maît
 objectif: Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs
 statut: actif
 cree: 2026-11-28
-maj: 2026-12-02
+maj: 2026-12-05 (A9d : renvoi au plan menu-sandwich-ecrans, clos)
 famille: debits-energie
 liens: debitmetres-chauffage, debits-deux-cartes, atelier-ecrans, historique-debits, equilibrage-par-la-carte, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
 spec: 2026-11-09-debits-deux-cartes-design.md, 2026-11-29-debits-vue-a-design.md, 2026-11-30-memo-equilibrage-design.md
@@ -518,6 +518,8 @@ Interfaces : consomme `memoRegles.modele` et `memoEquilibrage.agit` (A9a). Pages
   garde `USE_ESP32_WDT` que `yield` ne nourrit plus après une callback imbriquée, issue amont arendst/Tasmota 25371) ; vrai
   redémarrage BootCount 95 -> 96, objets p4b141 et p7b31 présents ; « OTA impossible » de la page Système corrigé
   (`ecranSysteme::ecranSysteme_memoire`, partition safeboot), « possible » relu sur la carte
+  Renvoi : la barre de boutons du bas du 7B est remplacée par le menu sandwich, livré et essayé sur la carte par le plan
+  `menu-sandwich-ecrans` (clos le 2026-12-05 ; la partie cave est reportée à `ecran-cave-vues-commandes` A9)
 - [ ] Reprise des puissances de l'acquisition : script jetable du dossier de travail qui lit
   `http://192.168.0.51:8080/equilibrage?f=reglages`, convertit (radiateur 1 de chaque départ, sinon type « connu ») et
   poste les radiateurs au mémo du 7B ; relu sur la page et la dalle

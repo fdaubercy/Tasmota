@@ -2,9 +2,9 @@
 chantier: menu-sandwich-ecrans
 titre: Menu sandwich des deux écrans 7B (débits et cave) à la place de la barre de boutons du bas
 objectif: Changer de page sur les écrans 7B des débits et de la cave par une icône sandwich qui ouvre une grille de tuiles, fermée au choix d'une page ou après 6 s sans toucher
-statut: actif
+statut: clos
 cree: 2026-12-02
-maj: 2026-12-05 (constats mineurs de la relecture d'A9 corrigés, exception de banc_ecran_cave.be)
+maj: 2026-12-05 (clos : 7B essayé, cave reportée à ecran-cave-vues-commandes A9 ; preuves relues par verificateur-plans)
 famille: graphiques-ecrans
 parent: atelier-ecrans
 liens: debits-pac-deux-cartes, ecran-cave-vues-commandes
@@ -177,7 +177,7 @@ Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-bureau-ecran-debits-pa
 `ecranHaspmota.be`, `autoexec.be` du 7B, `outils_docs/atelier_ecrans/banc_ecran_debits_barre.json` (copie figée, décision 9),
 `test_atelier_ecrans_lvgl.py`, `test_atelier_ecrans_systeme.py`, bancs `banc_ecran_debits`, `banc_dalle_memo`,
 `banc_demarrage` (références), `build/test_interface_ecran.py`.
-Notes d'A5 (`relecteur-berry`) : appeler `ecranMenu.affiche()` en DERNIER dans l'`affiche` de l'interface (sans try dans le
+Notes d'A5 (`relecteur-berry`) : appeler `ecranMenu.affiche()` en DERNIER (appelé en premier depuis A9, voir Améliorations) dans l'`affiche` de l'interface (sans try dans le
 module, une exception couperait le reste) ; `ecranMenu.demarre` après chaque parse des objets (rejoué sur les mêmes objets, il ne
 trouve plus d'action) ; vérifier sur la carte la largeur lue sur p0b232 (`t.w`, log DEBUG « trait de N px ») ; le menu se ferme
 entre 6 et 7 s (`affiche` à 1 Hz), à dire dans la doc d'A9.
@@ -207,21 +207,43 @@ Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-cave-ecran/ecran.json`
 - [x] Commit `docs(ecrans): menu sandwich` — preuve : commit c0381d69f (21 fichiers, documentation et trois correctifs de la relecture) ; `controleur-secrets` : rien à signaler
 
 ## A10 — Essai sur les deux cartes (avec l'accord de l'utilisateur, à chaque envoi)
-- [ ] 7B : FS par la page Build (UfsFree et identité de l'image comparés, fichiers absents de l'image supprimés) ; tas noté
-  avant et après la première ouverture du menu ; BootCount relu avant et 2 min après le redémarrage (+1 seulement)
-- [ ] 7B : captures `lv.screenshot` menu fermé, menu ouvert ; tuile touchée = page changée et menu fermé ; fermeture seule à
-  6 s vue ; glyphes rendus (sinon repli : textes posés par `ecranMenu.demarre`, avec un cas de banc)
+- [x] 7B : FS par la page Build (UfsFree et identité de l'image comparés, fichiers absents de l'image supprimés) — preuve : 2026-12-05, détail ci-dessous ; tas noté
+  avant et après la première ouverture du menu ; BootCount relu avant et 2 min après le redémarrage (+1 seulement). Preuve :
+  page Build événements 4617 à 4967, buildfs + uploadfs « succes » (198,7 s), identité et place contrôlées par
+  la page, UfsFree 10860 Ko après ; comparaison carte/image (noms et tailles) : 19 entrées de plus sur la carte, toutes
+  légitimes (dossiers, `.settings*`, données de `/json`, fichiers de l'image déplacés au démarrage vers `/json`, `/sd/html`,
+  `/sd/js`, `/sd/polices` à taille égale, `partition_wizard.bec` de l'image complète du flash par câble) : rien supprimé ;
+  `ecranMenu.etat()` : actif, état 0, erreur nil, 6 tuiles ; tas libre 101 Ko avant et après `ecranMenu.montre(1)` par
+  `Br` (largeur du trait lue à 610) ; BootCount 104 (firmware) puis 105, relu à 2 min 11 du redémarrage. Firmware : le
+  téléversement d'avant (événement 4614) est noté « échec » par la page, à tort : ELF non relié (aucun C changé depuis le
+  2026-12-04 20:40), date de compilation inchangée 2026-12-04T20:16:46 ; la carte a bien redémarré dessus
+- [x] 7B : captures `lv.screenshot` fermé, ouvert ; tuile touchée = page changée et menu fermé — preuve : 2026-12-05, détail ci-dessous ;
+  fermeture seule à 6 s vue ; glyphes rendus (sinon repli : textes posés par `ecranMenu.demarre`, avec un cas de banc). Preuve :
+  captures par `Br` (menu ouvert : `ecranMenu.montre(1)` et `lv.screenshot()` dans le même appel), BMP téléchargé puis effacé
+  de la carte : sandwich en haut à gauche, 6 tuiles avec leurs glyphes MDI, tuile « Débits » et sandwich en bleu, trait à
+  pleine largeur ; repli inutile. Touchers de l'utilisateur, relevé `Br` toutes les 0,5 s (état, page, inactivité, `p3b23`) :
+  ouvert à 35,6 s, fermé seul à 42,6 s (inactivité 7180 ms, relevé au pas de 0,5 s sur une affiche par seconde ; trait vu
+  raccourcir par l'utilisateur) ; tuile « Réglages » : page 1 -> 3 et menu fermé (54,0 s) ; tas libre 100 Ko et `erreur` nil
+  tout du long. Le BMP du firmware est écrit de haut en bas sous une hauteur positive : image à retourner pour la lire
 - [ ] Cave : FS par la page Build, mêmes contrôles ; durée du chargement de `pages.jsonl` relevée dans le journal de démarrage
-  (au-delà de 3 s : amélioration « chargement ligne à ligne comme le 7B » ouverte)
+  (au-delà de 3 s : amélioration « chargement ligne à ligne comme le 7B » ouverte). REPORTÉE le 2026-12-05 (choix de
+  l'utilisateur) à l'A9 de `ecran-cave-vues-commandes` : l'écran de la cave n'a jamais été flashé (`192.168.0.48:8080`
+  refuse la connexion ; sur .48 répond l'ESP32 de remplacement du serveur), un FS par OTA est impossible avant le flash USB
 - [ ] Cave : captures fermé, ouvert, confirmation ; « Annuler » et fermeture à 6 s sans redémarrage du serveur ; un essai
-  « Confirmer » seulement avec l'accord de l'utilisateur
-- [ ] Toucher hors du panneau, menu ouvert, sur un bouton de la page dessous (« + » des réglages du 7B, une touche de la
-  cave) : le menu se ferme, la page ne réagit pas
+  « Confirmer » seulement avec l'accord de l'utilisateur. REPORTÉE avec la précédente
+- [x] 7B : toucher hors du panneau sur le « + » — preuve : 2026-12-05, menu ouvert, le menu se ferme, la page ne réagit pas ;
+  relevé `Br` toutes les 0,5 s : menu ouvert sur la page 3 (75,1 s), toucher du « + » `p3b24` par l'utilisateur :
+  menu fermé (78,1 s), page 3 gardée, `p3b23` resté à « 60 s » (case scindée le 2026-12-05 après `verificateur-plans`)
+- [ ] Cave : toucher hors du panneau, menu ouvert, sur une touche de la page : le menu se ferme, la touche est sans effet.
+  REPORTÉE avec les précédentes
 
 ## A11 — Retour au plan debits-pac-deux-cartes
-- [ ] Ce plan passé en `statut: clos` avec son `## Bilan` (marché, raté, règle retenue, cases ouvertes reportées ou
-  abandonnées) ; index régénéré
-- [ ] Ligne de renvoi dans `tasks/plans/debits-pac-deux-cartes.md` (A9d : menu sandwich livré par ce plan)
+- [x] Ce plan clos avec son `## Bilan` — preuve : 2026-12-05, `index_plans.mjs --verifier` code 0 ; (marché, raté, règle
+  retenue, cases ouvertes reportées ou abandonnées ; index régénéré) `statut: clos`, section « Bilan » en fin de plan, leçon du jour dans
+  `tasks/lessons.md` ; `node .claude/hooks/index_plans.mjs --verifier` code 0
+- [x] Ligne de renvoi dans `tasks/plans/debits-pac-deux-cartes.md` (A9d : menu sandwich livré par ce plan) — preuve : ligne
+  « Renvoi : la barre de boutons du bas du 7B est remplacée par le menu sandwich… » sous la première case d'A9d ; cases de la
+  cave ajoutées à l'A9 de `ecran-cave-vues-commandes`
 - [ ] Conversation rattachée de nouveau par `/suivi suivre debits-pac-deux-cartes` ; prochaine étape proposée à
   l'utilisateur : reprise des puissances de l'acquisition (A9d)
 
@@ -253,6 +275,10 @@ Fichiers : `outils_docs/atelier_ecrans/cartes/tasmota32s3-cave-ecran/ecran.json`
 - [x] [projet] Double toucher après un changement de page par une tuile : sur le 7B, tuile Réglages -> « fenêtre − » (p3b22), tuile Équilibrage -> cases du mémo ; prix de tout voile, l'ancienne barre le payait aussi (A9) — preuve : 2026-12-05, `ecranMenu_ferme` (tuile, voile) garde le voile `GARDE` = 400 ms (timer `ecranMenuVoile`, un seul), `ecranMenu_libere` le cache si le menu est encore fermé ; `banc_ecran_menu` section 3 rouge puis vert, `banc_ecran_debits` « voile gardé 400 ms » ; mutants « voile pas gardé », « timers de garde empilés », « fin de garde qui cache le voile menu rouvert », « voile qui ne ferme plus » rouges ; relecture Berry : `ecranMenu_ferme` sans effet menu inactif, cas et mutant rouges ; références de `banc_demarrage` réenregistrées (3 fonctions de plus) ; non essayé sur la dalle (A10)
 - [x] [projet] Mutant « tuiles 1 à 6 seulement » (`for n: 1 .. 9` de `ecranMenu_demarre`) non tué : sans effet sur les deux cartes (6 et 4 tuiles) ; `ecranCaveHaspmota_confirme` ne vérifie pas l'état 2 (un objet caché ne reçoit rien) (A9) — preuve : 2026-12-05, `banc_ecran_menu` « tuile 209 (page 9) relevée, sa règle posée », mutant « tuiles 1 à 6 seulement » rouge ; `ecranCaveHaspmota_confirme` ne pousse la touche 5 qu'à l'état 2, `banc_ecran_cave` « Confirmer hors de la confirmation (états 0 et 1) » rouge (touche 5 poussée deux fois) puis vert
 
+- [ ] [projet] Atelier des écrans, « Capture de la carte » : le BMP de `lv.screenshot()` est écrit de haut en bas sous une
+  hauteur positive (`xdrv_52_3_berry_lvgl.ino::lv0_screenshot`), l'`<img>` de la page l'affiche sans le retourner : image
+  probablement à l'envers dans le navigateur (vu à l'envers par PIL le 2026-12-05 en A10, page non essayée)
+
 ## Vérification
 Points que les tests des actions ne couvrent pas tous, du plus probable au moins probable :
 1. Un objet de la page 0 cliquable posé au-dessus du voile avale le toucher : la page dessous ne réagit pas, mais le menu
@@ -263,3 +289,20 @@ Points que les tests des actions ne couvrent pas tous, du plus probable au moins
    garde (`USE_ESP32_WDT`) ; relevé en A10.
 5. Le caractère U+Exxx écrit tel quel dans `pages.jsonl` n'a jamais été essayé (l'éprouvette est posée par Berry) ; capture
    en A10, repli prévu.
+
+## Bilan
+- **Marché** : un module commun (`ecranMenu.be`) piloté par la description de l'atelier sert les deux écrans ; les bancs à
+  mutants ont tenu les règles du module ; sur le 7B, l'essai a réussi du premier coup (glyphes MDI rendus sans repli,
+  fermeture seule à 6 s, tuile, toucher hors du panneau sans effet sur la page, tas stable à 100-101 Ko).
+- **Raté** : (1) « `click: false` = traversable », supposé de la conception aux bancs, faux dans LVGL (objet désactivé mais
+  cliquable) ; (2) « Confirmer » posé sur la tuile « Redémarrer » ; (3) largeur du trait lue à 0 au démarrage. Les trois
+  ont été trouvés par la relecture d'ensemble, aucun par les bancs (bouchons sans toucher ni mise en page). (4) A10 écrite en
+  supposant l'écran de la cave en service : il n'avait jamais été flashé, vu seulement au moment de l'envoi. (5) La page
+  Build comptait en échec un firmware inchangé (même date de compilation) : corrigé hors de ce plan par une autre session
+  (commit 6d58a32d9).
+- **Règle retenue** : avant d'appuyer une règle d'écran sur un attribut HASPmota, lire son setter et le chemin LVGL
+  (`tasks/lessons.md`, 2026-12-04) ; avant d'écrire une étape d'essai sur une carte, vérifier qu'elle tourne déjà cet env
+  (réponse HTTP, plan de la carte) (`tasks/lessons.md`, 2026-12-05).
+- **Cases ouvertes** : les deux cases « Cave » d'A10 et la partie cave du toucher hors du panneau, REPORTÉES à l'A9 de
+  `ecran-cave-vues-commandes` (premier flash USB de l'écran ; choix de l'utilisateur du 2026-12-05). Améliorations
+  `[projet]` : sans plan destinataire, gardées ici.

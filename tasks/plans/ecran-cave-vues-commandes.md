@@ -4,7 +4,7 @@ titre: Écran 7B de la cave, vues, commandes par ModBus, affichage par MQTT, vei
 objectif: Commander les appareils de la cave et voir son état sur l'écran 7B esclave, sans rien changer au comportement des autres cartes
 statut: actif
 cree: 2026-11-12
-maj: 2026-11-13
+maj: 2026-12-05 (A9 : essais du menu sandwich reportés du plan menu-sandwich-ecrans)
 famille: cave
 parent: envs-grenier-rdc-sonoff-cave
 liens: atelier-ecrans, build-reparations, debits-deux-cartes, envs-grenier-rdc-sonoff-cave, facade-garage-capteurs
@@ -174,6 +174,10 @@ Ressources sous `/sd` (préférence de l'utilisateur).
 
 ## A9 — Essai sur carte (écran branché)
 - [ ] Flash de l'écran (USB, effacer puis téléverser) ; `TasmotaSlaveModBus1` et `modules.ecranCave` de la cave à ON, persist renvoyé à chaud
+- [ ] Menu sandwich (reporté du plan `menu-sandwich-ecrans` A10 le 2026-12-05) : durée du chargement de `pages.jsonl` dans le
+  journal de démarrage (au-delà de 3 s : chargement ligne à ligne comme le 7B) ; captures `lv.screenshot` menu fermé, ouvert,
+  confirmation (BMP à retourner) ; « Annuler » et fermeture seule à 6 s sans redémarrage du serveur ; toucher hors du panneau,
+  menu ouvert, sur une touche de la page : menu fermé, touche sans effet ; « Confirmer » seulement avec l'accord de l'utilisateur
 - [ ] Chaque touche commute son relais ; redémarrage après confirmation ; aucune commutation au redémarrage de l'écran ni du serveur (journal syslog)
 - [ ] Broker coupé : valeurs grisées, touches refusées ; RS485 seul, puis Wi-Fi seul
 - [ ] Marche manuelle de la pompe : flotteurs ignorés, réactivés à l'arrêt et après la minuterie
