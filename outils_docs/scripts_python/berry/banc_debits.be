@@ -33,6 +33,7 @@ ecris(SORTIE + "/modules/debitsFonctions.be", lis(SOURCE))
 ecris(SORTIE + "/modules/equilibragePage.be", lis(SOURCE_PAGE))
 ecris(SORTIE + "/modules/debitsVue.be", lis(CARTE + "debitsVue.be"))      # vue A de la page d'accueil (banc_debits_vue.py)
 ecris(SORTIE + "/modules/debitsSimulation.be", lis(CARTE + "debitsSimulation.be"))   # simulation (banc_debits_simulation.py)
+ecris(SORTIE + "/modules/debitsEquilibrage.be", lis(CARTE + "debitsEquilibrage.be"))   # mesure rapide (banc_debits_equilibrage.py)
 ecris(SORTIE + "/modules/debitsWifi.be", lis(CARTE + "debitsWifi.be"))   # retour sur l'AP du 7B (banc_debits_wifi.py)
 ecris(SORTIE + "/modules/path.be", "import global\nimport os\nvar p = module('path')\np.exists = def (f) return (f == '/json/pages.jsonl' && global.PAGE_PRESENTE) || (f == '/sd/html/equilibrage.html' && global.PAGE_EQ) || (f == '/sd/js/equilibrage_carte.js' && global.CODE_EQ) || (f == global.REGLAGES_BANC && os.path.exists(f)) end\nreturn p\n")
 # Faux serveur web : reponse gardee dans global.HTTP (code, type, corps, fermee) ; routes et arguments de la requete

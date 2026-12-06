@@ -46,7 +46,7 @@ MUTANTS = [
     ("voie a l'arret affichee normale", 'if (q <= 0)    return ["0.00 L/min", "arrêt", 0, "arret"]    end', ''),
     ("ecran sans test d'affichage", 'if (!display.started())', 'if (false)'),
     ("seuil muet en 1/10 de min", "* 60000\n", "* 6000\n"),
-    ("serie a 0 jamais remise a zero", "            debitsFonctions.zero[i] = nil\n", ""),
+    ("serie a 0 jamais remise a zero", "if (d[i] > 0)    debitsFonctions.zero[i] = nil    elif", "if (d[i] > 0)    elif"),
     ("erreur muet a chaque mesure", "if (muet && !debitsFonctions.muets[i])", "if (muet)"),
     ("Muets absent du JSON", "if (!sim && debitsFonctions.muets[i])    muets.push(i + 1)    end", ""),
     ("muet du persist non valide", '|| m < 1)    m = debitsFonctions.MUET_DEFAUT', '|| false)    m = debitsFonctions.MUET_DEFAUT'),

@@ -103,26 +103,29 @@
 {"page":2,"id":73,"obj":"label","x":586,"y":502,"w":120,"h":22,"text":"-20 min","text_font":16,"text_color":"#9FB3C8","align":1}
 {"page":2,"id":74,"obj":"label","x":770,"y":502,"w":120,"h":22,"text":"-10 min","text_font":16,"text_color":"#9FB3C8","align":1}
 {"page":2,"id":75,"obj":"label","x":880,"y":502,"w":120,"h":22,"text":"maint.","text_font":16,"text_color":"#9FB3C8","align":2}
-{"page":3,"comment":"Reglages : fenetre de mesure, veille, luminosite, simulation (bouton -> ReglageEcranDebits simulation) ; boutons - / + -> ecranDebitsFonctions.ajuste (regles hasp#p3bNN#event)"}
+{"page":3,"comment":"Reglages : fenetre de mesure, veille, luminosite, simulation (bouton -> ReglageEcranDebits simulation), mesure rapide (bouton -> ReglageEcranDebits equilibrage) ; boutons - / + -> ecranDebitsFonctions.ajuste (regles hasp#p3bNN#event) ; 5 lignes au pas de 88 px"}
 {"page":3,"id":0,"bg_color":"#10161E","bg_grad_color":"#10161E","text_color":"#E8EDF2"}
 {"page":3,"id":21,"obj":"label","x":60,"y":104,"w":420,"h":36,"text":"Relevé des débits","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
 {"page":3,"id":25,"obj":"label","x":60,"y":144,"w":420,"h":26,"text":"plus long : plus précis, plus lent à réagir","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
 {"page":3,"id":22,"obj":"btn","x":520,"y":100,"w":96,"h":72,"radius":36,"border_width":0,"text":"-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
 {"page":3,"id":23,"obj":"label","x":626,"y":114,"w":200,"h":44,"text":"10 s","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","text_color":"#E8EDF2","align":1}
 {"page":3,"id":24,"obj":"btn","x":836,"y":100,"w":96,"h":72,"radius":36,"border_width":0,"text":"+","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
-{"page":3,"id":31,"obj":"label","x":60,"y":212,"w":420,"h":36,"text":"Veille de l'écran","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
-{"page":3,"id":35,"obj":"label","x":60,"y":252,"w":420,"h":26,"text":"10 % sans toucher, puis éteint","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
-{"page":3,"id":32,"obj":"btn","x":520,"y":208,"w":96,"h":72,"radius":36,"border_width":0,"text":"-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
-{"page":3,"id":33,"obj":"label","x":626,"y":222,"w":200,"h":44,"text":"5 min","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","text_color":"#E8EDF2","align":1}
-{"page":3,"id":34,"obj":"btn","x":836,"y":208,"w":96,"h":72,"radius":36,"border_width":0,"text":"+","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
-{"page":3,"id":41,"obj":"label","x":60,"y":320,"w":420,"h":36,"text":"Luminosité","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
-{"page":3,"id":45,"obj":"label","x":60,"y":360,"w":420,"h":26,"text":"en service, réveil au toucher","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
-{"page":3,"id":42,"obj":"btn","x":520,"y":316,"w":96,"h":72,"radius":36,"border_width":0,"text":"-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
-{"page":3,"id":43,"obj":"label","x":626,"y":330,"w":200,"h":44,"text":"80 %","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","text_color":"#E8EDF2","align":1}
-{"page":3,"id":44,"obj":"btn","x":836,"y":316,"w":96,"h":72,"radius":36,"border_width":0,"text":"+","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
-{"page":3,"id":51,"obj":"label","x":60,"y":428,"w":420,"h":36,"text":"Simulation","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
-{"page":3,"id":55,"obj":"label","x":60,"y":468,"w":420,"h":26,"text":"débits fictifs en rampe, 0 à 12 L/min","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
-{"page":3,"id":52,"obj":"btn","x":520,"y":424,"w":412,"h":72,"radius":36,"border_width":0,"text":"Simuler les débits","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":31,"obj":"label","x":60,"y":192,"w":420,"h":36,"text":"Veille de l'écran","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
+{"page":3,"id":35,"obj":"label","x":60,"y":232,"w":420,"h":26,"text":"10 % sans toucher, puis éteint","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
+{"page":3,"id":32,"obj":"btn","x":520,"y":188,"w":96,"h":72,"radius":36,"border_width":0,"text":"-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":33,"obj":"label","x":626,"y":202,"w":200,"h":44,"text":"5 min","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","text_color":"#E8EDF2","align":1}
+{"page":3,"id":34,"obj":"btn","x":836,"y":188,"w":96,"h":72,"radius":36,"border_width":0,"text":"+","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":41,"obj":"label","x":60,"y":280,"w":420,"h":36,"text":"Luminosité","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
+{"page":3,"id":45,"obj":"label","x":60,"y":320,"w":420,"h":26,"text":"en service, réveil au toucher","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
+{"page":3,"id":42,"obj":"btn","x":520,"y":276,"w":96,"h":72,"radius":36,"border_width":0,"text":"-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":43,"obj":"label","x":626,"y":290,"w":200,"h":44,"text":"80 %","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","text_color":"#E8EDF2","align":1}
+{"page":3,"id":44,"obj":"btn","x":836,"y":276,"w":96,"h":72,"radius":36,"border_width":0,"text":"+","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":51,"obj":"label","x":60,"y":368,"w":420,"h":36,"text":"Simulation","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
+{"page":3,"id":55,"obj":"label","x":60,"y":408,"w":420,"h":26,"text":"débits fictifs en rampe, 0 à 12 L/min","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
+{"page":3,"id":52,"obj":"btn","x":520,"y":364,"w":412,"h":72,"radius":36,"border_width":0,"text":"Simuler les débits","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":61,"obj":"label","x":60,"y":456,"w":420,"h":36,"text":"Mesure rapide","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
+{"page":3,"id":65,"obj":"label","x":60,"y":496,"w":420,"h":26,"text":"relevé toutes les 2 s, arrêt seul après 30 min","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
+{"page":3,"id":62,"obj":"btn","x":520,"y":452,"w":412,"h":72,"radius":36,"border_width":0,"text":"Lancer la mesure rapide","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","bg_color":"#1F2B38","text_color":"#E8EDF2"}
 {"page":4,"comment":"Mémo d'équilibrage (D3, plan debits-pac-deux-cartes A9c) : cases de la phase affichée, étape agrandie avec Fait, conseil, minuteur, 6 tuiles ; écrit par ecranHaspmota.memo (variante LVGL figée)"}
 {"page":4,"id":0,"bg_color":"#10161E","bg_grad_color":"#10161E","text_color":"#E8EDF2"}
 {"page":4,"id":130,"obj":"btn","x":24,"y":64,"w":44,"h":44,"radius":12,"border_width":0,"text":"<","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","bg_color":"#1F2B38","text_color":"#E8EDF2"}

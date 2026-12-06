@@ -39,6 +39,15 @@ MUTANTS = [
     ("page sans etat de simulation", 'ecranDebitsFonctions.age(now), w["simulation"], regl)', "ecranDebitsFonctions.age(now), nil, regl)"),
     ("pression avant le Total en simulation", 'ecranDebitsFonctions.NB_VOIES + (w["simulation"] ? 2 : 1)', 'ecranDebitsFonctions.NB_VOIES + 1'),
     ("sous-commande simulation non routee", 'elif (cle == "simulation")', 'elif (cle == "simulation_")'),
+    # mesure rapide (A6b) : bit 14, modele, page d'accueil, commande
+    ("bit 14 ignore", '"equilibrage": w != nil && (w & 16384) != 0', '"equilibrage": false'),
+    ("bit 14 lu sur le bit 13", "(w & 16384) != 0", "(w & 8192) != 0"),
+    ("page sans ligne de mesure rapide", 'l.push(ecranDebitsAcquisition.ligneEquilibrage(w["equilibrage"]))', "0"),
+    ("ligne de mesure rapide en tete de page", "l.push(ecranDebitsAcquisition.ligneEquilibrage(", "l.insert(0, ecranDebitsAcquisition.ligneEquilibrage("),
+    ("ligne de mesure rapide sans l'etat", 'ligneEquilibrage(w["equilibrage"])', "ligneEquilibrage(false)"),
+    ("modele sans l'etat de la mesure rapide", 'boutonEquilibrage(w["equilibrage"])', "boutonEquilibrage(false)"),
+    ("sous-commande equilibrage non routee", 'elif (cle == "equilibrage")', 'elif (cle == "equilibrage_")'),
+    ("detail de l'aide equilibrage absent", 'if (sujet == "EQUILIBRAGE")', 'if (sujet == "EQUILIBRAGE_")'),
     ("centiemes pris pour des L/min", "v == nil ? nil : v / 100.0", "v == nil ? nil : v / 1.0"),
     ("etatConstate ignore", 'e.find("etatConstate") != "valide"', "false"),
     ("fraicheur d'une seule fenetre", 'now - t > 2 * ecranDebitsAcquisition.fenetre()', 'now - t > ecranDebitsAcquisition.fenetre()'),
@@ -206,6 +215,12 @@ MUTANTS_INTERFACE = [
     ("commande du bouton sans boolMute", "tasmota.cmd(c, boolMute)", "tasmota.cmd(c)"),
     ("contour des barres jamais ecrit", '"border_color", v["etat"] == "normal"', '"border_color_", v["etat"] == "normal"'),
     ("contour bleu a l'arret", '(v["etat"] == "arret" ? c["inconnu"] : col)', "col"),
+    # bouton de la mesure rapide (A6b)
+    ("bouton de mesure rapide sans libelle", '    e("p3b62", "text", m["equilibrage"]["bouton"])\n', ""),
+    ("bouton de mesure rapide jamais bleu", 'rap ? c["bleu"] : "#1F2B38"', '"#1F2B38"'),
+    ("texte du bouton de mesure rapide jamais sombre", 'rap ? "#10161E" : c["normal"]', 'c["normal"]'),
+    ("commande de la mesure rapide non declaree", ', "p3b62": "ReglageEcranDebits equilibrage"', ""),
+    ("commande de la mesure rapide vers la simulation", '"p3b62": "ReglageEcranDebits equilibrage"', '"p3b62": "ReglageEcranDebits simulation"'),
 ]
 # Temoins du driver controleEcranDebits.be
 MUTANTS_DRIVER = [
@@ -227,6 +242,8 @@ MUTANTS_DRIVER = [
     ("veille non suivie", "        ecranFonctions.suitVeille()\n", ""),
     ("bouton de simulation de la page ignore", "                ecranDebitsSimulation.commande(s)\n", ""),
     ("dbSimu quelconque relaye", 'if (s == "rampe" || s == "off")', "if (s != nil)"),
+    ("bouton de mesure rapide de la page ignore", "                ecranDebitsAcquisition.equilibre(q)\n", ""),
+    ("dbEq quelconque relaye", 'if (q == "on" || q == "off")', "if (q != nil)"),
     ("boutons de reglage de la page ignores", "                ecranDebitsFonctions.fixe(r[0], ecranDebitsFonctions.entier(r[1]), true)\n", ""),
     ("dbReg : cle hors de la dalle acceptee", '(r[0] == "fenetre" || r[0] == "veille" || r[0] == "luminosite")', "true"),
     ("dbReg : persist ecrit a chaque clic", "ecranDebitsFonctions.entier(r[1]), true)", "ecranDebitsFonctions.entier(r[1]), false)"),
@@ -257,6 +274,18 @@ MUTANTS_ACQUISITION = [
     ("demande close sans confirmation", "d[0] == ecranDebitsAcquisition.annoncee() ||", "true ||"),
     ("demande sans delai d'abandon", " || tasmota.millis() - d[1] > ecranDebitsAcquisition.ATTENTE_MS", ""),
     ("demande gardee sur echec du relais", "    ecranDebitsAcquisition.demande = nil\n    return false\nend", "    return false\nend"),
+    # mesure rapide (A6b)
+    ("mesure rapide : cible inversee", '["equilibrage"] ? "off" : "on"', '["equilibrage"] ? "on" : "off"'),
+    ("mesure rapide : cible quelconque acceptee", 'if (cible != "on" && cible != "off")', "if (false)"),
+    ("mesure rapide : cible en majuscules refusee", "var cible = string.tolower(str(arg))", "var cible = str(arg)"),
+    ("mesure rapide : bascule envoyee sans cible", 'relaie("equilibrage " + cible, 0, "ecranDebitsEquilibrage")', 'relaie("equilibrage", 0, "ecranDebitsEquilibrage")'),
+    ("mesure rapide : jamais relayee", 'return ecranDebitsAcquisition.relaie("equilibrage " + cible, 0, "ecranDebitsEquilibrage")', "return true"),
+    ("mesure rapide : echec du relais cache", 'return ecranDebitsAcquisition.relaie("equilibrage " + cible, 0, "ecranDebitsEquilibrage")',
+     'ecranDebitsAcquisition.relaie("equilibrage " + cible, 0, "ecranDebitsEquilibrage")\n    return true'),
+    ("mesure rapide : cible refusee sans erreur", "attendu !\", LOG_LEVEL_ERREUR)\n        return false", "attendu !\", LOG_LEVEL_DEBUG)\n        return false"),
+    ("mesure rapide : libelle du bouton inverse", 'actif ? "Arrêter la mesure rapide" : "Lancer la mesure rapide"', 'actif ? "Lancer la mesure rapide" : "Arrêter la mesure rapide"'),
+    ("mesure rapide : ligne toujours vers dbEq=on", 'actif ? "off" : "on", actif ?', '"on", actif ?'),
+    ("mesure rapide : ligne jamais bleue", 'actif ? " style=\'background:#3FA7FF;color:#10161E\'" : ""', '""'),
 ]
 
 
@@ -320,6 +349,36 @@ def longueurs_decrites(modele):
     return {(x["cle"].split("[]")[0] + "[]" if "[]" in x["cle"] else x["cle"]): x["longueur"] for x in modele if "longueur" in x}
 
 
+def chevauchements(pages, page):
+    """Couples d'objets de `page` (id != 0) qui se recouvrent, et objets qui sortent de la dalle 1024 x 600 par le bas."""
+    objs = [j for j in (json.loads(l) for l in pages.splitlines() if l.strip()) if j.get("page") == page and j.get("id") and "x" in j]
+    ecarts = [f"{o['id']} sort de la dalle" for o in objs if o["y"] + o["h"] > 600 or o["x"] + o["w"] > 1024]
+    for i, a in enumerate(objs):
+        for b in objs[i + 1:]:
+            if a["x"] < b["x"] + b["w"] and b["x"] < a["x"] + a["w"] and a["y"] < b["y"] + b["h"] and b["y"] < a["y"] + a["h"]:
+                ecarts.append(f"{a['id']} recouvre {b['id']}")
+    return ecarts
+
+
+def controle_page3():
+    """Page 3 (Reglages) : 5 lignes au pas de 88 px (releve, veille, luminosite, simulation, mesure rapide), rien ne se recouvre."""
+    pages = PAGES.read_text(encoding="utf-8")
+    objs = {j["id"]: j for j in (json.loads(l) for l in pages.splitlines() if l.strip()) if j.get("page") == 3 and j.get("id")}
+    ys = [objs[i]["y"] for i in (22, 32, 42, 52, 62) if i in objs]
+    pas = [b - a for a, b in zip(ys, ys[1:])]
+    ecarts = chevauchements(pages, 3)
+    ok = len(ys) == 5 and pas == [88, 88, 88, 88] and not ecarts and objs[62]["text"] == "Lancer la mesure rapide"
+    print(f"--- page 3 de pages.jsonl : boutons de lignes a y={ys}, pas {pas}, chevauchements : {ecarts or 'aucun'}")
+    # temoins : la derniere ligne reculee sur la precedente, ou poussee hors de la dalle
+    haut = pages.replace('"id":62,"obj":"btn","x":520,"y":452', '"id":62,"obj":"btn","x":520,"y":400')
+    bas = pages.replace('"id":62,"obj":"btn","x":520,"y":452', '"id":62,"obj":"btn","x":520,"y":560')
+    for nom, texte in [("ligne 6 sur la simulation", haut), ("ligne 6 hors de la dalle", bas)]:
+        rouge = texte != pages and bool(chevauchements(texte, 3))
+        print(f"  {'OK   ' if rouge else 'ECHEC'} page 3 : {nom}")
+        ok = ok and rouge
+    return ok
+
+
 def controle_modele(sortie):
     m = re.search(r"^MODELE_CLES: (.+)$", sortie, re.M)
     lues = set(m.group(1).split(",")) if m else set()
@@ -372,6 +431,7 @@ def main():
         print(f"  ({sum(l.startswith('  OK') for l in sortie.splitlines())} verifications OK)")
         ok = VERT in sortie
         ok = controle_polices(tmp) and ok
+        ok = controle_page3() and ok
         ok = controle_modele(sortie) and ok
         print("--- Temoins (chaque mutant doit etre rouge)")
         ok = temoins(tmp, MODULE, MUTANTS, "module", lambda d, c: lance_berry(d, c)) and ok

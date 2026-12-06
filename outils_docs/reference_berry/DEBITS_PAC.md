@@ -88,6 +88,20 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   (sans argument, l'inverse de l'état lu) ou le bouton de la page Réglages, relayés par HTTP à l'IP de l'acquisition
   apprise par ModBus. Modules `debitsSimulation.be` (acquisition) et `ecranDebitsSimulation.be` (7B) ; bancs
   `banc_debits_simulation.py` et `banc_ecran_debits.py`.
+- **Mesure rapide** (équilibrage des nourrices, A6b) : `ReglageDebits equilibrage on` relève les débits toutes les
+  `fenetreEquilibrage` s (défaut 2, réglable par `ReglageDebits equilibrage fenetre <2 à 60>`) au lieu de la fenêtre
+  normale, puis revient seule à la fenêtre normale après `dureeEquilibrage` min (défaut 30, `ReglageDebits equilibrage
+  duree <1 à 240>`, pris au lancement suivant) ; `off` l'arrête à la main, `on` pendant le mode relance la durée. Les deux
+  réglages sont gardés au persist, le mode jamais (un redémarrage repart en fenêtre normale). Pendant le mode : bit 14 du
+  mot d'états ModBus, durée annoncée au 7B (bits 16 à 21) = la fenêtre rapide, fraîcheur ModBus à 2 fenêtres rapides ;
+  push du mot d'états dès le changement de mode. État et minutes restantes dans la réponse de `ReglageDebits`
+  (`equilibrage`), rien dans le JSON SENSOR. Fenêtre courte = moins précise à petit débit sur les voies 3-6 (±2,3 % à
+  2 L/min en 2 s contre ±0,5 % en 10 s). Module `debitsEquilibrage.be` ; banc `banc_debits_equilibrage.py`. Sur l'écran
+  7B : `ReglageEcranDebits equilibrage [on|off]` (sans argument, l'inverse de l'état lu), bouton « Lancer / Arrêter la
+  mesure rapide » en 6e ligne de la page Réglages de la dalle (lignes resserrées au pas de 88 px), sous la vue A de la
+  page d'accueil (`?dbEq=on|off`) et dans la barre du haut du mémo `/equilibrage` (`POST action=rapide`, `v` = `on` ou
+  `off`) ; ordre relayé par HTTP à l'acquisition comme la simulation, bouton bleu tant que le bit 14 est lu. Le 7B ne
+  connaît pas les minutes restantes. `ecranDebitsAcquisition.be` ; bancs `banc_ecran_debits.py` et `banc_memo.py`.
 - **Écran** : le code d'écran de `debitsFonctions.be` (pages, veille `modules.debits.veille`) ne sert plus depuis que
   l'écran est sur la carte d'affichage (`drivers.ecran` OFF sur l'acquisition). Veille de l'écran : `ReglageEcranDebits
   veille` sur l'affichage.

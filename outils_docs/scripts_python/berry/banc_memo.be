@@ -270,7 +270,7 @@ verifie("4.4 Fermer la séance : durée d'avant redemandée", global.DEMANDES ==
 print("--- mesures exclues")
 e = maquette(true)
 stable(Q_DEP, NOW)
-global.ETATS = {"frais": true, "muets": [false, false, true, false, false, false], "imprecis": [false, false, false, false, false, false], "simulation": false}
+global.ETATS = {"frais": true, "muets": [false, false, true, false, false, false], "imprecis": [false, false, false, false, false, false], "simulation": false, "equilibrage": false}
 memoRegles.cache = nil
 m = memoRegles.modele(NOW)
 var q = memoRegles.mesures(NOW)
@@ -292,7 +292,7 @@ verifie("débit nul jamais visé", c["depart"] != 3)
 
 print("--- simulation")
 e = maquette(true)
-global.ETATS = {"frais": true, "muets": SANS["muets"], "imprecis": SANS["imprecis"], "simulation": true}
+global.ETATS = {"frais": true, "muets": SANS["muets"], "imprecis": SANS["imprecis"], "simulation": true, "equilibrage": false}
 e["conseil"] = {"depart": 3, "sens": -1, "pas": 4, "regle": "R3"}
 verifie("simulation : Fait refusé", memoEquilibrage.agit("fait", {}, NOW) != nil && e["departs"][2]["pos"] == 24)
 verifie("simulation : case éclair refusée", memoEquilibrage.agit("cocher", {"n": "3.5"}, NOW) != nil && !coche(e, "3.5"))
@@ -412,7 +412,7 @@ print("--- conseil annulé, favorisée notée fermée")
 e = maquette(true)
 t = NOW
 for k: 0 .. 4    releve(t, Q_DEP)    t += 30    end
-global.ETATS = {"frais": true, "muets": [false, false, true, false, false, false], "imprecis": SANS["imprecis"], "simulation": false}
+global.ETATS = {"frais": true, "muets": [false, false, true, false, false, false], "imprecis": SANS["imprecis"], "simulation": false, "equilibrage": false}
 releve(t, Q_DEP)
 verifie("voie 3 muette : conseil annulé, aucun autre figé dans le même relevé", e["conseil"] == nil && memoEquilibrage.annonce != nil)
 releve(t + 30, Q_DEP)
@@ -467,7 +467,7 @@ verifie("f=cases : 28 cases, 5 phases, 10 lignes « avant », types de l'estimat
 r = memoPage.traite("GET", {"f": "etat"}, REF, NOW)
 var je = json.load(r[1])
 var cles = true
-for k: ["phase", "etape", "cochees", "departs", "conseil", "attente", "simulation", "message", "photos", "params", "chaud", "age", "fenetre", "seance", "pression"]
+for k: ["phase", "etape", "cochees", "departs", "conseil", "attente", "simulation", "message", "photos", "params", "chaud", "age", "fenetre", "seance", "pression", "rapide"]
     cles = cles && je != nil && je.contains(k)
 end
 verifie("f=etat : clés du modèle, relevé, séance et pression", r[0] == 200 && r[2] == "application/json" && cles && size(je["departs"]) == 6)
@@ -493,6 +493,35 @@ for a: [{"action": "bidon"}, {"action": "cocher", "n": "1.2", "x": "1"}, {"actio
 end
 verifie("POST inconnu, clé en trop, clé manquante, sans action, case inconnue : 400 et message", tous400)
 verifie("POST refusés : état inchangé, aucune écriture", json.dump(e) == avantP && ecritures() == 0)
+# Mesure rapide (A6b) : etat « rapide » du modele, action POST rapide (v = on|off) relayee a l'acquisition par ecranDebitsAcquisition.equilibre
+global.TIMERS = {}
+global.EQUILIBRES = []
+je = json.load(memoPage.traite("GET", {"f": "etat"}, REF, NOW)[1])
+verifie("f=etat : rapide faux sans bit 14 du mot d'etats", je != nil && je.find("rapide") == false)
+global.ETATS = {"frais": true, "muets": SANS["muets"], "imprecis": SANS["imprecis"], "simulation": false, "equilibrage": true}
+je = json.load(memoPage.traite("GET", {"f": "etat"}, REF, NOW)[1])
+verifie("f=etat : rapide vrai avec le bit 14 (mesure rapide en cours)", je != nil && je.find("rapide") == true)
+global.ETATS = SANS
+avantP = json.dump(e)
+r = memoPage.traite("POST", {"action": "rapide", "v": "on"}, REF, NOW)
+verifie("POST rapide on : 200 {ok}, relaye « on » a l'acquisition, rien d'ecrit dans le memo", r[0] == 200 && r[1] == "{\"ok\":true}" && r[2] == "application/json"
+    && global.EQUILIBRES == ["on"] && json.dump(e) == avantP && ecritures() == 0)
+r = memoPage.traite("POST", {"action": "rapide", "v": "off"}, REF, NOW)
+verifie("POST rapide off : 200, relaye « off » (ordre explicite, jamais une bascule)", r[0] == 200 && global.EQUILIBRES == ["on", "off"])
+global.EQUILIBRES = []
+var tous400r = true
+for a: [{"action": "rapide", "v": "abc"}, {"action": "rapide", "v": "ON"}, {"action": "rapide", "v": ""}, {"action": "rapide"}, {"action": "rapide", "v": "on", "x": "1"}, {"action": "rapide", "n": "3.1"}]
+    var rp = memoPage.traite("POST", a, REF, NOW)
+    var jr = json.load(rp[1])
+    tous400r = tous400r && rp[0] == 400 && rp[2] == "application/json" && jr != nil && type(jr.find("erreur")) == "string"
+end
+verifie("POST rapide : v inconnue, en majuscules, vide, absente, champ en trop ou d'une autre action : 400 et message, rien relaye", tous400r && size(global.EQUILIBRES) == 0)
+global.RELAIS_OK = false
+r = memoPage.traite("POST", {"action": "rapide", "v": "on"}, REF, NOW)
+verifie("POST rapide, acquisition inconnue (relais refuse) : 400 avec une erreur claire, pas de faux 200", r[0] == 400 && json.load(r[1]) != nil
+    && string.find(str(json.load(r[1]).find("erreur")), "acquisition") >= 0 && global.EQUILIBRES == ["on"])
+global.RELAIS_OK = true
+global.EQUILIBRES = []
 var noms = global.NOMS
 global.NOMS = ["A<b & c", noms[1], noms[2], noms[3], noms[4], noms[5]]
 memoEquilibrage.change()

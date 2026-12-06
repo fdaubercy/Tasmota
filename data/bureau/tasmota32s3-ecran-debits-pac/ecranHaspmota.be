@@ -5,7 +5,7 @@
 # Objets : page 0 (sur toutes les pages) p0b1 titre, p0b2 pastille, p0b3 releve, p0b4 total, p0b201 a p0b236 menu sandwich (construit par l'atelier, gere par ecranMenu.be) ;
 # page 1 voie n : p1b<10n+1> nom, +2 barre, +3 debit, +4 unite, +5 part ; page 2 voie n : +1 puce, +2 nom, +3 debit, +4 unite,
 # p2b70 courbe, p2b71 haut de l'axe ; page 3 : p3b<k>3 valeur, p3b<k>2 bouton -, p3b<k>4 bouton + (k = 2 fenetre, 3 veille,
-# 4 luminosite), p3b52 bouton de simulation ; p0b6 fond du bandeau de simulation, p0b7 son icone, p0b8 son texte. Le chart HASPmota n'a que 2 series natives (_ser1 sur l'axe primaire, seule _ser2 sur le secondaire ; lv_haspmota.be::lvh_chart::post_init, laissees vides) : les 6 courbes
+# 4 luminosite), p3b52 bouton de simulation, p3b62 bouton de mesure rapide ; p0b6 fond du bandeau de simulation, p0b7 son icone, p0b8 son texte. Le chart HASPmota n'a que 2 series natives (_ser1 sur l'axe primaire, seule _ser2 sur le secondaire ; lv_haspmota.be::lvh_chart::post_init, laissees vides) : les 6 courbes
 # sont ajoutees sur l'objet LVGL dessous (_lv_obj.add_series). Sans image (consigne de l'en-tete de ecranDebitsFonctions). Logs : charte du CLAUDE.md (ecranDebitsFonctions.log, seuil `general`).
 var ecranHaspmota = module("ecranHaspmota")
 ecranHaspmota.PAGES = "/json/pages.jsonl"
@@ -14,7 +14,7 @@ ecranHaspmota.AMORCE = "/json/pagesAmorce.jsonl"   # page 1 vide : HASPmota dema
 ecranHaspmota.BOUTONS = {"p3b22": ["fenetre", -1], "p3b24": ["fenetre", 1], "p3b32": ["veille", -1], "p3b34": ["veille", 1],
                          "p3b42": ["luminosite", -10], "p3b44": ["luminosite", 10]}
 # Boutons qui lancent une commande Tasmota (toucher « commande » de l'atelier), par une regle HASPmota (evenement "up")
-ecranHaspmota.COMMANDES = {"p3b52": "ReglageEcranDebits simulation"}
+ecranHaspmota.COMMANDES = {"p3b52": "ReglageEcranDebits simulation", "p3b62": "ReglageEcranDebits equilibrage"}
 ecranHaspmota.cache = {}       # "p1b13.text" -> valeur deja ecrite (objets neufs : cache vide)
 # Memo d'equilibrage (A9c) : page 4 (Equilibrage, maquette D3) et page 7 (Radiateurs, hors barre), dessinees depuis
 # memoRegles.modele quand l'une est affichee ; toucher par regle HASPmota, action du memo par tasmota.defer (aucune ecriture
@@ -229,6 +229,10 @@ def ecranHaspmota_affiche(m)
     e("p3b52", "text", s["bouton"])
     e("p3b52", "bg_color", sim ? c["imprecis"] : "#1F2B38")
     e("p3b52", "text_color", sim ? "#10161E" : c["normal"])
+    var rap = m["equilibrage"]["bouton"] == "Arrêter la mesure rapide"     # mesure rapide (A6b) : bouton bleu tant qu'elle dure
+    e("p3b62", "text", m["equilibrage"]["bouton"])
+    e("p3b62", "bg_color", rap ? c["bleu"] : "#1F2B38")
+    e("p3b62", "text_color", rap ? "#10161E" : c["normal"])
     ecranHaspmota.trace(m)
     ecranHaspmota.memo()
     import pressionCircuit                # 7e ligne de la page 1 (A9e), en dernier : son exception n'arrete pas le reste

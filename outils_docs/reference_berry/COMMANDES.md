@@ -89,6 +89,8 @@ Sur le maître ModBus (`data/fs/modBus_TasmotaSlaveModBus.be`, enregistrée sous
 ## Débits de la PAC (`data/bureau/tasmota32s3-serveur-debits-pac/debitsFonctions.be::reglageDebits`, `data/bureau/tasmota32s3-ecran-debits-pac/ecranDebitsFonctions.be::reglageEcranDebits`)
 
 - `ReglageDebits simulation <voie|tous> <profil>` (acquisition) : débits fictifs pour les essais sans eau. Profil : un débit en L/min (25 au plus), `rampe` (0 à 12 L/min, +1 par fenêtre), `arret`, `muet`, `absent` ou `off`. Rien n'est gardé : un redémarrage arrête la simulation.
+- `ReglageDebits equilibrage <on|off|fenetre <s>|duree <min>>` (acquisition) : mesure rapide pendant l'équilibrage des nourrices, toutes les 2 s par défaut (2 à 60), arrêt seul après 30 min par défaut (1 à 240) ; fenêtre et durée gardées au persist, le mode jamais. Signalée au 7B par le bit 14 du mot d'états.
+- `ReglageEcranDebits equilibrage [on|off]` (écran 7B) : relaie `ReglageDebits equilibrage <cible>` à l'acquisition ; sans argument, l'inverse de l'état lu (bit 14). Même effet que le bouton « mesure rapide » de la page Réglages, de la page d'accueil et du mémo `/equilibrage`.
 - `ReglageEcranDebits simulation [rampe|off]` (écran 7B) : relaie `ReglageDebits simulation tous <cible>` à l'acquisition ; sans argument, l'inverse de l'état lu. Même effet que le bouton de la page Réglages de l'écran.
 - `ReglageEcranDebits fenetre <s>` (écran 7B, « Relevé des débits ») : 2 à 60 s, relayée à l'acquisition (`ReglageDebits fenetre <s>`), qui l'annonce ensuite dans son mot d'états. Aussi par les boutons - / + de la dalle et de la page d'accueil du 7B.
 - Les autres sous-commandes (`k`, `nom`, `fenetre`, `veille`...) : `ReglageDebits aide`, `ReglageEcranDebits aide`, et `outils_docs/reference_berry/DEBITS_PAC.md`.

@@ -6,6 +6,8 @@
 #     GET  /equilibrage?f=etat    -> JSON du modele (memoRegles.modele), releve, seance, radiateurs ; noms, conseil et message
 #                                    echappes (debitsVue.echappe), inseres par innerHTML dans la page
 #     POST /equilibrage           -> memoEquilibrage.agit : 200 {"ok": true}, ou 400 {"erreur"} sans rien ecrire
+#                                    action=rapide (v = on|off, A6b) : mesure rapide de l'acquisition, ecranDebitsAcquisition.equilibre
+#                                    (relais HTTP ; rien d'ecrit dans le memo) ; 400 si v est autre ou si l'acquisition est inconnue
 # Acces privilegie comme /equilibrage de l'acquisition (equilibragePage.be::route) : sans Referer (favori), page de relais
 # SANS DONNEE qui se recharge ; ensuite webserver.check_privileged_access(). POST : liste blanche des champs par action.
 # Compile en .bec par demarrage.compile([...], "modules.ecranDebits"), importe a la premiere requete. Logs : cible ecranDebits.
@@ -17,7 +19,7 @@ memoPage.CODE = "/sd/js/memo.js"
 memoPage.JSON = "application/json"
 # Champs admis par action (hors « action ») ; un champ manquant est refuse par memoEquilibrage.agit
 memoPage.CHAMPS = {"cocher": ["n"], "fait": [], "radiateur": ["d", "k", "champ", "v"], "position": ["d", "v"], "chaud": ["v"],
-    "parametre": ["nom", "v"], "nouvelle": []}
+    "parametre": ["nom", "v"], "nouvelle": [], "rapide": ["v"]}
 
 # Favori ou lien tape : aucune donnee, rechargement en ?r=1 (avec Referer cette fois) ; deja en ?r=1 : le lien seul
 def memoPage_relais(r)
@@ -56,6 +58,7 @@ def memoPage_etat(now)
     r["conseil"] = {"texte": debitsVue.echappe(m["conseil"]["texte"]), "depart": m["conseil"]["depart"], "grise": m["conseil"]["grise"]}
     r["message"] = debitsVue.echappe(m["message"])
     r["age"] = ecranDebitsFonctions.age(now)
+    r["rapide"] = ecranDebitsFonctions.etats(now)["equilibrage"]   # mesure rapide en cours (bit 14 frais)
     r["fenetre"] = ecranDebitsAcquisition.affichee()
     r["seance"] = {"ouverte": e["seance"]["ouverte"], "fenetreAvant": e["seance"]["fenetreAvant"]}
     var pr = {"etat": "inconnu", "texte": "-,--", "age": nil, "plage": "", "min": ""}
@@ -93,6 +96,13 @@ def memoPage_traite(methode, args, referer, now)
         if (k == "action")    continue    end
         if (champs.find(k) == nil)    return [400, json.dump({"erreur": "champ inattendu : " + str(k)}), memoPage.JSON]    end
         a[k] = args[k]
+    end
+    if (action == "rapide")                   # mesure rapide de l'acquisition (A6b) : relais HTTP, rien d'ecrit dans le memo
+        import ecranDebitsAcquisition
+        var v = a.find("v")
+        if (v != "on" && v != "off")    return [400, json.dump({"erreur": "v : on ou off attendu"}), memoPage.JSON]    end
+        if (!ecranDebitsAcquisition.equilibre(v))    return [400, json.dump({"erreur": "acquisition inconnue : mesure rapide non demandée"}), memoPage.JSON]    end
+        return [200, "{\"ok\":true}", memoPage.JSON]
     end
     var refus = memoEquilibrage.agit(action, a, now)
     return refus == nil ? [200, "{\"ok\":true}", memoPage.JSON] : [400, json.dump({"erreur": refus}), memoPage.JSON]

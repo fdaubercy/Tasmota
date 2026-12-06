@@ -105,6 +105,12 @@ class CONTROLE_EcranDebits : Driver
                 import ecranDebitsSimulation
                 ecranDebitsSimulation.commande(s)
             end
+            # Bouton de la mesure rapide (A6b) : dbEq=on|off, valeurs exactes seulement (vide ou autre : ignore), relaye a l'acquisition
+            var q = webserver.has_arg("dbEq") ? webserver.arg("dbEq") : nil
+            if (q == "on" || q == "off")
+                import ecranDebitsAcquisition
+                ecranDebitsAcquisition.equilibre(q)
+            end
             # Boutons - / + des reglages (A6i) : dbReg=<cle>:<valeur>, la cible portee par le bouton ; le reste est ignore
             var r = webserver.has_arg("dbReg") ? string.split(webserver.arg("dbReg"), ":") : []
             if (size(r) == 2 && (r[0] == "fenetre" || r[0] == "veille" || r[0] == "luminosite"))

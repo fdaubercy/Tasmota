@@ -406,8 +406,8 @@ e3["nom"] = nom3
 verifie("total de 6 voies valides : « Total 324,0 L/min » sans « partiel »", m["total"] == "Total 324,0 L/min")
 verifie("releve recu a l'instant : « relevé il y a 0 s », pastille verte", m["age"] == 0 && m["releve"] == "relevé il y a 0 s sur 10 s" && m["liaison"] == "vert")
 var lw = edf.lignesWeb(global.T)
-verifie("lignesWeb (vue A) : 12 lignes (pression sous le total, 3 reglages, bouton de simulation en dernier), 123,45 en voie 1, voie 2 muette, voie 3 imprecise, releve il y a 0 s sur 10 s",
-        size(lw) == 12 && string.find(lw[11], "dbSimu=rampe") >= 0 && string.find(lw[0], ">123,45<") >= 0 && string.find(lw[1], "capteur muet ?") >= 0
+verifie("lignesWeb (vue A) : 13 lignes (pression sous le total, 3 reglages, bouton de simulation, bouton de mesure rapide en dernier), 123,45 en voie 1, voie 2 muette, voie 3 imprecise, releve il y a 0 s sur 10 s",
+        size(lw) == 13 && string.find(lw[11], "dbSimu=rampe") >= 0 && string.find(lw[12], "dbEq=on") >= 0 && string.find(lw[0], ">123,45<") >= 0 && string.find(lw[1], "capteur muet ?") >= 0
         && string.find(lw[2], "imprécis") >= 0 && string.find(lw[6], "relevé il y a 0 s sur 10 s") >= 0)
 verifie("lignesWeb : nom complet du persist (« Débit » garde sur la page web)", string.find(lw[0], "Débit Cuisine + WC") >= 0)
 verifie("lignesWeb : pression du circuit juste sous le total (A9e), sans mesure", string.find(lw[6], "Total") >= 0
@@ -578,8 +578,18 @@ for r: global.REGLES
     ids = ids && r[2] == "ecranHaspmota"
     if (r[1] == ecranHaspmota.bouton)    nBoutons += 1    elif (r[1] == ecranHaspmota.navigue)    nNav += 1    elif (r[1] == ecranHaspmota.commande)    nCmd += 1    end
 end
-verifie("6 regles des boutons - / +, 2 sauts du memo (Radiateurs, Retour), 1 commande (hasp#pNbNN#event), id ecranHaspmota ; celles du menu, id ecranMenu",
-        nBoutons == 6 && nNav == 2 && nCmd == 1 && regles.find("hasp#p3b52#event") != nil && regles.find("hasp#p3b22#event") != nil && ids)
+verifie("6 regles des boutons - / +, 2 sauts du memo (Radiateurs, Retour), 2 commandes (simulation, mesure rapide : hasp#pNbNN#event), id ecranHaspmota ; celles du menu, id ecranMenu",
+        nBoutons == 6 && nNav == 2 && nCmd == 2 && regles.find("hasp#p3b52#event") != nil && regles.find("hasp#p3b62#event") != nil && regles.find("hasp#p3b22#event") != nil && ids)
+# Chaque bouton a commande de la dalle : sa regle, son objet dans pages.jsonl (generee par l'atelier) et une sous-commande documentee
+var cmdsOk = size(ecranHaspmota.COMMANDES) == 2
+for idE: ecranHaspmota.COMMANDES.keys()
+    var cmdE = ecranHaspmota.COMMANDES[idE]
+    var sujetE = string.tolower(string.split(cmdE, " ")[1])
+    var connuE = false
+    for aE: edf.aideReglageEcranDebits(nil)    if (string.tolower(aE[0]) == sujetE)    connuE = true    end    end
+    cmdsOk = cmdsOk && string.find(cmdE, "ReglageEcranDebits ") == 0 && connuE && regles.find("hasp#" + idE + "#event") != nil && global.(idE) != nil
+end
+verifie("COMMANDES de la dalle : p3b52 et p3b62, chacune avec sa regle, son objet de pages.jsonl et une sous-commande documentee par l'aide", cmdsOk)
 var manque = []
 for a: ["hasp#p0b201#event", "hasp#p0b202#event", "hasp#p0b203#event", "hasp#p0b204#event", "hasp#p0b205#event", "hasp#p0b206#event",
         "hasp#p0b230#event", "hasp#p0b233#event"]
@@ -886,8 +896,8 @@ global.modules["ecranDebits"]["veille"] = 5
 var aide = edf.aideReglageEcranDebits
 var cles = []
 for a: aide(nil)    cles.push(a[0])    end
-verifie("aide : fenetre, veille, extinction, luminosite, pwmInverse, simulation, detail de chacune", cles == ["fenetre", "veille", "extinction", "luminosite", "pwmInverse", "simulation"]
-        && aide("simulation") != nil && aide("FENETRE") != nil && aide("veille") != nil && aide("extinction") != nil && aide("luminosite") != nil && aide("pwminverse") != nil && aide("autre") == nil)
+verifie("aide : fenetre, veille, extinction, luminosite, pwmInverse, simulation, equilibrage, detail de chacune", cles == ["fenetre", "veille", "extinction", "luminosite", "pwmInverse", "simulation", "equilibrage"]
+        && aide("simulation") != nil && aide("equilibrage") != nil && size(aide("EQUILIBRAGE")) >= 3 && string.find(aide("EQUILIBRAGE")[-1], "ReglageEcranDebits equilibrage") >= 0 && aide("FENETRE") != nil && aide("veille") != nil && aide("extinction") != nil && aide("luminosite") != nil && aide("pwminverse") != nil && aide("autre") == nil)
 
 print("--- simulation (plan debits-pac-deux-cartes A2b) : bit 13, bandeau, bouton, relais vers l'acquisition")
 global.modules["ecranDebits"]["fenetre"] = 10
@@ -895,14 +905,14 @@ poseTout([100, 200, 300, 400, 500, 600], 4096, 0)
 var sm = edf.modele(global.T)["simulation"]
 verifie("hors simulation : bandeau transparent et vide, bouton « Simuler les débits »", !edf.etats(global.T)["simulation"]
         && sm["opa"] == 0 && sm["icone"] == "" && sm["texte"] == "" && sm["bouton"] == "Simuler les débits")
-verifie("hors simulation : page sans bandeau, bouton vers dbSimu=rampe", string.find(edf.lignesWeb(global.T)[0], "SIMULATION") < 0
-        && string.find(edf.lignesWeb(global.T)[-1], "dbSimu=rampe") >= 0)
+verifie("hors simulation : page sans bandeau, bouton vers dbSimu=rampe (avant celui de la mesure rapide)", string.find(edf.lignesWeb(global.T)[0], "SIMULATION") < 0
+        && string.find(edf.lignesWeb(global.T)[-2], "dbSimu=rampe") >= 0)
 poseTout([100, 200, 300, 400, 500, 600], 4096 + 8192, 0)
 sm = edf.modele(global.T)["simulation"]
 verifie("bit 13 frais : bandeau opaque, eprouvette U+E668, « SIMULATION · relevé il y a 0 s », bouton « Arrêter la simulation »", edf.etats(global.T)["simulation"]
         && sm["opa"] == 255 && sm["icone"] == "\xee\x99\xa8" && sm["texte"] == "SIMULATION · relevé il y a 0 s sur 10 s" && sm["bouton"] == "Arrêter la simulation")
-verifie("bit 13 : page avec bandeau en tete et bouton vers dbSimu=off", string.find(edf.lignesWeb(global.T)[0], "SIMULATION") >= 0
-        && string.find(edf.lignesWeb(global.T)[-1], "dbSimu=off") >= 0)
+verifie("bit 13 : page avec bandeau en tete et bouton vers dbSimu=off (avant celui de la mesure rapide)", string.find(edf.lignesWeb(global.T)[0], "SIMULATION") >= 0
+        && string.find(edf.lignesWeb(global.T)[-2], "dbSimu=off") >= 0)
 var lws = edf.lignesWeb(global.T)
 verifie("bit 13 : bandeau, 6 voies, Total, puis la pression du circuit (A9e)", string.find(lws[7], "Total") >= 0 && string.find(lws[8], "Pression du circuit") >= 0)
 edf.ecran()
@@ -1014,7 +1024,7 @@ global.modules["ecranDebits"]["veille"] = 5
 global.modules["ecranDebits"]["luminosite"] = 80
 poseTout([100, 100, 100, 100, 100, 100], 4096 + (30 << 16), 5)
 var lw6 = edf.lignesWeb(global.T)
-verifie("page web : releve 30 s (- vers 29, + vers 31), veille 5 min (4, 6), luminosite 80 % (70, 90), simulation en dernier", size(lw6) == 12
+verifie("page web : releve 30 s (- vers 29, + vers 31), veille 5 min (4, 6), luminosite 80 % (70, 90), simulation puis mesure rapide", size(lw6) == 13
         && string.find(lw6[8], "Relevé des débits") >= 0 && string.find(lw6[8], "dbReg=fenetre:29") >= 0 && string.find(lw6[8], "dbReg=fenetre:31") >= 0
         && string.find(lw6[8], ">30 s<") >= 0 && string.find(lw6[9], "dbReg=veille:4") >= 0 && string.find(lw6[9], "dbReg=veille:6") >= 0
         && string.find(lw6[10], "dbReg=luminosite:70") >= 0 && string.find(lw6[10], "dbReg=luminosite:90") >= 0 && string.find(lw6[11], "dbSimu=") >= 0)
@@ -1023,6 +1033,110 @@ poseTout([100, 100, 100, 100, 100, 100], 4096 + (60 << 16), 5)
 lw6 = edf.lignesWeb(global.T)
 verifie("page web, 60 s : bouton + desactive, aucune cible au-dela", string.find(lw6[8], "fenetre:61") < 0 && string.find(lw6[8], "disabled") >= 0)
 eda.demande = nil
+
+print("--- mesure rapide (plan debits-pac-deux-cartes A6b) : bit 14, bouton, relais vers l'acquisition")
+def urlEq(x)    return "http://192.168.4.2/cm?cmnd=ReglageDebits%20equilibrage%20" + x    end
+# URL envoyees par « ReglageEcranDebits equilibrage <arg> » quand le mot d'etats est `mot` (les timers sont declenches)
+def cibleEq(arg, mot)
+    global.TIMERS = {}
+    global.URLS = []
+    poseTout([100, 200, 300, 400, 500, 600], mot, 0)
+    edf.reglageEcranDebits("ReglageEcranDebits", 0, arg == "" ? "equilibrage" : "equilibrage " + arg, nil)
+    for k: global.TIMERS.keys()    global.TIMERS[k][1]()    end
+    return global.URLS
+end
+global.modules["ecranDebits"]["fenetre"] = 10
+global.IP_ACQ = "192.168.4.2"
+global.CODE_HTTP = 200
+global.TIMERS = {}
+global.URLS = []
+global.JOURNAL = []
+eda.demande = nil
+try
+    poseTout([100, 200, 300, 400, 500, 600], 4096, 0)
+    var eqm = edf.modele(global.T).find("equilibrage", {})
+    var eqw = edf.lignesWeb(global.T)
+    verifie("hors mesure rapide : bit 14 faux, bouton « Lancer la mesure rapide », ligne de la page vers dbEq=on apres le bouton de simulation", edf.etats(global.T).find("equilibrage") == false
+            && eqm.find("bouton") == "Lancer la mesure rapide" && size(eqw) == 13 && string.find(eqw[11], "dbSimu=rampe") >= 0
+            && eqw[12] == "<tr><td colspan=2 style='padding-top:8px'><button onclick='la(\"&dbEq=on\");'>Lancer la mesure rapide</button></td></tr>")
+    poseTout([100, 200, 300, 400, 500, 600], 4096 + 16384, 0)
+    eqm = edf.modele(global.T).find("equilibrage", {})
+    eqw = edf.lignesWeb(global.T)
+    verifie("bit 14 frais : equilibrage vrai, simulation faux (bits independants), bouton « Arrêter la mesure rapide », ligne vers dbEq=off, fond bleu et texte sombre",
+            edf.etats(global.T).find("equilibrage") == true && edf.etats(global.T)["simulation"] == false && eqm.find("bouton") == "Arrêter la mesure rapide"
+            && eqw[12] == "<tr><td colspan=2 style='padding-top:8px'><button onclick='la(\"&dbEq=off\");' style='background:#3FA7FF;color:#10161E'>Arrêter la mesure rapide</button></td></tr>")
+    verifie("ligne de la page : aucune accolade (la page de Tasmota remplace {s} {m} {e} {t} dans le texte)", string.find(eqw[12], "{") < 0 && string.find(eda.ligneEquilibrage(false), "{") < 0)
+    poseTout([100, 200, 300, 400, 500, 600], 4096 + 8192, 0)
+    verifie("bit 13 seul : simulation vraie, equilibrage faux", edf.etats(global.T).find("equilibrage") == false && edf.etats(global.T)["simulation"] == true)
+    poseTout([100, 200, 300, 400, 500, 600], 4096 + 8192 + 16384 + (2 << 16), 0)
+    eqw = edf.lignesWeb(global.T)
+    verifie("bits 13 et 14 ensemble, duree annoncee 2 s : les deux vrais, page avec bandeau, pression sous le total, boutons de simulation puis de mesure rapide",
+            edf.etats(global.T).find("equilibrage") == true && edf.etats(global.T)["simulation"] == true && eda.annoncee() == 2 && size(eqw) == 14
+            && string.find(eqw[8], "Pression du circuit") >= 0 && string.find(eqw[-2], "dbSimu=off") >= 0 && string.find(eqw[-1], "dbEq=off") >= 0)
+    pose(7, 4096 + 16384, 21)
+    verifie("mot d'etats perime : mesure rapide inconnue (faux), bouton « Lancer la mesure rapide »", edf.etats(global.T).find("equilibrage") == false
+            && edf.modele(global.T).find("equilibrage", {}).find("bouton") == "Lancer la mesure rapide")
+    verifie("libelles du bouton : actif = Arrêter, sinon Lancer", eda.boutonEquilibrage(true) == "Arrêter la mesure rapide" && eda.boutonEquilibrage(false) == "Lancer la mesure rapide")
+    # dalle : p3b62 (copie de p3b52 dans l'atelier), bleu quand la mesure rapide est en cours
+    poseTout([100, 200, 300, 400, 500, 600], 4096 + 16384, 0)
+    edf.ecran()
+    verifie("dalle (HASPmota) : bouton p3b62 « Arrêter la mesure rapide », fond bleu, texte sombre", global.p3b62 != nil && texte("p3b62") == "Arrêter la mesure rapide"
+            && global.p3b62.bg_color == "#3FA7FF" && global.p3b62.text_color == "#10161E")
+    poseTout([100, 200, 300, 400, 500, 600], 4096, 0)
+    edf.ecran()
+    verifie("dalle, mesure rapide arretee : « Lancer la mesure rapide », fond #1F2B38, texte #E8EDF2", global.p3b62 != nil && texte("p3b62") == "Lancer la mesure rapide"
+            && global.p3b62.bg_color == "#1F2B38" && global.p3b62.text_color == "#E8EDF2")
+    global.COMMANDES_LUES = []
+    global.MUTES = []
+    ecranHaspmota.commande("down", "hasp#p3b62#event")
+    ecranHaspmota.commande("up", "hasp#p3b62#event")
+    verifie("bouton p3b62 relache : ReglageEcranDebits equilibrage, une fois, avec boolMute", global.COMMANDES_LUES == ["ReglageEcranDebits equilibrage"] && global.MUTES == [true])
+    # commande : ordre explicite on|off envoye a l'acquisition, jamais une bascule
+    global.TIMERS = {}
+    global.URLS = []
+    global.JOURNAL = []
+    global.SAUVES = 0
+    global.FERMES = 0
+    poseTout([100, 200, 300, 400, 500, 600], 4096 + 16384, 0)
+    edf.reglageEcranDebits("ReglageEcranDebits", 0, "equilibrage", nil)
+    verifie("sans cible, mesure rapide en cours : envoi differe par un timer (jamais dans le toucher ni la page), rien d'ecrit au persist",
+            size(global.TIMERS) == 1 && global.TIMERS.contains("ecranDebitsEquilibrage") && size(global.URLS) == 0 && global.SAUVES == 0)
+    edf.reglageEcranDebits("ReglageEcranDebits", 0, "equilibrage", nil)
+    verifie("double appui avant l'envoi : un seul envoi programme (timer remplace, pas empile)", size(global.TIMERS) == 1)
+    for k: global.TIMERS.keys()    global.TIMERS[k][1]()    end
+    verifie("envoi a l'IP apprise : ReglageDebits equilibrage off, une ligne info, webclient ferme", global.URLS == [urlEq("off")] && infos() == 1 && erreurs() == 0 && global.FERMES == 1)
+    verifie("sans cible : l'inverse de l'etat lu (hors mesure rapide : on)", cibleEq("", 4096) == [urlEq("on")])
+    verifie("sans cible, mesure rapide en cours : off", cibleEq("", 4096 + 16384) == [urlEq("off")])
+    verifie("on explicite alors qu'elle tourne deja : on envoye (jamais l'inverse de l'etat lu)", cibleEq("on", 4096 + 16384) == [urlEq("on")])
+    verifie("off explicite alors qu'elle est arretee : off envoye", cibleEq("off", 4096) == [urlEq("off")])
+    verifie("ON et Off en majuscules : acceptes, envoyes en minuscules", cibleEq("ON", 4096) == [urlEq("on")] && cibleEq("Off", 4096 + 16384) == [urlEq("off")])
+    poseTout([100, 200, 300, 400, 500, 600], 4096 + 16384, 21)
+    global.TIMERS = {}
+    global.URLS = []
+    edf.reglageEcranDebits("ReglageEcranDebits", 0, "equilibrage", nil)
+    for k: global.TIMERS.keys()    global.TIMERS[k][1]()    end
+    verifie("mot d'etats perime, sans cible : etat inconnu, ordre on (jamais un off sur un etat qu'on ne connait pas)", global.URLS == [urlEq("on")])
+    global.JOURNAL = []
+    verifie("cible invalide (maybe) : rien envoye, une erreur EQUILIBRAGE_ERREUR", cibleEq("maybe", 4096) == [] && erreurs() == 1 && string.find(global.JOURNAL[0][0], "EQUILIBRAGE_ERREUR: ") == 0)
+    global.JOURNAL = []
+    verifie("cible invalide (1, 0, true) : refusee, rien envoye", cibleEq("1", 4096) == [] && cibleEq("0", 4096) == [] && cibleEq("true", 4096) == [] && erreurs() == 3)
+    global.TIMERS = {}
+    global.JOURNAL = []
+    global.IP_ACQ = nil
+    verifie("IP de l'acquisition inconnue : equilibre rend false, une erreur, rien programme", eda.equilibre("on") == false && erreurs() == 1 && size(global.TIMERS) == 0)
+    global.IP_ACQ = "192.168.4.2"
+    global.JOURNAL = []
+    verifie("equilibre : true quand le relais est programme, false pour une cible invalide (erreur, rien programme)", eda.equilibre("off") == true && size(global.TIMERS) == 1
+            && eda.equilibre("maybe") == false && erreurs() == 1 && eda.equilibre("") == true)
+    global.TIMERS = {}
+    var repE = json.load(global.REPONSE)["ReglageEcranDebits"]
+    verifie("la reponse de ReglageEcranDebits garde ses 5 reglages (la mesure rapide n'y est pas : elle vit dans l'acquisition)", size(repE) == 5 && repE.contains("fenetre"))
+except .. as eeq, meq
+    verifie("mesure rapide : aucune exception (" + str(eeq) + " " + str(meq) + ")", false)
+end
+global.TIMERS = {}
+global.URLS = []
+global.JOURNAL = []
 
 print("--- « fenetre ? » quand toutes les voies passent inconnues ensemble")
 global.modules["ecranDebits"]["fenetre"] = 10
@@ -1111,7 +1225,7 @@ verifie("every_second : l'ecran est rafraichi, aucun log dans ce callback freque
 verifie("every_second : memoRegles.suit appele a l'heure locale", size(global.MEMO_SUIT) > 0 && global.MEMO_SUIT[-1] == global.T)
 global.WEB = []
 pilote.web_sensor()
-verifie("web_sensor : 12 lignes de la vue A (pression du circuit et bouton de simulation compris) envoyees, aucun log", size(global.WEB) == 12 && string.find(global.WEB[0], ">543,21<") >= 0 && size(global.JOURNAL) == 0)
+verifie("web_sensor : 13 lignes de la vue A (pression du circuit, boutons de simulation et de mesure rapide compris) envoyees, aucun log", size(global.WEB) == 13 && string.find(global.WEB[0], ">543,21<") >= 0 && size(global.JOURNAL) == 0)
 global.ARGS = {"dbSimu": "rampe"}
 global.TIMERS = {}
 global.URLS = []
@@ -1122,6 +1236,21 @@ global.ARGS = {"dbSimu": ""}
 global.TIMERS = {}
 pilote.web_sensor()
 verifie("web_sensor : dbSimu vide ignore (pas de bascule par une URL tronquee)", size(global.TIMERS) == 0)
+for cibleW: ["on", "off"]
+    global.ARGS = {"dbEq": cibleW}
+    global.TIMERS = {}
+    global.URLS = []
+    pilote.web_sensor()
+    for k: global.TIMERS.keys()    global.TIMERS[k][1]()    end
+    verifie("web_sensor : dbEq=" + cibleW + " relaie ReglageDebits equilibrage " + cibleW + " a l'acquisition", global.URLS == ["http://192.168.4.2/cm?cmnd=ReglageDebits%20equilibrage%20" + cibleW])
+end
+global.TIMERS = {}
+global.URLS = []
+for cibleW: ["", "ON", "abc", "1", "on ", "toggle"]
+    global.ARGS = {"dbEq": cibleW}
+    pilote.web_sensor()
+end
+verifie("web_sensor : dbEq vide, en majuscules ou quelconque ignore (valeurs exactes on et off seulement, pas de bascule par une URL tronquee)", size(global.TIMERS) == 0 && size(global.URLS) == 0)
 global.ARGS = {"dbReg": "luminosite:70"}
 global.SAUVES = 0
 pilote.web_sensor()

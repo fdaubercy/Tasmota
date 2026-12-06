@@ -16,7 +16,7 @@ b.Q_DEP = [4.6, 5.9, 3.4, 2.9, 2.1, 2.4]
 b.POS_DEP = [24, 24, 24, 22, 24, 24]
 b.LAMBDA_DEP = [1.164, 0.840, 1.720, 0.943, 0.869, 0.841]   # calcules a la main : (Q/21,3) / (P/9700)
 b.NOW = 1800000000
-b.SANS = {"frais": true, "muets": [false, false, false, false, false, false], "imprecis": [false, false, false, false, false, false], "simulation": false}
+b.SANS = {"frais": true, "muets": [false, false, false, false, false, false], "imprecis": [false, false, false, false, false, false], "simulation": false, "equilibrage": false}
 b.F = nil                                                     # fichier d'etat du banc (dossier de sortie)
 
 b.lis = def (chemin)    var f = open(chemin, "r")    var t = f.read()    f.close()    return t    end
@@ -39,14 +39,15 @@ b.prepare = def (sortie, modules)
     ecris(sortie + "/modules/ecranDebitsFonctions.be", "import global\nvar e = module('ecranDebitsFonctions')\ne.NB_VOIES = 6\n" +
           "e.perime = def (now) return global.TREL == nil || now - global.TREL > 2 * (global.ANNONCEE != nil ? global.ANNONCEE : 10) end\n" +
           "e.debits = def (now) return e.perime(now) ? [nil, nil, nil, nil, nil, nil] : global.Q end\n" +
-          "e.etats = def (now) return e.perime(now) ? {'frais': false, 'muets': [false, false, false, false, false, false], 'imprecis': [false, false, false, false, false, false], 'simulation': false} : global.ETATS end\n" +
+          "e.etats = def (now) return e.perime(now) ? {'frais': false, 'muets': [false, false, false, false, false, false], 'imprecis': [false, false, false, false, false, false], 'simulation': false, 'equilibrage': false} : global.ETATS end\n" +
           "e.age = def (now) return global.TREL == nil ? nil : now - global.TREL end\n" +
           "e.nomVoie = def (n) return global.NOMS[n - 1] end\ne.imprecis = def (q) return q != nil && q > 0 && q < 1 end\n" +
           "e.log = def (m, n) global.JOURNAL.push([m, n]) end\nreturn e\n")
     ecris(sortie + "/modules/ecranDebitsAcquisition.be", "import global\nvar a = module('ecranDebitsAcquisition')\n" +
           "a.annoncee = def () return global.ANNONCEE end\na.fenetre = def () return global.ANNONCEE != nil ? global.ANNONCEE : 10 end\n" +
           "a.affichee = def () return global.ANNONCEE != nil ? global.ANNONCEE : 10 end\n" +
-          "a.demandeFenetre = def (s, d) global.DEMANDES.push(s) return global.RELAIS_OK end\nreturn a\n")
+          "a.demandeFenetre = def (s, d) global.DEMANDES.push(s) return global.RELAIS_OK end\n" +
+          "a.equilibre = def (v) global.EQUILIBRES.push(v) return global.RELAIS_OK end\nreturn a\n")
     # path de Tasmota sur de vrais fichiers du dossier de sortie (rename : copie puis suppression, refuse si la source manque)
     ecris(sortie + "/modules/path.be", "import os\nvar p = module('path')\n" +
           "p.exists = def (f) try open(f, 'r').close() return true except .. return false end end\n" +
@@ -97,6 +98,7 @@ b.neuf = def ()
     except .. end                                                 # modules absents : le banc le dit deja
     global.TIMERS = {}
     global.DEMANDES = []
+    global.EQUILIBRES = []                                        # cibles passees a ecranDebitsAcquisition.equilibre (mesure rapide, A6b)
     global.RELAIS_OK = true
     global.JOURNAL = []
     global.ETATS = bancMemo.SANS

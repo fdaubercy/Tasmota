@@ -130,4 +130,5 @@ ici, +15 pour la pression du circuit, plan `tasks/plans/debits-pac-deux-cartes.m
 la cle `pression` de `/equilibrage?f=etat`). Bancs uniques du module de l'ecran des debits (modele, page web, dalle HASPmota, driver,
 simulation, acquisition : un seul faux firmware et les objets de `pages.jsonl`) et du memo d'equilibrage (cases, regles R0 a R10, page,
 montage commun `banc_memo_commun.be`) ; les couper dupliquerait leur montage. Ne pas les decouper pour satisfaire le compteur, ni les
-tasser (lecon du 2026-10-18).
+tasser (lecon du 2026-10-18). Mise a jour du 2026-12-06 (mesure rapide, A6b, dans le cadre de la meme exception) :
+`banc_ecran_debits.be` a **1334 lignes**, `banc_memo.be` a **536**.

@@ -9,6 +9,8 @@ Code de sortie 0 si tout est vert. Ne teste ni la vraie carte, ni le vrai Little
 import sys as _sys, pathlib as _pl  # suivi de l'avancement sur la page Sondes en cours
 _sys.path.append(str(_pl.Path(__file__).resolve().parent.parent / "outils_pc"))
 import suivi_sondes as _suivi; _suivi.suit_si_script_test()
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -56,6 +58,26 @@ MUTANTS = [
     ("champ inattendu accepte", "memoPage",
      '        if (champs.find(k) == nil)    return [400, json.dump({"erreur": "champ inattendu : " + str(k)}), memoPage.JSON]    end\n', ""),
     ("nom non echappe", "memoPage", 'd["nom"] = debitsVue.echappe(d["nom"])', 'd["nom"] = d["nom"]'),
+    # mesure rapide (A6b) : action POST rapide, etat « rapide »
+    ("rapide : v non validee", "memoPage", 'if (v != "on" && v != "off")', "if (false)"),
+    ("rapide : jamais relayee", "memoPage", "if (!ecranDebitsAcquisition.equilibre(v))", "if (false)"),
+    ("rapide : echec du relais cache (faux 200)", "memoPage", "if (!ecranDebitsAcquisition.equilibre(v))",
+     "ecranDebitsAcquisition.equilibre(v)\n        if (false)"),
+    ("rapide absent de la liste blanche", "memoPage", ', "rapide": ["v"]}', "}"),
+    ("rapide confie au memo (action inconnue)", "memoPage", 'if (action == "rapide")', "if (false)"),
+    ("etat sans la mesure rapide", "memoPage", 'r["rapide"] = ecranDebitsFonctions.etats(now)["equilibrage"]', 'r["rapide"] = false'),
+]
+
+# Page web (A6b) : bouton « mesure rapide » de memo.html et son code de memo.js (rien d'autre ne les teste) ; chaque motif a son temoin
+# (le motif retire du texte : le controle doit passer au rouge)
+CONTROLES_PAGE = [
+    ("bouton de la mesure rapide dans la barre du haut", "memo.html", r'<div class="top">.*?<button[^>]*id="rapide"'),
+    ("bouton en forme de pilule", "memo.html", r'<button[^>]*class="pill"[^>]*id="rapide"'),
+    ("style de la pilule active", "memo.html", r"\.pill\.on\{background:var\(--bleu\)"),
+    ("clic : POST rapide, ordre explicite (jamais une bascule)", "memo.js", r"post\(\{ action: 'rapide', v: E\.rapide \? 'off' : 'on' \}\)"),
+    ("clic avant la premiere lecture du modele : rien envoye", "memo.js", r"if \(E\) post\(\{ action: 'rapide'"),
+    ("libelle selon l'etat lu", "memo.js", r"now\.rapide \? 'Mesure rapide en cours · arrêter' : 'Lancer la mesure rapide'"),
+    ("classe distincte quand elle est en cours", "memo.js", r"classList\.toggle\('on', !!now\.rapide\)"),
 ]
 
 
@@ -77,6 +99,26 @@ def copie(dossier, textes):
         (dossier / f"{m}.be").write_text(t, encoding="utf-8")
 
 
+def controle_page():
+    textes = {n: (CARTE / n).read_text(encoding="utf-8") for n in ("memo.html", "memo.js")}
+    ok = True
+    print("--- page web : bouton de la mesure rapide (memo.html, memo.js)")
+    for nom, fichier, motif in CONTROLES_PAGE:
+        m = re.search(motif, textes[fichier], re.S)
+        sans = textes[fichier].replace(m.group(0), "") if m else ""
+        bon = m is not None and re.search(motif, sans, re.S) is None
+        print(f"  {'OK   ' if bon else 'ECHEC'} {fichier} : {nom}")
+        ok = ok and bon
+    node = shutil.which("node")
+    if node:
+        r = subprocess.run([node, "--check", str(CARTE / "memo.js")], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        print(f"  {'OK   ' if r.returncode == 0 else 'ECHEC'} memo.js : node --check {r.stderr.strip()[:200]}")
+        ok = ok and r.returncode == 0
+    else:
+        print("  (node absent : syntaxe de memo.js non verifiee)")
+    return ok
+
+
 def main():
     textes = {m: (CARTE / f"{m}.be").read_text(encoding="utf-8") for m in MODULES}
     with tempfile.TemporaryDirectory() as t:
@@ -87,6 +129,7 @@ def main():
         affiche("\n".join(l for l in sortie.splitlines() if not l.startswith("  OK")))
         print(f"  ({sum(l.startswith('  OK') for l in sortie.splitlines())} verifications OK)")
         ok = sortie.rstrip().endswith("BANC_MEMO: OK")
+        ok = controle_page() and ok
         print("--- Temoins (chaque mutant doit etre rouge)")
         for i, (nom, module, avant, apres) in enumerate(MUTANTS):
             if textes[module].count(avant) != 1:

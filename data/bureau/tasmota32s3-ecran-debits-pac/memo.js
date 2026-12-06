@@ -75,6 +75,7 @@ function construit() {
   $('eMf').addEventListener('change', () => post({ action: 'parametre', nom: 'minFlow', v: $('eMf').value === '' ? 0 : $('eMf').value }));
   $('eCh').addEventListener('change', () => post({ action: 'chaud', v: $('eCh').value }));
   $('fait').addEventListener('click', () => post({ action: 'fait' }));
+  $('rapide').addEventListener('click', () => { if (E) post({ action: 'rapide', v: E.rapide ? 'off' : 'on' }); });   // ordre explicite, jamais une bascule
   $('nouvelle').addEventListener('click', () => {
     if (confirm('Nouvelle séance : décocher toutes les cases, effacer conseil et photos ? Puissances, positions et paramètres sont gardés.')) post({ action: 'nouvelle' });
   });
@@ -125,6 +126,8 @@ function rend() {
   const qs = now.departs.map(d => d.q).filter(q => q != null);
   $('total').textContent = qs.length ? 'Total ' + fr(qs.reduce((a, b) => a + b, 0), 1) + ' L/min' : 'Total ?';
   pression(now.pression || {});
+  $('rapide').textContent = now.rapide ? 'Mesure rapide en cours · arrêter' : 'Lancer la mesure rapide';
+  $('rapide').classList.toggle('on', !!now.rapide);
   C.phases.forEach((t, i) => {
     const p = i + 1, cs = C.cases.filter(c => c.phase === p), nd = cs.filter(c => now.cochees.includes(c.n)).length;
     const d = $('ph' + p);

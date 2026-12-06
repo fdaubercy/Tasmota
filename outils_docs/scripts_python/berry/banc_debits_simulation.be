@@ -32,6 +32,7 @@ ecris(SORTIE + "/modules/persist.be", "import global\nvar p = module('persist')\
 ecris(SORTIE + "/modules/diversFonctions.be", "var d = module('diversFonctions')\nd.traiteAide = def (c, p, f, v) return false end\nreturn d\n")
 ecris(SORTIE + "/modules/debitsFonctions.be", lis(SOURCE_FONCTIONS))
 ecris(SORTIE + "/modules/debitsSimulation.be", lis(SOURCE_SIM))
+ecris(SORTIE + "/modules/debitsEquilibrage.be", lis(CARTE + "debitsEquilibrage.be"))   # mesure rapide (banc_debits_equilibrage.py)
 ecris(SORTIE + "/modules/debitsVue.be", lis(CARTE + "debitsVue.be"))
 ecris(SORTIE + "/modules/modbusFonctions.be", "import global\nvar m = module('modbusFonctions')\nm.SENTINELLE_UINT32 = 0x7FFFFFFF\n"
       "m.noteMesure = def (a) end\nm.declareMesure = def (a, l) end\n"

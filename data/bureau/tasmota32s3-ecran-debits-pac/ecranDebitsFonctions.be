@@ -7,7 +7,7 @@
 # l'historique de la courbe (par ecranFonctions). Le DESSIN est fait par une INTERFACE (voir l'API ci-dessous). Le GENERIQUE d'ecran
 # (choix de l'interface, veille, luminosite par l'expandeur 0x24, historique circulaire) est dans ecranFonctions.be, solidifiable.
 # Mot d'etats (analogique7) : bit i (0 a 5) = voie i+1 muette, bit 6+i = voie i+1 imprecise, bit 12 = groupe servi,
-# bit 13 = simulation, bits 16 a 21 = duree de releve de l'acquisition en s (ecranDebitsAcquisition, A6i).
+# bit 13 = simulation, bit 14 = mesure rapide (A6b), bits 16 a 21 = duree de releve de l'acquisition en s (ecranDebitsAcquisition, A6i).
 # Une voie est « inconnue » si sa valeur n'est pas fraiche : etatConstate different de « valide », sentinelle, ou
 # constateA plus vieux que 2 durees de releve (annoncee par l'acquisition ; modules.ecranDebits.fenetre n'est qu'un secours).
 # Compile en .bec par demarrage.compile(["ecranDebitsFonctions"], "modules.ecranDebits"), importe par controleEcranDebits.be.
@@ -22,7 +22,7 @@
 #                       que ce qui a change depuis la derniere fois (cache par objet et attribut), jamais tout.
 # Pages : 1 « Debits » (modele A : nom, barre, debit + unite, part du total), 2 « Courbes » (modele D : puce de la couleur
 # de la serie, nom, debit + unite ; courbe des 30 dernieres minutes des 6 voies), 3 « Reglages » (releve, veille, luminosite,
-# chacun avec un bouton - et un bouton +). Commun a toutes : en-tete (titre « Débits nourrice », pastille de liaison, texte du
+# chacun avec un bouton - et un bouton +, puis les boutons de simulation et de mesure rapide). Commun a toutes : en-tete (titre « Débits nourrice », pastille de liaison, texte du
 # releve, total a droite) et menu sandwich en haut a gauche (data/fs/ecranMenu.be), tuile de la page courante en bleu.
 # Boutons - / + : ecranDebitsFonctions.ajuste(cle, pas) ; cle "fenetre" pas 1, "veille" pas 1, "luminosite" pas 10.
 # Veille, luminosite et voile anti-clic du reveil sont faits par ecranFonctions (lv.disp().get_inactive_time()) : rien a faire
@@ -40,6 +40,7 @@
 #   "courbeMax"  : haut de l'axe des debits, en centiemes (multiple de 2 L/min, 10 L/min au moins)
 #   "reglages"   : textes {"fenetre": "10 s", "veille": "5 min" ou "jamais", "luminosite": "80 %"}
 #   "simulation" : {"opa" (fond du bandeau, 0 ou 255), "icone", "texte", "bouton"} (ecranDebitsSimulation.bandeau, bit 13 frais)
+#   "equilibrage": {"bouton" : "Lancer la mesure rapide" ou "Arrêter la mesure rapide" (bit 14 frais, ecranDebitsAcquisition.boutonEquilibrage)}
 # Ressources : rendu SANS image (formes, couleurs, polices embarquees robotocondensed). Aucune image ni ressource ne s'ajoute
 # sans l'accord de l'utilisateur ; si une est retenue, elle va dans /sd/<type>/ sur la carte (data/sd/<type>/ au depot), comme
 # /sd/html, /sd/js, /sd/css. L'image du FS est plate : gestionFileFolder.listeEtRepartitLesFichiers range au demarrage par
@@ -176,7 +177,7 @@ def ecranDebitsFonctions_debits(now)
 end
 ecranDebitsFonctions.debits = ecranDebitsFonctions_debits
 
-# Mot d'etats (entree 7) : {"frais": bool, "muets": [6 bool], "imprecis": [6 bool], "simulation": bit 13} ; non frais -> tout a false
+# Mot d'etats (entree 7) : {"frais": bool, "muets": [6 bool], "imprecis": [6 bool], "simulation": bit 13, "equilibrage": bit 14} ; non frais -> tout a false
 def ecranDebitsFonctions_etats(now)
     import ecranDebitsFonctions
     var w = ecranDebitsFonctions.valeur(ecranDebitsFonctions.NB_VOIES + 1, now)
@@ -186,7 +187,8 @@ def ecranDebitsFonctions_etats(now)
         muets.push(w != nil && (w & (1 << i)) != 0)
         imprecis.push(w != nil && (w & (1 << (6 + i))) != 0)
     end
-    return {"frais": w != nil, "muets": muets, "imprecis": imprecis, "simulation": w != nil && (w & 8192) != 0}   # 8192 : bit 13
+    return {"frais": w != nil, "muets": muets, "imprecis": imprecis, "simulation": w != nil && (w & 8192) != 0,
+            "equilibrage": w != nil && (w & 16384) != 0}   # 8192 : bit 13, 16384 : bit 14
 end
 ecranDebitsFonctions.etats = ecranDebitsFonctions_etats
 
@@ -305,7 +307,7 @@ def ecranDebitsFonctions_modele(now)
     return {"voies": voies, "total": total, "age": age, "releve": releve, "liaison": liaison,
             "historique": ecranFonctions.histo, "points": ecranFonctions.points, "courbeMax": ecranDebitsFonctions.courbeMax,
             "qr": ecranDebitsQr.qr(now), "simulation": ecranDebitsSimulation.bandeau(w["simulation"], releve),
-            "reglages": ecranDebitsFonctions.textesReglages()}
+            "equilibrage": {"bouton": ecranDebitsAcquisition.boutonEquilibrage(w["equilibrage"])}, "reglages": ecranDebitsFonctions.textesReglages()}
 end
 ecranDebitsFonctions.modele = ecranDebitsFonctions_modele
 
@@ -339,6 +341,7 @@ def ecranDebitsFonctions_lignesWeb(now)
         regl.push([r[0], r[1], t[r[1]], n > b[0] ? (n - r[2] < b[0] ? b[0] : n - r[2]) : nil, n < b[1] ? (n + r[2] > b[1] ? b[1] : n + r[2]) : nil])
     end
     var l = debitsVue.lignes(voies, ecranDebitsAcquisition.fenetre(), ecranDebitsFonctions.age(now), w["simulation"], regl)
+    l.push(ecranDebitsAcquisition.ligneEquilibrage(w["equilibrage"]))   # sous le bouton de simulation ; la pression s'insere par index depuis le debut
     try                                   # pression du circuit (A9e) juste sous le Total : (bandeau en tete), 6 voies, Total
         import pressionCircuit
         l.insert(ecranDebitsFonctions.NB_VOIES + (w["simulation"] ? 2 : 1), pressionCircuit.ligneWeb(tasmota.millis()))
@@ -378,11 +381,13 @@ def ecranDebitsFonctions_aideReglageEcranDebits(sujet)
             ["extinction", "extinction <min>", "ecran eteint <min> apres la gradation, 0 = jamais"],
             ["luminosite", "luminosite <%>", "luminosite en service, 10 a 100 %"],
             ["pwmInverse", "pwmInverse ON|OFF", "sens du PWM du retroeclairage (ON : valeur haute = sombre)"],
-            ["simulation", "simulation [rampe|off]", "debits fictifs de l'acquisition, relaye a celle-ci (bouton de la page Reglages)"]
+            ["simulation", "simulation [rampe|off]", "debits fictifs de l'acquisition, relaye a celle-ci (bouton de la page Reglages)"],
+            ["equilibrage", "equilibrage [on|off]", "mesure rapide de l'acquisition (releve toutes les 2 s), relayee a celle-ci (bouton de la page Reglages)"]
         ]
     end
     sujet = string.toupper(sujet)
     if (sujet == "SIMULATION")    import ecranDebitsSimulation    return ecranDebitsSimulation.aide()    end
+    if (sujet == "EQUILIBRAGE")    import ecranDebitsAcquisition    return ecranDebitsAcquisition.aideEquilibrage()    end
     if (sujet == "FENETRE")
         return ["Parametre : duree en s (2 a 60), envoyee a l'acquisition (ReglageDebits fenetre) ; plus longue : plus precise a petit debit, plus lente.",
                 "Effet : l'acquisition l'annonce dans son mot d'etats ; une voie sans mesure depuis 2 durees est « inconnu ».",
@@ -428,6 +433,7 @@ ecranDebitsFonctions.entier = ecranDebitsFonctions_entier
     ReglageEcranDebits luminosite 80   => luminosite en service
     ReglageEcranDebits pwmInverse OFF  => sens du PWM du retroeclairage
     ReglageEcranDebits simulation      => lance ou arrete la simulation de l'acquisition (rampe | off)
+    ReglageEcranDebits equilibrage     => lance ou arrete la mesure rapide de l'acquisition (on | off)
     ReglageEcranDebits                 => reglages actuels
 -#
 def ecranDebitsFonctions_reglageEcranDebits(cmd, idx, payload, payload_json)
@@ -461,6 +467,9 @@ def ecranDebitsFonctions_reglageEcranDebits(cmd, idx, payload, payload_json)
     elif (cle == "simulation")
         import ecranDebitsSimulation
         ecranDebitsSimulation.commande(arg)
+    elif (cle == "equilibrage")
+        import ecranDebitsAcquisition
+        ecranDebitsAcquisition.equilibre(arg)
     end
     var r = {"pwmInverse": ecranFonctions.pwmInverse() ? "ON" : "OFF", "fenetre": ecranDebitsFonctions.courant("fenetre")}
     for k: ecranFonctions.BORNES.keys()    r[k] = ecranDebitsFonctions.reglage(k)    end

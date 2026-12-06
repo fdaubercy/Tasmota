@@ -1,5 +1,5 @@
-# Le 7B et l'acquisition (plan tasks/plans/debits-pac-deux-cartes.md, A2b et A6i) : relais HTTP des commandes vers
-# l'acquisition (simulation, duree de releve), et duree de releve des debits. L'acquisition est derriere le NAPT du 7B : le PC
+# Le 7B et l'acquisition (plan tasks/plans/debits-pac-deux-cartes.md, A2b, A6b et A6i) : relais HTTP des commandes vers
+# l'acquisition (simulation, mesure rapide, duree de releve), et duree de releve des debits. L'acquisition est derriere le NAPT du 7B : le PC
 # ni le telephone ne la joignent, le 7B lui envoie `ReglageDebits <commande>` a l'IP que ModBus a apprise.
 # Duree de releve (« Relevé des débits » de la dalle et de la page) : l'acquisition est la SEULE source. Elle l'annonce dans
 # les bits 16 a 21 du mot d'etats (entree 7, push et releve RS485) ; la dalle et la page la DEMANDENT par le relais ; le reglage
@@ -98,6 +98,47 @@ def ecranDebitsAcquisition_envoie(ip, commande)
     try    w.close()    except .. end
 end
 ecranDebitsAcquisition.envoie = ecranDebitsAcquisition_envoie
+
+# Mesure rapide de l'acquisition (A6b ; bit 14 du mot d'etats, `ReglageDebits equilibrage on|off` la-bas) : cible `on` ou `off` (casse
+# libre), vide = l'inverse de l'etat lu (bit 14 frais, sinon on). Ordre explicite, jamais une « bascule » envoyee a l'acquisition : un
+# push perdu ou un double appui n'inverse pas l'ordre. Rend false (erreur journalisee) si la cible est refusee ou l'IP inconnue
+def ecranDebitsAcquisition_equilibre(arg)
+    import string
+    import ecranDebitsFonctions
+    import ecranDebitsAcquisition
+    var cible = string.tolower(str(arg))
+    if (cible == "")    cible = ecranDebitsFonctions.etats(tasmota.rtc()["local"])["equilibrage"] ? "off" : "on"    end
+    if (cible != "on" && cible != "off")
+        ecranDebitsFonctions.log("EQUILIBRAGE_ERREUR: cible '" + str(arg) + "' refusee : on ou off attendu !", LOG_LEVEL_ERREUR)
+        return false
+    end
+    return ecranDebitsAcquisition.relaie("equilibrage " + cible, 0, "ecranDebitsEquilibrage")
+end
+ecranDebitsAcquisition.equilibre = ecranDebitsAcquisition_equilibre
+
+# Libelle du bouton de la mesure rapide (page Reglages de la dalle, modele d'ecran `equilibrage.bouton`)
+def ecranDebitsAcquisition_boutonEquilibrage(actif)
+    return actif ? "Arrêter la mesure rapide" : "Lancer la mesure rapide"
+end
+ecranDebitsAcquisition.boutonEquilibrage = ecranDebitsAcquisition_boutonEquilibrage
+
+# Ligne de la page d'accueil : meme forme que le bouton de simulation de debitsVue.lignes (copie partagee avec l'acquisition, intouchee),
+# bleu quand la mesure rapide est en cours ; requete de rafraichissement `&dbEq=on|off`, lue par controleEcranDebits.web_sensor
+def ecranDebitsAcquisition_ligneEquilibrage(actif)
+    import string
+    import ecranDebitsAcquisition
+    return string.format("<tr><td colspan=2 style='padding-top:8px'><button onclick='la(\"&dbEq=%s\");'%s>%s</button></td></tr>",
+        actif ? "off" : "on", actif ? " style='background:#3FA7FF;color:#10161E'" : "", ecranDebitsAcquisition.boutonEquilibrage(actif))
+end
+ecranDebitsAcquisition.ligneEquilibrage = ecranDebitsAcquisition_ligneEquilibrage
+
+# Detail de l'aide « ReglageEcranDebits equilibrage » (appele par ecranDebitsFonctions.aideReglageEcranDebits)
+def ecranDebitsAcquisition_aideEquilibrage()
+    return ["Parametre : on, off, ou rien (l'inverse de l'etat lu : bit 14 du mot d'etats de l'acquisition).",
+            "Effet : envoie ReglageDebits equilibrage <on|off> a l'acquisition (IP apprise par ModBus) : releve toutes les 2 s, arret seul apres 30 min.",
+            "Sauvegarde : aucune. Aussi par le bouton de la page Reglages, celui de la page d'accueil et celui de /equilibrage.", "Exemple : ReglageEcranDebits equilibrage on"]
+end
+ecranDebitsAcquisition.aideEquilibrage = ecranDebitsAcquisition_aideEquilibrage
 
 # Retourne le module lors de l'importation
 return ecranDebitsAcquisition
