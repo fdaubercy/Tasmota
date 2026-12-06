@@ -1488,7 +1488,10 @@ class MODBUS_TASMOTA_SLAVE : Driver
                     # Seuls les appareils que le releve RELIT passent a 'inconnu' (audit G7) : les
                     # autres n'en sortiraient jamais, faute de lecture. Le ruban WS2812 (1376) est
                     # relu depuis le commit 31baef8e0 : il passe donc lui aussi a 'inconnu'.
-                    if (type(device) == "instance" && device.find("virtuel") == virtuel && self.demandeLecture(device, famille, 0) != nil)
+                    # Meme filtre que releveEsclaves : un appareil OFF ou sans idModBus n'est jamais relu (et
+                    # demandeLecture leverait key_error 'idModBus' : relais 21 et 23 du portail sur le P4, 06/12).
+                    if (type(device) == "instance" && device.find("virtuel") == virtuel && device.find("activation", "OFF") == "ON" &&
+                        device.find("idModBus") != nil && self.demandeLecture(device, famille, 0) != nil)
                         device["etatConstate"] = "inconnu"
                         nb += 1
                     end

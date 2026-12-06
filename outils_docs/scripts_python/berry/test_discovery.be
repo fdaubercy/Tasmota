@@ -1325,6 +1325,11 @@ verifie("maitre sans MQTT, 60 s : timer resetEsclaves arme par le secours", 1, t
 # l) Audit N9/P5.8 : l'ancienne boucle de deballage de 'value' (inutilisee ici) levait des la 2e cle
 verifie("changementEtatDemarrage UDP, valeur a plusieurs cles : sans exception", "OK",
         essaie(def () udpFonctions.changementEtatDemarrage({"AP": 1, "SSId": "box", "RSSI": 80}, "Essai", {}, "UniCast") end))
+# m) 06/12, P4 du garage : la reponse a 'State' declenche la regle Wifi de la decouverte avec le bloc Wifi a plusieurs
+#    cles ; la meme boucle de deballage dans discoveryFonctions levait "string indices must be integers"
+verifie("changementEtatDemarrage discovery, bloc Wifi de 'State' : sans exception", "OK",
+        essaie(def () discoveryFonctions.changementEtatDemarrage({"AP": 1, "SSId": "box", "BSSId": "AA:BB", "Channel": 11, "Mode": "HE20", "RSSI": 80},
+                                                                 "Wifi", {"Wifi": {"AP": 1, "SSId": "box", "BSSId": "AA:BB", "Channel": 11, "Mode": "HE20", "RSSI": 80}}) end))
 tasmota.horloge = nil
 tasmota.reseauCoupe = nil
 

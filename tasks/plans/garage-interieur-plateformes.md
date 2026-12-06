@@ -293,7 +293,13 @@ ordrePlateforme, ordreLed, demarre}`.
   répond ni `plateformes` ni `led`), aucune erreur de console ; une première lecture `?f=capteurs` perdue pendant le
   chargement de la page (126 Ko) a affiché « lecture impossible », rattrapée à la lecture suivante. Greniers : pas encore flashés (chemin sans effet chez eux, pas de clé
   `interieur`). Vu au passage, sans lien avec le flash : `discoveryFonctions::changementEtatDemarrage` lève `index_error`
-  sur la réponse à `State` (boucle `for cle: value.keys() value = value[cle] end`, déjà corrigée dans `globalFonctions`)
+  sur la réponse à `State` (boucle `for cle: value.keys() value = value[cle] end`, déjà corrigée dans `globalFonctions`).
+  Corrigé le 06/12 à la demande de l'utilisateur, avec la seconde erreur vue au syslog du P4 à chaque démarrage
+  (`key_error idModBus` après « esclave ID=4 muet ») : `modBus_TasmotaSlaveModBus::passeInconnu` passait à
+  `demandeLecture` les relais 21 et 23 du portail (OFF, sans `idModBus`) ; même filtre que `releveEsclaves` désormais.
+  Cas témoins rouges avant, verts après (`test_discovery.be` m, `banc_test_modbus.be` 19 bis) ; `banc_boot`,
+  `banc_demarrage` verts ; `verificateur-solidification` « solidifiable ». Effet sur carte au prochain flash. Flash des
+  greniers accordé le 06/12 ; les deux cartes étaient hors ligne à 07:22 (prise TV coupée la nuit, étage 2 en sommeil)
 - [ ] Sur le P4 réel : bascule, porte qui suit le rideau réel, fins de course, caméra et projecteur commandés par clic
   (accord de l'utilisateur pour chaque ordre) ; façades des greniers inchangées
 - [x] Entrée datée au journal de `outils_docs/visuels_accueil/CONSIGNES_VISUELS.md` : cônes de l'intérieur affichés dès — preuve : 05/12, entrée « 2026-12-05 : vue interieure du garage » du journal des affinements ; cônes dessinés sur `E.camera`, `E.lampe`, `E.led` == `ON` sans voile (`voletsInterieur.js::organes`, en-tête « pas de voile de nuit »)

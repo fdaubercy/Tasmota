@@ -252,11 +252,9 @@ def discoveryFonctions_changementEtatDemarrage(value, trigger, msg)
     discoveryFonctions.log("DISCOVERY_CHGT_ETAT_DEMARRAGE: trigger=" + str(trigger), LOG_LEVEL_DEBUG_PLUS)			# trigger=Button1
     discoveryFonctions.log("DISCOVERY_CHGT_ETAT_DEMARRAGE: msg=" + str(msg), LOG_LEVEL_DEBUG_PLUS)					# msg={'Button1': {'Action': SINGLE}}
 
-    if (type(value)) == "instance"
-        for cle: value.keys()
-            value = value[cle]
-        end
-    end
+    # Pas de deballage de 'value' (inutilise ici), comme globalFonctions et udpFonctions : l'ancienne boucle
+    # 'for cle: value.keys() value = value[cle] end' reindexait la valeur precedente des la 2e cle et levait
+    # sur le bloc Wifi de la reponse a 'State' (P4 du garage, 06/12).
 
     tasmota.yield()
 

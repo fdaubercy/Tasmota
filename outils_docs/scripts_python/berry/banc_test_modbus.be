@@ -858,6 +858,17 @@ verifie("cuve muette : thermometre et ruban (relus) marques", 2, maitre.verifieC
 verifie("WS2812 (relue depuis 31baef8e0) : 'inconnu'", "inconnu", modules["garage"]["environnement"]["relais"]["relai1"].find("etatConstate"))
 verifie("relai de type non relu (9999) : pas 'inconnu'", nil, modules["garage"]["environnement"]["relais"]["relai3"].find("etatConstate"))
 verifie("temoin thermometre cuve : 'inconnu'", "inconnu", modules["garage"]["environnement"]["thermometres"]["thermometre1"].find("etatConstate"))
+# 19 bis (06/12, P4 du garage) : relais 21 et 23 du portail (esclave 4), activation OFF et SANS idModBus. passeInconnu les
+# passait a demandeLecture -> key_error 'idModBus' a chaque esclave muet, et les appareils suivants n'etaient plus marques.
+modules = appareils()
+modules["garage"]["environnement"]["relais"] = {"relai1": {"activation": "ON", "virtuel": "ModBus_TasmotaSlaveModBus1", "type": 1376, "idModBus": 1, "id": 1},
+                                                "relai21": {"activation": "OFF", "virtuel": "ModBus_TasmotaSlaveModBus1", "type": 224, "id": 21}}
+maitre = MaitreStub()
+tasmota.horloge = 0
+maitre.verifieChienDeGarde()
+tasmota.horloge = 1000
+verifie("relai OFF sans idModBus : chien de garde sans exception, relus marques", 2, essaie(def () return maitre.verifieChienDeGarde() end))
+verifie("relai OFF sans idModBus : pas 'inconnu' (jamais relu)", nil, modules["garage"]["environnement"]["relais"]["relai21"].find("etatConstate"))
 modules = sauveModules
 drivers = sauveDrivers
 
