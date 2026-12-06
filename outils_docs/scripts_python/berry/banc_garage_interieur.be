@@ -1,5 +1,5 @@
 # Banc de test Berry de la vue interieure du garage cote P4 (plan tasks/plans/garage-interieur-plateformes.md A1) :
-# data/fs/vrPages.be (cle interieur de facade(), envoi de /voletsInterieur.js a l'accueil, "led" et "plateformes" de
+# data/fs/vrPages.be (cle interieur de facade(), envoi de /sd/js/voletsInterieur.js a l'accueil, "led" et "plateformes" de
 # GET /volets?f=capteurs, actions led et plateforme de POST /volets). VRAI vrPages.be, VRAIS vrFonctions.be et vrReglage.be,
 # VRAI persist du P4 lu en memoire (le banc y ajoute en memoire interieur, led et le relais 27 ; rien n'est ecrit),
 # webserver, fichiers et relais bouchonnes ; crochet global.interieurGarage simule (liste fixe, appels notes).
@@ -93,13 +93,22 @@ facadeP.remove("interieur")
 var sans = vrPages.facade()
 verifie(sans != nil && sans.find("interieur") == nil, "sans cle interieur : nil, le reste de la facade inchange")
 
-print("2. Accueil : /voletsInterieur.js apres volets.js, dans son propre script, seulement si interieur.activation = ON")
+print("2. Accueil : /sd/js/voletsInterieur.js apres volets.js, dans son propre script, seulement si interieur.activation = ON")
 facadeP["interieur"] = INTERIEUR
 webserver.raz()
 vrPages.accueil()
 var page = webserver.texte()
-verifie(fichiers(page) == ["/sd/js/volets.js", "/voletsInterieur.js"], "interieur ON : volets.js puis voletsInterieur.js (" + str(fichiers(page)) + ")")
-verifie(string.find(page, "[/sd/js/volets.js]</script><script>[/voletsInterieur.js]</script>") > -1, "chacun dans son script (une erreur de l'un n'arrete pas l'autre), scripts refermes")
+verifie(fichiers(page) == ["/sd/js/volets.js", "/sd/js/voletsInterieur.js"], "interieur ON : volets.js puis voletsInterieur.js (" + str(fichiers(page)) + ")")
+verifie(string.find(page, "[/sd/js/volets.js]</script><script>[/sd/js/voletsInterieur.js]</script>") > -1, "chacun dans son script (une erreur de l'un n'arrete pas l'autre), scripts refermes")
+# Garde (panne du 05/12) : le script est pose a la RACINE du dossier de la carte ; au demarrage,
+# gestionFileFolder.listeEtRepartitLesFichiers range tout .js de la racine dans /sd/js : c'est la que vrPages doit le lire.
+var fjs = open(CARTE + "/voletsInterieur.js", "r")
+verifie(fjs != nil && size(fjs.read()) > 0, "voletsInterieur.js a la racine du dossier du P4 (donc range dans /sd/js sur la carte)")
+fjs.close()
+var ffo = open("data/fs/gestionFileFolder.be", "r")
+var sffo = ffo.read()
+ffo.close()
+verifie(string.find(sffo, 'filePath = "/sd/js/" + nameFile') > -1, "gestionFileFolder range toujours les .js de la racine dans /sd/js")
 var debut = string.find(page, "window.VOLETS=") + 14
 var v = json.load(page[debut .. string.find(page, ";</script>") - 1])
 verifie(v != nil && v.find("interieur") != nil && v["interieur"]["activation"] == "ON" && v["interieur"]["plateformes"][1]["x1"] == 7.60, "window.VOLETS porte interieur (cotes lues par la page)")

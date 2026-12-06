@@ -21,7 +21,8 @@
  * finsDeCourse() : {id du volet (texte): {"ouverture": "ON"|"OFF", "fermeture": ...}} lu dans le champ "etat" des interrupteurs
  *             de modules[module].environnement.interrupteurs ; une cle absente = etat inconnu. Sans construire la facade.
  * accueil() : ajout a la page d'accueil : <div id='vf'> + window.VOLETS (facade()) + /sd/js/volets.js, puis, dans son propre
- *             script, /voletsInterieur.js (FS de la carte) si interieur.activation = ON. Rien sans facade.
+ *             script, /sd/js/voletsInterieur.js si interieur.activation = ON (pose a la racine du FS par le dossier de
+ *             la carte, range dans /sd/js au demarrage par gestionFileFolder.listeEtRepartitLesFichiers). Rien sans facade.
  * bouton()  : bouton « Réglage des volets » de la page de configuration. Rien sans facade.
  * route()   : GET /volets (page de reglage ; ?f=etat : vrReglage.etatPage() en JSON ; ?f=capteurs : finsDeCourse() en JSON, plus
  *             "camera", "lampe" et "led" (carre LED, facade.led) : "ON"|"OFF" (tasmota.get_power) si declarees ; "plateformes" :
@@ -244,7 +245,7 @@ def vrPages_accueil()
         gestionFileFolder.readFileByLineAndContentSend("/sd/js/volets.js")
         if (type(interieur) == "instance" && interieur.find("activation", "OFF") == "ON")     # vue interieure du garage, script a part
             webserver.content_send("</script><script>")
-            gestionFileFolder.readFileByLineAndContentSend("/voletsInterieur.js")
+            gestionFileFolder.readFileByLineAndContentSend("/sd/js/voletsInterieur.js")
         end
     except .. as erreur, message
         vrFonctions.log("VR_PAGES_ERREUR: Accueil : " + str(erreur) + " " + str(message) + " !", LOG_LEVEL_ERREUR)

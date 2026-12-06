@@ -23,6 +23,8 @@ OK = "BANC_GARAGE_INTERIEUR: OK"
 MUTANTS = [
     ("interieur jamais charge", '"interieur": f.find("interieur")', '"interieur": nil'),
     ("voletsInterieur.js envoye meme OFF", 'interieur.find("activation", "OFF") == "ON"', "true"),
+    ("voletsInterieur.js lu a la racine (range dans /sd/js au demarrage)", 'ContentSend("/sd/js/voletsInterieur.js")',
+     'ContentSend("/voletsInterieur.js")'),
     ("led ignoree", 'var led = vrPages.etatAppareil("led")', "var led = nil"),
     ("crochet appele meme absent", "if (crochet == nil)", "if (false)"),
     ("led au feminin", 'cle != "camera"', 'cle == "lampe"'),

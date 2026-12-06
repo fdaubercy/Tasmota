@@ -268,12 +268,39 @@ ordrePlateforme, ordreLed, demarre}`.
   Fait le 05/12 : série de la page Build (compiler + buildfs), code 0 pour les 6 lancements, `vrPages` solidifié et
   `substitue_secrets` passé sur les trois ; firmwares `build_output/firmware/` (P4 11:25, RDC 11:53, étage 2 13:43).
   `CFG_HOLDER` : P4 et RDC inchangés, étage 2 incrémenté (1610 -> 1611 : réglages remis à zéro à son prochain flash).
-  Reste : flash, envoi du FS, contrôle de l'image (`.pio/build` purgé par le build suivant, image à reconstruire à l'envoi)
+  Cause de l'incrément : 1610 posé le 12/11 (c0b3df662), `.h` modifié depuis sans build de cet env (incrément en attente
+  avant le chantier des secrets, laissé tel quel par la décision du 02/12). Image du FS du P4 (`buildfs` seul, 13:54,
+  `.pio/build` ayant été purgé par le build suivant) : 50 fichiers, `/voletsInterieur.js` identique à `data/`,
+  `facade.interieur` dans le persist de l'image, 0 `@secret:` restant, `vrPages.be` absent (solidifié).
+  Reste : flash des trois cartes et envoi du FS du P4, avec l'accord de l'utilisateur.
+  05/12 15:45, accord donné pour le P4 (flash et FS), puis suspendu : ces firmwares embarquent la modification non
+  commitée de la session des débits dans `xdrv_52_1`, `_3`, `_9` (échéance Berry gardée à travers une callback imbriquée,
+  issue amont 25371) ; avec elle tout l'autoexec du P4 doit tenir en 4 s, sans aucun `tasmota.yield()` dans
+  `demarrage.be` ni dans son autoexec. Choix de l'utilisateur : demander d'abord à cette session (essai sur carte, commit
+  ou retrait), puis recompiler le P4 (`.pio/build` purgé à 14:54) et flasher.
+  Réponse : modification d'aucune session en cours, c'est la PR amont 25377 (s-hadinger, fusionnée le 04/12 22:02),
+  appliquée en local le 04/12 ; l'utilisateur a choisi de flasher sous surveillance. P4 fait le 05/12 : build 18:47
+  (`CFG_HOLDER` inchangé), OTA du firmware (`BuildDateTime` 2026-12-05T18:03:16, `BootCount` 19, `CfgHolder` 1611,
+  « Successfully loaded 'autoexec.be' » au syslog, aucune erreur Berry : l'autoexec tient dans les 4 s), envoi du FS par
+  la page (12 fichiers, persist relu, `interieur` identique, MQTT connecté ; écarts du persist relu = valeurs d'exécution et
+  clés Alexa du dépôt que la carte n'avait pas). Panne trouvée le 06/12 : `/voletsInterieur.js` absent de la racine, rangé
+  dans `/sd/js` au démarrage par `gestionFileFolder::listeEtRepartitLesFichiers` ; `vrPages.be` le lisait à la racine,
+  vue intérieure jamais affichée. Corrigé (`/sd/js/voletsInterieur.js`, garde et mutant dans `banc_garage_interieur`),
+  reflash du P4 décidé par l'utilisateur le 06/12 ; `verificateur-solidification` « solidifiable » ; build et OTA par la
+  page (06:21 à 06:48, `CFG_HOLDER` inchangé) : `BuildDateTime` 2026-12-06T06:38:32, `BootCount` 22, `CfgHolder` 1611,
+  modules ModBus repartis au syslog ; page d'accueil du vrai P4 relue par une sonde Chrome en lecture seule (aucun clic
+  sur un organe) : coupe et bouton « Intérieur » présents, bascule, plateforme 1 et LED « non raccordée » (la carte ne
+  répond ni `plateformes` ni `led`), aucune erreur de console ; une première lecture `?f=capteurs` perdue pendant le
+  chargement de la page (126 Ko) a affiché « lecture impossible », rattrapée à la lecture suivante. Greniers : pas encore flashés (chemin sans effet chez eux, pas de clé
+  `interieur`). Vu au passage, sans lien avec le flash : `discoveryFonctions::changementEtatDemarrage` lève `index_error`
+  sur la réponse à `State` (boucle `for cle: value.keys() value = value[cle] end`, déjà corrigée dans `globalFonctions`)
 - [ ] Sur le P4 réel : bascule, porte qui suit le rideau réel, fins de course, caméra et projecteur commandés par clic
   (accord de l'utilisateur pour chaque ordre) ; façades des greniers inchangées
 - [x] Entrée datée au journal de `outils_docs/visuels_accueil/CONSIGNES_VISUELS.md` : cônes de l'intérieur affichés dès — preuve : 05/12, entrée « 2026-12-05 : vue interieure du garage » du journal des affinements ; cônes dessinés sur `E.camera`, `E.lampe`, `E.led` == `ON` sans voile (`voletsInterieur.js::organes`, en-tête « pas de voile de nuit »)
   que l'appareil est allumé, sans voile de nuit (raison : validé sur la maquette le 2026-11-29)
-- [ ] Commit (agents ci-dessus, puis `controleur-secrets`) : fichiers de cette action, maquette et conception comprises
+- [x] Commit (agents ci-dessus, puis `controleur-secrets`) : fichiers de cette action, maquette et conception comprises — preuve : 05/12, beb58d503 (code, bancs, sonde), 4ce9ce506 (persist et modèle), 3fa104425 (builds, skill `bancs`, consignes) ; maquette et conception dans 24254df24 ; `controleur-secrets` (Sonnet) « on peut commiter », plage `6d58a32d9..4ce9ce506` et diff comprises
+  ; commits locaux, non poussés (14 commits en attente sur `origin/development` le 05/12, dont 10 d'autres chantiers :
+  écrans, tasmesh, build)
 
 ## A2 — La carte des plateformes, réglée seule
 
