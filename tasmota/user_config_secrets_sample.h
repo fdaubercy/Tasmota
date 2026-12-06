@@ -15,6 +15,7 @@
 */
 
 #define PASS_WIFI_MAISON  ""    // Wi-Fi de la maison (STA_PASS des cartes qui s'y connectent)
+#define PASS_WIFI_CAVE_GATEWAY ""    // Wi-Fi CAVE-GATEWAY (reseau 1 des cartes serveur-rly de la cave, ESP32 et S3)
 #define PASS_MQTT         ""    // compte MQTT des cartes sur le broker (MQTT_PASS)
 #define PASS_FTP          ""    // serveur FTP des cartes (PW_FTP)
 #define PASS_RGX          ""    // point d'acces Range Extender des maitres (WIFI_RGX_PASSWORD), donc Wi-Fi des esclaves

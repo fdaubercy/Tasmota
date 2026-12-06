@@ -34,6 +34,7 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
     #else
         #warning "user_config_secrets.h absent : mots de passe vides (copier user_config_secrets_sample.h)"
         #define PASS_WIFI_MAISON  ""
+        #define PASS_WIFI_CAVE_GATEWAY ""
         #define PASS_MQTT         ""
         #define PASS_FTP          ""
         #define PASS_RGX          ""
@@ -809,6 +810,16 @@ Pour tout nouveau ESP32-P4, mettre à jour l'ESP32-C6 vers la derniere version d
             #else
                 #define WIFI_IP_ADDRESS     "192.168.0.48"                // [IpAddress1] carte ESP32 en service (identique a sa configuration actuelle)
             #endif
+            // Reseau 1 = CAVE-GATEWAY, reseau 2 = MAISON (2026-12-06), comme serveur.wifi.reseau1/2 du _persist.json des
+            // deux cartes. La partie commune met MAISON en reseau 1 et le relai KuWFi en 2 : les quatre sont redefinis ici.
+            #undef STA_SSID1
+                #define STA_SSID1           "CAVE-GATEWAY"                // [Ssid1] Wi-Fi SSID
+            #undef STA_PASS1
+                #define STA_PASS1           PASS_WIFI_CAVE_GATEWAY        // [Password1] Wi-Fi password
+            #undef STA_SSID2
+                #define STA_SSID2           "MAISON"                      // [Ssid2] Optional alternate AP Wi-Fi SSID
+            #undef STA_PASS2
+                #define STA_PASS2           PASS_WIFI_MAISON              // [Password2] Optional alternate AP Wi-Fi password
 
             // -- Setup your own RANGE EXTENDER settings  -----
             // Les autres paramètres du RangeExtender sont gérés par la partie 'Post-process compile options' en fin de fichier

@@ -61,8 +61,8 @@
 			"reScanBy44": "ON",
 			"timerRebootSansWifi": 300,
 			"reseau1": {
-					"nomReseauWifi": "Relai Wifi Cave",
-					"mdpWifi": "@secret:PASS_WIFI_MAISON"
+					"nomReseauWifi": "CAVE-GATEWAY",
+					"mdpWifi": "@secret:PASS_WIFI_CAVE_GATEWAY"
 			},
 			"reseau2": {
 					"nomReseauWifi": "MAISON",

@@ -70,7 +70,7 @@ def test_ids_et_reseaux():
     verifie(len(parc.ids_pris(RACINE)[0]) >= 4 and len(parc.ids_pris(RACINE)[2]) == 1, True, "ids_pris : cartes par id")
     verifie(parc.id_libre(RACINE), 4, "id_libre_parc : 4")
     rs = parc.reseaux(RACINE)
-    verifie(all(n in rs for n in ("MAISON", "Relai Wifi Cave", "SERVEUR-GARAGE-GATEWAY", "SERVEUR-GRENIER-2EME-GATEWAY")),
+    verifie(all(n in rs for n in ("MAISON", "CAVE-GATEWAY", "SERVEUR-GARAGE-GATEWAY", "SERVEUR-GRENIER-2EME-GATEWAY")),
             True, "reseaux : noms connus et GATEWAY des maitres")
     verifie(len(rs), len(set(rs)), "reseaux : sans doublon")
 
@@ -89,9 +89,13 @@ def test_secrets_esclave():
     verifie(s["wifi2"] == s["wifi1"], True, "secrets_esclave : wifi2 = wifi1")
     verifie((s["mqtt"] == p4["mqtt"]["mdp"], s["ap"] == p4["rangeExtender"]["AP"]["mdp"], s["ftp"] == p4["serveurFTP"]["mdp"]),
             (True, True, True), "secrets : mqtt, ap, ftp communs")
-    m = parc.secrets(RACINE, "MAISON", "Relai Wifi Cave")
-    verifie(m["wifi1"] == m["wifi2"] and m["wifi1"] == p4["wifi"]["reseau1"]["mdpWifi"], True, "secrets : MAISON = Relai Wifi Cave")
+    m = parc.secrets(RACINE, "MAISON", "MAISON")
+    verifie(m["wifi1"] == m["wifi2"] and m["wifi1"] == p4["wifi"]["reseau1"]["mdpWifi"], True, "secrets : MAISON = reseau1 du P4")
     verifie(m["wifi1"] != s["wifi1"], True, "secrets : les deux familles different")
+    # CAVE-GATEWAY (2026-12-06) : nom en -GATEWAY qui n'est l'AP d'aucun maitre, resolu par les reseau1/2 de la cave
+    c = parc.secrets(RACINE, "CAVE-GATEWAY", "MAISON")
+    verifie((c["wifi1"], c["wifi2"]), ("@secret:PASS_WIFI_CAVE_GATEWAY", "@secret:PASS_WIFI_MAISON"),
+            "secrets cave : CAVE-GATEWAY hors AP de maitre")
     # plan secrets-hors-depot : le parc ne porte que des marqueurs, une macro par usage
     verifie(s, {"wifi1": "@secret:PASS_RGX", "wifi2": "@secret:PASS_RGX", "mqtt": "@secret:PASS_MQTT",
                 "ap": "@secret:PASS_RGX", "ftp": "@secret:PASS_FTP"}, "secrets esclave : marqueurs du parc")

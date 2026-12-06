@@ -144,9 +144,13 @@ def _unique(valeurs, libelle):
 def _mdp_reseau(racine, nom):
     if nom.endswith(SUFFIXE_AP):
         aps = [_sous(_serveur(d), "rangeExtender", "AP") for _, d in _cartes(racine)]
-        return _unique([a.get("mdp", "") for a in aps if isinstance(a, dict) and a.get("SSID") == nom],
+        mdps = [a.get("mdp", "") for a in aps if isinstance(a, dict) and a.get("SSID") == nom]
+        if mdps:
+            return _unique(mdps, f"reseau {nom!r}")
+        # -GATEWAY qui n'est l'AP d'aucun maitre (CAVE-GATEWAY, reseau de la maison, 2026-12-06) : les reseau1/2 font foi
+        return _unique([mdp for n, mdp in _reseaux_wifi(racine) if n == nom],
                        f"reseau {nom!r} (point d'acces d'aucune carte du parc)")
-    # un nom en -GATEWAY n'est jamais resolu par les reseau1/2 (copies de l'AP du maitre) : seul l'AP fait foi
+    # un nom en -GATEWAY qui est l'AP d'un maitre n'est jamais resolu par les reseau1/2 (copies) : seul l'AP fait foi
     return _unique([mdp for n, mdp in _reseaux_wifi(racine) if n == nom and not n.endswith(SUFFIXE_AP)], f"reseau {nom!r}")
 
 
