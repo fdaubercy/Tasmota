@@ -878,9 +878,9 @@
     "2026-11-12-ecran-cave-vues-commandes-design.md"
    ],
    "cree": "2026-11-12",
-   "maj": "2026-11-13",
+   "maj": "2026-12-06",
    "pct": 87,
-   "etapes": "34/41",
+   "etapes": "34/42",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/ecran-cave-vues-commandes.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-12-ecran-cave-vues-commandes-design.md"
@@ -1175,9 +1175,9 @@
    ],
    "specs": [],
    "cree": "2026-11-17",
-   "maj": "2026-11-29",
-   "pct": 52,
-   "etapes": "22/36",
+   "maj": "2026-12-05",
+   "pct": 55,
+   "etapes": "23/36",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/tasmesh-evolution-amont.md",
    "urls_spec": []
   },
@@ -1338,9 +1338,9 @@
     "2026-11-30-memo-equilibrage-design.md"
    ],
    "cree": "2026-11-29",
-   "maj": "2026-12-02",
-   "pct": 68,
-   "etapes": "78/117",
+   "maj": "2026-12-06 (A5 voie UDP cochée ; A6j et A9f ajoutées ; A6b : acquisition codée, bancs verts, reste le 7B)",
+   "pct": 71,
+   "etapes": "95/132",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/debits-pac-deux-cartes.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-09-debits-deux-cartes-design.md",
@@ -1365,9 +1365,9 @@
     "2026-11-29-garage-interieur-plateformes-design.md"
    ],
    "cree": "2026-12-02",
-   "maj": "2026-12-05",
-   "pct": 27,
-   "etapes": "17/56",
+   "maj": "2026-12-06",
+   "pct": 30,
+   "etapes": "20/56",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/garage-interieur-plateformes.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-29-garage-interieur-plateformes-design.md"
@@ -1377,7 +1377,7 @@
    "nom": "menu-sandwich-ecrans",
    "titre": "Menu sandwich des deux écrans 7B (débits et cave) à la place de la barre de boutons du bas",
    "objectif": "Changer de page sur les écrans 7B des débits et de la cave par une icône sandwich qui ouvre une grille de tuiles, fermée au choix d'une page ou après 6 s sans toucher",
-   "statut": "actif",
+   "statut": "clos",
    "famille": "graphiques-ecrans",
    "parent": "atelier-ecrans",
    "liens": [
@@ -1388,9 +1388,9 @@
     "2026-12-02-menu-sandwich-design.md"
    ],
    "cree": "2026-12-02",
-   "maj": "2026-12-05 (A10 : essais du 7B faits, captures et touchers ; reste la cave)",
-   "pct": 85,
-   "etapes": "43/49",
+   "maj": "2026-12-05 (clos : 7B essayé, cave reportée à ecran-cave-vues-commandes A9 ; preuves relues par verificateur-plans)",
+   "pct": 95,
+   "etapes": "47/50",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/menu-sandwich-ecrans.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-12-02-menu-sandwich-design.md"
@@ -1410,6 +1410,24 @@
    "pct": 100,
    "etapes": "40/40",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/secrets-hors-depot.md",
+   "urls_spec": []
+  },
+  {
+   "nom": "acces-web-cartes",
+   "titre": "Accès web des cartes protégé par mot de passe (P1-30)",
+   "objectif": "Plus aucune page ni route d'une carte Berry ne répond sans identifiants, /json ne renvoie jamais un mot de passe, et tous les outils du PC s'authentifient",
+   "statut": "actif",
+   "famille": "build",
+   "parent": "",
+   "liens": [
+    "secrets-hors-depot"
+   ],
+   "specs": [],
+   "cree": "2026-12-06",
+   "maj": "2026-12-06",
+   "pct": 30,
+   "etapes": "9/23",
+   "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/acces-web-cartes.md",
    "urls_spec": []
   }
  ]

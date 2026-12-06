@@ -13,12 +13,13 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-68 plans : 23 actif, 0 en-pause, 45 clos.
+69 plans : 24 actif, 0 en-pause, 45 clos.
 
 ### build
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
+| [acces-web-cartes](plans/acces-web-cartes.md) | Plus aucune page ni route d'une carte Berry ne répond sans identifiants, /json ne renvoie jamais un mot de pa… | 30 % (9/23) | 6 à vous, 1 sur carte | 2026-12-06 |
 | [cartes-simulees](plans/cartes-simulees.md) | Simuler n'importe quelle carte du parc hors ligne (pages réelles, routes Berry réelles, valeurs rejouées ou d… | 75 % (18/24) | 2 sur carte | 2026-11-14 |
 
 ### cave
@@ -33,7 +34,7 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [debits-pac-deux-cartes](plans/debits-pac-deux-cartes.md) | Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B… | 68 % (78/117) | 6 à vous, 8 sur carte | 2026-12-05 |
+| [debits-pac-deux-cartes](plans/debits-pac-deux-cartes.md) | Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B… | 71 % (95/132) | 8 à vous, 6 sur carte | 2026-12-06 |
 | [equilibrage-par-la-carte](plans/equilibrage-par-la-carte.md) | Ouvrir le guide d'équilibrage depuis la carte des débits et y lire les 6 débits mesurés, sans les taper à la… | 83 % (20/22) | 1 sur carte | 2026-11-28 |
 | [historique-debits](plans/historique-debits.md) | Garder en flash l'historique des 6 débits et du total, et les voir en courbes sur la page /graphiques de la c… | 75 % (8/10) | — | 2026-11-28 |
 
@@ -41,7 +42,7 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [garage-interieur-plateformes](plans/garage-interieur-plateformes.md) | Montrer l'intérieur du garage sur l'accueil du P4 (porte, deux plateformes, LED, caméra, projecteur) et comma… | 27 % (17/56) | 4 sur carte, 7 à vous | 2026-12-05 |
+| [garage-interieur-plateformes](plans/garage-interieur-plateformes.md) | Montrer l'intérieur du garage sur l'accueil du P4 (porte, deux plateformes, LED, caméra, projecteur) et comma… | 30 % (20/56) | 4 sur carte, 6 à vous | 2026-12-05 |
 | [atelier-ecrans](plans/atelier-ecrans.md) | Modifier sur le PC la disposition d'un écran tactile de carte (objets, boutons, pages) et y épingler des rema… | 88 % (74/91) | 8 sur carte, 1 à vous | 2026-11-28 |
 | [atelier-visuels](plans/atelier-visuels.md) | Depuis une photo réelle, produire par carte un fond (photo allégée ou dessin vectorisé) et des points chauds… | 84 % (58/69) | 2 sur carte, 1 à vous | 2026-11-15 |
 | [facade-esclaves-grenier-rdc](plans/facade-esclaves-grenier-rdc.md) | Chaque page d'accueil montre seulement ce que sa carte dirige : portail seul (esclave 4), garage et porte seu… | 38 % (6/15) | 2 à vous, 1 sur carte | 2026-11-15 |
