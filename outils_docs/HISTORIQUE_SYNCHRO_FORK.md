@@ -580,3 +580,18 @@ gardes ; entree ecrite a la main, pas par le script.
 -   `e07977575` Fix thermostat divide by zero (#25357)
 -   `0f5c7c1a0` MQTT 3.1.1 connection kept open after a short TCP write, causing broker `malformed packet` (#25364)
 -   `58dc099ad` fix utf-8 char encoding (#25365)
+
+## 2026-12-06 19:50 — 8 commit(s) recupere(s) d'upstream
+
+`arendst/Tasmota:development` → `fdaubercy/Tasmota:development` (merge_type : merge)
+
+**2 commit(s) ● a lire de pres.**
+
+-   `457e37770` Update change logs
+-   `5d9afb112` [EQ3 TRV] Publish button and wheel events (#25379)
+-   `015718fde` Improve BLE scan state handling and command responses (#25378)
+-   `4320f2dfd` Update change logs
+-   `0cf875e69` Fix QPC settings erase did not remove LastKnownGood file
+- ● `0df1e0d12` Berry `tasmota.yield()` not feeding the watchdog and timeout lost after a nested Berry call (#25377)
+-   `33bb5c48e` Allow settings.lkg once on QPC
+- ● `4f22a3750` Syslog: messages longer than ~1460 bytes are split on ESP32, second UDP packet has no syslog header (#25382)
