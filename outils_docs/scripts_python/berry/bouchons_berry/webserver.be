@@ -5,6 +5,7 @@ var webserver = module("webserver")
 webserver.envoye = []
 webserver.termine = false
 webserver.HTTP_GET = 1
+webserver.check_privileged_access = def () return true end      # garde de la page (banc_acces_web.be la teste)
 webserver.header = def (nom) return nom == "Host" ? "192.168.0.43" : nil end
 webserver.content_start = def (titre) end
 webserver.content_send_style = def (style) end

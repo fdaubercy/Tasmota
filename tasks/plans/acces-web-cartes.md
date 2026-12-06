@@ -1,0 +1,100 @@
+---
+chantier: acces-web-cartes
+titre: Accès web des cartes protégé par mot de passe (P1-30)
+statut: actif
+cree: 2026-12-06
+maj: 2026-12-06
+source: velvet-finding-crane-of-90a9c644-0bb0-4ea7-bcf6-79edad472398.md
+objectif: Plus aucune page ni route d'une carte Berry ne répond sans identifiants, /json ne renvoie jamais un mot de passe, et tous les outils du PC s'authentifient
+famille: build
+liens: secrets-hors-depot
+---
+# Accès web des cartes protégé par mot de passe (P1-30)
+
+## Contexte
+
+Dossier confié le 06/12 par la session serveurs-pi-67, à la demande de l'utilisateur (point P1-30 de son plan des Pi ;
+inventaire `serveurs-pi/audits/2026-12-05/p1-30/clients-http-48-43.md`). Constat du 05/12 : sans identifiants,
+`GET /json` renvoie tout le persist d'une carte (mots de passe Wi-Fi, MQTT, FTP, point d'accès), et `/json?commande=`
+exécute n'importe quelle commande Tasmota (`controleWeb::envoiJson` → `webFonctions::traiteCommandeHTTP` →
+`tasmota.cmd`). Les routes Berry (`webserver.on`) ne sont protégées que si elles appellent
+`webserver.check_privileged_access()`, qui renvoie vrai tant qu'aucun `WebPassword` n'est posé (contrôle du Referer
+désactivé par `SetOption128`, `configGlobal.be`).
+
+Décisions de l'utilisateur (06/12) : les 16 cartes qui chargent `controleWeb` (pas seulement .48 et .43) ; un seul mot de
+passe `PASS_WEB` pour toutes, dans le fichier local non suivi `tasmota/user_config_secrets.h`.
+
+Choix de ce plan :
+- Mot de passe posé par le Berry au démarrage depuis le persist (`serveur.web.mdp` = `@secret:PASS_WEB`, substitué
+  dans l'image du FS comme le Wi-Fi), PAS par `WEB_PASSWORD` dans `user_config_override.h` : toucher la partie commune
+  du `.h` incrémenterait `CFG_HOLDER` de toutes les cartes (réglages remis à zéro, piège `/.settings.lkg`), et
+  `WEB_PASSWORD` ne s'applique qu'aux réglages par défaut.
+- Utilisateur `admin` (fixe dans Tasmota). Le rideau, qui lit `Status 10` sur le P4, utilise le même `PASS_WEB` lu dans
+  son propre persist (`webclient.set_auth`, présent dans `xdrv_52_3_berry_webclient.ino::wc_set_auth`).
+- `/json` masque toute clé `mdp*` (« *** ») ; la page des paramètres (`jsParamServeur.js` relit puis renvoie ces champs)
+  garde l'ancienne valeur quand elle reçoit « *** ».
+- Ordre : protection inerte d'abord (code des cartes et des outils), mot de passe en dernier, carte par carte.
+
+### Points de vigilance
+
+- Aucune valeur dans un fichier suivi, ni dans la conversation : la valeur est générée par un script du scratchpad,
+  sortie = nom et longueur. L'utilisateur la lit lui-même pour son navigateur.
+- Ajouter `PASS_WEB` à `secrets_locaux.MACROS` fait refuser tout build tant que le fichier local ne l'a pas : fichier local
+  AVANT la liste ; sessions Tasmota prévenues (ListAgents, SendMessage).
+- `tasmota.cmd("WebPassword …")` passe par `ExecuteCommand`, qui journalise la donnée au niveau debug : relire
+  `support_command.ino` et le profil de logs des cartes avant d'écrire, comme pour le Wi-Fi (`configGlobal.be`).
+- RLY-CAVE (.48) : coordination avec serveurs-pi-b1 pendant les 72 h d'observation de Node-RED 4.1 sur le Pi de la cave
+  (flux qui pilote ses relais) ; `Power0` relevé avant et après chaque action ; jamais `/cs?c2=0`.
+- Secours si une carte refuse un outil : `cmnd/<topic>/WebPassword` par MQTT (non touché par le mot de passe web) ou
+  la console série.
+- Les agents Opus sont limités jusqu'à 13:00 le 06/12 : relectures sur Sonnet avant, ou après la remise à zéro.
+
+## A1 — Routes Berry protégées et /json sans mot de passe (data/fs)
+- [x] Lecture : chemin d'écriture de `modifParam` (`webFonctions::traiteCommandeHTTP` et suite), envoi par morceaux (`controleWeb::envoieCle`, `envoieValeur`), routes `/modules`, `/discovery` (`controleDiscovery.be`), `/leds`, `/leds_data` (`ledsPanelFonctions.be`) ; liste confirmée par grep de `webserver.on(` dans `data/` — preuve : 30 `webserver.on(` dans 19 fichiers de `data/` (relecteur-berry, grep), seules `/modules`, `/json`, `/discovery`, `/leds`, `/leds_data` n'ont pas de garde (`memoPage::route` sert sans Referer une page de relais sans donnée, voulu) ; `modifParam` n'écrit RIEN sur la carte (`webFonctions::traiteCommandeHTTP` ne fait qu'un log, aucun code ne lit le corps `json=`) : pas de conservation « *** » à coder ; clés secrètes des 17 persists : `mdp` et `mdpWifi` seulement (noms listés par script, sans valeur) ; deux clients HTTP entre cartes en plus du rideau, ajoutés à A4
+- [x] Témoins d'abord, rouges sur le code actuel : banc Berry à faux `webserver` (accès refusé : aucune réponse ni commande sur les 6 routes ; accès permis : aucune valeur `mdp*` dans `/json`, « *** » à la place) — preuve : `outils_docs/scripts_python/berry/banc_acces_web.be` sur data/fs du 06/12 : `BANC_ACCES_WEB: ECHEC (12)` (6 routes servies sans accès, dont `/json?commande=Topic` exécutée ; 5 mots de passe factices renvoyés par `/json`), les 6 « repond » en accès permis verts ; lanceur à mutants `banc_acces_web.py`
+- [x] `if (!webserver.check_privileged_access())    return nil    end` en tête de chaque route ouverte (modèle : `vrPages::route`) — preuve : `controleWeb::envoiJson`, `controleWeb::affichePageParametres`, `discoveryFonctions::affichePageDiscovery`, `ledsPanelFonctions::envoiePage`, `ledsPanelFonctions::envoieDonnees` (diff du 06/12, appliqué hors build) ; sans effet sur carte tant qu'aucun `WebPassword` n'est posé (`apiHTTP` ON dans les 16 persists)
+- [x] Masquage des clés `mdp*` à l'envoi (`controleWeb::envoieValeur`, valeur vide gardée vide) ; rien côté écriture (`modifParam` n'écrit pas) — preuve : banc vert sur `/json` et `/json?module=serveur` (aucun `SECRET_`, « *** » sur les 4 mots de passe non vides, vide gardé, persist en RAM intact) ; 80 clés `mdp*` dans les 16 persists, aucune sous une liste (relecteur-berry). Limite : la réponse `Succes` de `/json?commande=` n'est pas masquée (même exposition que `/cm`, derrière la même authentification)
+- [x] Bancs verts, mutants rouges (garde retirée, masquage retiré) ; `banc_boot`, `banc_demarrage`, `test_discovery` verts ; `verificateur-solidification`, `relecteur-berry`, `relecteur-pages-web` si un JS change — preuve : `banc_acces_web.py` VERT, 6 mutants « banc rouge » ; `BANC_BOOT: OK`, `banc_demarrage` VERT, `TEST_DISCOVERY: OK (340 tests)`, `banc_garage_interieur` VERT, `BANC_MODBUS: OK`, `BANC_LEDS: OK` ; `verifie_berry` 0 erreur ; `mesure_binomes --verifier` à jour ; verificateur-solidification non bloquant (compilation stricte des 4 fichiers), relecteur-berry prêt ; aucun JS changé ; solidification réelle prouvée seulement par la page Build
+
+## A2 — Mot de passe PASS_WEB, persist et application sur la carte
+- [ ] AVANT `PASS_WEB` : `build/cfg_holder.py::_fichier_local` ne compte que les `#define PASS_X` que le `.h` cite (lu le 06/12 : tout le fichier local entre dans l'empreinte de CHAQUE env, une macro de plus ferait monter `CFG_HOLDER` de toutes les cartes, réglages remis à zéro) ; contrôle : ancien et nouveau `_fichier_local` égaux sur les vrais fichiers, macro factice hors `.h` sans effet (sortie booléens) ; `test_cfg_holder.py` (`H` cite `PASS_RGX`, cas `PASS_WEB` sans incrément, mutant filtre retiré) ; aucun build pendant l'édition, session des débits prévenue ; commit à part
+- [ ] `tasmota/user_config_secrets.h` : `PASS_WEB` généré (alphanumérique, 20 caractères) par un script du scratchpad, sortie = nom et longueur ; gabarit `user_config_secrets_sample.h` (vide) ; puis `PASS_WEB` dans `build/secrets_locaux.py::MACROS` ; `test_secrets_locaux.py` vert
+- [ ] `garde_lecture.py --cherche-valeurs` cherche aussi `PASS_WEB` (`test_garde_lecture.py` vert) ; agents `controleur-secrets`, `preparateur-push` à jour si leur liste nomme les macros
+- [ ] `serveur.web.mdp` = `@secret:PASS_WEB` dans les 16 `_persist.json` (script, sortie = comptes) et dans le socle de `outils_docs/schemas/modele_persist.json` ; `test_image_secrets.py` vert ; `verifie_manifeste.py --verifier` code 0
+- [ ] `configGlobal.be` : au démarrage, `WebPassword` posé depuis `serveur.web.mdp` (vide = rien ; « @secret: » = erreur journalisée, rien posé), sans log de la valeur ; idempotent (même valeur : pas d'écriture des réglages, à vérifier dans `settings.ino` avant d'écrire) ; banc avec témoin. Lu le 06/12 : `WebPassword2 <v>` répond par des astérisques (`xdrv_01_9_webserver.ino::CmndWebPassword`), `tasmota.cmd(c, true)` abaisse le niveau de log pendant l'appel (le `CMD: ... Data '<v>'` de niveau debug de `support_command.ino` ne sort pas), jamais par `Backlog` (exécuté plus tard, sans ce masque) ; `SettingsSave` n'écrit la flash que si le CRC change (`settings.ino`), donc reposer la même valeur à chaque démarrage n'écrit rien ; la valeur ne se relit pas (`WebPassword` rend des astérisques) : pas de `testeParam`
+
+## A3 — Outils du PC : authentification basique
+- [ ] `outils_pc/build_ota_http.py` (`_get`, `_poste`, `_commande`) : en-tête `Authorization: Basic` (`admin`, `PASS_WEB` lu par `secrets_locaux`) quand la macro est définie, jamais journalisé ni renvoyé à une page ; banc sur une fausse carte qui exige l'authentification (témoin sans en-tête : 401)
+- [ ] Clients directs de l'inventaire (`build_sauvegarde` `/dl` `/rs`, `build_drvset`, `ftp_cartes_session`, ateliers graphiques, énergie, écrans, visuels, `pont_http`, `mesures_mqtt_a1`, `etiquettes_qr_suivi`, `cartes_simulees`, `sniffeur_i2c_carte`) : passés par `build_ota_http` ou par sa fonction d'en-tête ; liste confirmée par grep de `urlopen`/`http.client` ; bancs de chaque fichier verts
+- [ ] `relecteur-outils-python` ; serveurs d'outils (7700, 7450, ateliers) relancés avec l'accord des sessions qui s'en servent
+
+## A4 — Clients HTTP entre cartes (rideau, débits)
+- [ ] `controleRideau::positionMaitre` : `cl.set_auth("admin", <serveur.web.mdp>)` ; `banc_rideau_facade.be` mis à jour, témoin rouge sans en-tête
+- [ ] `ecranDebitsAcquisition::envoie` (7B vers l'acquisition, `/cm?cmnd=ReglageDebits`) et `debitsWifi::ecranPret` (acquisition vers le 7B, `/cm?cmnd=RgxState`) : même `set_auth` ; bancs des débits verts ; fichiers de la session des débits : la prévenir avant
+
+## A5 — Déploiement carte par carte (accord de l'utilisateur pour chaque carte)
+- [ ] Avant toute carte : demander à serveurs-pi-b1 si un flux Node-RED déployé (cave .20, bureau .5) interroge une carte en HTTP (nœud `http request` vers 192.168.0.x) ; l'inventaire du 05/12 ne l'a pas vérifié (« Non vérifié ») et un mot de passe couperait ce flux
+- [ ] RLY-CAVE (.48), après accord de serveurs-pi-b1 : firmware par la page Build (`CFG_HOLDER` inchangé lu), puis FS ; `Power0` avant et après
+- [ ] Contrôle .48 sans identifiants : `/cm?cmnd=Topic`, `/json?commande=Topic`, `/json`, `/` rendent 401 (codes HTTP seuls) ; avec identifiants : `Status 2` par la page Build, page dans Chrome
+- [ ] P4 (.43) : idem, plus les envois vers cuve, rideau et portail par le maître (:8081 à :8083) et la position du rideau lue
+- [ ] Autres cartes en service, une par une ; cartes en sommeil (greniers) à leur prochain flash
+
+## A6 — Documents, commits, retour
+- [ ] `CLAUDE.md` § Commits (fichiers à secrets), une ligne dans `outils_docs/INDEX.md`, `outils_docs/environnement/NOUVEAU_POSTE.md` (`PASS_WEB`) ; `verifie_references_docs.py` code 0
+- [ ] `controleur-secrets` avant chaque commit ; `preparateur-push` et accord avant un push
+- [ ] Retour à serveurs-pi-67 : hashs, codes HTTP des contrôles, ce qui reste ; s'il est hors ligne, `serveurs-pi/audits/2026-12-06/retour-tasmota.md` sans valeur
+
+## Améliorations restantes
+- [ ] [conversation] Flash des deux greniers, accordé le 06/12 : en attente de leur alimentation par l'utilisateur
+- [ ] [projet] Cartes ESP8266 sans Berry (TV .42, .45) : `/cm` ouvert sans mot de passe ; `WebPassword` à décider
+- [ ] [projet] Dossier serveurs-pi du 06/12, après P1-30 : P2-10 (relevés ModBus), P0-18 (rotation), P1-10 (ClientId), constats
+- [ ] [projet] Correctif de la boucle `/.settings.lkg` après un changement de `CFG_HOLDER`
+- [ ] [projet] CSRF après A2 : avec `apiHTTP` ON (Referer non contrôlé), le navigateur renvoie l'authentification en cache sur un `GET /json?commande=` venu d'un autre site ; parade = commandes de `data/sd/js/main.js` en POST (relecteur-berry, 06/12), à décider
+- [ ] [projet] En-tête de `controleWeb.be` (accès cross-origin par Apache) périmé depuis la garde : à réécrire au prochain passage dans le fichier
+
+## Vérification
+
+- Bancs Berry (témoins rouges avant, verts après, mutants) et Python (fausse carte à authentification basique).
+- Sur chaque carte déployée, sans identifiants : 401 sur `/cm?cmnd=Topic`, `/json?commande=Topic`, `/json`, `/` ; avec
+  identifiants : `Status 2` par la page Build, envoi d'un fichier par l'onglet Fichiers, page d'accueil dans Chrome.
+- `garde_lecture.py --public HEAD` : `PASS_WEB` « NON publique ».

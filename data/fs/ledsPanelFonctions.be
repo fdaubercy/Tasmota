@@ -106,6 +106,7 @@ ledsPanelFonctions.ajouteRoutes = ledsPanelFonctions_ajouteRoutes
 def ledsPanelFonctions_envoiePage()
     import webserver
     import ledsPanelFonctions
+    if (!webserver.check_privileged_access())    return nil    end
 
     webserver.content_open(200, "text/html")
     webserver.content_send(ledsPanelFonctions.PAGE)
@@ -118,6 +119,7 @@ ledsPanelFonctions.envoiePage = ledsPanelFonctions_envoiePage
 def ledsPanelFonctions_envoieDonnees()
     import webserver
     import ledsPanelFonctions
+    if (!webserver.check_privileged_access())    return nil    end
 
     try
         var geo = ledsPanelFonctions.geometrie()

@@ -1,9 +1,9 @@
 #- TAILLE DU BINOME (genere par outils_docs/scripts_python/berry/mesure_binomes.py --ecrire, ne pas editer)
    fichier                                .be      .bec  solidifie
-   controleWeb.be                     24,8 Ko    9,7 Ko     6,4 Ko
+   controleWeb.be                     25,3 Ko    9,9 Ko     6,6 Ko
    webFonctions.be                     3,6 Ko    1,9 Ko     1,1 Ko
-   ledsPanelFonctions.be              19,8 Ko   10,9 Ko     4,0 Ko
-   total                              48,3 Ko   22,5 Ko    11,5 Ko  + 357 chaines
+   ledsPanelFonctions.be              19,9 Ko   11,0 Ko     4,0 Ko
+   total                              48,9 Ko   22,8 Ko    11,7 Ko  + 361 chaines
    .be : LittleFS si non solidifie (hors ce bloc). .bec : LittleFS, et ordre de grandeur de la RAM du code charge
    (berry.exe du PC). solidifie : partition app (objet xtensa -Os), pas de RAM pour le code ; chaines dans la
    table globale du firmware, en partie partagees. RAM reelle : tasmota.gc() sur une carte.
@@ -66,6 +66,7 @@ class CONTROLE_WEB
         import json
         import persist
         import diversFonctions
+        if (!webserver.check_privileged_access())    return nil    end
 
 		var jsonRequete = {}
 		var typeModule = (webserver.has_arg('module') ? webserver.arg('module') : '')
@@ -151,9 +152,12 @@ class CONTROLE_WEB
 
     # Un map part clé par clé, en descendant jusqu'aux feuilles : le pic de RAM est la plus grosse feuille
     # (liste ou valeur), pas le bloc. Le reste est sérialisé tel quel.
+    # Feuille dont la clé commence par « mdp » (mots de passe Wi-Fi, MQTT, FTP, AP, web) : « *** », vide gardé vide
+    # (plan acces-web-cartes, 2026-12-06). Masque à l'envoi seulement : le persist en RAM n'est pas touché.
     def envoieValeur(valeur, extrait)
         import webserver
         import json
+        import string
         if (!isinstance(valeur, map))
             webserver.content_send(json.dump(valeur))
             return
@@ -166,6 +170,7 @@ class CONTROLE_WEB
                 webserver.content_send((debut ? "" : ",") + json.dump(str(cle)) + ":")
                 self.envoieValeur(v)
             else                        # feuille : clé et valeur en un seul envoi
+                if (v != nil && v != "" && string.find(str(cle), "mdp") == 0)    v = "***"    end
                 webserver.content_send((debut ? "" : ",") + json.dump(str(cle)) + ":" + json.dump(v))
             end
             debut = false
@@ -180,6 +185,7 @@ class CONTROLE_WEB
         import string
         import webFonctions
         import persist
+        if (!webserver.check_privileged_access())    return nil    end
 
         var titreHTML = ""
         var tempFile = ""

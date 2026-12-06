@@ -733,6 +733,7 @@ def discoveryFonctions_affichePageDiscovery()
     import json
     import string
     import re
+    if (!webserver.check_privileged_access())    return nil    end
 
     # Test
     discoveryFonctions.log("AFFICHE_DISCOVERY: -------------------- controleDiscovery affichePageDiscovery -------------------", LOG_LEVEL_DEBUG_PLUS)
