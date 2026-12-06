@@ -666,6 +666,9 @@ graphique ; « Pressions et T° Eau PAC » montre de la même façon la pression
   relectures, commit ; avec l'accord de l'utilisateur, FS du 7B et captures de la dalle
 
 ## Améliorations restantes
+- [ ] [projet] Mesure rapide (A6b, relectures du 2026-12-06) : clé `actif` dans le modèle d'écran `equilibrage` au lieu de la comparaison du libellé dans `ecranHaspmota.be` ; libellé du mémo (« Mesure rapide en cours · arrêter ») aligné sur « Lancer / Arrêter la mesure rapide » ; état « demande envoyée, en attente » après un clic tant que le bit 14 n'a pas confirmé ; bouton du mémo actif en simulation (voulu ?)
+- [ ] [projet] `dbEq`, `dbSimu`, `dbReg` de la page d'accueil du 7B sont des GET à effet de bord, déclenchables par un site tiers depuis le navigateur (mot de passe web exigé, Referer non contrôlé) : à durcir ensemble si voulu
+- [ ] [projet] Envoi d'un seul fichier par la page Build : `debitsFonctions.be` importe `debitsEquilibrage` hors `try` chaque seconde ; les deux fichiers vont ensemble (FS complet de l'acquisition)
 - [x] [projet] Pression du circuit : capteur muet republié par le Pi avec sa vieille valeur (vu par l'audit du Pi du 2026-12-05) — preuve : décision de l'utilisateur du
   2026-12-05 (le Pi ne le republie pas : `value` null, `error` 2, après 5 min sans mesure, pression seule) ; nœud
   `b53b13ff.ab945` du flux du Pi de la cave modifié par SSH (sauvegarde `flows_serveur-cave.json.avant-pression-muette-2026-12-05`,
