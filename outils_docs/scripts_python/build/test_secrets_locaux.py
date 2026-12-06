@@ -22,7 +22,7 @@ ICI = Path(__file__).resolve().parent
 RACINE = ICI.parents[2]
 SOURCE = (ICI / "secrets_locaux.py").read_text(encoding="utf-8")
 FICHIER = ('/* entete */\n#define PASS_WIFI_MAISON  "maison-1"   // commentaire\n'
-           '  #define PASS_MQTT "a\\"b\\\\c"\n#define PASS_FTP "ftp-2"\n#define PASS_RGX "rgx-3"\n'
+           '  #define PASS_MQTT "a\\"b\\\\c"\n#define PASS_FTP "ftp-2"\n#define PASS_RGX "rgx-3"\n#define PASS_WEB "web-4"\n'
            '// #define PASS_COMMENTE "x"   (une ligne commentee ne compte pas : le prefixe // precede #define)\n'
            '#define STA_PASS1 PASS_WIFI_MAISON\n')
 MUTANTS = {
@@ -61,10 +61,10 @@ def cas(s):
 
     with tempfile.TemporaryDirectory() as d:
         verifie("fichier absent : valeurs() vide", s.valeurs(d) == {})
-        verifie("fichier absent : les 4 macros manquent", s.manquantes(d) == sorted(s.MACROS))
+        verifie("fichier absent : les 5 macros manquent", s.manquantes(d) == sorted(s.MACROS))
         ecrit(d, FICHIER)
         v = s.valeurs(d)
-        verifie("4 macros lues, la ligne commentee et la reference STA_PASS1 ignorees", sorted(v) == sorted(s.MACROS))
+        verifie("5 macros lues, la ligne commentee et la reference STA_PASS1 ignorees", sorted(v) == sorted(s.MACROS))
         verifie("echappements C decodes", v.get("PASS_MQTT") == 'a"b\\c')
         verifie("fichier complet : rien ne manque", s.manquantes(d) == [])
         ecrit(d, FICHIER.replace('"ftp-2"', '""'))

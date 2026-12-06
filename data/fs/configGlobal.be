@@ -1,7 +1,7 @@
 #- TAILLE DU BINOME (genere par outils_docs/scripts_python/berry/mesure_binomes.py --ecrire, ne pas editer)
    fichier                                .be      .bec  solidifie
-   configGlobal.be                    19,9 Ko   11,4 Ko     7,1 Ko
-   total                              19,9 Ko   11,4 Ko     7,1 Ko  + 263 chaines
+   configGlobal.be                    21,1 Ko   11,9 Ko     7,4 Ko
+   total                              21,1 Ko   11,9 Ko     7,4 Ko  + 271 chaines
    .be : LittleFS si non solidifie (hors ce bloc). .bec : LittleFS, et ordre de grandeur de la RAM du code charge
    (berry.exe du PC). solidifie : partition app (objet xtensa -Os), pas de RAM pour le code ; chaines dans la
    table globale du firmware, en partie partagees. RAM reelle : tasmota.gc() sur une carte.
@@ -9,6 +9,26 @@ FIN TAILLE DU BINOME -#
 # Définition du module
 #@ solidify:configGlobal
 var configGlobal = module("configGlobal")
+
+# Mot de passe web (utilisateur admin) pose depuis serveur.web.mdp, marqueur @secret:PASS_WEB substitue dans
+# l'image du FS (plan acces-web-cartes, 2026-12-06). Absent, vide ou pas un map : rien. Marqueur non substitue
+# (fichier envoye hors image) : erreur, rien pose. WebPassword2 repond par des asterisques et tasmota.cmd(c, true)
+# coupe le log « CMD: ... Data » de la commande : la valeur n'est jamais journalisee ; jamais par Backlog (execute plus
+# tard, sans ce masque). Pose a chaque demarrage sans relecture (WebPassword ne rend que des asterisques) : meme
+# valeur = reglages inchanges, rien n'est ecrit en flash (SettingsSave compare le CRC). @Retourne true si pose.
+def configGlobal_motDePasseWeb(web)
+	import string
+	var mdp = (isinstance(web, map) ? web.find("mdp", "") : "")
+	if (type(mdp) != "string" || mdp == "")    return false    end
+	if (string.find(mdp, "@secret:") == 0)
+		logFonctions.log("CONTROLE_GENERAL_ERREUR: serveur.web.mdp non substitue (" + mdp + ") : mot de passe web non pose !", LOG_LEVEL_ERREUR)
+		return false
+	end
+	tasmota.cmd("WebPassword2 " + mdp, true)
+	logFonctions.log("CONTROLE_GENERAL: Mot de passe web pose (utilisateur admin) !", LOG_LEVEL_DEBUG)
+	return true
+end
+configGlobal.motDePasseWeb = configGlobal_motDePasseWeb
 
 # Fonction chargé de tester un paramètre enregistré avec celui présent en json
 # paramTasmota: Commande envoyé à tasmota pour récupérer la donnée : ex=SetOption56
@@ -189,6 +209,8 @@ def configGlobal_configGlobalByJson(nbIOActivesJSON)
 		logFonctions.log(string.format("CONTROLE_GENERAL: %s l'API HTTP (SetOption128) : controle du Referer %s !",
 							(data["apiHTTP"] == "ON" ? "Active" : "Désactive"), (data["apiHTTP"] == "ON" ? "supprime" : "retabli")), LOG_LEVEL_DEBUG)
 	end
+
+	configGlobal.motDePasseWeb(data.find("web"))
 
 	# Règle les adresse IP / Masque de sous-reseau / Gateway / DNS Server
 	if configGlobal.testeParam("IPAddress1", data["IP"]["IPAddress"], "str") && data["IP"]["IPAddress"] != ""

@@ -25,7 +25,7 @@ def lis(chemin)
 end
 
 os.mkdir(SORTIE + "/modules")
-for nom: ["controleWeb", "webFonctions", "discoveryFonctions", "ledsPanelFonctions"]
+for nom: ["controleWeb", "webFonctions", "discoveryFonctions", "ledsPanelFonctions", "configGlobal"]
     ecris(SORTIE + "/modules/" + nom + ".be", lis(SOURCES + "/" + nom + ".be"))
 end
 # Faux webserver : tout appel autre que check_privileged_access compte dans APPELS (une route refusee n'en fait aucun)
@@ -71,6 +71,8 @@ global.ROUTES = {}
 global.APPELS = 0
 global.REPONSE = ""
 global.COMMANDES = []
+global.MUETTES = []                # 2e argument de chaque tasmota.cmd (true = log de la commande coupe)
+global.LOGS = []
 global.boolMute = true
 global.modules = global.PERSIST["modules"]
 global.serveur = global.PERSIST["serveur"]
@@ -84,12 +86,12 @@ global.LOG_LEVEL_INFO = 2
 global.LOG_LEVEL_DEBUG = 3
 global.LOG_LEVEL_DEBUG_PLUS = 4
 var fauxLog = module("logFonctions")
-fauxLog.log = def (m, n, c) end
+fauxLog.log = def (m, n, c) global.LOGS.push(str(n) + " " + m) end
 fauxLog.actif = def (n, c) return false end
 global.logFonctions = fauxLog
 var tasmota = module("tasmota")
 tasmota.yield = def () end
-tasmota.cmd = def (c, m) global.COMMANDES.push(c) return {"Topic": "t"} end
+tasmota.cmd = def (c, m) global.COMMANDES.push(c) global.MUETTES.push(m) return {"Topic": "t"} end
 tasmota.add_rule = def (t, f) end
 tasmota.add_driver = def (d) end
 global.tasmota = tasmota
@@ -159,5 +161,31 @@ for args: [{}, {"module": "serveur"}]
     verifie(nom + " autres valeurs intactes", "MAISON t u", srv["wifi"]["reseau1"]["nomReseauWifi"] + " " + srv["mqtt"]["topic"] + " " + srv["serveurFTP"]["utilisateur"])
 end
 verifie("persist en RAM intact (masque a l'envoi seulement)", "SECRET_MQTT", global.PERSIST["serveur"]["mqtt"]["mdp"])
+
+print("Mot de passe web pose au demarrage (configGlobal.motDePasseWeb, cle serveur.web)")
+import configGlobal
+def pose(web)
+    global.COMMANDES = []
+    global.MUETTES = []
+    global.LOGS = []
+    var r = nil
+    try
+        r = configGlobal.motDePasseWeb(web)
+    except .. as e, m
+        return "leve " + str(e) + " " + str(m)
+    end
+    return str(r) + " " + str(global.COMMANDES)
+end
+verifie("cle web absente : rien pose", "false []", pose(nil))
+verifie("web sans mdp : rien pose", "false []", pose({}))
+verifie("web.mdp vide : rien pose", "false []", pose({"mdp": ""}))
+verifie("web pas un map : rien pose", "false []", pose("SECRET_WEB"))
+verifie("marqueur non substitue : rien pose", "false []", pose({"mdp": "@secret:PASS_WEB"}))
+verifie("marqueur non substitue : une erreur journalisee", "1 1", str(size(global.LOGS)) + " " + (size(global.LOGS) > 0 ? global.LOGS[0][0] : "-"))
+verifie("valeur : WebPassword2 pose (reponse en asterisques)", "true ['WebPassword2 SECRET_WEB']", pose({"mdp": "SECRET_WEB"}))
+verifie("valeur : commande muette (log CMD Data coupe)", "[true]", global.MUETTES)
+verifie("valeur : absente de tout log", -1, string.find(global.LOGS.concat("|"), "SECRET_WEB"))
+verifie("appele par configGlobalByJson sur serveur.web", 1,
+        size(string.split(lis(SOURCES + "/configGlobal.be"), "configGlobal.motDePasseWeb(data.find(\"web\"))")) - 1)
 
 print(echecs == 0 ? "BANC_ACCES_WEB: OK" : "BANC_ACCES_WEB: ECHEC (" + str(echecs) + ")")

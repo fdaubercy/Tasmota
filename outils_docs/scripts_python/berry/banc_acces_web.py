@@ -1,4 +1,4 @@
-"""Banc du controle d'acces des routes web Berry (plan acces-web-cartes, A1) : /modules, /json, /discovery, /leds,
+"""Banc du controle d'acces des routes web Berry (plan acces-web-cartes, A1, A2) : /modules, /json, /discovery, /leds,
 /leds_data refusees sans acces privilegie, cles mdp* masquees dans /json.
 UTILISATION
     python outils_docs/scripts_python/berry/banc_acces_web.py [--sans-mutants] [--sources <dossier des modules>]
@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from banc_coprocesseur import trouve_berry, trouve_racine  # noqa: E402  (meme dossier : module voisin)
 
 OK = "BANC_ACCES_WEB: OK"
-MODULES = ["controleWeb.be", "webFonctions.be", "discoveryFonctions.be", "ledsPanelFonctions.be"]
+MODULES = ["controleWeb.be", "webFonctions.be", "discoveryFonctions.be", "ledsPanelFonctions.be", "configGlobal.be"]
 GARDE8 = "        if (!webserver.check_privileged_access())    return nil    end\n"
 GARDE4 = "    if (!webserver.check_privileged_access())    return nil    end\n"
 # (module, nom, texte, remplacement) : chaque mutant retire une regle que le banc doit voir
@@ -31,6 +31,12 @@ MUTANTS = [
     ("discoveryFonctions.be", "/discovery sans garde", "import re\n" + GARDE4, "import re\n"),
     ("ledsPanelFonctions.be", "/leds sans garde", GARDE4 + "\n    webserver.content_open(200", "\n    webserver.content_open(200"),
     ("ledsPanelFonctions.be", "/leds_data sans garde", GARDE4 + "\n    try\n        var geo", "\n    try\n        var geo"),
+    ("configGlobal.be", "marqueur @secret: pose tel quel", 'if (string.find(mdp, "@secret:") == 0)', "if (false)"),
+    ("configGlobal.be", "WebPassword2 non muet (valeur dans le log CMD)", 'tasmota.cmd("WebPassword2 " + mdp, true)',
+     'tasmota.cmd("WebPassword2 " + mdp)'),
+    ("configGlobal.be", "valeur journalisee", '"CONTROLE_GENERAL: Mot de passe web pose (utilisateur admin) !"',
+     '"CONTROLE_GENERAL: Mot de passe web pose : " + mdp'),
+    ("configGlobal.be", "jamais appele au demarrage", '\tconfigGlobal.motDePasseWeb(data.find("web"))\n', ""),
 ]
 
 

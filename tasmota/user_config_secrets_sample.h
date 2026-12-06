@@ -18,3 +18,4 @@
 #define PASS_MQTT         ""    // compte MQTT des cartes sur le broker (MQTT_PASS)
 #define PASS_FTP          ""    // serveur FTP des cartes (PW_FTP)
 #define PASS_RGX          ""    // point d'acces Range Extender des maitres (WIFI_RGX_PASSWORD), donc Wi-Fi des esclaves
+#define PASS_WEB          ""    // mot de passe web des cartes Berry (utilisateur admin) : serveur.web.mdp = @secret:PASS_WEB, pose par configGlobal.be ; hors .h, n'entre pas dans CFG_HOLDER
