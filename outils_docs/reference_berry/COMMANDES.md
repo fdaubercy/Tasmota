@@ -48,7 +48,7 @@ Sur le maître ModBus (`data/fs/modBus_TasmotaSlaveModBus.be`, enregistrée sous
 
 ## Range Extender (`data/fs/controleRangeExtender.be`)
 
-- `RoutageRangeExtender` : pose les redirections NAPT de tous les esclaves Range Extender en ligne de `/json/discovery.json` (équivalent de `RgxPort tcp, <routagePort>, <ip de l'esclave>, 80` pour chacun). Un index collé (`RoutageRangeExtender1`) est accepté mais ne filtre rien : `rangeExtenderFonctions.routageRangeExtender` ne s'en sert pas.
+- `RoutageRangeExtender` : pose les redirections NAPT de tous les esclaves Range Extender en ligne de `/json/discovery.json` (équivalent de `RgxPort tcp, <routagePort>, <ip de l'esclave>, 80` pour chacun). Un index collé (`RoutageRangeExtender1`) est accepté mais ne filtre rien : `rangeExtenderFonctions.routageRangeExtender` ne s'en sert pas. Depuis le 2026-12-06, le maître repose aussi la redirection d'un de ses esclaves à chacun de ses `ImAlive` (`rangeExtenderFonctions.redirigeFiche`), mais `RgxPort` ne part que si la redirection manque ou si l'IP a changé ; une IP hors du réseau du point d'accès (esclave en secours sur la maison) est refusée (`rangeExtenderFonctions.redirige`).
 - `ReglageRangeExtender` : aucune sous-commande (voir plus bas).
 
 ## Cuve et capteurs (`data/garage/tasmota32s3-capteurs-cuve-modbus/controleCuve.be`)

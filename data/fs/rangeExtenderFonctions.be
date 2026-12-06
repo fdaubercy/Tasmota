@@ -42,6 +42,15 @@ def rangeExtenderFonctions_redirige(port, ip)
     port = int(port)
     ip = str(ip)
     if (poses.find(port) == ip)    return true    end           # deja posee, meme IP : rien a faire
+    # IP hors du reseau du point d'acces (esclave en secours sur la maison) : refusee, sinon RgxPort vers une IP que le NAPT
+    # n'atteint pas, puis un second au retour (doublon lwIP, ci-dessus). Point d'acces inconnu du persist : pas de controle.
+    # En DEBUG : etat attendu pendant un secours, pas un echec (et appele depuis la reception reseau, charte regle 4).
+    var rgx = serveur.find("rangeExtender")
+    var ap = isinstance(rgx, map) && isinstance(rgx.find("AP"), map) ? string.split(str(rgx["AP"].find("IPAddress", "")), ".") : []
+    if (size(ap) == 4 && string.find(ip, ap[0] + "." + ap[1] + "." + ap[2] + ".") != 0)
+        rangeExtenderFonctions.log(string.format("RANGE_EXTENDER: %s hors du reseau du point d'acces, pas de redirection %i !", ip, port), LOG_LEVEL_DEBUG)
+        return false
+    end
 
     # RgxPort repond "OK TCP ..." si la redirection est posee, "ERROR" sinon (table pleine...)
     var reponse = tasmota.cmd(string.format("RgxPort tcp, %i, %s, 80", port, ip), boolMute)
@@ -71,6 +80,31 @@ def rangeExtenderFonctions_monEsclave(fiche)
     return groupe == "" || groupe == "nil" || notre == "" || groupe == notre
 end
 rangeExtenderFonctions.monEsclave = rangeExtenderFonctions_monEsclave
+
+# Maitre Range Extender : pose la redirection NAPT de son esclave `fiche` (esclaveN d'un ImAlive) par redirige, donc RgxPort
+# seulement si elle manque ou si l'IP a change. Appelee a chaque ImAlive (udpFonctions.reglageUDP) : decision de l'utilisateur
+# du 2026-12-06, :8080 restait muet apres une bascule de l'esclave (AP -> MAISON -> AP) jusqu'a un RoutageRangeExtender.
+# Rend true si la redirection est en place.
+def rangeExtenderFonctions_redirigeFiche(fiche)
+    var regl = serveur.find("rangeExtender")
+    if (!isinstance(regl, map) || regl.find("activation", "OFF") != "ON" || regl.find("id", 99) != 0)    return false    end
+    # NAPT coupe : lwIP refuse tout RgxPort (ip_portmap_max a 0), soit une ERREUR « table pleine » fausse a chaque ImAlive
+    if (!isinstance(regl.find("AP"), map) || regl["AP"].find("routeNAPT", "OFF") != "ON")    return false    end
+    var bloc = isinstance(fiche, map) ? fiche.find("rangeExtender") : nil
+    if (!isinstance(bloc, map) || !rangeExtenderFonctions.monEsclave(fiche))    return false    end
+    var port = int(bloc.find("routagePort"))          # recus du reseau (ImAlive multicast) : bornes
+    var ip = str(fiche.find("IPAddress", ""))
+    if (port == nil || port < 1024 || port > 65535 || ip == "" || ip == "nil")    return false    end
+    # Un refus (table pleine) n'est pas rejoue a chaque ImAlive tant que l'IP ne change pas ; /discovery et
+    # RoutageRangeExtender, eux, reessaient
+    var etat = rangeExtenderFonctions.etat()
+    if (etat.find("refus") == nil)    etat["refus"] = {}    end
+    if (etat["refus"].find(port) == ip)    return false    end
+    var ok = rangeExtenderFonctions.redirige(port, ip)
+    if (ok)    etat["refus"].remove(port)    else    etat["refus"][port] = ip    end
+    return ok
+end
+rangeExtenderFonctions.redirigeFiche = rangeExtenderFonctions_redirigeFiche
 
 # Aide de la commande RoutageRangeExtender (sans sous-commande), appelee par diversFonctions.traiteAide :
 # sujet == nil -> [[nom, syntaxe, resume], ...] ; sujet == nom -> lignes de detail, ou nil

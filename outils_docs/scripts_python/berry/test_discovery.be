@@ -389,6 +389,88 @@ tasmota.ipSta = nil
 rangeExtenderFonctions.etat()["redirections"] = {}
 
 print("")
+print("=== 6 ter. ImAlive de notre esclave : redirection posee si elle manque ou si l'IP change, jamais en double (2026-12-06) ===")
+# A5b du plan debits-pac-deux-cartes : apres une bascule de l'acquisition (AP du 7B -> MAISON -> AP), :8080 restait muet jusqu'a
+# un RoutageRangeExtender manuel. Decision de l'utilisateur du 2026-12-06 : controle a chaque ImAlive, RgxPort seulement si la
+# memoire de redirige differe ; IP hors du reseau du point d'acces refusee (sinon doublons dans la table lwIP de 10 cases).
+tasmota.ipSta = "192.168.0.43"           # la carte testee est le P4, maitre de la cuve (ipMaitre de ficheCuve)
+serveur["rangeExtender"]["AP"] = {"IPAddress": "192.168.4.1", "routeNAPT": "ON"}
+serveur["mqtt"] = {"topic": "garage", "groupTopic1": "tasmotas/garage"}   # lu par reglageUDP, retire par 6 bis
+gestionFileFolder.fichiers = {}
+rangeExtenderFonctions.etat()["redirections"] = {}
+rangeExtenderFonctions.etat()["refus"] = {}
+tasmota.cmds = []
+imAlive(ficheCuve(true))
+def dernierRgxPort()    var d = nil    for c: tasmota.cmds    if string.find(c, "RgxPort") == 0    d = c    end    end    return d    end
+verifie("1er ImAlive, memoire vide : RgxPort pose", "RgxPort tcp, 8081, 192.168.4.2, 80", nbRgxPort() == 1 ? dernierRgxPort() : str(tasmota.cmds))
+imAlive(ficheCuve(true))
+verifie("meme ImAlive : aucun RgxPort de plus", 1, nbRgxPort())
+rangeExtenderFonctions.etat()["redirections"] = {}      # maitre redemarre : memoire vide, fiche deja rangee et identique
+imAlive(ficheCuve(true))
+verifie("fiche identique, memoire vide (maitre redemarre) : reposee", 2, nbRgxPort())
+var f6t = ficheCuve(true)
+f6t["esclave2"]["IPAddress"] = "192.168.4.3"
+imAlive(f6t)
+verifie("IP changee sur le point d'acces : reposee vers la nouvelle IP", "RgxPort tcp, 8081, 192.168.4.3, 80", dernierRgxPort())
+f6t["esclave2"]["IPAddress"] = "192.168.0.60"
+imAlive(f6t)
+verifie("IP de la maison (esclave en secours sur MAISON) : aucun RgxPort", 3, nbRgxPort())
+verifie("IP de la maison : la memoire garde l'IP du point d'acces", "192.168.4.3", rangeExtenderFonctions.etat()["redirections"].find(8081))
+f6t["esclave2"]["IPAddress"] = "192.168.4.9"
+f6t["esclave2"]["rangeExtender"]["ipMaitre"] = "192.168.0.51"
+imAlive(f6t)
+verifie("esclave d'un autre maitre : aucun RgxPort", 3, nbRgxPort())
+var sansPort = ficheCuve(true)
+sansPort["esclave2"]["rangeExtender"].remove("routagePort")
+imAlive(sansPort)
+verifie("fiche sans routagePort : aucun RgxPort", 3, nbRgxPort())
+serveur["rangeExtender"]["id"] = 2
+imAlive(ficheCuve(true))
+verifie("carte esclave du Range Extender (id 2) : aucun RgxPort", 3, nbRgxPort())
+serveur["rangeExtender"]["id"] = 0
+serveur["rangeExtender"]["activation"] = "OFF"
+imAlive(ficheCuve(true))
+verifie("Range Extender OFF : aucun RgxPort", 3, nbRgxPort())
+serveur["rangeExtender"]["activation"] = "ON"
+verifie("IP voisine hors du reseau (192.168.40.5, point d'acces 192.168.4.1) : refusee", false, rangeExtenderFonctions.redirige(8084, "192.168.40.5"))
+serveur["rangeExtender"]["AP"]["routeNAPT"] = "OFF"
+imAlive(ficheCuve(true))
+verifie("NAPT du maitre coupe (routeNAPT OFF, lwIP refuserait) : aucun RgxPort", 3, nbRgxPort())
+serveur["rangeExtender"]["AP"]["routeNAPT"] = "ON"
+var port80 = ficheCuve(true)
+port80["esclave2"]["rangeExtender"]["routagePort"] = 80
+imAlive(port80)
+verifie("routagePort recu hors de 1024 a 65535 (80) : aucun RgxPort", 3, nbRgxPort())
+tasmota.rgxRefus = true
+var fRefus = ficheCuve(true)
+fRefus["esclave2"]["IPAddress"] = "192.168.4.5"
+imAlive(fRefus)
+verifie("RgxPort refuse (table pleine) : un essai", 4, nbRgxPort())
+imAlive(fRefus)
+verifie("meme IP apres un refus : pas rejoue a chaque ImAlive", 4, nbRgxPort())
+fRefus["esclave2"]["IPAddress"] = "192.168.4.6"
+imAlive(fRefus)
+verifie("IP changee apres un refus : nouvel essai", 5, nbRgxPort())
+tasmota.rgxRefus = false
+fRefus["esclave2"]["IPAddress"] = "192.168.4.7"
+imAlive(fRefus)
+verifie("IP changee, table liberee : posee", "192.168.4.7", rangeExtenderFonctions.etat()["redirections"].find(8081))
+var vraieRedirigeFiche = rangeExtenderFonctions.redirigeFiche
+rangeExtenderFonctions.redirigeFiche = def (f) raise "value_error", "essai" end
+udpFonctions.etat()["presence"] = {}
+journal = []
+verifie("exception dans la redirection : ImAlive ne leve pas", "OK", essaie(def () imAlive(ficheCuve(true)) end))
+verifie("exception dans la redirection : presence notee, erreur journalisee", true,
+        udpFonctions.etat()["presence"].contains(CLE_CUVE) && journalise("REGLAGE_UDP_ERREUR"))
+rangeExtenderFonctions.redirigeFiche = vraieRedirigeFiche
+serveur["rangeExtender"].remove("AP")
+verifie("point d'acces inconnu : pas de garde de reseau", true, rangeExtenderFonctions.redirige(8083, "192.168.0.60"))
+tasmota.ipSta = nil
+serveur.remove("mqtt")
+rangeExtenderFonctions.etat()["redirections"] = {}
+gestionFileFolder.fichiers = {}
+
+print("")
 print("=== 7. Bout en bout : fiche ecrite par l'esclave -> UDP et MQTT -> table du maitre ===")
 # Contrat : chaque champ lu par un script consommateur doit arriver dans la table du maitre,
 # par les DEUX canaux (UDP ImAlive et decouverte MQTT retenue). Chemins relatifs a la fiche.

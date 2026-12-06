@@ -1,8 +1,8 @@
 #- TAILLE DU BINOME (genere par outils_docs/scripts_python/berry/mesure_binomes.py --ecrire, ne pas editer)
    fichier                                .be      .bec  solidifie
    controleRangeExtender.be            7,1 Ko    1,9 Ko     1,3 Ko
-   rangeExtenderFonctions.be          17,8 Ko    8,9 Ko     5,7 Ko
-   total                              24,9 Ko   10,8 Ko     7,0 Ko  + 183 chaines
+   rangeExtenderFonctions.be          20,8 Ko   10,2 Ko     6,8 Ko
+   total                              27,9 Ko   12,1 Ko     8,1 Ko  + 191 chaines
    .be : LittleFS si non solidifie (hors ce bloc). .bec : LittleFS, et ordre de grandeur de la RAM du code charge
    (berry.exe du PC). solidifie : partition app (objet xtensa -Os), pas de RAM pour le code ; chaines dans la
    table globale du firmware, en partie partagees. RAM reelle : tasmota.gc() sur une carte.

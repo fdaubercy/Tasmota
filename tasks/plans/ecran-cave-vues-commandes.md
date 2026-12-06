@@ -173,7 +173,9 @@ Ressources sous `/sd` (préférence de l'utilisateur).
 - [x] Commit `feat(ecran-cave): integration et documentation` — preuve : a25c7110d (touche après redémarrage, logs, PROTOCOLE_MODBUS §10, README « L'écran de la cave »), 342506808 (esclave et touches actives sur le serveur), 9fbf68d16 (ecranFonctions solidifié)
 
 ## A9 — Essai sur carte (écran branché)
-- [ ] Flash de l'écran (USB, effacer puis téléverser) ; `TasmotaSlaveModBus1` et `modules.ecranCave` de la cave à ON, persist renvoyé à chaud
+- [ ] Flash de l'écran (USB, effacer puis téléverser) ; `TasmotaSlaveModBus1` et `modules.ecranCave` de la cave à ON, persist renvoyé à chaud ;
+  horloge de 16 MHz du `display.ini` (b638129d9, reportée du plan `debits-pac-deux-cartes` A4 le 2026-12-06) jugée après plusieurs
+  minutes d'affichage et un redémarrage à froid vus sur la dalle (leçon du 2026-11-29)
 - [ ] Menu sandwich (reporté du plan `menu-sandwich-ecrans` A10 le 2026-12-05) : durée du chargement de `pages.jsonl` dans le
   journal de démarrage (au-delà de 3 s : chargement ligne à ligne comme le 7B) ; captures `lv.screenshot` menu fermé, ouvert,
   confirmation (BMP à retourner) ; « Annuler » et fermeture seule à 6 s sans redémarrage du serveur ; toucher hors du panneau,

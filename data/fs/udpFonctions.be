@@ -319,6 +319,13 @@ def udpFonctions_reglageUDP(cmd, idx, payload, payload_json)
             import discoveryFonctions
             discoveryFonctions.rangeFicheImAlive(mac, device, tmp[device])
             udpFonctions.etat()["presence"][mac] = tasmota.millis()     # lu par perimeFiches (P8.6)
+            try                                     # maitre Range Extender : RgxPort si absente ou IP changee
+                import rangeExtenderFonctions
+                rangeExtenderFonctions.redirigeFiche(tmp[device])
+            except .. as e, m
+                udpFonctions.log("REGLAGE_UDP_ERREUR: Redirection de l'esclave '" + str(tmp[device].find("nom", device)) + "' impossible : " +
+                                 str(e) + " " + str(m) + " !", LOG_LEVEL_ERREUR)
+            end
 
             tasmota.yield()
             udpFonctions.log("REGLAGE_UDP: Le maitre UDP a reçu les paramètres de l'esclave '" + str(tmp[device].find("nom", device)) + "' !", LOG_LEVEL_DEBUG_PLUS)
