@@ -42,6 +42,7 @@ MUTANTS = [
     ("dalle : mot pression garde", 'string.replace(court, "pression, ", "")', "court"),
     ("topic du persist ignore", 'mqtt.subscribe(pressionCircuit.reglage("topic")', 'mqtt.subscribe(pressionCircuit.TOPIC'),
     ("echec logue en debug", '"PRESSION_CIRCUIT_ERREUR: Message sans pression', '"PRESSION_CIRCUIT: Message sans pression'),
+    ("contour de la pression jamais ecrit", '    ecris("p1b72", "border_color", x["couleur"])', ''),
 ]
 
 

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Écran débits 7B : contour des barres</title>
+<!-- Page « Débits » de la carte d'affichage (Waveshare 7B, 1024 x 600), géométrie relevée dans pages.jsonl du 05/12 (objets p0 et p1).
+     ?v=0 (actuel), A, B ou C : une seule variante à la taille de l'écran (rendu PNG par Chrome sans tête). Sans paramètre : les quatre.
+     État montré : 3 voies normales, 1 imprécise, 1 muette, 1 à l'arrêt, pression basse (0,64 bar). Noms des voies indicatifs. -->
+<style>
+  @font-face { font-family:"RC"; src:url("../../data/bureau/tasmota32s3-ecran-debits-pac/RobotoCondensed-Regular.ttf"); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#0A0E13; font-family:"RC", "Roboto Condensed", Arial, sans-serif; color:#E8EDF2; }
+  .ecran { width:1024px; height:600px; background:#10161E; position:relative; overflow:hidden; margin:0 auto 24px; }
+  .o { position:absolute; white-space:nowrap; }
+  .lab { line-height:1.25; }
+  .barre { position:absolute; overflow:hidden; }
+  .barre i { position:absolute; display:block; }
+  .barre b { position:absolute; inset:0; pointer-events:none; }   /* contour dessiné après l'indicateur (border_post) */
+  .titrev { position:absolute; right:24px; bottom:8px; font-size:16px; color:#9FB3C8; }
+</style>
+</head>
+<body>
+<script>
+const C = { texte:'#E8EDF2', gris:'#9FB3C8', bleu:'#3FA7FF', orange:'#FFA53F', rouge:'#FF5A5A', sombre:'#5B6B7C', vert:'#3FD08A', piste:'#1F2B38', fond:'#10161E' };
+// voies : nom, débit, unité, part, barre (0-100), état ; couleurs comme ecranHaspmota.be (nom en couleur d'état sauf normal/arrêt)
+const VOIES = [
+  ['Cuisine + WC', '4,20', 'L/min', '33 %', 82, 'normal'],
+  ['Salon + SàM', '5,10', 'L/min', '40 %', 100, 'normal'],
+  ['Salle de bain', '2,70', 'L/min', '21 %', 53, 'normal'],
+  ['Ch. parentale', '0,60', 'L/min', '5 %', 12, 'imprecis'],
+  ['Ch. Camille', 'muet', '', '', 0, 'muet'],
+  ['Ch. Axel & Gaël', '0,00', 'L/min', 'arrêt', 0, 'arret'],
+];
+const COUL = { normal:C.texte, imprecis:C.orange, muet:C.rouge, inconnu:C.sombre, arret:C.gris };
+const INDIC = e => e === 'imprecis' ? C.orange : C.bleu;
+// variantes : piste, contour (largeur, couleur fixe ou 'etat'), marge intérieure (pad_all), contour après l'indicateur
+const V = {
+  '0': { nom:'Actuel : piste #1F2B38, sans contour', piste:C.piste, bw:0, pad:0 },
+  'A': { nom:'A : contour gris 2 px (#5B6B7C) par-dessus la barre', piste:C.piste, bw:2, bc:C.sombre, pad:0, post:true },
+  'B': { nom:'B : tube, contour clair 2 px (#9FB3C8), remplissage en retrait de 4 px', piste:C.fond, bw:2, bc:C.gris, pad:4 },
+  'C': { nom:'C : contour 2 px à la couleur de l\'état, remplissage en retrait de 3 px', piste:C.piste, bw:2, bc:'etat', pad:3 },
+};
+// couleur du contour en variante C : bleu normal, orange imprécis ou pression basse, rouge muet, gris arrêt ou inconnu
+const ETAT_CONTOUR = { normal:C.bleu, imprecis:C.orange, basse:C.orange, muet:C.rouge, arret:C.sombre, inconnu:C.sombre };
+
+function lab(p, x, y, w, h, txt, taille, coul, align) {
+  const d = document.createElement('div');
+  d.className = 'o lab';
+  Object.assign(d.style, { left:x+'px', top:y+'px', width:w+'px', height:h+'px', fontSize:taille+'px', color:coul,
+                           textAlign: align === 2 ? 'right' : align === 1 ? 'center' : 'left' });
+  d.textContent = txt; p.appendChild(d);
+}
+function boite(p, x, y, w, h, coul, r) {
+  const d = document.createElement('div'); d.className = 'o';
+  Object.assign(d.style, { left:x+'px', top:y+'px', width:w+'px', height:h+'px', background:coul, borderRadius:(r||0)+'px' }); p.appendChild(d);
+}
+function barre(p, v, x, y, w, h, val, indic, etat) {
+  const d = document.createElement('div'); d.className = 'barre';
+  Object.assign(d.style, { left:x+'px', top:y+'px', width:w+'px', height:h+'px', background:v.piste, borderRadius:h/2+'px' });
+  const pad = v.pad, iw = (w - 2*pad) * val / 100, ih = h - 2*pad;
+  if (iw > 1) {   // LVGL ne dessine pas un indicateur de longueur <= 1
+    const i = document.createElement('i');
+    Object.assign(i.style, { left:pad+'px', top:pad+'px', width:Math.max(iw, ih)+'px', height:ih+'px', background:indic, borderRadius:ih/2+'px' });
+    d.appendChild(i);
+  }
+  if (v.bw) {
+    const b = document.createElement('b');
+    Object.assign(b.style, { border:v.bw+'px solid '+(v.bc === 'etat' ? ETAT_CONTOUR[etat] : v.bc), borderRadius:h/2+'px', zIndex: v.post ? 2 : 0 });
+    if (!v.post) d.insertBefore(b, d.firstChild); else d.appendChild(b);
+  }
+  p.appendChild(d);
+}
+function ecran(cle) {
+  const v = V[cle], e = document.createElement('div'); e.className = 'ecran';
+  // page 0 : menu sandwich, titre, liaison, total
+  boite(e, 16, 8, 64, 48, C.piste, 14); [20, 30, 40].forEach(y => boite(e, 32, y, 32, 4, C.texte, 2));
+  lab(e, 96, 14, 210, 40, 'Débits nourrice', 32, C.texte);
+  boite(e, 312, 30, 12, 12, C.vert, 6);
+  lab(e, 332, 22, 300, 28, 'relevé il y a 4 s sur 10 s', 20, C.gris);
+  lab(e, 580, 14, 420, 40, 'Total 12,60 L/min (partiel)', 32, C.bleu, 2);
+  // page 1 : six voies (ids 10n+1 à 10n+5)
+  VOIES.forEach(([nom, deb, un, part, val, et], i) => {
+    const y = 84 + 70*i;
+    lab(e, 24, y, 260, 36, nom, 28, (et === 'normal' || et === 'arret') ? C.texte : COUL[et]);
+    barre(e, v, 292, y + 5, 452, 26, val, INDIC(et), et);
+    lab(e, 748, y - 4, 112, 44, deb, 36, COUL[et], 2);
+    lab(e, 866, y + 10, 60, 26, un, 20, C.gris);
+    lab(e, 926, y + 8, 74, 26, part, 20, C.gris, 2);
+  });
+  // pression (ids 70 à 77) : 0,64 bar, basse (< 1 bar), barre = 0,64 / 1,8
+  boite(e, 24, 487, 976, 2, C.piste);
+  lab(e, 24, 504, 260, 36, 'Pression du circuit', 28, C.texte);
+  barre(e, v, 292, 509, 452, 26, 36, C.orange, 'basse');
+  lab(e, 748, 500, 112, 44, '0,64', 36, C.orange, 2);
+  lab(e, 866, 514, 60, 26, 'bar', 20, C.gris);
+  lab(e, 926, 512, 74, 26, 'basse', 20, C.orange, 2);
+  boite(e, 542, 504, 2, 36, C.gris);
+  lab(e, 533, 541, 20, 22, '1', 16, C.gris, 1);
+  if (!new URLSearchParams(location.search).get('v')) { const t = document.createElement('div'); t.className = 'titrev'; t.textContent = v.nom; e.appendChild(t); }
+  document.body.appendChild(e);
+}
+const q = new URLSearchParams(location.search).get('v');
+(q ? [q] : Object.keys(V)).forEach(ecran);
+</script>
+</body>
+</html>

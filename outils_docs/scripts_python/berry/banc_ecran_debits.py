@@ -204,6 +204,8 @@ MUTANTS_INTERFACE = [
     ("regle du bouton a commande absente", 'tasmota.add_rule("hasp#" + id + "#event", ecranHaspmota.commande, "ecranHaspmota")', "0"),
     ("commande lancee a l'appui (down)", '    if (valeur != "up")    return    end\n    var c = ecranHaspmota.COMMANDES', '    var c = ecranHaspmota.COMMANDES'),
     ("commande du bouton sans boolMute", "tasmota.cmd(c, boolMute)", "tasmota.cmd(c)"),
+    ("contour des barres jamais ecrit", '"border_color", v["etat"] == "normal"', '"border_color_", v["etat"] == "normal"'),
+    ("contour bleu a l'arret", '(v["etat"] == "arret" ? c["inconnu"] : col)', "col"),
 ]
 # Temoins du driver controleEcranDebits.be
 MUTANTS_DRIVER = [

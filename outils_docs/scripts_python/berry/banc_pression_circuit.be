@@ -244,7 +244,7 @@ pressionCircuit.ecrit(ecris, 1000)
 var w = global.ECRITS
 verifie("valeur p1b73, barre p1b72, etat p1b75, couleurs orange", w.find("p1b73.text") == "0,66" && w.find("p1b72.val") == 37 &&
     w.find("p1b75.text") == "basse" && w.find("p1b73.text_color") == "#FFA53F" && w.find("p1b72.bg_color10") == "#FFA53F" &&
-    w.find("p1b75.text_color") == "#FFA53F")
+    w.find("p1b75.text_color") == "#FFA53F" && w.find("p1b72.border_color") == "#FFA53F")
 pressionCircuit.recoit(message(0.5, 2), 0)
 pressionCircuit.ecrit(ecris, 1000)
 verifie("erreur : mot court « erreur » (74 px de large)", global.ECRITS.find("p1b75.text") == "erreur")

@@ -328,6 +328,15 @@ verifie("aucun objet en double : " + str(doublons), size(doublons) == 0)
 verifie("tuiles du menu : actions p1 a p6 (Debits, Courbes, Reglages, Equilibrage, Systeme, QR code), puis Radiateurs (p7) et Retour au memo (p4)",
         actions == ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p4"])
 verifie("page 0 sans dimming_time ni antiburn ni fond (HASPmota ne gere pas la veille, layer_top transparent)", size(reglagesP0) == 0)
+var barres = []
+var sansContour = []
+for j: lignes
+    if (j == nil || j.find("page") != 1 || j.find("obj") != "bar")    continue    end
+    barres.push(j["id"])
+    if (j.find("bg_opa") != 255 || j.find("border_width") != 2 || j.find("pad_all") != 3)    sansContour.push(j["id"])    end
+end
+verifie("barres de la page 1 (6 debits + pression) : piste opaque (le theme la laisse a 20 %), contour 2 px, remplissage en retrait de 3 px : "
+        + str(sansContour), size(barres) == 7 && size(sansContour) == 0)
 
 import ecranFonctions
 import ecranDebitsFonctions
@@ -608,6 +617,8 @@ verifie("barres : voie 5 a 100, voie 1 a 62, bleu", global.p1b52.val == 100 && g
 verifie("voie 2 muette : « muet » rouge #FF5A5A, nom rouge, sans unite", texte("p1b23") == "muet" && global.p1b23.text_color == "#FF5A5A" && global.p1b21.text_color == "#FF5A5A" && texte("p1b24") == "")
 verifie("voie 3 imprecise : orange #FFA53F (debit, barre, nom)", global.p1b33.text_color == "#FFA53F" && global.p1b32.bg_color10 == "#FFA53F" && global.p1b31.text_color == "#FFA53F")
 verifie("voie 4 a l'arret : « 0,00 », « arrêt », nom normal", texte("p1b43") == "0,00" && texte("p1b45") == "arrêt" && global.p1b41.text_color == C["normal"])
+verifie("contour des barres a la couleur de l'etat : normal bleu, muet rouge, imprecis orange, arret gris", global.p1b12.border_color == "#3FA7FF"
+        && global.p1b22.border_color == "#FF5A5A" && global.p1b32.border_color == "#FFA53F" && global.p1b42.border_color == "#5B6B7C")
 verifie("page Courbes : memes valeurs et couleurs", texte("p2b13") == "123,45" && texte("p2b23") == "muet" && global.p2b33.text_color == "#FFA53F" && texte("p2b12") == "Cuisine + WC")
 verifie("en-tete : total, releve, pastille verte", texte("p0b4") == "Total 324,0 L/min" && texte("p0b3") == "relevé il y a 0 s sur 10 s" && global.p0b2.bg_color == "#3FD08A")
 verifie("menu : tuile « Débits » (page 1) en bleu, symbole et nom fonces ; les autres en gris, texte clair", global.p0b201.bg_color == "#3FA7FF" && global.p0b202.bg_color == "#1F2B38"
@@ -618,7 +629,8 @@ verifie("courbe : les 60 points de l'historique pousses par serie au 1er afficha
 pose(6, 7, 99)
 global.T += 1
 edf.ecran()
-verifie("voie 6 perimee : « -,-- » gris #5B6B7C, barre vide", texte("p1b63") == "-,--" && global.p1b63.text_color == "#5B6B7C" && global.p1b62.val == 0)
+verifie("voie 6 perimee : « -,-- » gris #5B6B7C, barre vide, contour gris", texte("p1b63") == "-,--" && global.p1b63.text_color == "#5B6B7C" && global.p1b62.val == 0
+        && global.p1b62.border_color == "#5B6B7C")
 verifie("une seconde plus tard, sans nouveau point : rien pousse sur la courbe", size(ch.points[0]) == 60)
 verifie("pression du circuit (A9e) : 7e ligne de la page 1 (p1b70 a p1b76), sans mesure « -,-- » gris, barre vide", global.p1b70 != nil
         && global.p1b71 != nil && global.p1b74 != nil && global.p1b76 != nil && texte("p1b73") == "-,--" && global.p1b73.text_color == "#5B6B7C" && global.p1b72.val == 0)
@@ -626,7 +638,7 @@ import pressionCircuit
 pressionCircuit.recoit('{"node2":{"capteur1":{"value":0.66,"error":0}}}', global.tasmota.millis())
 edf.ecran()
 verifie("pression recue, 0,66 bar : valeur, barre 37 et « basse » en orange", texte("p1b73") == "0,66" && global.p1b72.val == 37
-        && global.p1b72.bg_color10 == "#FFA53F" && texte("p1b75") == "basse" && global.p1b73.text_color == "#FFA53F")
+        && global.p1b72.bg_color10 == "#FFA53F" && texte("p1b75") == "basse" && global.p1b73.text_color == "#FFA53F" && global.p1b72.border_color == "#FFA53F")
 global.ECRITURES = 0
 edf.ecran()
 verifie("rien de change (meme seconde) : aucune ecriture sur l'ecran", global.ECRITURES == 0)

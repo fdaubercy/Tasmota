@@ -177,6 +177,7 @@ def pressionCircuit_ecrit(ecris, ms)
     var x = pressionCircuit.etat(ms)
     ecris("p1b72", "val", x["barre"])
     ecris("p1b72", "bg_color10", x["couleur"])
+    ecris("p1b72", "border_color", x["couleur"])       # contour a la couleur de l'etat, comme les debits
     ecris("p1b73", "text", x["texte"])
     ecris("p1b73", "text_color", x["couleur"])
     ecris("p1b75", "text", x["etat"] == "erreur" ? "erreur" : x["mot"])

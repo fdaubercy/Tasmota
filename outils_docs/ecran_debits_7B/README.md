@@ -26,3 +26,13 @@ et « Courbes » (D, valeurs et courbe des 30 dernières minutes), choisies par 
 
 Depuis le 2026-12-04, le pied de page est remplacé par un menu sandwich en haut à gauche (plan
 `tasks/plans/menu-sandwich-ecrans.md`, maquettes `outils_docs/menu_sandwich/`, interface HASPmota seulement).
+
+## Contour des barres (2026-12-06)
+
+Maquettes `contours-0.png` (état prévu sans contour) et `contours-A.png` à `contours-C.png`, code
+`maquettes_contours_barres.html` (`?v=0`, `A`, `B` ou `C`). Sur la vraie dalle, la piste n'était pas visible du tout : le thème
+LVGL laisse son `bg_opa` à 51 (20 %), lu sur la carte.
+
+**Choix de l'utilisateur (2026-12-06) : C**, contour de 2 px à la couleur de l'état (bleu normal, orange imprécis ou pression
+hors plage, rouge muet ou capteur en erreur, gris à l'arrêt ou inconnu), piste opaque `#1F2B38`, remplissage en retrait de 3 px. Réalisé pour les 7
+barres de la page 1 (plan `tasks/plans/debits-pac-deux-cartes.md`, A9e).

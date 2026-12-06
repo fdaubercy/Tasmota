@@ -205,6 +205,8 @@ def ecranHaspmota_affiche(m)
         e("p1b" + str(b + 1), "text_color", nom)
         e("p1b" + str(b + 2), "val", v["barre"])
         e("p1b" + str(b + 2), "bg_color10", v["etat"] == "imprecis" ? c["imprecis"] : c["bleu"])
+        # contour a la couleur de l'etat (variante C du 2026-12-06) : bleu normal, gris a l'arret, sinon celle de l'etat
+        e("p1b" + str(b + 2), "border_color", v["etat"] == "normal" ? c["bleu"] : (v["etat"] == "arret" ? c["inconnu"] : col))
         e("p1b" + str(b + 3), "text", v["debit"])
         e("p1b" + str(b + 3), "text_color", col)
         e("p1b" + str(b + 4), "text", v["unite"])

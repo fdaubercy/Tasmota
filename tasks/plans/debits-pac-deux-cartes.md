@@ -4,7 +4,7 @@ titre: Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maît
 objectif: Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs
 statut: actif
 cree: 2026-11-28
-maj: 2026-12-05 (A9e : FS du 7B envoyé, pression reçue sur cave/pression ; reste le commit)
+maj: 2026-12-06 (A9e : contour des barres à la couleur de l'état, bancs verts ; reste le FS du 7B et la capture)
 famille: debits-energie
 liens: debitmetres-chauffage, debits-deux-cartes, atelier-ecrans, historique-debits, equilibrage-par-la-carte, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
 spec: 2026-11-09-debits-deux-cartes-design.md, 2026-11-29-debits-vue-a-design.md, 2026-11-30-memo-equilibrage-design.md
@@ -595,6 +595,12 @@ Décidé avec l'utilisateur le 2026-12-05 sur aperçus (captures réelles retouc
   `error` 0 à 1 min 40 de marche, `MqttCount` 1 ; captures LVGL page 1 (7e ligne « 0,80 bar basse », barre orange, repère à
   1) et page 4 (« 1.3 Purger, filtre · 0,80 bar (1 à 1,8) » en orange), Chrome : accueil (ligne sous le Total) et mémo
   (pastille, étiquette du prérequis, bulle de 1.3) ; tas 102 Ko avant, 101 en marche, 102 après redémarrage
+- [ ] Contour des 7 barres de la page 1 (débits et pression) à la couleur de l'état, variante C des maquettes
+  `outils_docs/ecran_debits_7B/contours-*.png` choisie le 2026-12-06 : piste opaque (`bg_opa` 255, le thème la laissait à 51,
+  lu sur la carte), contour 2 px, remplissage en retrait de 3 px (`ecran.json` puis `pages.jsonl` par l'atelier),
+  `border_color` écrit par `ecranHaspmota.be::ecranHaspmota_affiche` et `pressionCircuit.be::pressionCircuit_ecrit` ;
+  bancs `banc_ecran_debits.py`, `banc_pression_circuit.py`, `banc_dalle_memo.py` VERTS, témoins des contours rouges ; reste le
+  FS du 7B (après le relevé de stabilité d'A4) et la capture de la dalle
 
 ## Améliorations restantes
 - [x] [projet] Pression du circuit : capteur muet republié par le Pi avec sa vieille valeur (vu par l'audit du Pi du 2026-12-05) — preuve : décision de l'utilisateur du
