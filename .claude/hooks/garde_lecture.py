@@ -133,11 +133,19 @@ def lignes_secretes(chemin):
     return {s[0] for s in secrets_du_fichier(chemin)}
 
 
+def _cle_secrete(k):
+    """Cle simple ou chemin de cles (.serveur.mqtt.mdp, serveur/ftp/pwd) : secrete si l'un de ses segments l'est."""
+    return any(CLE_SECRETE.fullmatch(s) for s in re.split(r'[./:\\\[\]\s]+', str(k)) if s)
+
+
 def masque(obj, secret=False):
-    """Copie recursive : valeur sous une cle secrete (a toute profondeur) ou qui ressemble a un secret -> ***."""
+    """Copie recursive : valeur sous une cle secrete (a toute profondeur) ou qui ressemble a un secret -> ***.
+    Un tuple (cle, valeur) dont la cle est secrete masque sa valeur (incident du 2026-12-05)."""
     if isinstance(obj, dict):
-        return {k: masque(v, secret or bool(CLE_SECRETE.fullmatch(str(k)))) for k, v in obj.items()}
-    if isinstance(obj, list):
+        return {k: masque(v, secret or _cle_secrete(k)) for k, v in obj.items()}
+    if isinstance(obj, tuple) and len(obj) == 2 and isinstance(obj[0], str) and _cle_secrete(obj[0]):
+        return (obj[0], masque(obj[1], True))
+    if isinstance(obj, (list, tuple)):
         return [masque(v, secret) for v in obj]
     if secret and obj not in ('', None):
         return MASQUE

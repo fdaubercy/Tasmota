@@ -3,6 +3,7 @@
 Lancer : python .claude/hooks/test_garde_lecture.py   (Python standard + git). Affiche VERT ou ROUGE, sort en 0 ou 1.
 Chaque mutant est un remplacement de texte sur une COPIE du module ; le banc doit devenir rouge sur chacun.
 """
+import importlib.util
 import json
 import os
 import shutil
@@ -200,6 +201,17 @@ def suite(module):
         r = cli('--public', 'HEAD')
         if 'user_config_secrets.h::PASS_MQTT (12 car.) : NON publique' not in r.stdout or any(v in r.stdout for v in FAUX):
             echecs.append('--public : valeur du fichier local absente ou affichee')
+        # masque() sur un chemin de cles et un tuple : incident du 2026-12-05 (comparaison de persists, cles '.serveur.mqtt.mdp'
+        # et valeurs [carte, depot]) ou des mots de passe sont sortis en clair
+        spec = importlib.util.spec_from_file_location('garde_essai', module)
+        assert spec and spec.loader
+        g = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(g)
+        n[0] += 1
+        m = g.masque({'.serveur.mqtt.mdp': ['valeur-claire-1', '@secret:PASS_MQTT'], 'serveur/ftp/pwd': ('valeur-claire-2',),
+                      'ecart': [('.serveur.wifi.reseau1.mdpWifi', 'valeur-claire-3')], 'nom': 'garde', '.serveur.nom': 'garde'})
+        if 'valeur-claire' in repr(m) or m.get('nom') != 'garde' or m.get('.serveur.nom') != 'garde':
+            echecs.append('masque : chemin de cles, liste ou tuple laisse en clair, ou cle ordinaire masquee')
     finally:
         shutil.rmtree(depot, ignore_errors=True)
     return echecs, n[0]
@@ -215,6 +227,8 @@ MUTANTS = [
     ('heredoc ignore','    if prog in PYTHONS and (corps or', '    if prog in PYTHONS and (False or'),
     ('fichier local ignore', '    if os.path.isfile(local):', '    if False:'),
     ('fichier local non protege', "                or nom.startswith('user_config_secrets.h')", "                or False"),
+    ('chemin de cles non decoupe', r"for s in re.split(r'[./:\\\[\]\s]+', str(k)) if s)", "for s in [str(k)] if s)"),
+    ('tuple (cle, valeur) non masque', '        return (obj[0], masque(obj[1], True))', '        return (obj[0], obj[1])'),
 ]
 
 
