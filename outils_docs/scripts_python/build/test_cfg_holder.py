@@ -24,8 +24,9 @@ import test_config_holder                                          # noqa: E402 
 
 SOURCE = (ICI / "cfg_holder.py").read_text(encoding="utf-8")
 VRAI_H = ICI.parents[2] / "tasmota" / "user_config_override.h"
-H = "#ifndef X\n#if defined(CFG_HOLDER) && (CFG_HOLDER == 4617)\n#undef CFG_HOLDER\n\t\t#define CFG_HOLDER \t\t1604\t\t\t// [Reset 1]\n#endif\n#define STA_SSID1 \"maison\"\n#endif\n"
+H = "#ifndef X\n#if defined(CFG_HOLDER) && (CFG_HOLDER == 4617)\n#undef CFG_HOLDER\n\t\t#define CFG_HOLDER \t\t1604\t\t\t// [Reset 1]\n#endif\n#define STA_SSID1 \"maison\"\n#define RGX_PASS PASS_RGX\n#endif\n"
 MUTANTS = {
+    "macro hors .h comptee": ("if m is None or re.search(", "if True or re.search("),
     "ligne CFG_HOLDER non exclue": ("and not LIGNE_CFG_HOLDER.match(l)", "and True"),
     "nobuild ignore": ('if "nobuild" in cibles:', 'if False:'),
     "buildfs compte comme firmware": ("return not cibles or", "return True or"),
@@ -79,6 +80,9 @@ def cas(c):
         verifie("fichier local inchange -> pas d'increment", not c.doit_incrementer(h, "s", (), etat)[0])
         s.write_text('#define PASS_RGX "deux"\n', newline="\n")
         verifie("valeur changee dans le fichier local -> increment", c.doit_incrementer(h, "s", (), etat)[0])
+        c.enregistre(h, "s", (), etat)
+        s.write_text('#define PASS_RGX "deux"\n#define PASS_WEB "fs"\n', newline="\n")
+        verifie("macro que le .h ne cite pas (PASS_WEB, FS seul) -> pas d'increment", not c.doit_incrementer(h, "s", (), etat)[0])
         avec = c._empreinte_commune(h)
         s.unlink()                                                   # les cas suivants : sans fichier local
         verifie("fichier local : il entre aussi dans l'ancien etat commun", avec != c._empreinte_commune(h))

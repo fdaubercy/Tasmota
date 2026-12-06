@@ -75,13 +75,26 @@ def empreinte(chemin_h, noms=()):
                                     if i not in autres and not LIGNE_CFG_HOLDER.match(l)] + _fichier_local(chemin_h))).hexdigest()
 
 
+DEFINE_PASS = re.compile(rb"^\s*#\s*define\s+(PASS_\w+)")
+
+
 def _fichier_local(chemin_h):
     """Lignes du fichier local des mots de passe, voisin du .h (plan secrets-hors-depot) : le .h n'emploie que ses
-    macros, un mot de passe change doit donc compter comme un .h change. Absent : []."""
+    macros, un mot de passe change doit donc compter comme un .h change. Absent : [].
+    Un `#define PASS_X` que le .h ne cite pas est ecarte : il ne sert qu'a l'image du FS (marqueur @secret: d'un persist,
+    PASS_WEB du plan acces-web-cartes) et ne change pas le firmware ; le compter ferait monter CFG_HOLDER de toutes les
+    cartes, donc remettre leurs reglages a zero (2026-12-06). Toutes les autres lignes restent, dans l'ordre."""
     try:
-        return Path(chemin_h).with_name("user_config_secrets.h").read_bytes().replace(b"\r\n", b"\n").split(b"\n")
+        lignes = Path(chemin_h).with_name("user_config_secrets.h").read_bytes().replace(b"\r\n", b"\n").split(b"\n")
+        texte_h = Path(chemin_h).read_bytes()
     except OSError:
         return []
+    gardees = []
+    for l in lignes:
+        m = DEFINE_PASS.match(l)
+        if m is None or re.search(rb"\b" + m.group(1) + rb"\b", texte_h):
+            gardees.append(l)
+    return gardees
 
 
 def _empreinte_commune(chemin_h):
