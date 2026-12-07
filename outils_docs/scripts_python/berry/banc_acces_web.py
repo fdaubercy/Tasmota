@@ -31,12 +31,16 @@ MUTANTS = [
     ("discoveryFonctions.be", "/discovery sans garde", "import re\n" + GARDE4, "import re\n"),
     ("ledsPanelFonctions.be", "/leds sans garde", GARDE4 + "\n    webserver.content_open(200", "\n    webserver.content_open(200"),
     ("ledsPanelFonctions.be", "/leds_data sans garde", GARDE4 + "\n    try\n        var geo", "\n    try\n        var geo"),
-    ("configGlobal.be", "marqueur @secret: pose tel quel", 'if (string.find(mdp, "@secret:") == 0)', "if (false)"),
+    ("configGlobal.be", "marqueur de secret pose tel quel", 'if (string.find(mdp, "@secret") == 0)', "if (false)"),
+    ("configGlobal.be", "sequence du marqueur dans le fichier (gardes des outils)", 'if (string.find(mdp, "@secret") == 0)',
+     'if (string.find(mdp, "@secret' + ':") == 0)'),
+    ("configGlobal.be", "mauvais type sans erreur", 'if (type(mdp) != "string")\n\t\tlogFonctions.log(',
+     'if (type(mdp) != "string")\n\t\treturn false\n\t\tlogFonctions.log('),
     ("configGlobal.be", "WebPassword2 non muet (valeur dans le log CMD)", 'tasmota.cmd("WebPassword2 " + mdp, true)',
      'tasmota.cmd("WebPassword2 " + mdp)'),
-    ("configGlobal.be", "valeur journalisee", '"CONTROLE_GENERAL: Mot de passe web pose (utilisateur admin) !"',
-     '"CONTROLE_GENERAL: Mot de passe web pose : " + mdp'),
-    ("configGlobal.be", "jamais appele au demarrage", '\tconfigGlobal.motDePasseWeb(data.find("web"))\n', ""),
+    ("configGlobal.be", "valeur journalisee", '"CONTROLE_GENERAL: Commande WebPassword2 envoyee (utilisateur admin) !"',
+     '"CONTROLE_GENERAL: Commande WebPassword2 envoyee : " + mdp'),
+    ("configGlobal.be", "jamais appele au demarrage", '\tconfigGlobal.motDePasseWeb(serveur.find("web"))\n', ""),
 ]
 
 

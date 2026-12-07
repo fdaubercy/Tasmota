@@ -176,16 +176,22 @@ def pose(web)
     end
     return str(r) + " " + str(global.COMMANDES)
 end
-verifie("cle web absente : rien pose", "false []", pose(nil))
-verifie("web sans mdp : rien pose", "false []", pose({}))
-verifie("web.mdp vide : rien pose", "false []", pose({"mdp": ""}))
-verifie("web pas un map : rien pose", "false []", pose("SECRET_WEB"))
-verifie("marqueur non substitue : rien pose", "false []", pose({"mdp": "@secret:PASS_WEB"}))
-verifie("marqueur non substitue : une erreur journalisee", "1 1", str(size(global.LOGS)) + " " + (size(global.LOGS) > 0 ? global.LOGS[0][0] : "-"))
-verifie("valeur : WebPassword2 pose (reponse en asterisques)", "true ['WebPassword2 SECRET_WEB']", pose({"mdp": "SECRET_WEB"}))
+# Nombre de logs d'erreur (niveau 1) du dernier pose()
+def erreurs()    var n = 0    for l: global.LOGS    if l[0] == "1"    n += 1    end    end    return n    end
+verifie("cle web absente : rien pose, muet", "false [] 0", pose(nil) + " " + str(size(global.LOGS)))
+verifie("web sans mdp : rien pose, muet", "false [] 0", pose({}) + " " + str(size(global.LOGS)))
+verifie("web.mdp vide : rien pose, muet", "false [] 0", pose({"mdp": ""}) + " " + str(size(global.LOGS)))
+verifie("web pas un map : rien pose, une erreur", "false [] 1", pose("SECRET_WEB") + " " + str(erreurs()))
+verifie("web.mdp nombre : rien pose, une erreur", "false [] 1", pose({"mdp": 12345678}) + " " + str(erreurs()))
+verifie("marqueur non substitue : rien pose, une erreur", "false [] 1", pose({"mdp": "@secret" + ":PASS_WEB"}) + " " + str(erreurs()))
+verifie("marqueur non substitue : ni marqueur ni macro dans le log", -1, string.find(global.LOGS.concat("|"), "PASS_WEB"))
+verifie("valeur : WebPassword2 envoye (reponse en asterisques)", "true ['WebPassword2 SECRET_WEB']", pose({"mdp": "SECRET_WEB"}))
 verifie("valeur : commande muette (log CMD Data coupe)", "[true]", global.MUETTES)
 verifie("valeur : absente de tout log", -1, string.find(global.LOGS.concat("|"), "SECRET_WEB"))
-verifie("appele par configGlobalByJson sur serveur.web", 1,
-        size(string.split(lis(SOURCES + "/configGlobal.be"), "configGlobal.motDePasseWeb(data.find(\"web\"))")) - 1)
+var SOURCE_CONFIG = lis(SOURCES + "/configGlobal.be")
+verifie("appele en tete de configGlobalByJson sur serveur.web", true,
+        string.find(SOURCE_CONFIG, "\tconfigGlobal.motDePasseWeb(serveur.find(\"web\"))") > string.find(SOURCE_CONFIG, "def configGlobal_configGlobalByJson")
+        && string.find(SOURCE_CONFIG, "\tconfigGlobal.motDePasseWeb(serveur.find(\"web\"))") < string.find(SOURCE_CONFIG, "data = serveur[\"wifi\"]"))
+verifie("configGlobal.be sans la sequence du marqueur (gardes des outils)", -1, string.find(SOURCE_CONFIG, "@secret" + ":"))
 
 print(echecs == 0 ? "BANC_ACCES_WEB: OK" : "BANC_ACCES_WEB: ECHEC (" + str(echecs) + ")")

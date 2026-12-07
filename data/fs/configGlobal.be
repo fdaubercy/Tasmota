@@ -1,7 +1,7 @@
 #- TAILLE DU BINOME (genere par outils_docs/scripts_python/berry/mesure_binomes.py --ecrire, ne pas editer)
    fichier                                .be      .bec  solidifie
-   configGlobal.be                    21,1 Ko   11,9 Ko     7,4 Ko
-   total                              21,1 Ko   11,9 Ko     7,4 Ko  + 271 chaines
+   configGlobal.be                    21,8 Ko   12,0 Ko     7,5 Ko
+   total                              21,8 Ko   12,0 Ko     7,5 Ko  + 271 chaines
    .be : LittleFS si non solidifie (hors ce bloc). .bec : LittleFS, et ordre de grandeur de la RAM du code charge
    (berry.exe du PC). solidifie : partition app (objet xtensa -Os), pas de RAM pour le code ; chaines dans la
    table globale du firmware, en partie partagees. RAM reelle : tasmota.gc() sur une carte.
@@ -10,22 +10,31 @@ FIN TAILLE DU BINOME -#
 #@ solidify:configGlobal
 var configGlobal = module("configGlobal")
 
-# Mot de passe web (utilisateur admin) pose depuis serveur.web.mdp, marqueur @secret:PASS_WEB substitue dans
-# l'image du FS (plan acces-web-cartes, 2026-12-06). Absent, vide ou pas un map : rien. Marqueur non substitue
-# (fichier envoye hors image) : erreur, rien pose. WebPassword2 repond par des asterisques et tasmota.cmd(c, true)
-# coupe le log « CMD: ... Data » de la commande : la valeur n'est jamais journalisee ; jamais par Backlog (execute plus
-# tard, sans ce masque). Pose a chaque demarrage sans relecture (WebPassword ne rend que des asterisques) : meme
-# valeur = reglages inchanges, rien n'est ecrit en flash (SettingsSave compare le CRC). @Retourne true si pose.
+# Mot de passe web (utilisateur admin) pose depuis serveur.web.mdp, marqueur de secret PASS_WEB substitue dans
+# l'image du FS (plan acces-web-cartes, 2026-12-06). Cle absente ou mdp vide : rien (inerte). Mauvais type, ou
+# marqueur non substitue (fichier envoye hors image) : erreur, rien pose. Ce fichier ne contient jamais la sequence
+# du marqueur suivie de deux-points : quatre gardes des outils refusent tout fichier qui la porte (image_secrets,
+# build_ota_fs, ftp_cartes_session, ota-files-uploader). WebPassword2 repond par des asterisques et
+# tasmota.cmd(c, true) coupe le log « CMD: ... Data » : la valeur n'est jamais journalisee ; jamais par Backlog
+# (execute plus tard, sans ce masque) ; true litteral voulu (boolMute vaut false par defaut). Rien ne relit la
+# valeur ni un debordement des textes des reglages (Text overflow, avale par le masque) : la preuve est un 401 sans
+# identifiants. Meme valeur a chaque demarrage : rien n'est ecrit en flash (SettingsSave compare le CRC).
+# @Retourne true si la commande est envoyee.
 def configGlobal_motDePasseWeb(web)
 	import string
-	var mdp = (isinstance(web, map) ? web.find("mdp", "") : "")
-	if (type(mdp) != "string" || mdp == "")    return false    end
-	if (string.find(mdp, "@secret:") == 0)
-		logFonctions.log("CONTROLE_GENERAL_ERREUR: serveur.web.mdp non substitue (" + mdp + ") : mot de passe web non pose !", LOG_LEVEL_ERREUR)
+	if (web == nil)    return false    end
+	var mdp = (isinstance(web, map) ? web.find("mdp", "") : nil)
+	if (mdp == "")    return false    end
+	if (type(mdp) != "string")
+		logFonctions.log("CONTROLE_GENERAL_ERREUR: serveur.web.mdp invalide (chaine attendue) : mot de passe web non pose !", LOG_LEVEL_ERREUR)
+		return false
+	end
+	if (string.find(mdp, "@secret") == 0)
+		logFonctions.log("CONTROLE_GENERAL_ERREUR: serveur.web.mdp non substitue (marqueur de secret) : mot de passe web non pose !", LOG_LEVEL_ERREUR)
 		return false
 	end
 	tasmota.cmd("WebPassword2 " + mdp, true)
-	logFonctions.log("CONTROLE_GENERAL: Mot de passe web pose (utilisateur admin) !", LOG_LEVEL_DEBUG)
+	logFonctions.log("CONTROLE_GENERAL: Commande WebPassword2 envoyee (utilisateur admin) !", LOG_LEVEL_DEBUG)
 	return true
 end
 configGlobal.motDePasseWeb = configGlobal_motDePasseWeb
@@ -132,6 +141,9 @@ def configGlobal_configGlobalByJson(nbIOActivesJSON)
 	var enregistrePersistant = false
 	var data
 
+	# En tete : une cle absente plus bas (serveur["wifi"]...) leverait avant, la carte resterait sans mot de passe
+	configGlobal.motDePasseWeb(serveur.find("web"))
+
 	var template = persist.template
 	var gpioPinUtilises = []
 
@@ -209,8 +221,6 @@ def configGlobal_configGlobalByJson(nbIOActivesJSON)
 		logFonctions.log(string.format("CONTROLE_GENERAL: %s l'API HTTP (SetOption128) : controle du Referer %s !",
 							(data["apiHTTP"] == "ON" ? "Active" : "Désactive"), (data["apiHTTP"] == "ON" ? "supprime" : "retabli")), LOG_LEVEL_DEBUG)
 	end
-
-	configGlobal.motDePasseWeb(data.find("web"))
 
 	# Règle les adresse IP / Masque de sous-reseau / Gateway / DNS Server
 	if configGlobal.testeParam("IPAddress1", data["IP"]["IPAddress"], "str") && data["IP"]["IPAddress"] != ""
