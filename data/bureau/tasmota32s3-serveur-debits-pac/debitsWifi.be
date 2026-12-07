@@ -49,8 +49,8 @@ def debitsWifi_ap()
 end
 debitsWifi.ap = debitsWifi_ap
 
-# Le 7B a-t-il son point d'acces actif ? GET http://<ipMaitre>/cm?cmnd=RgxState depuis MAISON, identifiants admin +
-# serveur.web.mdp quand le persist en a un (plan acces-web-cartes) ; tout echec = false, une ligne d'erreur
+# Le 7B a-t-il son point d'acces actif ? GET http://<ipMaitre>/cm?cmnd=RgxState depuis MAISON (sans mot de passe web, lu le
+# 2026-11-30) ; tout echec = false, une ligne d'erreur
 def debitsWifi_ecranPret()
     import string
     import debitsFonctions
@@ -61,10 +61,6 @@ def debitsWifi_ecranPret()
     try
         w.set_timeouts(2000, 1500)         # reponse, connexion : 3,5 s au plus, sous les 4 s de USE_BERRY_TIMEOUT...
         w.begin("http://" + ip + "/cm?cmnd=RgxState")
-        # Ecran 7B protege (P1-30) : meme mot de passe web ; marqueur non substitue = pas d'identifiants
-        var mdp = serveur.find("web")
-        mdp = (isinstance(mdp, map) ? mdp.find("mdp") : nil)
-        if (type(mdp) == "string" && mdp != "" && string.find(mdp, "@secret") != 0)    w.set_auth("admin", mdp)    end
         tasmota.yield()                    # ... compte pour tout le tick (run_timers dans every_50ms) : yield le rearme
         var code = w.GET()
         pret = code == 200 && string.find(w.get_string(), '"RgxState":"ON"') >= 0

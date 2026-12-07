@@ -49,16 +49,12 @@ fauxTasmota.yield = def () global.YIELDS += 1 end      # reArme le delai Berry d
 global.tasmota = fauxTasmota
 
 # Faux webclient : URL, delais et fermetures gardes ; code, corps ou exception reglés par le cas
-# 7B protege (P1-30) : global.MDP_7B non nil -> 401 sans set_auth("admin", ce mot de passe)
 class FauxWeb
-    var auth
     def set_timeouts(r, c)    global.DELAIS = [r, c]    end
     def begin(u)    global.URLS.push(u)    end
-    def set_auth(u, p)    self.auth = [u, p]    global.AUTHS.push([u, p])    end
     def GET()
         global.YIELD_AVANT_GET = global.YIELDS > 0
         if (global.HTTP_LEVE)    raise "network_error", "hors ligne"    end
-        if (global.MDP_7B != nil && self.auth != ["admin", global.MDP_7B])    return 401    end
         return global.HTTP_CODE
     end
     def get_string()    return global.HTTP_CORPS    end
@@ -82,8 +78,6 @@ def remet(ap, wifi)
     global.HTTP_LEVE = false
     global.HTTP_CODE = 200
     global.HTTP_CORPS = '{"RgxState":"ON"}'
-    global.MDP_7B = nil
-    global.AUTHS = []
     debitsWifi.tours = 0
     debitsWifi.sansWifi = 0
 end
@@ -162,21 +156,6 @@ verifie("ipMaitre absent : ni HTTP ni rappel", tours(10) == nil && global.URLS =
 global.serveur = {"rangeExtender": {"ipMaitre": "192.168.0.51"}}
 remet(nil, true)
 verifie("Ap illisible : ni HTTP ni rappel", tours(10) == nil && global.URLS == [] && global.ENVOYES == [])
-
-print("--- 7B protege par mot de passe web (P1-30) : identifiants admin + serveur.web.mdp de l'acquisition")
-remet(2, true)
-global.MDP_7B = "SECRET_WEB"
-global.serveur["web"] = {"mdp": "SECRET_WEB"}
-verifie("7B protege : rappel avec les identifiants", tours(10) == "rappel" && global.ENVOYES == ["Ap 1"])
-verifie("7B protege : set_auth(admin, serveur.web.mdp) une fois", global.AUTHS == [["admin", "SECRET_WEB"]])
-for cas: [[{}, "mdp absent"], [{"mdp": ""}, "mdp vide"], [{"mdp": "@secret" + ":PASS_WEB"}, "marqueur non substitue"],
-          [{"mdp": 1234}, "mdp qui n'est pas une chaine"], ["ON", "bloc web qui n'est pas un map"]]
-    remet(2, true)
-    global.MDP_7B = "SECRET_WEB"
-    global.serveur["web"] = cas[0]
-    verifie(cas[1] + " : pas de set_auth, 401, pas de rappel, une erreur", tours(10) == nil && global.AUTHS == [] && global.ENVOYES == [] && niveaux() == [1])
-end
-global.serveur.remove("web")
 
 print("--- Wi-Fi absent")
 remet(1, false)

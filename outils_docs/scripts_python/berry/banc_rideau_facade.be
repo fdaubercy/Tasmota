@@ -44,18 +44,13 @@ var tasmota = TasmotaStub()
 var MAITRE = [-1, nil]
 var requetes = []
 var fermetures = 0
-# Mot de passe web du maitre (P1-30) : nil = maitre ouvert ; sinon 401 sans set_auth("admin", ce mot de passe)
-var MDP_MAITRE = nil
-var authentifications = []
 class webclient
-    var url, auth
+    var url
     def set_timeouts(a, b) return self end
     def begin(u) self.url = u end
-    def set_auth(u, p) self.auth = [u, p] authentifications.push([u, p]) end
     def GET()
         requetes.push(self.url)
         if MAITRE[0] == "exception"    raise "io_error", "connexion coupee"    end
-        if MDP_MAITRE != nil && self.auth != ["admin", MDP_MAITRE]    return 401    end
         return MAITRE[0]
     end
     def get_string() return MAITRE[1] end
@@ -171,34 +166,6 @@ MAITRE = [200, statut(0)]
 tasmota.ms += 10000
 verifie(route({"f": "position", "id": "1"})["ouverture"] == 100, "maitre revenu : curseur a 0 -> 100 %")
 verifie(nbJournal("Position lue chez le maitre", LOG_LEVEL_INFO) == 1, "retour du maitre : une ligne info")
-
-print("4b. Maitre protege par mot de passe (P1-30) : identifiants admin + serveur.web.mdp du rideau")
-MDP_MAITRE = "SECRET_WEB"
-serveur["web"] = {"mdp": "SECRET_WEB"}
-MAITRE = [200, statut(40)]
-journal = []
-authentifications = []
-tasmota.ms += 10000
-r = route({"f": "position", "id": "1"})
-verifie(r["ouverture"] == 60 && r["muet"] == false, "maitre protege : position lue avec les identifiants")
-verifie(authentifications == [["admin", "SECRET_WEB"]], "set_auth(admin, serveur.web.mdp) (" + str(size(authentifications)) + " appel(s))")
-def sansIdentifiants(web, nom)
-    serveur["web"] = web
-    authentifications = []
-    tasmota.ms += 10000
-    var rep = route({"f": "position", "id": "1"})
-    verifie(size(authentifications) == 0 && rep["muet"] == true, nom + " : pas de set_auth, maitre muet (401)")
-end
-sansIdentifiants({}, "mdp absent")
-verifie(nbJournal("code 401", LOG_LEVEL_ERREUR) == 1, "401 : une ligne erreur avec le code")
-sansIdentifiants({"mdp": ""}, "mdp vide")
-sansIdentifiants({"mdp": "@secret" + ":PASS_WEB"}, "marqueur non substitue")
-sansIdentifiants({"mdp": 1234}, "mdp qui n'est pas une chaine")
-sansIdentifiants("ON", "bloc web qui n'est pas un map")
-serveur.remove("web")
-MDP_MAITRE = nil
-tasmota.ms += 10000
-verifie(route({"f": "position", "id": "1"})["muet"] == false, "maitre ouvert, sans bloc web : position lue sans identifiants")
 
 print("5. Requetes refusees")
 requetes = []

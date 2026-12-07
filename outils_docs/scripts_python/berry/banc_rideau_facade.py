@@ -33,9 +33,6 @@ MUTANTS = [
      "            self.gpioEnPanne = true\n            return nil\n"),
     ("fins de course : SwitchMode ignore", "(n == 0) == (mode == 2)", "(n == 0)"),
     ("fins de course : une ligne d'erreur par requete", "if (!self.gpioEnPanne)", "if true"),
-    ("maitre protege : identifiants jamais envoyes", "    cl.set_auth(\"admin\", mdp)    end", "    end"),
-    ("maitre protege : marqueur envoye comme mot de passe", " && string.find(mdp, \"@secret\") != 0)", ")"),
-    ("maitre protege : mdp vide envoye", " && mdp != \"\" &&", " &&"),
 ]
 
 

@@ -27,10 +27,6 @@ MUTANTS = [
      "    except .. as e, m\n        debitsFonctions.log(\"DEBITS_WIFI_ERREUR: 7B (",
      "    except \"aucune\" as e, m\n        debitsFonctions.log(\"DEBITS_WIFI_ERREUR: 7B ("),
     ("webclient jamais ferme", "    try    w.close()    except .. end\n", ""),
-    # 7B protege par mot de passe web (plan acces-web-cartes, A4)
-    ("7B protege : identifiants jamais envoyes", '    w.set_auth("admin", mdp)    end', "    end"),
-    ("7B protege : marqueur envoye", ' && string.find(mdp, "@secret") != 0)', ")"),
-    ("7B protege : mdp vide envoye", ' && mdp != "" &&', " &&"),
     ("delais du webclient absents", "        w.set_timeouts(2000, 1500)", "        "),
     ("delai Berry non rearme avant le GET", "        tasmota.yield()                    #", "        #"),
     ("7B questionne a chaque tour", "    debitsWifi.tours = 0\n", ""),

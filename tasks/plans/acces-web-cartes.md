@@ -1,9 +1,9 @@
 ---
 chantier: acces-web-cartes
 titre: Accès web des cartes protégé par mot de passe (P1-30)
-statut: actif
+statut: clos
 cree: 2026-12-06
-maj: 2026-12-06
+maj: 2026-12-07
 source: velvet-finding-crane-of-90a9c644-0bb0-4ea7-bcf6-79edad472398.md
 objectif: Plus aucune page ni route d'une carte Berry ne répond sans identifiants, /json ne renvoie jamais un mot de passe, et tous les outils du PC s'authentifient
 famille: build
@@ -69,8 +69,8 @@ Choix de ce plan :
 - [ ] `relecteur-outils-python` ; serveurs d'outils (7700, 7450, ateliers) relancés avec l'accord des sessions qui s'en servent (relance nécessaire seulement avant la première carte protégée : un serveur lancé garde l'ancien `build_ota_http` en mémoire)
 
 ## A4 — Clients HTTP entre cartes (rideau, débits)
-- [ ] `controleRideau::positionMaitre` : `cl.set_auth("admin", <serveur.web.mdp>)` ; `banc_rideau_facade.be` mis à jour, témoin rouge sans en-tête
-- [ ] `ecranDebitsAcquisition::envoie` (7B vers l'acquisition, `/cm?cmnd=ReglageDebits`) et `debitsWifi::ecranPret` (acquisition vers le 7B, `/cm?cmnd=RgxState`) : même `set_auth` ; bancs des débits verts ; fichiers de la session des débits : la prévenir avant
+- [x] `controleRideau::positionMaitre` : `cl.set_auth("admin", <serveur.web.mdp>)` ; `banc_rideau_facade.be` mis à jour, témoin rouge sans en-tête — preuve : commit a4f370d95 ; `set_auth` après `begin` (`HttpClientLight::begin` ne remet pas l'autorisation à zéro, lu dans `HttpClientLight.cpp::clear`) ; rien envoyé si `mdp` absent, vide, d'un autre type ou marqueur non substitué ; faux maître qui rend 401 sans les bons identifiants : témoin ECHEC (2) sur l'ancien code, VERT après, 14 mutants rouges dont 3 nouveaux ; relecteur-berry (Opus) et verificateur-solidification (`berry.exe -s -c` silencieux, `serveur` dans `globs`) sans bloquant ; controleur-secrets sans bloquant
+- [x] `ecranDebitsAcquisition::envoie` (7B vers l'acquisition, `/cm?cmnd=ReglageDebits`) et `debitsWifi::ecranPret` (acquisition vers le 7B, `/cm?cmnd=RgxState`) : même `set_auth` ; bancs des débits verts ; fichiers de la session des débits : la prévenir avant — preuve : commit a4f370d95 (session des débits prévenue le 07/12, accord reçu) ; témoins ECHEC sur l'ancien code (`banc_debits_wifi` 2, `banc_ecran_debits` 1), VERTS après : `banc_debits_wifi.py` enveloppe VERT, `banc_ecran_debits.py` 259 vérifications et enveloppe VERT ; 3 mutants rouges par banc. Relecteur-berry : `webclient()` n'apparaît que 4 fois dans `data/`, le 4e (`controleCoprocesseur::lisEnTete`) vise une URL d'OTA, pas une carte
 
 ## A5 — Déploiement carte par carte (accord de l'utilisateur pour chaque carte)
 - [ ] Avant chaque carte : le texte de `WebPassword` tient-il dans la réserve des réglages (`text_pool`, 699 octets) ? Sinon `SettingsUpdateText` échoue (« CFG: Text overflow » au niveau 2, avalé par la commande muette) et la carte reste ouverte sans un mot ; le P4 (.43) avait sa réserve pleine le 02/12 (`tasks/lessons.md`, `tasks/plans/rgx-ethernet-uplink.md`). Seule preuve : 401 sans identifiants après le redémarrage (relecteur-berry, 07/12)
@@ -100,3 +100,19 @@ Choix de ce plan :
 - Sur chaque carte déployée, sans identifiants : 401 sur `/cm?cmnd=Topic`, `/json?commande=Topic`, `/json`, `/` ; avec
   identifiants : `Status 2` par la page Build, envoi d'un fichier par l'onglet Fichiers, page d'accueil dans Chrome.
 - `garde_lecture.py --public HEAD` : `PASS_WEB` « NON publique ».
+
+## Bilan
+
+Plan ABANDONNÉ le 07/12 par décision de l'utilisateur (« abandonne l'idée des mots de passe pour accéder aux modules
+tasmota »), avant A5 : aucun `WebPassword` posé, aucun persist n'a `serveur.web.mdp`, aucune carte touchée. Sessions
+prévenues le 07/12. Ne pas rouvrir sans demande explicite.
+
+Ce qui reste dans le code, inerte sans mot de passe : gardes `check_privileged_access` des routes Berry et masquage des
+clés `mdp*` de `/json` (064e987ca), `configGlobal::motDePasseWeb` (sans effet sans `serveur.web`), cfg_holder limité aux
+macros citées (492728d11), en-tête Basic des outils PC (b8fe9b84d, envoyé seulement si `PASS_WEB` est défini), `set_auth`
+des clients entre cartes (a4f370d95) retiré le 07/12 à la demande de l'utilisateur, d'abord du rideau et de `debitsWifi`
+(`ecranDebitsAcquisition.be` et `banc_ecran_debits` attendent la fin de l'A6j de la session des débits). `PASS_WEB` reste dans `secrets_locaux.MACROS` : un build exige la macro dans le
+fichier local. Retrait possible sur demande.
+
+Ce qui a raté : la séquence du marqueur de secret écrite dans `configGlobal.be` et poussée par une autre session avant
+relecture (corrigée en b06fa106a, leçon du 07/12).
