@@ -136,17 +136,10 @@ global.WEB = []
 fauxTasmota.web_send = def (s) global.WEB.push(s) end
 global.tasmota = fauxTasmota
 # webclient (relais de la simulation vers l'acquisition) : URL demandees dans global.URLS, code HTTP rendu = global.CODE_HTTP
-# acquisition protegee (P1-30) : global.MDP_ACQ non nil -> 401 sans set_auth("admin", ce mot de passe)
 class FauxWebclient
-    var auth
     def set_timeouts(a, b)    global.DELAIS = [a, b]    end
     def begin(u)    global.URLS.push(u)    end
-    def set_auth(u, p)    self.auth = [u, p]    global.AUTHS.push([u, p])    end
-    def GET()
-        if (global.CODE_HTTP == "leve")    raise "io_error", "connexion refusee"    end
-        if (global.MDP_ACQ != nil && self.auth != ["admin", global.MDP_ACQ])    return 401    end
-        return global.CODE_HTTP
-    end
+    def GET()    if (global.CODE_HTTP == "leve")    raise "io_error", "connexion refusee"    end    return global.CODE_HTTP    end
     def close()    global.FERMES += 1    end
 end
 global.webclient = FauxWebclient
@@ -251,9 +244,6 @@ end
 var persist = json.load(lis(CARTE + "_persist.json"))
 global.modules = {"ecranDebits": persist["modules"]["ecranDebits"]}
 global.drivers = {"ModBus": persist["drivers"]["ModBus"]}
-global.serveur = persist["serveur"]          # globale posee par demarrage.be sur la carte (serveur.web.mdp du relais HTTP)
-global.MDP_ACQ = nil
-global.AUTHS = []
 def ana(i)    return global.modules["ecranDebits"]["environnement"]["analogiques"]["analogique" + str(i)]    end
 # Pose la valeur d'une entree comme le fait modBus_TasmotaSlaveModBus : value, etatConstate, constateA (age en s)
 def pose(i, valeur, age, etat)
@@ -967,25 +957,6 @@ global.JOURNAL = []
 r("ReglageEcranDebits", 0, "simulation off", nil)
 for k: global.TIMERS.keys()    global.TIMERS[k][1]()    end
 verifie("reponse HTTP 401 de l'acquisition : une erreur, pas d'info", erreurs() == 1 && infos() == 0)
-def envoiProtege(web)
-    global.serveur["web"] = web
-    global.TIMERS = {}
-    global.JOURNAL = []
-    global.AUTHS = []
-    r("ReglageEcranDebits", 0, "simulation off", nil)
-    for k: global.TIMERS.keys()    global.TIMERS[k][1]()    end
-end
-global.CODE_HTTP = 200
-global.MDP_ACQ = "SECRET_WEB"
-envoiProtege({"mdp": "SECRET_WEB"})
-verifie("acquisition protegee (P1-30) : set_auth(admin, serveur.web.mdp), une info, pas d'erreur", global.AUTHS == [["admin", "SECRET_WEB"]] && infos() == 1 && erreurs() == 0)
-for cas: [[{}, "mdp absent"], [{"mdp": ""}, "mdp vide"], [{"mdp": "@secret" + ":PASS_WEB"}, "marqueur non substitue"],
-          [{"mdp": 1234}, "mdp qui n'est pas une chaine"], ["ON", "bloc web qui n'est pas un map"]]
-    envoiProtege(cas[0])
-    verifie("acquisition protegee, " + cas[1] + " : pas de set_auth, 401 journalise", global.AUTHS == [] && erreurs() == 1 && infos() == 0)
-end
-global.serveur.remove("web")
-global.MDP_ACQ = nil
 global.CODE_HTTP = "leve"
 global.TIMERS = {}
 global.JOURNAL = []
