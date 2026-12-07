@@ -5,17 +5,31 @@ Ce que fait Tasmota, et que ce module suit (lu dans tasmota/tasmota_xdrv_driver/
   - toute route autre que / exige `Referer: http://<ip>/` (SetOption128 0), sinon la connexion est
     fermee SANS reponse ; un fichier absent a telecharger aussi (xdrv_50 UfsDirectory) ;
   - les reponses d'envoi sont toujours HTTP 200 : l'echec se lit dans la page (« Failed », « Échoué ») ;
-  - le safeboot ne connait aucune commande : seule sa page d'accueil le dit (_page_safeboot).
+  - le safeboot ne connait aucune commande : seule sa page d'accueil le dit (_page_safeboot) ;
+  - avec un WebPassword, toute route exige l'authentification basique (utilisateur admin), sinon 401
+    (xdrv_01_9_webserver.ino::WebAuthenticate) ; sans WebPassword, l'en-tete est ignore.
 Adresse `ip` : IP, ou `IP:port` pour un esclave joint par la redirection du maitre (range extender).
 stdlib seulement : urllib.request pour les GET, http.client pour les POST envoyes par morceaux.
+Mot de passe web : macro PASS_WEB du fichier local tasmota/user_config_secrets.h (plan acces-web-cartes), lue par
+secrets_locaux a chaque requete ; jamais journalisee ni renvoyee a une page. Banc : test_build_ota_http.py.
 """
 
+import base64
 import http.client
+import ipaddress
+import os
 import re
+import sys
 import time
 import urllib.parse
 import urllib.request
 import uuid
+
+# Exception documentee (plan secrets-hors-depot, A4), comme testeur_udp.py : module commun de ../build/
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build"))
+import secrets_locaux  # noqa: E402
+
+RACINE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 
 ETAPE_IMAGE = "Lecture de littlefs.bin"
 ETAPE_CONNEXION = "Connexion par le maître"
@@ -36,14 +50,45 @@ MORCEAU = 8192
 SANS_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # carte sur le reseau local
 
 
+def _local(hote):
+    """Adresse du reseau local (IP privee ou de bouclage, nom .local) : seule destination du mot de passe web."""
+    try:
+        return ipaddress.ip_address(hote).is_private
+    except ValueError:
+        return hote.lower().endswith(".local")
+
+
 def _entetes(ip):
-    return {"Referer": f"http://{ip}/"}
+    """Referer exige par Tasmota, et `Authorization: Basic admin:PASS_WEB` si la macro est definie et que `ip`
+    (IP ou IP:port) est sur le reseau local."""
+    entetes = {"Referer": f"http://{ip}/"}
+    mdp = secrets_locaux.valeurs(RACINE).get("PASS_WEB")
+    if mdp and _local(ip.rpartition(":")[0] if ip.count(":") == 1 else ip):
+        entetes["Authorization"] = "Basic " + base64.b64encode(f"admin:{mdp}".encode("utf-8")).decode("ascii")
+    return entetes
+
+
+def entetes_url(url):
+    """En-tetes de _entetes pour l'hote d'une URL complete (http://<ip>[:port]/...) : clients HTTP directs des outils."""
+    return _entetes(urllib.parse.urlsplit(url).netloc)
+
+
+def requete(url, entetes=None, **options):
+    """urllib.request.Request vers une carte (en-tetes : entetes_url(url) par defaut). Authorization en en-tete NON
+    redirige : urllib recopie les autres vers l'adresse d'une redirection, qui pourrait etre un hote public.
+    shortcut: une redirection perd le mot de passe, meme vers la carte elle-meme ; a revoir si une route de Tasmota
+    utilisee par les outils redirige."""
+    entetes = dict(entetes if entetes is not None else entetes_url(url))
+    auth = entetes.pop("Authorization", None)
+    r = urllib.request.Request(url, headers=entetes, **options)
+    if auth:
+        r.add_unredirected_header("Authorization", auth)
+    return r
 
 
 def _get(ip, chemin, delai):
     """GET -> corps (bytes) ; leve OSError / HTTPException si la carte ne repond pas."""
-    requete = urllib.request.Request(f"http://{ip}{chemin}", headers=_entetes(ip))
-    with SANS_PROXY.open(requete, timeout=delai) as reponse:
+    with SANS_PROXY.open(requete(f"http://{ip}{chemin}", _entetes(ip)), timeout=delai) as reponse:
         if reponse.status != 200:
             raise OSError(f"HTTP {reponse.status}")
         return reponse.read()
@@ -69,7 +114,8 @@ def _poste(ip, chemin, champ, nom, donnees, delai, progression=None):
         connexion.putrequest("POST", chemin)
         connexion.putheader("Content-Type", f"multipart/form-data; boundary={limite}")
         connexion.putheader("Content-Length", str(len(tete) + len(donnees) + len(queue)))
-        connexion.putheader("Referer", _entetes(ip)["Referer"])
+        for nom_entete, valeur in _entetes(ip).items():
+            connexion.putheader(nom_entete, valeur)
         connexion.endheaders()
         connexion.send(tete)
         for debut in range(0, len(donnees), MORCEAU):

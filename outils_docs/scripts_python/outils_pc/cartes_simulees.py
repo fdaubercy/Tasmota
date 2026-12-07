@@ -23,6 +23,7 @@ from urllib.parse import parse_qsl, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cartes_simulees_reseau as reseau  # noqa: E402  (module voisin : identite reseau lue dans le persist)
+import build_ota_http  # noqa: E402  (module voisin : Referer et mot de passe web)
 import build_envs  # noqa: E402  (module voisin : liste des envs et leur adresse)
 import fichiers_berry_etat  # noqa: E402  (module voisin : dossier data/ d'un env)
 import lieux  # noqa: E402  (module voisin : puce d'un env)
@@ -108,7 +109,7 @@ def lit_p4(env):
     """Reponse REELLE du P4 en ligne a Status 10 (un GET en lecture seule, 3 s), ou None s'il ne repond pas."""
     url = URL_MAITRE or f"http://{profil_reseau(env)['ip_maitre']}/cm?cmnd=Status%2010"
     try:
-        with urllib.request.urlopen(url, timeout=3) as r:
+        with urllib.request.urlopen(build_ota_http.requete(url), timeout=3) as r:
             return r.read().decode("utf-8", "replace")
     except (OSError, ValueError):
         return None

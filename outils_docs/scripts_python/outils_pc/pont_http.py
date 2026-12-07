@@ -10,8 +10,8 @@ Protocole : celui de la console web Tasmota (xdrv_01_9_webserver.ino::HandleCons
 Sans Referer, le controle de HttpCheckPriviledgedAccess laisse passer. Le niveau des lignes lues est
 celui du log web de la carte (WebLog), pas SerialLog.
 
-shortcut: pas de WebPassword (401 = refus clair a l'ouverture) ; a ajouter si une carte en a un,
-en lisant le mot de passe cote PC, jamais depuis la page (regle des outils PC).
+Mot de passe web : build_ota_http.requete (PASS_WEB du fichier local, cote PC, jamais depuis la page) ;
+401 = refus clair a l'ouverture.
 """
 
 import re
@@ -19,6 +19,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+import build_ota_http
 
 PREFIXE = "http://"
 INTERVALLE = 2.0          # s entre deux lectures du log (la console web de Tasmota : WebRefresh, 2345 ms) ; menage les ESP32 sans PSRAM
@@ -90,11 +92,12 @@ class LiaisonHttp:
             parametres["c1"] = commande
         try:
             requete = urllib.parse.urlencode(parametres, quote_via=urllib.parse.quote)   # espaces en %20, comme la console
-            with _OUVREUR.open(f"{self.url}/cs?{requete}", timeout=DELAI) as r:
+            url = f"{self.url}/cs?{requete}"
+            with _OUVREUR.open(build_ota_http.requete(url), timeout=DELAI) as r:
                 texte = r.read(MAX_REPONSE).decode("utf-8", "replace")
         except urllib.error.HTTPError as erreur:
             if erreur.code == 401:
-                raise OSError(f"{self.url} demande un mot de passe web (WebPassword) : non gere par le pont") from None
+                raise OSError(f"{self.url} demande un mot de passe web (WebPassword) : PASS_WEB du fichier local absent ou different") from None
             raise OSError(f"{self.url} : HTTP {erreur.code}") from None
         except TimeoutError:
             # connexion etablie, requete envoyee (urllib range un echec de connexion en URLError) : reponse en retard

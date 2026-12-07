@@ -41,6 +41,7 @@ import atelier_visuels_icones_web as ico
 import atelier_visuels_icones_traces as ict
 import atelier_visuels_suivi as avs
 import build_envs
+import build_ota_http
 import tapp_envoi
 
 DELAI_CARTE = 2.5                      # echeance GLOBALE d'une lecture de carte (connexion et corps compris)
@@ -65,7 +66,7 @@ def lecteur_http(racine, adresse_de=None):
         if not a:
             raise OSError("adresse de la carte inconnue")
         try:
-            with urllib.request.urlopen(urllib.request.Request(f"http://{a}{chemin}", headers={"Referer": f"http://{a}/"}),
+            with urllib.request.urlopen(build_ota_http.requete(f"http://{a}{chemin}"),
                                         timeout=DELAI_CARTE) as r:
                 fin, morceaux, total = time.monotonic() + DELAI_CARTE, [], 0
                 while total < 1024 * 1024:

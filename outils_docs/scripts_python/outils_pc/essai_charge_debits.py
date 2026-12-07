@@ -29,6 +29,8 @@ import time
 import urllib.parse
 import urllib.request
 
+import build_ota_http
+
 ECART_MAX = 0.005           # 0,5 % : critere de l'etape A6 du plan
 HZ_PAR_RATE = 0.12          # Rate du FlowRateMeter a calibrage 1000 = f / 0,12 (debitsFonctions.be)
 CLES_FLOWRATE = ("Débit", "Flowrate")
@@ -38,7 +40,7 @@ FENETRE_S = 10              # fenetre de mesure par defaut de la carte (stabilis
 def commande(ip, cmd, delai=10):
     """Commande Tasmota par HTTP, reponse JSON (dict)."""
     url = f"http://{ip}/cm?cmnd={urllib.parse.quote(cmd)}"
-    req = urllib.request.Request(url, headers={"Referer": f"http://{ip}/"})
+    req = build_ota_http.requete(url)
     with urllib.request.urlopen(req, timeout=delai) as r:
         return json.loads(r.read().decode("utf-8", errors="replace"))
 

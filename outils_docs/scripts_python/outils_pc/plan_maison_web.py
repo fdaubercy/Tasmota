@@ -21,6 +21,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import acces_web
+import build_ota_http
 from annuaire_outils import hote_autorise
 
 PORT_DEFAUT = 7915
@@ -33,7 +34,7 @@ CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe
 
 def lit_url(url):
     """Corps d'une page de carte (remplace par les bancs : aucun reseau en test)."""
-    with urllib.request.urlopen(url, timeout=5) as rep:
+    with urllib.request.urlopen(build_ota_http.requete(url), timeout=5) as rep:
         return rep.read().decode("utf-8", "replace")
 
 

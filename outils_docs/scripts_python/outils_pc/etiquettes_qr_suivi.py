@@ -15,6 +15,7 @@ import urllib.request
 from pathlib import Path
 
 import build_envs
+import build_ota_http
 import etiquettes_qr_ecriture as ecriture
 import etiquettes_qr_modele as modele
 import fichiers_berry_etat as fbe
@@ -26,7 +27,7 @@ PAGE_OUTIL = "http://127.0.0.1:7970/?env="
 def _get(url, entetes, delai):
     """(code HTTP, octets) ; OSError si la carte ne repond pas."""
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=entetes), timeout=delai) as r:
+        with urllib.request.urlopen(build_ota_http.requete(url, entetes), timeout=delai) as r:
             return r.status, r.read()
     except urllib.error.HTTPError as erreur:
         return erreur.code, b""
@@ -36,7 +37,7 @@ def _carte(adresse, depot, get, delai):
     if not adresse:
         return "inconnu"
     try:
-        code, octets = get(f"http://{adresse}/qrcode?f=reglage", {"Referer": f"http://{adresse}/"}, delai)
+        code, octets = get(f"http://{adresse}/qrcode?f=reglage", build_ota_http._entetes(adresse), delai)
         if code != 200:
             return "a_mettre_a_jour"                 # 404 : pas de page /qrcode sur la carte
         return "a_jour" if json.loads(octets) == depot else "a_mettre_a_jour"

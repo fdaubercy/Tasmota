@@ -25,6 +25,7 @@ import time
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_ota_http                                   # noqa: E402
 from client_mqtt import ClientMQTT                      # noqa: E402
 from sniffeur_mqtt import lit_config_broker             # noqa: E402
 
@@ -140,7 +141,7 @@ def cmd_veille(args):
         while True:
             debut = time.time()
             try:
-                with urllib.request.urlopen(adresse, timeout=10) as r:
+                with urllib.request.urlopen(build_ota_http.requete(adresse), timeout=10) as r:
                     uptime = json.loads(r.read().decode("utf-8", "replace"))["StatusSTS"]["UptimeSec"]
                 duree = time.time() - debut
                 alerte = ""

@@ -21,10 +21,13 @@ xdrv_01_9_webserver.ino) :
   - Sleep / Sleep <n> -> {"Sleep":{"<n>":{"Active":"<n>"}}} (forme du maitre P4), valeurs posees dans `sleeps` ;
   - `capacite` (octets, None = illimitee) : FS en blocs de 4 Ko ; UfsFree -> Ko libres ; POST /ufsu refuse au-dela de la
     place libre (« Fichier trop grand », upload_error 9, meme pour un fichier qui en remplace un autre) ; GET /ufsd liste
-    le dossier courant (lignes UFS_FORM_SDC_DIRb : chemin, date, taille) ; `delete=<chemin>` supprime (xdrv_50_filesystem).
+    le dossier courant (lignes UFS_FORM_SDC_DIRb : chemin, date, taille) ; `delete=<chemin>` supprime (xdrv_50_filesystem) ;
+  - `mdp_web` (None = pas de WebPassword) : toute route, / comprise, exige `Authorization: Basic admin:<mdp_web>`,
+    sinon 401 avant le controle du Referer (HttpCheckPriviledgedAccess -> WebAuthenticate).
 Aucune vraie carte n'est contactee.
 """
 
+import base64
 import socket
 import json
 import re
@@ -58,6 +61,7 @@ class Carte:
         self.partition_unique = safeboot             # une seule partition OTA + safeboot (factory)
         self.mode = "app"                            # app | safeboot
         self.compilation = "2026-10-24T10:00:00"     # BuildDateTime de Status 2
+        self.mdp_web: str | None = None              # WebPassword : toute route exige Basic admin:<mdp>, sinon 401
         self.inchange = False                        # le firmware recu ne change pas la version
         self.apres_redemarrage = None                # transforme le persist a chaque redemarrage
         self.reste_en_safeboot = False               # apres l'envoi, la carte redemarre en safeboot
@@ -119,6 +123,13 @@ class Carte:
         args = dict(urllib.parse.parse_qsl(url.query, keep_blank_values=True))
         referer = h.headers.get("Referer")
         self.journal.append((methode, h.path, referer))
+        attendu = "Basic " + base64.b64encode(f"admin:{self.mdp_web}".encode("utf-8")).decode("ascii")
+        if self.mdp_web is not None and h.headers.get("Authorization") != attendu:
+            h.send_response(401)                     # WebAuthenticate echoue : requestAuthentication()
+            h.send_header("WWW-Authenticate", 'Basic realm="Tasmota"')
+            h.send_header("Content-Length", "0")
+            h.end_headers()
+            return
         if url.path != "/" and referer != f"http://{self.ip}/":
             return                                   # « HTP: Referer denied » : rien n'est renvoye
         if url.path == "/cm":
