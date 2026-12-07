@@ -91,6 +91,10 @@ et `modbusFonctions.be::envoieTete` l'émet selon sa voie :
 `controleModbus.be::recupereReponseModBusUDP` (esclave), et handlers des drivers côté maître
 (`modBus_Conn16channels.be::recupereReponseModBus`, `modBus_TasmotaSlaveModBus.be::recupereReponseModBus`).
 Ces handlers apparient la réponse à la requête en vol avant de l'acquitter (§5).
+Les trames que le Berry décode lui-même (`modbusFonctions.be::lireMsgModbus`, voies série du Berry, TCP et UDP)
+déclenchent ces règles par `tasmota.publish_rule`, sans rien publier sur MQTT (P2-10 du plan des serveurs Pi,
+2026-12-07 : ces `RESULT` faisaient 65 % du trafic du broker et personne ne les lisait). Trace : ligne
+`RECEPTION_MSG_MODBUS: {...}` au niveau `detail` de la cible `modbus` (lue par le testeur UDP).
 
 > ⚠️ Le préfixe texte `"ModbusTCP "`/`"ModbusUDP "` est une **surcouche maison**, pas du
 > ModBus TCP standard (pas de MBAP). Deux nœuds du parc se comprennent, mais un équipement

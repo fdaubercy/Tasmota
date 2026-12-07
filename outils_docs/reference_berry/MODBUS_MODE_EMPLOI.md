@@ -143,7 +143,7 @@ MODBUS est un protocole de communication série largement utilisé dans l'indust
                 Publie en json Teleperiod Sensor
         * L'esclave (id > 0):
             . Recoit la commande par liaison série: modbusFonctions.lireMsgModbus("ModbusReceived", nil)
-            . Publie en mqtt sur "ModbusReceived"
+            . Déclenche la règle locale "ModbusReceived" (tasmota.publish_rule, rien sur MQTT depuis le 2026-12-07)
             . Traite la commande "ModbusReceived" par 'controleModbus.recupereReponseModBus(value, trigger, msg)
             . Traite la fonction ModBus par 'modbusFonctions.executeCmdModbus(self.reponseModBus)'
             . Répond par envoie de données ou confirmation de la commande par 'modbusFonctions.envoiMsgModbusSerial(paramMSG, "Réponse")' vers le maitre

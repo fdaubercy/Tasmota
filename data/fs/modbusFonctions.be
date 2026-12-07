@@ -1964,7 +1964,7 @@ modbusFonctions.envoiMsgModbusTCP = modbusFonctions_envoiMsgModbusTCP
 
 # Fonction de lecture de messages ModBus sur le port RS485 (Uniquement pour les esclaves: id > 0)
 # Imite le rôle de la fonction native modbus Tasmota
-# Puis publie le message MQTT 'ModbusReceived' sur le Topic ==> Déclenchera la règle 'tasmota.add_rule('ModbusReceived')' -> vers la fonction controleModbus.recupereReponseModBus()
+# Puis déclenche les règles locales (tasmota.publish_rule, rien sur MQTT depuis P2-10) ==> règle 'tasmota.add_rule('ModbusReceived')' -> vers la fonction controleModbus.recupereReponseModBus()
 def modbusFonctions_lireMsgModbus(typeTitre, msg)
     import string
     import json
@@ -2030,15 +2030,18 @@ def modbusFonctions_lireMsgModbus(typeTitre, msg)
 
             tasmota.yield()
 
-            # Prépare le json à publier sur le topic MQTT
-            tasmota.publish_result(string.format("{\"%s\": {\"Trame\": \"%s%02X\", \"DeviceAddress\": %i, \"FunctionCode\": %i, \"FunctionName\": \"%s\", \"StartAddress\": %i, \"Length\": %i, \"Count\": %i, \"Values\": %s, \"Erreur\": %i}}", 
+            # Regles locales seulement (P2-10, 2026-12-07) : publish_rule, plus de RESULT sur MQTT (65 % du trafic du
+            # broker, lu par personne) ; trace au niveau detail (testeur UDP)
+            var recu = string.format("{\"%s\": {\"Trame\": \"%s%02X\", \"DeviceAddress\": %i, \"FunctionCode\": %i, \"FunctionName\": \"%s\", \"StartAddress\": %i, \"Length\": %i, \"Count\": %i, \"Values\": %s, \"Erreur\": %i}}", 
                                                     typeTitre,
                                                     paramMSG[typeTitre]["Trame"].tohex(), paramMSG[typeTitre]["CRC"],
                                                     paramMSG[typeTitre]["DeviceAddress"], paramMSG[typeTitre]["FunctionCode"],
                                                     paramMSG[typeTitre]["FunctionName"], paramMSG[typeTitre]["StartAddress"],
                                                     paramMSG[typeTitre]["Length"], paramMSG[typeTitre]["Count"],  
                                                     paramMSG[typeTitre]["Values"].tostring(), paramMSG[typeTitre]["Erreur"] 
-                                                ), serveur["mqtt"]["topic"])
+                                                )
+            tasmota.publish_rule(recu)
+            if detail    modbusFonctions.log("RECEPTION_MSG_MODBUS: " + recu, LOG_LEVEL_DEBUG_PLUS)    end
         end
     # Recoit message sur le port TCP, ou UDP (2026-09-29 : meme trame binaire, relue par
     # udpFonctions.lireUDP). msg["Automatique"] = true marque un push d'esclave (enveloppe
@@ -2078,10 +2081,10 @@ def modbusFonctions_lireMsgModbus(typeTitre, msg)
 
         tasmota.yield()
 
-        # Prépare le json à publier sur le topic MQTT
+        # Regles locales seulement (P2-10, 2026-12-07) : publish_rule, plus de RESULT sur MQTT ; trace au niveau detail
         # "Automatique" est publie (2026-09-29) : sans lui, les regles recevaient un push
         # sans son marqueur et apparieReponse pouvait l'acquitter comme une reponse.
-        tasmota.publish_result(string.format("{\"%s\": {\"Trame\": \"%s%02X\", \"Info\": %s, \"DeviceAddress\": %i, \"FunctionCode\": %i, \"FunctionName\": \"%s\", \"StartAddress\": %i, \"Length\": %i, \"Count\": %i, \"Values\": %s, \"Erreur\": %i, \"Automatique\": %s}}",
+        var recu = string.format("{\"%s\": {\"Trame\": \"%s%02X\", \"Info\": %s, \"DeviceAddress\": %i, \"FunctionCode\": %i, \"FunctionName\": \"%s\", \"StartAddress\": %i, \"Length\": %i, \"Count\": %i, \"Values\": %s, \"Erreur\": %i, \"Automatique\": %s}}",
                                                 typeTitre,
                                                 paramMSG[typeTitre]["Trame"].tohex(), paramMSG[typeTitre]["CRC"], json.dump(paramMSG[typeTitre]["Info"]),
                                                 paramMSG[typeTitre]["DeviceAddress"], paramMSG[typeTitre]["FunctionCode"],
@@ -2089,7 +2092,9 @@ def modbusFonctions_lireMsgModbus(typeTitre, msg)
                                                 paramMSG[typeTitre]["Length"], paramMSG[typeTitre]["Count"],  
                                                 paramMSG[typeTitre]["Values"].tostring(), paramMSG[typeTitre]["Erreur"],
                                                 paramMSG[typeTitre].find("Automatique", false) ? "true" : "false"
-                                            ), serveur["mqtt"]["topic"])
+                                            )
+        tasmota.publish_rule(recu)
+        if detail    modbusFonctions.log("RECEPTION_MSG_MODBUS: " + recu, LOG_LEVEL_DEBUG_PLUS)    end
     end
 end
 modbusFonctions.lireMsgModbus = modbusFonctions_lireMsgModbus

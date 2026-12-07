@@ -42,15 +42,17 @@ def journalise(motif)
   return false
 end
 class TasmotaStub
-  var publie                           # dernier JSON passe a publish_result (verifie par le banc)
+  var publie                           # dernier JSON passe a publish_rule (regles locales, verifie par le banc)
   var cmds                             # commandes passees a tasmota.cmd (verifiees par le banc)
   var horloge                          # heure locale renvoyee par rtc(), pilotee par le banc
   var power                            # etats des relais renvoyes par get_power()
   var ms                               # millis() pilote par le banc (armeTimer P4)
-  def init() self.cmds = [] self.horloge = 0 self.power = [] self.ms = 0 end
+  def init() self.cmds = [] self.horloge = 0 self.power = [] self.ms = 0 self.mqttRESULT = [] end
   def time_reached(t) return self.ms >= t end
   var publies                          # tous les JSON publies (G2 : plusieurs trames par lecture)
-  def publish_result(s, topic) self.publie = s if self.publies != nil self.publies.push(s) end end
+  def publish_rule(s) self.publie = s if self.publies != nil self.publies.push(s) end return true end
+  var mqttRESULT                       # JSON passes a publish_result : reste vide (P2-10, trames recues hors MQTT)
+  def publish_result(s, topic) self.mqttRESULT.push(s) end
   def yield() end
   def rtc() return {"local": self.horloge} end
   def get_power() return self.power end
@@ -2394,6 +2396,9 @@ tasmota.horloge = 0
 modules = sauveModules
 drivers = sauveDrivers
 serveur = sauveServeur
+
+# P2-10 (2026-12-07) : les trames recues declenchent les regles par publish_rule, sans RESULT sur MQTT (65 % du trafic du broker)
+verifie("P2-10 : aucune trame recue publiee sur MQTT (publish_result)", 0, size(tasmota.mqttRESULT))
 
 print("")
 print(string.format("=== BILAN : %i tests, %i PASS, %i bug(s) connu(s), %i echec(s) inattendu(s) ===",
