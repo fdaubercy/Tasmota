@@ -140,6 +140,10 @@ class CONTROLE_RIDEAU : Driver
         try
             cl.set_timeouts(800, 600)           # reponse, connexion : sous USE_BERRY_TIMEOUT (4 s par callback)
             cl.begin("http://" + ip + "/cm?cmnd=Status%2010")
+            # Maitre protege (P1-30) : meme mot de passe web que la carte ; marqueur non substitue = pas d'identifiants
+            var mdp = serveur.find("web")
+            mdp = (isinstance(mdp, map) ? mdp.find("mdp") : nil)
+            if (type(mdp) == "string" && mdp != "" && string.find(mdp, "@secret") != 0)    cl.set_auth("admin", mdp)    end
             var code = cl.GET()
             if (code == 200)
                 var sh = json.load(cl.get_string())

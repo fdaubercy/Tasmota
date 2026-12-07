@@ -77,7 +77,7 @@ end
 ecranDebitsAcquisition.relaie = ecranDebitsAcquisition_relaie
 
 # Envoie la commande a l'acquisition ; reponse 200 : une ligne info, sinon une erreur (acquisition muette, mot de passe web...)
-# shortcut: sans identifiants, l'acquisition n'a pas de mot de passe web (essais du 2026-11-29 et 30) ; sinon 401 journalise
+# Identifiants admin + serveur.web.mdp quand le persist en a un (plan acces-web-cartes) ; 401 journalise
 def ecranDebitsAcquisition_envoie(ip, commande)
     import string
     import ecranDebitsFonctions
@@ -86,6 +86,10 @@ def ecranDebitsAcquisition_envoie(ip, commande)
     try
         w.set_timeouts(2000, 1500)         # reponse, connexion : sous USE_BERRY_TIMEOUT (4 s par appel Berry)
         w.begin(url)
+        # Acquisition protegee (P1-30) : meme mot de passe web ; marqueur non substitue = pas d'identifiants
+        var mdp = serveur.find("web")
+        mdp = (isinstance(mdp, map) ? mdp.find("mdp") : nil)
+        if (type(mdp) == "string" && mdp != "" && string.find(mdp, "@secret") != 0)    w.set_auth("admin", mdp)    end
         var code = w.GET()
         if (code == 200)
             ecranDebitsFonctions.log("RELAIS_ACQUISITION: « " + commande + " » envoye a l'acquisition (" + ip + ") !", LOG_LEVEL_INFO)

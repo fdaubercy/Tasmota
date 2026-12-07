@@ -267,6 +267,10 @@ MUTANTS_ACQUISITION = [
     ("webclient non ferme", "    try    w.close()    except .. end\n", ""),
     ("delais au-dela des 4 s d'un appel Berry", "w.set_timeouts(2000, 1500)", "w.set_timeouts(2000, 2000)"),
     ("espaces non encodes dans l'URL", 'string.replace(commande, " ", "%20")', "commande"),
+    # acquisition protegee par mot de passe web (plan acces-web-cartes, A4)
+    ("acquisition protegee : identifiants jamais envoyes", '    w.set_auth("admin", mdp)    end', "    end"),
+    ("acquisition protegee : marqueur envoye", ' && string.find(mdp, "@secret") != 0)', ")"),
+    ("acquisition protegee : mdp vide envoye", ' && mdp != "" &&', " &&"),
     ("duree annoncee ignoree", '    return a != nil ? a : ecranDebitsFonctions.reglage("fenetre")', '    return ecranDebitsFonctions.reglage("fenetre")'),
     ("bits de la duree decales", "var f = (v >> 16) & 0x3F", "var f = (v >> 17) & 0x3F"),
     ("duree hors 2 a 60 s acceptee", "return (f >= 2 && f <= 60) ? f : nil", "return f > 0 ? f : nil"),
