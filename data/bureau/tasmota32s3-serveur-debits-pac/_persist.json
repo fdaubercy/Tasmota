@@ -197,6 +197,7 @@
 			"reglage": "OFF",
 			"log": "info",
 			"modbus": "ON",
+			"fenetre": 60,
 			"logs": {
 				"nbLogsFiles": 15,
 				"fileLogName": "/logs/debits.log",
