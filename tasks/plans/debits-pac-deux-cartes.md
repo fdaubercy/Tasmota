@@ -4,7 +4,7 @@ titre: Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maît
 objectif: Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs
 statut: actif
 cree: 2026-11-28
-maj: 2026-12-07 (A6j : compteur de mesures codé et testé, FS des deux cartes à envoyer avec accord ; A4 : relevé de 24 h noté)
+maj: 2026-12-07 (A6j terminée : bandeau du 7B jusqu'à 56 s sur 60 s, FS des deux cartes envoyés ; A4 : relevé de 24 h noté)
 famille: debits-energie
 liens: debitmetres-chauffage, debits-deux-cartes, atelier-ecrans, historique-debits, equilibrage-par-la-carte, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
 spec: 2026-11-09-debits-deux-cartes-design.md, 2026-11-29-debits-vue-a-design.md, 2026-11-30-memo-equilibrage-design.md
@@ -425,8 +425,14 @@ celui de la mesure de l'acquisition (une par minute à 60 s). Choix de l'utilisa
   (debits_wifi, equilibrage, simulation, vue, memo, dalle_memo, pression_circuit) ; `banc_ecran_lvgl.py` ROUGE sur l'interface
   LVGL générée non régénérée (pages, objets, polices), sans lien avec A6j ; `verificateur-solidification` et `relecteur-berry`
   sans bloquant (2026-12-07)
-- [ ] Docs (`DEBITS_PAC.md`, conception de la liaison en A6b), relectures, commit ; avec l'accord de l'utilisateur, FS des
-  deux cartes ; essai à 60 s : le bandeau monte jusqu'à environ 60 s puis revient à 0
+- [x] Docs, relectures, commit, FS des deux cartes, essai à 60 s — preuve : commit 857e9664a ; FS le 2026-12-07, détail ci-dessous.
+  (`DEBITS_PAC.md`, conception de la liaison en A6b) ; avec l'accord de l'utilisateur, FS des
+  deux cartes ; essai à 60 s : le bandeau monte jusqu'à environ 60 s puis revient à 0. Détail : FS par la page Build, accord
+  de l'utilisateur (« oui, envoie les deux FS ») : acquisition 20:30-20:34 (SUCCESS, fenêtre 60 gardée, numéro de mesure lu
+  dans le mot d'états du 7B : 1 puis 2), 7B 20:57-21:00 après les commits des autres sessions sur ses fichiers (1e483d03d,
+  86e30de26 ; SUCCESS, BootCount 117). Sur le 7B, `ageMesure` relevé toutes les 10 s : 1, 12, 23, 34, 45, 56 puis 7 (numéro
+  27 → 28), pendant que l'âge du relevé restait de 0 à 9 s ; texte du modèle de la dalle : « relevé il y a 13 s », « 34 s »,
+  « 55 s sur 60 s ». Vu par la console (modèle transmis à la dalle), pas à l'œil sur la dalle
 
 ## A7 — Pose, étalonnage et documentation
 - [ ] Débit affiché par la PAC relevé AVANT la pose des capteurs (référence)
