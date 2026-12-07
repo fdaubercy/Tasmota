@@ -4,7 +4,7 @@ titre: Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maît
 objectif: Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs
 statut: actif
 cree: 2026-11-28
-maj: 2026-12-07 (A6b terminée : essai sur les deux cartes, appui réel sur la dalle à confirmer)
+maj: 2026-12-07 (A4 : relevé de stabilité de 24 h noté, aucun redémarrage subi ; A6b : appui réel sur la dalle à confirmer)
 famille: debits-energie
 liens: debitmetres-chauffage, debits-deux-cartes, atelier-ecrans, historique-debits, equilibrage-par-la-carte, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
 spec: 2026-11-09-debits-deux-cartes-design.md, 2026-11-29-debits-vue-a-design.md, 2026-11-30-memo-equilibrage-design.md
@@ -138,7 +138,13 @@ Demande de l'utilisateur du 2026-11-29 : tester la chaîne acquisition → push 
   à minuit, 9 des 46 redémarrages demandés au 7B finissent en code 16 sans crash enregistré (24 propres, 13 avec exception),
   aucune autre carte ; persist sauvé avant (`support_wifi.ino::EspRestart` atteint) ; hypothèse : blocage pendant le reset
   matériel (dalle RGB en PSRAM), rattrapé par le chien de garde RTC. Pour trancher : console série du 7B de 23:59 à 00:01
-  (ligne ROM `rst:0x10`, panic ou non juste avant)
+  (ligne ROM `rst:0x10`, panic ou non juste avant).
+  Relevé du 2026-12-06 06:50 au 2026-12-07 06:53 (`Status 1/4/11` toutes les 15 min, 97 lignes) : aucun redémarrage subi.
+  Tas 99 à 102 Ko, PSRAM libre 2 635 à 2 752 Ko (FreeType compris), RSSI 90 à 100. Redémarrages : FS ou flash de la session
+  (~08:07, ~11:31, 01:49), deux coupures d'alimentation faites par l'utilisateur (11:50-12:34 et 15:05-16:33, « Vbat power on
+  reset », confirmé le 2026-12-07), minuit du 2026-12-07 propre (« Software reset CPU », BootCount 115, `CONTROLE_GENERAL: Reboot
+  du module programmé à 00:00` à 23:59:59). Plus longue tranche sans intervention : 16:33 à 00:00. Reste pour cocher : une
+  journée entière sans envoi ni coupure, et le contrôle du CH32 en fin de journée
 - [x] Écran de la cave (`data/cave/tasmota32s3-ecran/display.ini`, toujours à 30 MHz et marges de la démo) : passer à 16 MHz en gardant les marges de la démo (retenu sur le 7B des débits le 2026-11-29 ; marges réduites instables) avant son premier essai sur carte (plantages à 30 MHz, CH32 bloqué ensuite). Fait au dépôt le 2026-11-29 (accord de l'utilisateur) : 16 MHz, pause I2C de 10 ms dans son `preinit.be` (banc `banc_preinit_7b.be` VERT sur ce fichier, ROUGE sur l'ancien), navigation sans animation dans `ecranCaveHaspmota.be` (`banc_ecran_cave.py` VERT, 121 contrôles, 4 témoins faits à la main ROUGES ; topic du banc lu dans le persist, il figeait `-v2`), `banc_demarrage.py` VERT (référence de la cave réenregistrée : + `ecranCaveHaspmota_navigue`). Reste : essai sur la carte — preuve :
   commit b638129d9 (`:H` de `data/cave/tasmota32s3-ecran/display.ini` passé de 30 à 16 MHz, `:V` de la démo) ; l'essai sur la
   carte est suivi par la première étape d'A9 de `tasks/plans/ecran-cave-vues-commandes.md` (flash USB de l'écran), le 2026-12-06
