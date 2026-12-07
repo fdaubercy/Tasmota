@@ -4,7 +4,7 @@ titre: Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maît
 objectif: Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs
 statut: actif
 cree: 2026-11-28
-maj: 2026-12-07 (A4 : relevé de stabilité de 24 h noté, aucun redémarrage subi ; A6b : appui réel sur la dalle à confirmer)
+maj: 2026-12-07 (A6j : compteur de mesures codé et testé, FS des deux cartes à envoyer avec accord ; A4 : relevé de 24 h noté)
 famille: debits-energie
 liens: debitmetres-chauffage, debits-deux-cartes, atelier-ecrans, historique-debits, equilibrage-par-la-carte, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
 spec: 2026-11-09-debits-deux-cartes-design.md, 2026-11-29-debits-vue-a-design.md, 2026-11-30-memo-equilibrage-design.md
@@ -195,7 +195,8 @@ débit sur les voies 3-6 (à 2 L/min : ±2,3 % en 2 s contre ±0,5 % en 10 s), v
 **Conception de la liaison pour A2b et A6b (proposition du 2026-11-29, lecture seule, à valider avant de coder).**
 - Mot d'états (registre 4710, uint32, `debitsFonctions::publieModbus`) : bits 0-12 inchangés, bits 13 à 31 libres. Ajouts :
   bit 13 = simulation active (A2b, bandeau « SIMULATION » sur l'écran et la page) ; bit 14 = équilibrage actif ; bits 16-21 =
-  fenêtre en cours en s (2 à 60 ; 0 = acquisition d'avant, l'écran garde son réglage). Tout reste sous 2^28 : loin de
+  fenêtre en cours en s (2 à 60 ; 0 = acquisition d'avant, l'écran garde son réglage) ; bits 22-27 = numéro de mesure (A6j,
+  0 à 63, inchangé par un push de réglage). Tout reste sous 2^28 : loin de
   `SENTINELLE_UINT32` (0x7FFFFFFF). Le mot passe par le push UDP ET par le relevé 0x04 (même `value`), donc par les deux voies.
   Un écran d'avant ne lit que ses masques (bits 0-11) : compatible dans les deux sens.
 - Fraîcheur côté écran : limite = 2 × max(fenêtre annoncée par le dernier mot reçu, `ReglageEcranDebits fenetre`), la fenêtre
@@ -404,13 +405,26 @@ Constat du 2026-12-06 (question de l'utilisateur : « relevé il y a xx s sur 60
 (`ecranDebitsFonctions::ecranDebitsFonctions_age`) est celui de la dernière LECTURE par le 7B (`constateA`, remis à l'heure par
 le maître ModBus à chaque push ET à chaque relevé périodique, `drivers.ModBus.periodeReleve` = 10 s dans le persist du 7B), pas
 celui de la mesure de l'acquisition (une par minute à 60 s). Choix de l'utilisateur du 2026-12-06 : compteur de mesures.
-- [ ] Acquisition : numéro de mesure dans les bits 22 à 27 du mot d'états (0 à 63, +1 à chaque `debitsFonctions::mesure`,
+- [x] Acquisition : numéro de mesure dans les bits 22 à 27 du mot d'états — preuve : `banc_debits.py` VERT le 2026-12-07, détail ci-dessous.
+  (0 à 63, +1 à chaque `debitsFonctions::mesure`,
   inchangé par un push de changement de mode ou de réglage) ; reste sous `SENTINELLE_UINT32` ; banc `banc_debits.py` (numéro
-  qui avance d'une mesure à l'autre, repasse de 63 à 0, inchangé par `ReglageDebits fenetre`, témoins)
-- [ ] 7B : heure de la mesure notée quand le numéro change (push ou relevé), âge = temps depuis cette heure ; acquisition
+  qui avance d'une mesure à l'autre, repasse de 63 à 0, inchangé par `ReglageDebits fenetre`, témoins). Détail :
+  `debitsFonctions::debitsFonctions_mesure` et `debitsFonctions_publieModbus` ; `banc_debits.py` ROUGE avant le code (6 tests),
+  VERT après, 3 mutants rouges (numéro absent, sans retour à 0, qui n'avance pas) ; le test « fenetre 1 refusée » suivait la
+  fenêtre du vrai persist (60 s depuis d3ccf9e8e), il compare désormais à la valeur d'avant (2026-12-07)
+- [x] 7B : heure de la mesure notée quand le numéro change — preuve : `banc_ecran_debits.py` VERT le 2026-12-07, détail ci-dessous.
+  (push ou relevé), âge = temps depuis cette heure ; acquisition
   d'avant (bits 22 à 27 jamais changés) : repli sur `constateA` comme aujourd'hui ; la fraîcheur (« périmé ») garde
   `constateA` (une acquisition qui répond est vivante) ; banc `banc_ecran_debits.py` (relevé de la même mesure : âge qui
-  continue à monter jusqu'à la fenêtre ; nouvelle mesure : âge à 0 ; repli ; témoins)
+  continue à monter jusqu'à la fenêtre ; nouvelle mesure : âge à 0 ; repli ; témoins). Détail :
+  `ecranDebitsAcquisition::ecranDebitsAcquisition_ageMesure` (date = `constateA` du relevé qui change le numéro ; repli sans
+  changement vu, heure future ou de plus d'un jour), appelée par `ecranDebitsFonctions::ecranDebitsFonctions_modele` (texte
+  seulement, pastille sur `age`) et `ecranDebitsFonctions_lignesWeb` ; `memoPage` et `memoRegles` gardent `age` ;
+  `banc_ecran_debits.py` ROUGE avant le code (4 tests), VERT après (272 vérifications), 10 mutants A6j rouges ;
+  `banc_demarrage.py` VERT (référence du 7B : +1 globale `ecranDebitsAcquisition_ageMesure`) ; bancs voisins VERTS
+  (debits_wifi, equilibrage, simulation, vue, memo, dalle_memo, pression_circuit) ; `banc_ecran_lvgl.py` ROUGE sur l'interface
+  LVGL générée non régénérée (pages, objets, polices), sans lien avec A6j ; `verificateur-solidification` et `relecteur-berry`
+  sans bloquant (2026-12-07)
 - [ ] Docs (`DEBITS_PAC.md`, conception de la liaison en A6b), relectures, commit ; avec l'accord de l'utilisateur, FS des
   deux cartes ; essai à 60 s : le bandeau monte jusqu'à environ 60 s puis revient à 0
 

@@ -7,7 +7,8 @@
 # l'historique de la courbe (par ecranFonctions). Le DESSIN est fait par une INTERFACE (voir l'API ci-dessous). Le GENERIQUE d'ecran
 # (choix de l'interface, veille, luminosite par l'expandeur 0x24, historique circulaire) est dans ecranFonctions.be, solidifiable.
 # Mot d'etats (analogique7) : bit i (0 a 5) = voie i+1 muette, bit 6+i = voie i+1 imprecise, bit 12 = groupe servi,
-# bit 13 = simulation, bit 14 = mesure rapide (A6b), bits 16 a 21 = duree de releve de l'acquisition en s (ecranDebitsAcquisition, A6i).
+# bit 13 = simulation, bit 14 = mesure rapide (A6b), bits 16 a 21 = duree de releve de l'acquisition en s (ecranDebitsAcquisition, A6i),
+# bits 22 a 27 = numero de la mesure, 0 a 63 (ecranDebitsAcquisition.ageMesure, A6j).
 # Une voie est « inconnue » si sa valeur n'est pas fraiche : etatConstate different de « valide », sentinelle, ou
 # constateA plus vieux que 2 durees de releve (annoncee par l'acquisition ; modules.ecranDebits.fenetre n'est qu'un secours).
 # Compile en .bec par demarrage.compile(["ecranDebitsFonctions"], "modules.ecranDebits"), importe par controleEcranDebits.be.
@@ -32,7 +33,8 @@
 #                  "part" ("23 %", "arrêt" ou ""), "barre" (0-100, relative a la plus forte voie), "etat"}
 #                  etat : "normal", "imprecis", "muet", "arret", "inconnu" ; couleur = COULEURS[etat]
 #   "total"      : texte ("Total 17,9 L/min", "Total 17,9 L/min (partiel)", "Total inconnu")
-#   "age"        : secondes depuis le dernier releve ModBus (nil : jamais) ; "releve" : son texte ("relevé il y a 4 s sur 10 s")
+#   "age"        : secondes depuis le dernier releve ModBus (nil : jamais) ; "releve" : texte de l'age de la MESURE de l'acquisition
+#                  (ecranDebitsAcquisition.ageMesure, A6j : "relevé il y a 4 s sur 10 s")
 #   "liaison"    : cle de COULEURS de la pastille ("vert" a moins de 2 durees de releve, "muet" au-dela, "inconnu" sans releve)
 #   "historique" : 6 listes de ecranFonctions.HISTO_POINTS entiers en centiemes de L/min, du plus vieux au plus recent, nil = inconnu
 #                  (lv.CHART_POINT_NONE) ; un point toutes les 30 s ; couleur de la voie i = SERIES[i]
@@ -297,11 +299,12 @@ def ecranDebitsFonctions_modele(now)
     var total = "Total inconnu"
     if (tot != nil)    total = "Total " + ecranDebitsFonctions.virgule(tot, "%.1f") + " L/min" + (tt[1] < ecranDebitsFonctions.NB_VOIES ? " (partiel)" : "")    end
     var age = ecranDebitsFonctions.age(now)
+    var am = ecranDebitsAcquisition.ageMesure(now)     # texte : age de la mesure (A6j) ; pastille : age du releve
     var releve = "aucun relevé"
     var liaison = "inconnu"
     var f = ecranDebitsAcquisition.fenetre()
     if (age != nil)
-        releve = (age < 120 ? string.format("relevé il y a %d s", age) : string.format("relevé il y a %d min", age / 60)) + " sur " + str(f) + " s"
+        releve = (am < 120 ? string.format("relevé il y a %d s", am) : string.format("relevé il y a %d min", am / 60)) + " sur " + str(f) + " s"
         liaison = age <= 2 * f ? "vert" : "muet"
     end
     return {"voies": voies, "total": total, "age": age, "releve": releve, "liaison": liaison,
@@ -340,7 +343,7 @@ def ecranDebitsFonctions_lignesWeb(now)
         var n = ecranDebitsFonctions.courant(r[1])
         regl.push([r[0], r[1], t[r[1]], n > b[0] ? (n - r[2] < b[0] ? b[0] : n - r[2]) : nil, n < b[1] ? (n + r[2] > b[1] ? b[1] : n + r[2]) : nil])
     end
-    var l = debitsVue.lignes(voies, ecranDebitsAcquisition.fenetre(), ecranDebitsFonctions.age(now), w["simulation"], regl)
+    var l = debitsVue.lignes(voies, ecranDebitsAcquisition.fenetre(), ecranDebitsAcquisition.ageMesure(now), w["simulation"], regl)
     l.push(ecranDebitsAcquisition.ligneEquilibrage(w["equilibrage"]))   # sous le bouton de simulation ; la pression s'insere par index depuis le debut
     try                                   # pression du circuit (A9e) juste sous le Total : (bandeau en tete), 6 voies, Total
         import pressionCircuit

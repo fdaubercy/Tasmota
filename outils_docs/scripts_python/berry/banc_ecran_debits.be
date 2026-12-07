@@ -1063,6 +1063,59 @@ lw6 = edf.lignesWeb(global.T)
 verifie("page web, 60 s : bouton + desactive, aucune cible au-dela", string.find(lw6[8], "fenetre:61") < 0 && string.find(lw6[8], "disabled") >= 0)
 eda.demande = nil
 
+print("--- age reel de la mesure : numero de mesure de l'acquisition dans les bits 22 a 27 (A6j)")
+var C100 = [100, 100, 100, 100, 100, 100]
+var B60 = 4096 + (60 << 16)
+def releveA6j(n, age)    poseTout(C100, B60 + (n << 22), age)    return edf.modele(global.T)    end
+eda.numeroVu = nil
+eda.mesureA = nil
+var m6j = releveA6j(5, 0)
+verifie("premier numero vu (5) : heure de sa mesure inconnue, repli sur le dernier releve (0 s)", m6j["releve"] == "relevé il y a 0 s sur 60 s")
+global.T += 10
+m6j = releveA6j(5, 0)
+verifie("numero 5 relu 10 s apres : toujours le repli (0 s), la premiere lecture n'a pas date la mesure", m6j["releve"] == "relevé il y a 0 s sur 60 s")
+global.T += 10
+m6j = releveA6j(6, 0)
+verifie("numero 5 -> 6 au releve : nouvelle mesure, « relevé il y a 0 s sur 60 s »", m6j["releve"] == "relevé il y a 0 s sur 60 s")
+global.T += 10
+m6j = releveA6j(6, 0)
+verifie("releve de la meme mesure 10 s plus tard : l'age continue (10 s), il ne revient pas a 0", m6j["releve"] == "relevé il y a 10 s sur 60 s")
+global.T += 45
+m6j = releveA6j(6, 0)
+verifie("meme mesure 55 s apres : « relevé il y a 55 s sur 60 s », pastille verte (liaison jugee sur le releve)",
+        m6j["releve"] == "relevé il y a 55 s sur 60 s" && m6j["liaison"] == "vert" && edf.debits(global.T)[0] != nil)
+var lwA6j = edf.lignesWeb(global.T)
+verifie("page d'accueil : meme age que la dalle (55 s)", string.find(lwA6j[6], "relevé il y a 55 s sur 60 s") >= 0)
+global.T += 5
+m6j = releveA6j(7, 0)
+verifie("numero 6 -> 7 : age revenu a 0", m6j["releve"] == "relevé il y a 0 s sur 60 s")
+global.T += 3
+m6j = releveA6j(8, 3)
+verifie("changement vu 3 s apres sa reception : age compte depuis la reception (3 s)", m6j["releve"] == "relevé il y a 3 s sur 60 s")
+global.T += 60
+eda.numeroVu = 63
+m6j = releveA6j(0, 0)
+verifie("numero 63 -> 0 : nouvelle mesure (retour a 0 du compteur sur 6 bits)", m6j["releve"] == "relevé il y a 0 s sur 60 s")
+global.T += 130
+m6j = releveA6j(0, 0)
+verifie("meme mesure depuis 130 s, acquisition qui repond : age 2 min, pastille verte, debits connus", m6j["releve"] == "relevé il y a 2 min sur 60 s"
+        && m6j["liaison"] == "vert" && edf.debits(global.T)[0] != nil)
+eda.numeroVu = nil
+eda.mesureA = nil
+releveA6j(0, 0)
+global.T += 20
+m6j = releveA6j(0, 4)
+verifie("acquisition d'avant (bits 22-27 toujours a 0) : repli sur le releve (4 s)", m6j["releve"] == "relevé il y a 4 s sur 60 s")
+eda.mesureA = global.T + 100
+eda.numeroVu = 0
+m6j = releveA6j(0, 4)
+verifie("heure de mesure dans le futur (heure NTP arrivee apres) : repli sur le releve", m6j["releve"] == "relevé il y a 4 s sur 60 s")
+eda.mesureA = global.T - 100000
+m6j = releveA6j(0, 4)
+verifie("heure de mesure de plus d'un jour (datee avant l'heure NTP) : repli sur le releve", m6j["releve"] == "relevé il y a 4 s sur 60 s")
+eda.numeroVu = nil
+eda.mesureA = nil
+
 print("--- mesure rapide (plan debits-pac-deux-cartes A6b) : bit 14, bouton, relais vers l'acquisition")
 def urlEq(x)    return "http://192.168.4.2/cm?cmnd=ReglageDebits%20equilibrage%20" + x    end
 # URL envoyees par « ReglageEcranDebits equilibrage <arg> » quand le mot d'etats est `mot` (les timers sont declenches)

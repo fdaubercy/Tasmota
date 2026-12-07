@@ -282,18 +282,19 @@ def valeursAna()
 end
 global.modules["debits"] = {"activation": "ON", "modbus": "ON", "environnement": {"analogiques": anas}}
 debitsFonctions.releve = nil
+debitsFonctions.numero = 0          # numero de mesure (A6j) : les mesures ci-dessus l'ont fait avancer
 # 1,234 L/min (Rate 113,1167) et 0,5 L/min (Rate 45,8333 : 49,9999 centiemes, l'arrondi donne 50)
 global.CAPTEURS = '{"Débit":{"Rate":[113.11667,45.83333]}}'
 global.COMPTEURS = [0, 100, nil, 500]
 global.MS = 1000000
 global.JOURNAL = []
 debitsFonctions.mesure()
-verifie("1re mesure : 1,234 -> 123, 0,5 -> 50, voies 3-6 sans mesure -> sentinelle ; etats = imprecis 2 + bit 12 + duree 10 s (bits 16-21)",
-        valeursAna() == [123, 50, S, S, S, S, 4096 + 128 + (10 << 16)])
+verifie("1re mesure : 1,234 -> 123, 0,5 -> 50, voies 3-6 sans mesure -> sentinelle ; etats = imprecis 2 + bit 12 + duree 10 s (bits 16-21) + mesure no 1 (bits 22-27)",
+        valeursAna() == [123, 50, S, S, S, S, 4096 + 128 + (10 << 16) + (1 << 22)])
 var notes = size(global.MB["notes"]) == 7
 for a: 4704 .. 4710    notes = notes && global.MB["notes"].find(a) != nil    end
 verifie("noteMesure pour 4704 a 4710", notes)
-verifie("UN push : pousseEtat(4704, uint32, 7 valeurs dans l'ordre des voies)", global.MB["push"] == [[4704, "uint32", [123, 50, S, S, S, S, 4224 + (10 << 16)]]])
+verifie("UN push : pousseEtat(4704, uint32, 7 valeurs dans l'ordre des voies)", global.MB["push"] == [[4704, "uint32", [123, 50, S, S, S, S, 4224 + (10 << 16) + (1 << 22)]]])
 verifie("fraicheur declaree : 2 fenetres (20 s) pour 4704 a 4710", global.MB["limites"] == [[4704, 20000], [4705, 20000], [4706, 20000],
         [4707, 20000], [4708, 20000], [4709, 20000], [4710, 20000]])
 var infos = 0
@@ -304,8 +305,8 @@ global.COMPTEURS = [220, 100, nil, 555]
 global.MS = 1010000
 debitsFonctions.zero = [nil, nil, nil, 1010000 - 600000, nil, nil]
 debitsFonctions.mesure()
-var etats = 4096 + (1 << 3) + (1 << 7) + (1 << 11) + (10 << 16)
-verifie("2e mesure : 200, 0, sentinelle, 50 ; etats = muet 4 + imprecis 2 et 6 + bit 12 (" + str(etats) + ")",
+var etats = 4096 + (1 << 3) + (1 << 7) + (1 << 11) + (10 << 16) + (2 << 22)
+verifie("2e mesure : 200, 0, sentinelle, 50 ; etats = muet 4 + imprecis 2 et 6 + bit 12 + mesure no 2 (" + str(etats) + ")",
         valeursAna() == [123, 50, 200, 0, S, 50, etats])
 verifie("2e mesure : un push de plus, memes valeurs", size(global.MB["push"]) == 2 && global.MB["push"][1][2] == valeursAna())
 verifie("fenetre inchangee : fraicheur non redeclaree", size(global.MB["limites"]) == 7)
@@ -314,6 +315,17 @@ global.MS = 1025000
 debitsFonctions.mesure()
 verifie("fenetre passee a 15 s : fraicheur redeclaree a 30 s pour les 7 registres", size(global.MB["limites"]) == 14
         && global.MB["limites"][7] == [4704, 30000] && global.MB["limites"][13] == [4710, 30000])
+verifie("3e mesure : numero 3 dans les bits 22-27", ((global.MB["push"][-1][2][6] >> 22) & 63) == 3)
+# Numero de mesure (A6j) : 63 puis 0, sur 6 bits ; le mot d'etats reste sous la sentinelle (bits 0 a 27 au plus)
+debitsFonctions.numero = 62
+global.MS = 1030000
+debitsFonctions.mesure()
+var n63 = (global.MB["push"][-1][2][6] >> 22) & 63
+global.MS = 1035000
+debitsFonctions.mesure()
+var dernier = global.MB["push"][-1][2][6]
+verifie("numero de mesure : 63 puis repasse a 0 (bits 22-27), bits 28 et plus a 0", n63 == 63 && ((dernier >> 22) & 63) == 0
+        && (dernier >> 28) == 0 && dernier < S)
 global.modules["debits"]["fenetre"] = 10.5
 var fReel = debitsFonctions.fenetre()
 global.modules["debits"]["fenetre"] = 100
@@ -377,8 +389,9 @@ var sauves = global.SAUVES
 r("ReglageDebits", 0, "k 6 11", nil)
 verifie("voie sans entree au persist : refusee, rien sauve", erreurs() == 7 && global.SAUVES == sauves && debitsFonctions.voie(5)["nom"] == "Départ 6")
 global.JOURNAL = []
+var fAvant = debitsFonctions.fenetre()      # celle du vrai persist (60 s depuis le 2026-12-07)
 r("ReglageDebits", 0, "fenetre 1", nil)
-verifie("fenetre 1 refusee", erreurs() == 1 && debitsFonctions.fenetre() == 10)
+verifie("fenetre 1 refusee, fenetre du persist gardee", erreurs() == 1 && debitsFonctions.fenetre() == fAvant)
 r("ReglageDebits", 0, "fenetre 15", nil)
 var rep = json.load(global.REPONSE)
 verifie("fenetre 15 : ecrite, reponse coherente", debitsFonctions.fenetre() == 15 && rep["ReglageDebits"]["fenetre"] == 15
@@ -389,9 +402,12 @@ global.MB = {"notes": [], "limites": [], "push": []}
 r("ReglageDebits", 0, "fenetre 16", nil)
 verifie("fenetre 16, ModBus OFF : aucun push", global.MB["push"] == [] && debitsFonctions.fenetre() == 16)
 global.modules["debits"]["modbus"] = "ON"
+debitsFonctions.numero = 41
 r("ReglageDebits", 0, "fenetre 20", nil)
 verifie("fenetre 20, ModBus ON : push immediat, 20 s annoncees dans les bits 16 a 21 du mot d'etats (le 7B la suit sans attendre)",
         size(global.MB["push"]) == 1 && ((global.MB["push"][0][2][6] >> 16) & 63) == 20)
+verifie("fenetre 20 : numero de mesure inchange (41) dans le push, pas une nouvelle mesure pour le 7B",
+        debitsFonctions.numero == 41 && ((global.MB["push"][0][2][6] >> 22) & 63) == 41)
 r("ReglageDebits", 0, "fenetre 1", nil)
 verifie("fenetre refusee, ModBus ON : rien pousse", size(global.MB["push"]) == 1)
 r("ReglageDebits", 0, "fenetre 15", nil)

@@ -25,6 +25,30 @@ def ecranDebitsAcquisition_annoncee()
 end
 ecranDebitsAcquisition.annoncee = ecranDebitsAcquisition_annoncee
 
+# Age de la MESURE de l'acquisition (A6j) : le numero de mesure (bits 22 a 27 du mot d'etats) change a chaque mesure ; l'heure
+# de reception (constateA de l'entree 7) du releve qui l'a fait changer est l'heure de la mesure. Appele chaque seconde par
+# ecranDebitsFonctions.modele : le changement est vu au plus 1 s apres sa reception. Repli sur ecranDebitsFonctions.age (dernier
+# releve) tant qu'aucun changement n'a ete vu (demarrage, acquisition d'avant qui laisse ces bits a 0) ou si l'heure notee est
+# dans le futur ou vieille de plus d'un jour (heure NTP arrivee entre-temps). La fraicheur (pastille, « inconnu ») reste jugee sur le releve.
+ecranDebitsAcquisition.numeroVu = nil      # dernier numero de mesure lu
+ecranDebitsAcquisition.mesureA = nil       # heure (s) de la mesure portant ce numero, nil si inconnue
+def ecranDebitsAcquisition_ageMesure(now)
+    import ecranDebitsAcquisition
+    import ecranDebitsFonctions
+    import modbusFonctions
+    var e = ecranDebitsFonctions.entree(ecranDebitsFonctions.NB_VOIES + 1)
+    var v = e == nil ? nil : e.find("value")
+    var c = e == nil ? nil : e.find("constateA")
+    if (type(v) == "int" && v >= 0 && v != modbusFonctions.SENTINELLE_UINT32 && type(c) == "int")
+        var n = (v >> 22) & 0x3F
+        if (ecranDebitsAcquisition.numeroVu != nil && n != ecranDebitsAcquisition.numeroVu)    ecranDebitsAcquisition.mesureA = c    end
+        ecranDebitsAcquisition.numeroVu = n
+    end
+    var t = ecranDebitsAcquisition.mesureA
+    return (t == nil || t > now || now - t > 86400) ? ecranDebitsFonctions.age(now) : now - t
+end
+ecranDebitsAcquisition.ageMesure = ecranDebitsAcquisition_ageMesure
+
 # Duree de releve de l'acquisition en s : annoncee, sinon le reglage de secours du persist du 7B
 def ecranDebitsAcquisition_fenetre()
     import ecranDebitsAcquisition

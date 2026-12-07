@@ -66,6 +66,10 @@ MUTANTS = [
     ("fraicheur non notee", "        modbusFonctions.noteMesure(int(e[\"type\"]) + int(e[\"id\"]) - 1)\n", ""),
     ("push absent", "    modbusFonctions.pousseEtat(debitsFonctions.REGISTRE_MODBUS, \"uint32\", valeurs)\n", ""),
     ("valeur ecrite dans la mauvaise entree", "e[\"value\"] = valeurs[i]", "e[\"value\"] = valeurs[6 - i]"),
+    # Numero de mesure dans le mot d'etats (A6j)
+    ("numero de mesure absent du mot d'etats", " |\n                (debitsFonctions.numero << 22)", ""),
+    ("numero sans retour a 0 apres 63", "(debitsFonctions.numero + 1) % 64", "debitsFonctions.numero + 1"),
+    ("numero qui n'avance pas", "    debitsFonctions.numero = (debitsFonctions.numero + 1) % 64", "    debitsFonctions.numero = debitsFonctions.numero"),
     ("veille non appliquee au demarrage","        debitsFonctions.ecran()\n        debitsFonctions.appliqueVeille()\n", "        debitsFonctions.ecran()\n"),
 ]
 

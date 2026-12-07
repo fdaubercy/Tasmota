@@ -36,7 +36,11 @@ CONF_LV = RACINE / "tasmota/lvgl_berry/tasmota_lv_conf.h"
 # Chaque mutant doit rendre le banc rouge : (nom, texte du module, remplacement). Module des debits ecranDebitsFonctions.be :
 MUTANTS = [
     ("bit 13 ignore", '"simulation": w != nil && (w & 8192) != 0', '"simulation": false'),
-    ("page sans etat de simulation", 'ecranDebitsFonctions.age(now), w["simulation"], regl)', "ecranDebitsFonctions.age(now), nil, regl)"),
+    ("page sans etat de simulation", 'ecranDebitsAcquisition.ageMesure(now), w["simulation"], regl)', "ecranDebitsAcquisition.ageMesure(now), nil, regl)"),
+    # Age reel de la mesure (A6j) ; le calcul est teste par MUTANTS_ACQUISITION
+    ("dalle : age du releve au lieu de celui de la mesure", "var am = ecranDebitsAcquisition.ageMesure(now)", "var am = age"),
+    ("page : age du releve au lieu de celui de la mesure", "ecranDebitsAcquisition.ageMesure(now), w[\"simulation\"]", "ecranDebitsFonctions.age(now), w[\"simulation\"]"),
+    ("pastille jugee sur l'age de la mesure", "liaison = age <= 2 * f", "liaison = am <= 2 * f"),
     ("pression avant le Total en simulation", 'ecranDebitsFonctions.NB_VOIES + (w["simulation"] ? 2 : 1)', 'ecranDebitsFonctions.NB_VOIES + 1'),
     ("sous-commande simulation non routee", 'elif (cle == "simulation")', 'elif (cle == "simulation_")'),
     # mesure rapide (A6b) : bit 14, modele, page d'accueil, commande
@@ -76,7 +80,7 @@ MUTANTS = [
     ("age du premier releve, pas du plus recent", "(t == nil || c > t)", "t == nil"),
     ("releve date du futur compte", "c <= now &&", ""),
     ("pastille toujours verte", '? "vert" : "muet"', '? "vert" : "vert"'),
-    ("releve jamais en minutes", "age < 120 ?", "true ?"),
+    ("releve jamais en minutes", "am < 120 ?", "true ?"),
     ("message fenetre a chaque seconde", "if (toutes && !ecranDebitsFonctions.toutesInconnues)", "if (toutes)"),
     ("message fenetre des le demarrage", "ecranDebitsFonctions.toutesInconnues = true   #", "ecranDebitsFonctions.toutesInconnues = false   #"),
     ("message fenetre en erreur", 'acquisition muette ?", LOG_LEVEL_DEBUG)', 'acquisition muette ?", LOG_LEVEL_ERREUR)'),
@@ -258,6 +262,12 @@ MUTANTS_SIMULATION = [
 ]
 # Temoins du relais HTTP et de la duree de releve ecranDebitsAcquisition.be (A2b, A6i)
 MUTANTS_ACQUISITION = [
+    ("A6j : changement de numero jamais date", "ecranDebitsAcquisition.numeroVu)    ecranDebitsAcquisition.mesureA = c", "ecranDebitsAcquisition.numeroVu)    ecranDebitsAcquisition.mesureA = nil"),
+    ("A6j : mesure datee a la lecture, pas a la reception", "ecranDebitsAcquisition.mesureA = c    end", "ecranDebitsAcquisition.mesureA = now    end"),
+    ("A6j : heure de mesure future acceptee", "(t == nil || t > now ||", "(t == nil ||"),
+    ("A6j : heure de mesure d'avant le NTP acceptee", " || now - t > 86400)", ")"),
+    ("A6j : premiere lecture datee comme un changement", "if (ecranDebitsAcquisition.numeroVu != nil && n != ", "if (n != "),
+    ("A6j : numero lu sur les bits de la duree", "var n = (v >> 22) & 0x3F", "var n = (v >> 16) & 0x3F"),
     ("envoi immediat (dans le toucher)", "tasmota.set_timer(delai, def () ecranDebitsAcquisition.envoie(ip[0], commande) end, id)",
      "ecranDebitsAcquisition.envoie(ip[0], commande)"),
     ("IP inconnue non signalee", "    if (ip == nil)\n", "    if (false)\n"),

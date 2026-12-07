@@ -44,6 +44,12 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   (registre 4710). Le 7B s'en sert pour juger la fraîcheur des voies et l'affiche dans l'en-tête (« relevé il y a 4 s
   sur 10 s »). Un appui - / + l'affiche tout de suite et la demande à l'acquisition 1,5 s après le dernier appui
   (`ReglageDebits fenetre <s>`) ; sans confirmation par le mot d'états sous 30 s, l'écran revient à la durée annoncée.
+- **Âge de la mesure** (A6j) : l'acquisition numérote ses mesures (0 à 63, bits 22 à 27 du mot d'états ; un push de réglage
+  garde le numéro). Le 7B date une mesure à la réception du relevé qui change ce numéro : « relevé il y a xx s » (dalle et page
+  d'accueil) monte jusqu'à la durée de relevé, alors que le 7B relit l'acquisition toutes les 10 s
+  (`ecranDebitsAcquisition::ecranDebitsAcquisition_ageMesure`). La pastille et l'état « inconnu » restent jugés sur le dernier
+  relevé. Acquisition d'avant (bits à 0) ou 7B qui vient de démarrer : âge du dernier relevé, comme avant, jusqu'au premier
+  changement de numéro vu.
   `modules.ecranDebits.fenetre` n'est plus qu'un secours pour une acquisition qui n'annonce rien. Module
   `ecranDebitsAcquisition.be` (relais HTTP commun avec la simulation).
 - **Réglages ModBus** : `ReglageModbus PeriodeReleve <s>` sur l'affichage (5 à 300 s, 10 posé ; exacte si elle divise

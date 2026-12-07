@@ -24,6 +24,7 @@ debitsFonctions.MUET_DEFAUT = 10                         # min a 0 L/min avant Â
 debitsFonctions.zero = [nil, nil, nil, nil, nil, nil]     # ms de la 1re mesure a 0 L/min de la serie en cours, par voie
 debitsFonctions.muets = [false, false, false, false, false, false]
 debitsFonctions.ecranMs = nil                            # ms de la derniere ecriture de l'ecran (ReglageDebits)
+debitsFonctions.numero = 0                               # numero de la mesure, 0 a 63 (bits 22-27 du mot d'etats, A6j)
 
 # Log du module sous le seuil `general` (ReglageLog general <niveau>) ; niveau = constante LOG_LEVEL_*
 def debitsFonctions_log(msg, niveau)
@@ -147,6 +148,7 @@ def debitsFonctions_mesure()
     debitsFonctions.debits = debitsFonctions.calcule(rates, r != nil ? r["c"] : nil, c, r != nil ? t - r["t"] : 0, ks)
     debitsFonctions.releve = {"t": t, "c": c}
     debitsFonctions.suitMuets(debitsFonctions.debits, t)
+    debitsFonctions.numero = (debitsFonctions.numero + 1) % 64    # le 7B date la mesure quand il change (A6j)
     if (modules["debits"].find("modbus", "OFF") == "ON")    debitsFonctions.publieModbus(debitsFonctions.debits)    end
     var e = tasmota.millis()
     debitsFonctions.ecran()
@@ -196,9 +198,11 @@ def debitsFonctions_publieModbus(d)
     import debitsEquilibrage
     import modbusFonctions
     var valeurs = []
-    # bit 13 : simulation (A2b) ; bit 14 : mesure rapide (A6b) ; bits 16 a 21 : duree de releve en s, suivie par le 7B (A6i)
+    # bit 13 : simulation (A2b) ; bit 14 : mesure rapide (A6b) ; bits 16 a 21 : duree de releve en s, suivie par le 7B (A6i) ;
+    # bits 22 a 27 : numero de mesure, inchange par un push de reglage (A6j) ; le mot reste sous 2^28, loin de la sentinelle
     var etats = debitsFonctions.BIT_GROUPE | (debitsSimulation.actif() ? debitsSimulation.BIT : 0) |
-                (debitsEquilibrage.actif() ? debitsEquilibrage.BIT : 0) | (debitsFonctions.fenetre() << 16)
+                (debitsEquilibrage.actif() ? debitsEquilibrage.BIT : 0) | (debitsFonctions.fenetre() << 16) |
+                (debitsFonctions.numero << 22)
     for i: 0 .. debitsFonctions.NB_VOIES - 1
         valeurs.push(d[i] == nil ? modbusFonctions.SENTINELLE_UINT32 : int(d[i] * 100 + 0.5))
         if debitsFonctions.muets[i]    etats |= 1 << i    end
