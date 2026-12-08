@@ -250,8 +250,8 @@ def controlesReference(v)
     var veille = json.load(LITTLEFS.fichiers.find("/json/driversInactifs.json", "{}"))
     v("environnement du driver inactif 'ecran' mis en veille (hiberneDriversInactifs)",
       isinstance(veille, map) && veille.contains("ecran") && global.drivers != nil && global.drivers["ecran"]["environnement"].size() == 0)
-    v("Wi-Fi, nom et MQTT appliques (Backlog SSId1, Hostname, MqttHost)",
-      size(tasmota.envoyees("Backlog SSId1 ")) == 1 && size(tasmota.envoyees("Hostname SERVEUR-GARAGE")) == 1 && size(tasmota.envoyees("MqttHost ")) == 1)
+    v("Wi-Fi, nom et MQTT appliques (_SSId1, Hostname, MqttHost)",
+      size(tasmota.envoyees("_SSId1 ")) == 1 && size(tasmota.envoyees("Hostname SERVEUR-GARAGE")) == 1 && size(tasmota.envoyees("MqttHost ")) == 1)
     v("profil de logs 'normal' applique (MqttLog 1)", tasmota.envoyees("MqttLog ") == ["MqttLog 1"])
 end
 

@@ -410,6 +410,7 @@ class FAUX_TASMOTA
         self.cmds.push(c)
         var i = string.find(c, " ")
         var nom = (i < 0 ? c : c[0 .. i - 1])
+        if size(nom) > 1 && nom[0] == "_"    nom = nom[1 ..]    end    # "_" : meme reponse, pas de MQTT (support_command.ino)
         var arg = (i < 0 ? "" : c[i + 1 ..])
         var bas = string.tolower(nom)
         if bas == "status"

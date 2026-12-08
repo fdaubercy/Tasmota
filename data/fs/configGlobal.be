@@ -1,7 +1,7 @@
 #- TAILLE DU BINOME (genere par outils_docs/scripts_python/berry/mesure_binomes.py --ecrire, ne pas editer)
    fichier                                .be      .bec  solidifie
-   configGlobal.be                    21,8 Ko   12,0 Ko     7,5 Ko
-   total                              21,8 Ko   12,0 Ko     7,5 Ko  + 271 chaines
+   configGlobal.be                    21,9 Ko   12,1 Ko     7,6 Ko
+   total                              21,9 Ko   12,1 Ko     7,6 Ko  + 273 chaines
    .be : LittleFS si non solidifie (hors ce bloc). .bec : LittleFS, et ordre de grandeur de la RAM du code charge
    (berry.exe du PC). solidifie : partition app (objet xtensa -Os), pas de RAM pour le code ; chaines dans la
    table globale du firmware, en partie partagees. RAM reelle : tasmota.gc() sur une carte.
@@ -126,6 +126,24 @@ def configGlobal_voieReseau()
 end
 configGlobal.voieReseau = configGlobal_voieReseau
 
+# Reseaux Wi-Fi 1 et 2 du persist (serveur.wifi), poses seulement si le SSID change : un mot de passe seul (meme SSID)
+# ne se change que par commande. Prefixe "_" : reponse jamais publiee sur MQTT ; Password3/4 = index 1/2 a reponse
+# masquee ; appels muets et separes, jamais par Backlog (execute plus tard, sans masque) (P0-18, 2026-12-08).
+def configGlobal_regleReseauxWifi(data)
+	for n: 1 .. 2
+		var reseau = data["reseau" + str(n)]
+		if tasmota.cmd("SSId" + str(n), boolMute)["SSId" + str(n)] != reseau["nomReseauWifi"]
+			if reseau["nomReseauWifi"] != "" && reseau["mdpWifi"] != ""
+				logFonctions.log("CONTROLE_GENERAL: Regle le SSID & le mot de passe pour le reseau " + reseau["nomReseauWifi"] + " !", LOG_LEVEL_DEBUG)
+				tasmota.cmd("_SSId" + str(n) + " " + reseau["nomReseauWifi"], true)
+				tasmota.cmd("_Password" + str(n + 2) + " " + reseau["mdpWifi"], true)
+				if (n == 2)    tasmota.cmd("AP 1", boolMute)    end
+			end
+		end
+	end
+end
+configGlobal.regleReseauxWifi = configGlobal_regleReseauxWifi
+
 # Paramétrage par tasmota.cmd à partir des paramètres enregistrés en json
 # @json = _persist.json comprenant l'ensemble des paramètres
 def configGlobal_configGlobalByJson(nbIOActivesJSON)
@@ -174,23 +192,7 @@ def configGlobal_configGlobalByJson(nbIOActivesJSON)
 		logFonctions.log("CONTROLE_GENERAL: Regle la puissance du Wifi !", LOG_LEVEL_DEBUG)		
 	end
 
-	if tasmota.cmd("SSId1", boolMute)["SSId1"] != data["reseau1"]["nomReseauWifi"]
-		if data["reseau1"]["nomReseauWifi"] != "" && data["reseau1"]["mdpWifi"] != ""
-			logFonctions.log(string.format("CONTROLE_GENERAL: Regle le SSID & le mot de passe pour le reseau %s!", data["reseau1"]["nomReseauWifi"]), LOG_LEVEL_DEBUG)
-			tasmota.cmd(string.format("Backlog SSId1 %s; Password1 %s", 
-													data["reseau1"]["nomReseauWifi"], 
-													data["reseau1"]["mdpWifi"]), boolMute)
-		end
-	end
-
-	if tasmota.cmd("SSId2", boolMute)["SSId2"] != data["reseau2"]["nomReseauWifi"]
-		if data["reseau2"]["nomReseauWifi"] != "" && data["reseau2"]["mdpWifi"] != ""
-			logFonctions.log(string.format("CONTROLE_GENERAL: Regle le SSID & le mot de passe pour le reseau %s!", data["reseau2"]["nomReseauWifi"]), LOG_LEVEL_DEBUG)
-			tasmota.cmd(string.format("Backlog SSId2 %s; Password2 %s; AP 1", 
-													data["reseau2"]["nomReseauWifi"], 
-													data["reseau2"]["mdpWifi"]), boolMute)
-		end
-	end
+	configGlobal.regleReseauxWifi(data)
 
 	# Règle le nom du serveur
 	data = serveur

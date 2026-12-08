@@ -255,17 +255,21 @@ def rangeExtenderFonctions_configExtenderByJson()
             rangeExtenderFonctions.log("CONFIG_EXTENDER: Regle le routage du point d'accès Range Extender !", LOG_LEVEL_DEBUG)
         end
 
-        # Nom AP & Mot de passe
-        reponseCMD = tasmota.cmd("RgxSSId", boolMute)
+        # Nom AP & Mot de passe. Prefixe "_" : le bloc Rgx (mot de passe de l'AP en clair) n'est jamais publie sur
+        # MQTT, la capture de tasmota.cmd reste ; appels muets et separes, jamais par Backlog (execute plus tard, sans
+        # masque) (P0-18, 2026-12-08)
+        reponseCMD = tasmota.cmd("_RgxSSId", true)
         if str(reponseCMD["Rgx"]["SSId"]) != str(json["AP"]["SSID"]) || str(reponseCMD["Rgx"]["Password"]) != str(json["AP"]["mdp"])
             rangeExtenderFonctions.log("CONFIG_EXTENDER: Regle le nom et le mot de passe du point d'accès Range Extender !", LOG_LEVEL_DEBUG)
-            tasmota.cmd(string.format("Backlog RgxSSId %s; RgxPassword  %s", json["AP"]["SSID"], json["AP"]["mdp"]), boolMute)
+            tasmota.cmd("_RgxSSId " + str(json["AP"]["SSID"]), true)
+            tasmota.cmd("_RgxPassword " + str(json["AP"]["mdp"]), true)
         end
 
         # Adresse IP et Masque de sous-réseau
         if str(reponseCMD["Rgx"]["IPAddress"]) != str(json["AP"]["IPAddress"]) || str(reponseCMD["Rgx"]["Subnetmask"]) != str(json["AP"]["Subnet"])
             rangeExtenderFonctions.log("CONFIG_EXTENDER: Regle l'adresse IP & le masque de sous-réseau du point d'accès Range Extender !", LOG_LEVEL_DEBUG)
-            tasmota.cmd(string.format("Backlog RgxAddress %s; RgxSubnet %s", json["AP"]["IPAddress"], json["AP"]["Subnet"]), boolMute)
+            tasmota.cmd("_RgxAddress " + str(json["AP"]["IPAddress"]), true)
+            tasmota.cmd("_RgxSubnet " + str(json["AP"]["Subnet"]), true)
         end
 
         # Etat du point d'accès
