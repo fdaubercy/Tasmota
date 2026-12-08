@@ -75,7 +75,7 @@
 			},
 			"reseau2": {
 				"nomReseauWifi": "iPhone de Frederic",
-				"mdpWifi": "@secret:PASS_RGX"
+				"mdpWifi": "@secret:PASS_IPHONE"
 			}
 		},
 		"mqtt": {

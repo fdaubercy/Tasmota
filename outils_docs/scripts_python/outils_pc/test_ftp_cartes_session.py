@@ -56,8 +56,10 @@ class Banc:
         self.t = [0.0]
         self.srv = faux.FauxFtpCarte(identifiants=("u", MDP), sans_mlsd=sans_mlsd, noms_pieges=noms_pieges)
         self.fc = faux.FausseCommande(ufs, echoue_sur)
+        ancien = session.pop("ancien_mdp", lambda: "")             # hermetique : jamais le vrai fichier local
         opts = dict(commande=self.fc, horloge=lambda: self.t[0], port=self.srv.port, delai_allumage=1,
-                    identifiants=lambda fw: ("u", MDP))
+                    identifiants=lambda fw: ("u", MDP),
+                    fabrique_ftp=type("Ftp", (fs.ftp_cartes_liste.FtpRepli,), {"ancien": staticmethod(ancien)}))
         opts.update(session)
         self.s = fs.Session(**opts)
 
@@ -448,11 +450,32 @@ def cas_mot_de_passe():
         verifie(leve(fs.RefusFtp, b.s.ouvre, CARTE, "flash") is not None, True, "identifiants vides : RefusFtp")
 
 
+def cas_ancien_mot_de_passe():
+    """Rotation P0-18 : PASS_FTP change dans le fichier local, carte pas encore reflashee (ancien PW_FTP)."""
+    neuf = MDP + "-neuf"
+    with Banc(identifiants=lambda fw: ("u", neuf), ancien_mdp=lambda: MDP) as b:
+        b.fichier("/a.txt")
+        verifie(leve(fs.RefusFtp, b.s.ouvre, CARTE, "flash"), None, "carte a l'ancien mot de passe : repli, session ouverte")
+        verifie(b.s.etat()["etat"], "actif", "repli : etat actif")
+        b.srv.coupe_client()
+        verifie([x["nom"] for x in b.s.liste("/")], ["a.txt"], "repli : la reconnexion garde l'ancien mot de passe")
+        verifie(MDP in json.dumps(b.s.etat()) or neuf in json.dumps(b.s.etat()), False, "repli : aucun mot de passe dans l'etat")
+    with Banc(identifiants=lambda fw: ("u", neuf + "x"), ancien_mdp=lambda: MDP + "y") as b:
+        msg = leve(fs.RefusFtp, b.s.ouvre, CARTE, "flash")
+        verifie(msg is not None and not msg.startswith("AUTRE"), True, "les deux refuses : RefusFtp")
+        verifie(any(m in (msg or "") + json.dumps(b.s.etat()) for m in (neuf, MDP)), False, "les deux refuses : aucun mot de passe affiche")
+        verifie(b.fc.ufsftp()[-1][1], 0, "les deux refuses : FTP eteint")
+    lus = []
+    with Banc(ancien_mdp=lambda: lus.append(1) or MDP + "y") as b:
+        b.s.ouvre(CARTE, "flash")
+        verifie(len(lus), 0, "nouveau mot de passe accepte : l'ancien n'est pas lu")
+
+
 if __name__ == "__main__":
     for cas in (cas_ouvre, cas_sd_inconnue, cas_ferme_toujours, cas_inactivite, cas_reconnexion, cas_carte_perdue,
                 cas_chemins, cas_protege, cas_supprime_detours, cas_noms_speciaux, cas_noms_hostiles,
                 cas_ouvre_refus_eteint, cas_allumage_delai, cas_geste_pendant_changement_de_carte, cas_concurrence, cas_liste_champs, cas_zip, cas_place, cas_marqueur_secret, cas_ecrasement,
-                cas_deplace, cas_sans_session, cas_adresse_invalide, cas_mot_de_passe):
+                cas_deplace, cas_sans_session, cas_adresse_invalide, cas_mot_de_passe, cas_ancien_mot_de_passe):
         print(f"-- {cas.__name__}")
         cas()
     print("\nECHECS : " + (", ".join(ECHECS) if ECHECS else "aucun"))

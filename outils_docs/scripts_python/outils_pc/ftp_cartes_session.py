@@ -44,7 +44,7 @@ class RefusFtp(Exception):
 
 
 class Session:
-    def __init__(self, commande=build_ota_http._commande, fabrique_ftp=ftplib.FTP, horloge=time.monotonic,
+    def __init__(self, commande=build_ota_http._commande, fabrique_ftp=ftp_cartes_liste.FtpRepli, horloge=time.monotonic,
                  inactivite=INACTIVITE, identifiants=None, port=21, delai_allumage=DELAI_ALLUMAGE):
         self._commande, self._fabrique, self._horloge = commande, fabrique_ftp, horloge
         self._inactivite, self._port, self._delai_allumage = inactivite, port, delai_allumage

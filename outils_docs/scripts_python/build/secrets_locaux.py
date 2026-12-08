@@ -20,7 +20,7 @@ import json
 import re
 from pathlib import Path
 
-MACROS = ("PASS_WIFI_MAISON", "PASS_WIFI_CAVE_GATEWAY", "PASS_MQTT", "PASS_FTP", "PASS_RGX", "PASS_WEB")
+MACROS = ("PASS_WIFI_MAISON", "PASS_WIFI_CAVE_GATEWAY", "PASS_MQTT", "PASS_FTP", "PASS_RGX", "PASS_WEB", "PASS_IPHONE")
 DEFINE = re.compile(r'^\s*#\s*define\s+(PASS_\w+)\s+"((?:[^"\\]|\\.)*)"', re.M)
 MARQUEUR = re.compile(r"@secret:(PASS_\w+)")
 

@@ -12,6 +12,7 @@ Banc : test_ftp_cartes_liste.py.
 `liste()` est mise en cache par racine : valable tant que les fichiers qu'elle lit (ini des envs, user_config_override.h,
 persist des cartes) gardent (chemin, date, taille) ; `prechauffe()` la calcule en fond au demarrage de l'outil.
 """
+import ftplib
 import json
 import re
 import sys
@@ -215,6 +216,25 @@ def identifiants(racine, firmware):
     if mdp.startswith("@secret:"):          # PW_FTP defini par une macro de tasmota/user_config_secrets.h
         mdp = secrets_locaux.valeurs(racine).get(mdp[len("@secret:"):], "")
     return utilisateur, mdp
+
+
+class FtpRepli(ftplib.FTP):
+    """ftplib.FTP dont le login refuse est retente une fois, sur une nouvelle connexion (Tasmota coupe apres un refus),
+    avec PASS_FTP_ANCIEN : rotation P0-18, carte pas encore reflashee (ancien PW_FTP compile).
+    shortcut: a retirer avec PASS_FTP_ANCIEN a la fin de la rotation (plan rotation-secrets-cartes)."""
+    ancien = staticmethod(lambda: secrets_locaux.valeurs(Path(__file__).resolve().parents[3]).get("PASS_FTP_ANCIEN", ""))
+
+    def login(self, user="", passwd="", acct=""):
+        try:
+            return super().login(user, passwd, acct)
+        except ftplib.error_perm:
+            ancien = self.ancien()
+            if not ancien or ancien == passwd:
+                raise
+            hote, port, delai = self.host, self.port, self.timeout
+            self.close()
+            self.connect(hote, port, delai)
+            return super().login(user, ancien, acct)
 
 
 def _hote(persist):
