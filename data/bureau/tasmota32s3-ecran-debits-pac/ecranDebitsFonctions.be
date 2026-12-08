@@ -75,7 +75,7 @@ def ecranDebitsFonctions_echecPression(ou, e, m)
     var msg = str(e) + " " + str(m)
     if (ecranDebitsFonctions.echecPressionVu == msg)    return    end
     ecranDebitsFonctions.echecPressionVu = msg
-    ecranDebitsFonctions.log("PRESSION_CIRCUIT_ERREUR: ligne de pression omise (" + ou + ") : " + msg + " !", LOG_LEVEL_ERREUR)
+    ecranDebitsFonctions.log("PRESSION_CIRCUIT_ERREUR: partie omise (" + ou + ") : " + msg + " !", LOG_LEVEL_ERREUR)
 end
 ecranDebitsFonctions.echecPression = ecranDebitsFonctions_echecPression
 
@@ -347,7 +347,14 @@ def ecranDebitsFonctions_lignesWeb(now)
     l.push(ecranDebitsAcquisition.ligneEquilibrage(w["equilibrage"]))   # sous le bouton de simulation ; la pression s'insere par index depuis le debut
     try                                   # pression du circuit (A9e) juste sous le Total : (bandeau en tete), 6 voies, Total
         import pressionCircuit
-        l.insert(ecranDebitsFonctions.NB_VOIES + (w["simulation"] ? 2 : 1), pressionCircuit.ligneWeb(tasmota.millis()))
+        var lp = pressionCircuit.ligneWeb(tasmota.millis())
+        try                               # T° eau PAC (A9f) sous la pression, dans le meme element (deux <tr>)
+            import eauPac
+            lp += eauPac.ligneWeb(tasmota.millis())
+        except .. as e, m
+            ecranDebitsFonctions.echecPression("T° eau PAC", e, m)
+        end
+        l.insert(ecranDebitsFonctions.NB_VOIES + (w["simulation"] ? 2 : 1), lp)
     except .. as e, m
         ecranDebitsFonctions.echecPression("page d'accueil", e, m)
     end
@@ -360,6 +367,12 @@ def ecranDebitsFonctions_ecran()
     import ecranFonctions
     import ecranDebitsFonctions
     var m = ecranDebitsFonctions.modele(tasmota.rtc()["local"])
+    try                                   # point de la courbe de la PAC (A9f), meme sans ecran ni page affichee
+        import eauPac
+        eauPac.echantillonne(tasmota.millis())
+    except .. as e, msg
+        ecranDebitsFonctions.echecPression("courbe de la PAC", e, msg)
+    end
     if (ecranFonctions.interface != nil)    ecranFonctions.interface.affiche(m)    end
 end
 ecranDebitsFonctions.ecran = ecranDebitsFonctions_ecran

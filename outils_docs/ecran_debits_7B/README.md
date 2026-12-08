@@ -36,3 +36,15 @@ LVGL laisse son `bg_opa` à 51 (20 %), lu sur la carte.
 **Choix de l'utilisateur (2026-12-06) : C**, contour de 2 px à la couleur de l'état (bleu normal, orange imprécis ou pression
 hors plage, rouge muet ou capteur en erreur, gris à l'arrêt ou inconnu), piste opaque `#1F2B38`, remplissage en retrait de 3 px. Réalisé pour les 7
 barres de la page 1 (plan `tasks/plans/debits-pac-deux-cartes.md`, A9e).
+
+## Page PAC et choix des courbes (2026-12-08)
+
+Plan `tasks/plans/debits-pac-deux-cartes.md`, A9f. Code `maquettes_pac_courbes.html` (`?v=P1`, `P2`, `C1`, `C1d`, `C2`, `C2d`),
+valeurs du relevé MQTT `cave/capteurs` du 2026-12-08 à 04:48 (aller 45,3 °C, retour 53,2 °C, pression 0,84 bar).
+
+- `pac-P1.png`, `pac-P2.png` : nouvelle page « Pression et T° eau PAC », en lignes à barre (comme la page 1) ou en trois tuiles.
+- `pac-C1.png`, `pac-C1d.png` : page « Courbes », liste déroulante en haut de la colonne de gauche, case à cocher à la place
+  de la pastille de couleur ; courbe à droite, °C sur l'axe de gauche, bar sur celui de droite, 5 h pour la liste PAC.
+- `pac-C2.png`, `pac-C2d.png` : courbe pleine largeur, liste et cases en légende dessous (deux rangées de trois).
+
+**Choix de l'utilisateur (2026-12-08) : C1 et P1**, avec l'écart aller - retour ; ligne des T° eau PAC aussi sur la page d'accueil web du 7B ; liste PAC sur 5 h (60 points à 5 min) ; cases toutes cochées au démarrage, non gardées.

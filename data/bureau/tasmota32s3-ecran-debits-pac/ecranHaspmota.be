@@ -3,10 +3,9 @@
 # du FS par gestionFileFolder). Choisie a la compilation : seule sur le FS (option custom_interface_ecran du cenv), sinon
 # ecranLvgl.be. Compile en .bec par demarrage.compile, importe par controleEcranDebits.be. Non solidifie.
 # Objets : page 0 (sur toutes les pages) p0b1 titre, p0b2 pastille, p0b3 releve, p0b4 total, p0b201 a p0b236 menu sandwich (construit par l'atelier, gere par ecranMenu.be) ;
-# page 1 voie n : p1b<10n+1> nom, +2 barre, +3 debit, +4 unite, +5 part ; page 2 voie n : +1 puce, +2 nom, +3 debit, +4 unite,
-# p2b70 courbe, p2b71 haut de l'axe ; page 3 : p3b<k>3 valeur, p3b<k>2 bouton -, p3b<k>4 bouton + (k = 2 fenetre, 3 veille,
-# 4 luminosite), p3b52 bouton de simulation, p3b62 bouton de mesure rapide ; p0b6 fond du bandeau de simulation, p0b7 son icone, p0b8 son texte. Le chart HASPmota n'a que 2 series natives (_ser1 sur l'axe primaire, seule _ser2 sur le secondaire ; lv_haspmota.be::lvh_chart::post_init, laissees vides) : les 6 courbes
-# sont ajoutees sur l'objet LVGL dessous (_lv_obj.add_series). Sans image (consigne de l'en-tete de ecranDebitsFonctions). Logs : charte du CLAUDE.md (ecranDebitsFonctions.log, seuil `general`).
+# page 1 voie n : p1b<10n+1> nom, +2 barre, +3 debit, +4 unite, +5 part ; page 2 (liste, cases, courbe) : ecranCourbes.be ;
+# page 8 : eauPac.be ; page 3 : p3b<k>3 valeur, p3b<k>2 bouton -, p3b<k>4 bouton + (k = 2 fenetre, 3 veille,
+# 4 luminosite), p3b52 bouton de simulation, p3b62 bouton de mesure rapide ; p0b6 fond du bandeau de simulation, p0b7 son icone, p0b8 son texte. Sans image (consigne de l'en-tete de ecranDebitsFonctions). Logs : charte du CLAUDE.md (ecranDebitsFonctions.log, seuil `general`).
 var ecranHaspmota = module("ecranHaspmota")
 ecranHaspmota.PAGES = "/json/pages.jsonl"
 ecranHaspmota.AMORCE = "/json/pagesAmorce.jsonl"   # page 1 vide : HASPmota demarre dessus, puis PAGES ligne a ligne (demarre)
@@ -32,8 +31,7 @@ ecranHaspmota.TUILES = {"max": ["#FFA53F", "#3A2A16"], "hi": ["#B9783A", "#2E241
 ecranHaspmota.RAD_NEUF = {"type": "a22", "h": 600, "l": 1000, "e": 10, "p": 1000, "dt": 50}   # memoEquilibrage.radiateur
 ecranHaspmota.memoPhase = nil    ecranHaspmota.memoVue = nil  # phase feuilletee en page 4 (nil : celle du memo), phase du memo a l'appui ; depart et radiateur de la page 7
 ecranHaspmota.memoDep = 1    ecranHaspmota.memoRad = 1
-ecranHaspmota.refus = nil    ecranHaspmota.series = nil    # dernier refus d'une action de la dalle (affiche jusqu'a la suivante) ; 6 series LVGL de p2b70
-ecranHaspmota.points = 0    ecranHaspmota.courbeMax = nil      # points du modele deja pousses sur la courbe, haut de son axe
+ecranHaspmota.refus = nil      # dernier refus d'une action de la dalle (affiche jusqu'a la suivante)
 
 # Ecrit l'attribut `attr` de l'objet HASPmota `id` seulement s'il a change ; objet absent : rien
 def ecranHaspmota_ecris(id, attr, val)
@@ -83,55 +81,6 @@ def ecranHaspmota_navigue(valeur, declencheur)
 end
 ecranHaspmota.navigue = ecranHaspmota_navigue
 
-# Les 6 series de la courbe (couleurs SERIES), points sans trait de point ; sans objet p2b70 : pas de courbe
-def ecranHaspmota_prepareCourbe()
-    import global
-    import ecranHaspmota
-    import ecranDebitsFonctions
-    ecranHaspmota.series = nil
-    ecranHaspmota.points = 0
-    ecranHaspmota.courbeMax = nil
-    var c = global.p2b70
-    if (c == nil)    return    end
-    import lv
-    var o = c._lv_obj
-    o.set_style_size(0, 0, lv.PART_INDICATOR)
-    o.set_style_line_width(3, lv.PART_ITEMS)
-    var s = []
-    for coul: ecranDebitsFonctions.SERIES    s.push(o.add_series(c.parse_color(coul), lv.CHART_AXIS_PRIMARY_Y))    end
-    ecranHaspmota.series = s
-end
-ecranHaspmota.prepareCourbe = ecranHaspmota_prepareCourbe
-
-# Pousse sur la courbe les points du modele pas encore traces (tous au premier passage) et suit le haut de l'axe
-def ecranHaspmota_trace(m)
-    import global
-    import lv
-    import string
-    import ecranHaspmota
-    var s = ecranHaspmota.series
-    if (s == nil)    return    end
-    var o = global.p2b70._lv_obj
-    if (m["courbeMax"] != ecranHaspmota.courbeMax)
-        ecranHaspmota.courbeMax = m["courbeMax"]
-        o.set_axis_range(lv.CHART_AXIS_PRIMARY_Y, 0, m["courbeMax"])
-        ecranHaspmota.ecris("p2b71", "text", string.format("%d L/min", m["courbeMax"] / 100))
-    end
-    var h = m["historique"]
-    var n = m["points"] - ecranHaspmota.points
-    if (h == nil || n <= 0)    return    end
-    var t = size(h[0])
-    if (n > t)    n = t    end
-    for i: 0 .. size(s) - 1
-        for k: t - n .. t - 1
-            var v = h[i][k]
-            o.set_next_value(s[i], v == nil ? lv.CHART_POINT_NONE : v)
-        end
-    end
-    ecranHaspmota.points = m["points"]
-end
-ecranHaspmota.trace = ecranHaspmota_trace
-
 # HASPmota sur l'amorce puis pages.jsonl ligne a ligne, yield + delay(0) toutes les 20 (d'un bloc, 6,8 s : limite Berry 4 s ou chien de garde
 # USE_ESP32_WDT 5 s, que yield ne nourrit plus si l'autoexec a desarme la limite) ; puis courbe et boutons de Reglages ; erreur journalisee sinon
 def ecranHaspmota_demarre()
@@ -156,7 +105,12 @@ def ecranHaspmota_demarre()
             l = f.readline()
         end    f.close()
         ecranHaspmota.cache = {}    # objets neufs : tout reecrire
-        ecranHaspmota.prepareCourbe()
+        try                              # page 2 : courbe, liste et cases (ecranCourbes.be) ; un echec n'empeche pas le reste
+            import ecranCourbes
+            ecranCourbes.demarre()
+        except .. as er, msg
+            ecranDebitsFonctions.log("ECRAN_HASPMOTA_ERREUR: page Courbes non preparee : " + str(er) + " " + str(msg) + " !", LOG_LEVEL_ERREUR)
+        end
         for id: ecranHaspmota.BOUTONS.keys()
             tasmota.add_rule("hasp#" + id + "#event", ecranHaspmota.bouton, "ecranHaspmota")
         end
@@ -211,11 +165,6 @@ def ecranHaspmota_affiche(m)
         e("p1b" + str(b + 3), "text_color", col)
         e("p1b" + str(b + 4), "text", v["unite"])
         e("p1b" + str(b + 5), "text", v["part"])
-        e("p2b" + str(b + 2), "text", v["nom"])
-        e("p2b" + str(b + 2), "text_color", nom)
-        e("p2b" + str(b + 3), "text", v["debit"])
-        e("p2b" + str(b + 3), "text_color", col)
-        e("p2b" + str(b + 4), "text", v["unite"])
     end
     var r = m["reglages"]
     e("p3b23", "text", r["fenetre"])
@@ -233,10 +182,14 @@ def ecranHaspmota_affiche(m)
     e("p3b62", "text", m["equilibrage"]["bouton"])
     e("p3b62", "bg_color", rap ? c["bleu"] : "#1F2B38")
     e("p3b62", "text_color", rap ? "#10161E" : c["normal"])
-    ecranHaspmota.trace(m)
     ecranHaspmota.memo()
-    import pressionCircuit                # 7e ligne de la page 1 (A9e), en dernier : son exception n'arrete pas le reste
+    # En fin : une exception de ces trois-la n'arrete pas le reste (l'historique de la PAC est tenu par ecranDebitsFonctions.ecran)
+    import pressionCircuit                # 7e ligne de la page 1 (A9e)
     pressionCircuit.ecrit(e, tasmota.millis())
+    import eauPac                         # page 8 : T° eau PAC et pression (A9f)
+    eauPac.ecrit(e, tasmota.millis())
+    import ecranCourbes
+    ecranCourbes.ecrit(m, e)              # page 2 : liste montree, cases, courbe (A9f)
 end
 ecranHaspmota.affiche = ecranHaspmota_affiche
 

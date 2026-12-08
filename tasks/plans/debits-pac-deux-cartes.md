@@ -675,17 +675,23 @@ Demande de l'utilisateur du 2026-12-06 : une autre page rassemble la pression du
 PAC et la T° de l'eau retour PAC ; sur la page « Courbes » (page 2 de la dalle), une liste déroulante choisit les données du
 graphique : « Débits » montre les débits comme aujourd'hui, chacun avec une case à cocher qui l'affiche ou le masque sur le
 graphique ; « Pressions et T° Eau PAC » montre de la même façon la pression, la T° aller et la T° retour, chacune avec sa case.
-- [ ] Source des deux températures (aller et retour PAC) trouvée et lue sur le broker : topic, clé, unité, rythme, valeur en
+- [x] Source des deux températures (aller et retour PAC) trouvée et lue sur le broker : topic, clé, unité, rythme, valeur en — preuve : 2026-12-08, flux du Pi de la cave lu par SSH (nœud `563a6760.195ba8` « global capteurs_node1 ») et `cave/capteurs` lu sur le broker à 04:43 et 04:48 ; demande envoyée à serveurs-pi-b1 à 04:52
   panne ; même contrainte que la pression (A9e : message sous le tampon MQTT de 2 Ko du 7B, entiers sous 32 bits) ; si le Pi
   de la cave doit publier un message réduit, demande faite à la session des serveurs Pi (serveurs-pi-b1) et sujet signalé à
-  serveurs-pi-67 (ACL Mosquitto)
-- [ ] Cadrage avec l'utilisateur, sur maquettes (règle du dépôt : choix visuel sur image) : nouvelle page sur la dalle
+  serveurs-pi-67 (ACL Mosquitto).
+  Constat : nœud MySensors `node1`, `capteur0` « T° Eau Aller PAC » et `capteur1` « T° Eau Retour PAC » (DS18B20), `value` en
+  °C au dixième, `error` 0 normal, 1 à 3 panne du nœud, 4 hors limites du Pi ; une mesure toutes les 5 min environ
+  (`timestamp_majCompteur` 04:42:39 puis 04:48:21) ; le Pi ne marque PAS ces sondes muettes (seule la pression l'est,
+  `b53b13ff.ab945`). Relevé : aller 45,0 puis 45,3 °C, retour 53,6 puis 53,2 °C, le retour plus chaud que l'aller (à
+  expliquer). Demandé : `node1.capteur0` et `capteur1` réduits à `{value, error}` ajoutés à `cave/pression` (~130 octets, même
+  topic, donc pas d'ACL nouvelle ; `pressionCircuit.be` lit par `.find`), sonde muette marquée après 15 min ; réponse attendue
+- [x] Cadrage avec l'utilisateur, sur maquettes (règle du dépôt : choix visuel sur image) : nouvelle page sur la dalle — preuve : réponses de l'utilisateur du 2026-12-08 (C1, P1 avec l'écart aller - retour, ligne web, 5 h), consignées dans `outils_docs/ecran_debits_7B/README.md` (« Page PAC et choix des courbes »), maquettes `pac-*.png` et `maquettes_pac_courbes.html` ; nouvelle page = page 8, dernière tuile du menu (défaut annoncé) ; °C sur l'axe gauche (0 à 60), bar sur l'axe droit (0 à 2)
   seulement ou aussi sur la page web du 7B ; place de la page dans le menu sandwich ; disposition de la liste déroulante et des
   cases de la page « Courbes » ; échelles du graphique quand bar et °C sont tracés ensemble ; durée de la courbe (30 min
   aujourd'hui, une pression toutes les 5 min n'y donne que 6 points) ; cases cochées au démarrage et gardées ou non
-- [ ] Nouvelle page « Pression et T° eau PAC » : valeurs, états (seuils, capteur muet, périmé) comme la ligne de pression
+- [x] Nouvelle page « Pression et T° eau PAC » : valeurs, états (seuils, capteur muet, périmé) comme la ligne de pression — preuve : 2026-12-08, `eauPac.be` (dossier du 7B) lu par `pressionCircuit.recoit` (format déployé par serveurs-pi-b1 à 05:16:51, trame réelle de 05:18:39 recopiée dans le banc), page 8 (objets p8b11 à p8b42, tuile 208 du menu, glyphe `F050F` ajouté à `genere_police_menu.py`), ligne web sous la pression ; `banc_eau_pac.py` VERT (25 vérifications, 17 témoins rouges), `banc_pression_circuit.py` VERT
   d'A9e ; module de réception des températures (modèle `pressionCircuit.be`) ; banc avec témoins
-- [ ] Page « Courbes » : liste déroulante « Débits » / « Pressions et T° Eau PAC », une case par série qui l'affiche ou la
+- [x] Page « Courbes » : liste déroulante « Débits » / « Pressions et T° Eau PAC », une case par série qui l'affiche ou la — preuve : 2026-12-08, `ecranCourbes.be` (courbe sortie d'`ecranHaspmota.be`, 498 → 446 lignes), 9 séries (pression sur l'axe secondaire), `hide_series`, cases `p2b11` à `p2b61` ; `banc_ecran_debits.py` VERT (281 vérifications ; 21 témoins de `ecranCourbes.be` rouges, dont 2 ajoutés après avoir survécu : axe des débits en liste PAC, cases gardées au redémarrage) ; `banc_demarrage.py --carte` VERT après réenregistrement (2 `.bec` de plus)
   masque sur le graphique, valeurs de la liste choisie à gauche ; historique des 3 nouvelles séries tenu même quand la liste
   montre les débits ; banc `banc_ecran_debits.py` (changement de liste, case décochée = série masquée, témoins)
 - [ ] Atelier des écrans (`ecran.json` puis `pages.jsonl`), RAM mesurée avant et après (tas du 7B), docs (`DEBITS_PAC.md`),

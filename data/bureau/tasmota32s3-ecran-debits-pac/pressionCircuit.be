@@ -4,6 +4,7 @@
 # champs (noeud a9e00001 du flux, 2026-12-05) : cave/capteurs fait 2,8 Ko, au-dela du tampon MQTT du firmware
 # (MQTT_MAX_PACKET_SIZE 2048, la carte coupait sa connexion a chaque message), et son timestamp_majCompteur (ms, 13 chiffres)
 # depasse les entiers de 32 bits de Berry sur l'ESP32 : json.load rend alors nil pour tout le message.
+# Depuis le 2026-12-08, le message porte aussi node1 (T° eau aller et retour PAC) : passe a eauPac.recoit (A9f).
 # Champ error (noeuds 3c819bea, 45ca785f et 25cba95c du flux, lus le 2026-12-05) : 0 = normal ; 1, 2, 3 = panne annoncee par
 # le noeud MySensors (ecart de plus de 2 bar entre deux mesures, capteur deconnecte, pression nulle) ; 4 = alarme de plage du
 # Pi (valeur sous 0,6 ou au-dessus de 1,8 bar, capteur en etat de marche) : l'etat se deduit alors de la valeur.
@@ -65,6 +66,12 @@ def pressionCircuit_recoit(texte, ms)
     if (m == nil)
         pressionCircuit.log("PRESSION_CIRCUIT_ERREUR: Message illisible (JSON invalide, ou entier de plus de 32 bits) !", LOG_LEVEL_ERREUR)
         return false
+    end
+    try                                                  # T° eau PAC du meme message (A9f) : une panne n'empeche pas la pression
+        import eauPac
+        eauPac.recoit(m, ms)
+    except .. as er, msg
+        pressionCircuit.log("PRESSION_CIRCUIT_ERREUR: T° eau PAC non lues : " + str(er) + " " + str(msg) + " !", LOG_LEVEL_ERREUR)
     end
     var n = isinstance(m, map) ? m.find("node2") : nil
     var c = isinstance(n, map) ? n.find("capteur1") : nil

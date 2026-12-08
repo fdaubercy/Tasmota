@@ -28,6 +28,7 @@ INTERFACE = CARTE / "ecranHaspmota.be"
 GENERIQUE = RACINE / "data" / "fs" / "ecranFonctions.be"
 SIMULATION = CARTE / "ecranDebitsSimulation.be"
 ACQUISITION = CARTE / "ecranDebitsAcquisition.be"
+COURBES = CARTE / "ecranCourbes.be"
 VERT = "BANC_ECRAN_DEBITS: OK"
 PAGES = CARTE / "pages.jsonl"
 ECRAN_JSON = RACINE / "outils_docs/atelier_ecrans/cartes/tasmota32s3-bureau-ecran-debits-pac/ecran.json"
@@ -35,6 +36,8 @@ CONF_LV = RACINE / "tasmota/lvgl_berry/tasmota_lv_conf.h"
 
 # Chaque mutant doit rendre le banc rouge : (nom, texte du module, remplacement). Module des debits ecranDebitsFonctions.be :
 MUTANTS = [
+    ("courbe de la PAC jamais echantillonnee (A9f)", "        eauPac.echantillonne(tasmota.millis())\n", ""),
+    ("T° eau PAC absentes de la page d'accueil (A9f)", "            lp += eauPac.ligneWeb(tasmota.millis())\n", ""),
     ("bit 13 ignore", '"simulation": w != nil && (w & 8192) != 0', '"simulation": false'),
     ("page sans etat de simulation", 'ecranDebitsAcquisition.ageMesure(now), w["simulation"], regl)', "ecranDebitsAcquisition.ageMesure(now), nil, regl)"),
     # Age reel de la mesure (A6j) ; le calcul est teste par MUTANTS_ACQUISITION
@@ -87,8 +90,8 @@ MUTANTS = [
     ("message fenetre jamais re-arme", "    ecranDebitsFonctions.toutesInconnues = toutes\n",
      "    ecranDebitsFonctions.toutesInconnues = ecranDebitsFonctions.toutesInconnues || toutes\n"),
     ("modele seulement avec un ecran",
-     '    var m = ecranDebitsFonctions.modele(tasmota.rtc()["local"])\n    if (ecranFonctions.interface != nil)    ecranFonctions.interface.affiche(m)    end',
-     '    if (ecranFonctions.interface != nil)    ecranFonctions.interface.affiche(ecranDebitsFonctions.modele(tasmota.rtc()["local"]))    end'),
+     '    var m = ecranDebitsFonctions.modele(tasmota.rtc()["local"])\n',
+     '    var m = ecranFonctions.interface == nil ? nil : ecranDebitsFonctions.modele(tasmota.rtc()["local"])\n'),
     ("historique : inconnu trace a 0", "cent.push(q == nil ? nil :", "cent.push(q == nil ? 0 :"),
     ("axe sans minimum de 10 L/min", "hm < 1000 ? 1000 : hm", "hm"),
     ("axe non arrondi", "((ecranFonctions.histoMax() + 199) / 200) * 200", "ecranFonctions.histoMax()"),
@@ -202,14 +205,8 @@ MUTANTS_INTERFACE = [
      'import ecranMenu    var a = ecranHaspmota.SAUTS.find(id, ecranMenu.etat()["tuiles"].find(id))'),
     ("bouton + qui diminue", '"p3b24": ["fenetre", 1]', '"p3b24": ["fenetre", -1]'),
     ("regles des boutons non declarees", '            tasmota.add_rule("hasp#" + id + "#event", ecranHaspmota.bouton, "ecranHaspmota")\n', ""),
-    ("series sur l'axe secondaire", "lv.CHART_AXIS_PRIMARY_Y))    end", "lv.CHART_AXIS_SECONDARY_Y))    end"),
-    ("pastilles des points gardees", "    o.set_style_size(0, 0, lv.PART_INDICATOR)\n", ""),
-    ("historique entier repousse a chaque seconde", 'var n = m["points"] - ecranHaspmota.points', 'var n = m["points"]'),
-    ("trou de la courbe trace a 0", "v == nil ? lv.CHART_POINT_NONE : v", "v == nil ? 0 : v"),
-    ("axe de la courbe fige", '        o.set_axis_range(lv.CHART_AXIS_PRIMARY_Y, 0, m["courbeMax"])\n', ""),
     ("barre imprecise en bleu", 'v["etat"] == "imprecis" ? c["imprecis"] : c["bleu"]', 'c["bleu"]'),
     ("nom jamais colore", 'var nom = (v["etat"] == "normal" || v["etat"] == "arret") ? c["normal"] : col', 'var nom = c["normal"]'),
-    ("page Courbes sans debit", '        e("p2b" + str(b + 3), "text", v["debit"])\n', ""),
     ("page Reglages sans luminosite", '    e("p3b43", "text", r["luminosite"])\n', ""),
     ("bandeau de simulation jamais opaque", 'e("p0b6", "bg_opa", s["opa"])', 'e("p0b6", "bg_opa", 0)'),
     ("bouton de simulation sans libelle", '    e("p3b52", "text", s["bouton"])\n', ""),
@@ -225,6 +222,30 @@ MUTANTS_INTERFACE = [
     ("texte du bouton de mesure rapide jamais sombre", 'rap ? "#10161E" : c["normal"]', 'c["normal"]'),
     ("commande de la mesure rapide non declaree", ', "p3b62": "ReglageEcranDebits equilibrage"', ""),
     ("commande de la mesure rapide vers la simulation", '"p3b62": "ReglageEcranDebits equilibrage"', '"p3b62": "ReglageEcranDebits simulation"'),
+]
+# Temoins de la page Courbes (ecranCourbes.be, A9f : liste, cases, 9 series)
+MUTANTS_COURBES = [
+    ("series des debits sur l'axe secondaire", "lv.CHART_AXIS_PRIMARY_Y))    end", "lv.CHART_AXIS_SECONDARY_Y))    end"),
+    ("pression sur l'axe principal", "i == 2 ? lv.CHART_AXIS_SECONDARY_Y : lv.CHART_AXIS_PRIMARY_Y", "lv.CHART_AXIS_PRIMARY_Y"),
+    ("pastilles des points gardees", "    o.set_style_size(0, 0, lv.PART_INDICATOR)\n", ""),
+    ("historique entier repousse a chaque seconde", 'var n = m["points"] - ecranCourbes.points', 'var n = m["points"]'),
+    ("points de la PAC repousses a chaque seconde", "n = eauPac.points - ecranCourbes.pointsPac", "n = eauPac.points"),
+    ("trou de la courbe trace a 0", "v == nil ? lv.CHART_POINT_NONE : v", "v == nil ? 0 : v"),
+    ("axe des debits fige", '        if (ecranCourbes.liste == 0)    o.set_axis_range(lv.CHART_AXIS_PRIMARY_Y, 0, m["courbeMax"])    end\n', ""),
+    ("axe des debits applique en liste PAC", "if (ecranCourbes.liste == 0)    o.set_axis_range", "if (true)    o.set_axis_range"),
+    ("axe principal non change a la liste PAC", "var haut = l == 1 ? ecranCourbes.MAX_C : ecranCourbes.courbeMax", "var haut = ecranCourbes.courbeMax"),
+    ("serie de l'autre liste visible", "(i < 6 ? 0 : 1) != l || !ecranCourbes.cases[l][k]", "!ecranCourbes.cases[l][k]"),
+    ("case decochee sans effet sur la serie", "(i < 6 ? 0 : 1) != l || !ecranCourbes.cases[l][k]", "(i < 6 ? 0 : 1) != l"),
+    ("case basculee a l'appui (down)", '    if (valeur != "up")    return    end\n    var id', "    var id"),
+    ("case d'une ligne cachee acceptee", "if (k < 0 || k >= size(c))    return    end", "if (k < 0 || k >= 6)    return    end"),
+    ("liste sur un autre evenement que changed", 'valeur.find("event") == "changed" ? valeur.find("val")', 'true ? valeur.find("val")'),
+    ("cases gardees d'un demarrage a l'autre", "    ecranCourbes.cases = [[true, true, true, true, true, true], [true, true, true]]\n    ecranCourbes.series = nil", "    ecranCourbes.series = nil"),
+    ("case decochee encore pleine", "coche ? coul : ecranCourbes.FOND", "coul"),
+    ("nom d'une serie masquee non eteint", "coche ? couleurNom : ecranCourbes.ETEINT", "couleurNom"),
+    ("lignes 4 a 6 visibles en liste PAC", '    for k: 1 .. 4    e(b + str(k), "hidden", nom == nil)    end\n', ""),
+    ("axe des bar toujours cache", 'e("p2b" + str(k), "hidden", l == 0)', 'e("p2b" + str(k), "hidden", true)'),
+    ("liste jamais relevee (regle absente)", 'tasmota.add_rule("hasp#p2b5", ecranCourbes.choisit, "ecranHaspmota")', "0"),
+    ("page Courbes sans debit", "v[\"debit\"], c[v[\"etat\"]], v[\"unite\"]", "\"\", c[v[\"etat\"]], v[\"unite\"]"),
 ]
 # Temoins du driver controleEcranDebits.be
 MUTANTS_DRIVER = [
@@ -299,8 +320,9 @@ MUTANTS_ACQUISITION = [
 ]
 
 
-def lance_berry(dossier, module="-", driver="-", interface="-", generique="-", simulation="-", acquisition="-"):
-    args = [str(BERRY), BANC, str(dossier), str(module), str(driver), str(interface), str(generique), str(simulation), str(acquisition)]
+def lance_berry(dossier, module="-", driver="-", interface="-", generique="-", simulation="-", acquisition="-", courbes="-"):
+    args = [str(BERRY), BANC, str(dossier), str(module), str(driver), str(interface), str(generique), str(simulation), str(acquisition),
+            "-", str(courbes)]
     try:
         r = subprocess.run(args, cwd=RACINE, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
                            stdin=subprocess.DEVNULL)
@@ -450,6 +472,7 @@ def main():
         ok = temoins(tmp, GENERIQUE, MUTANTS_GENERIQUE, "generique", lambda d, c: lance_berry(d, "-", "-", "-", c)) and ok
         ok = temoins(tmp, SIMULATION, MUTANTS_SIMULATION, "simulation", lambda d, c: lance_berry(d, "-", "-", "-", "-", c)) and ok
         ok = temoins(tmp, ACQUISITION, MUTANTS_ACQUISITION, "acquisition", lambda d, c: lance_berry(d, "-", "-", "-", "-", "-", c)) and ok
+        ok = temoins(tmp, COURBES, MUTANTS_COURBES, "courbes", lambda d, c: lance_berry(d, "-", "-", "-", "-", "-", "-", c)) and ok
     print("BANC_ECRAN_DEBITS (enveloppe):", "VERT" if ok else "ROUGE")
     return 0 if ok else 1
 

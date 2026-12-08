@@ -28,6 +28,7 @@ end
 # ---- Faux firmware --------------------------------------------------------------------------------------------
 os.mkdir(SORTIE + "/modules")
 ecrisFichier(SORTIE + "/modules/pressionCircuit.be", lis(SOURCE))
+ecrisFichier(SORTIE + "/modules/eauPac.be", lis("data/bureau/tasmota32s3-ecran-debits-pac/eauPac.be"))   # T° eau PAC (A9f, banc_eau_pac.py)
 ecrisFichier(SORTIE + "/modules/mqtt.be", "var mqtt = module('mqtt')\n"
     "mqtt.subscribe = def (t, f) import global global.ABONNES.push([t, f]) end\nreturn mqtt\n")
 ecrisFichier(SORTIE + "/modules/ecranFonctions.be", "var ecranFonctions = module('ecranFonctions')\n"

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Écran débits 7B : page PAC et choix des courbes</title>
+<!-- Plan debits-pac-deux-cartes, A9f (demande du 2026-12-06). Waveshare 7B, 1024 x 600, palette de pages.jsonl.
+     ?v=P1 ou P2 : nouvelle page « Pression et T° eau PAC » ; ?v=C1, C1d, C2 ou C2d : page « Courbes » avec liste déroulante
+     et cases (d = liste « Débits », sinon liste « Pressions et T° Eau PAC »). Sans paramètre : toutes. Rendu PNG : Chrome sans
+     tête, --window-size=1024,600 --screenshot. Valeurs : relevé MQTT cave/capteurs (VAL ci-dessous). -->
+<style>
+  @font-face { font-family:"RC"; src:url("../../data/bureau/tasmota32s3-ecran-debits-pac/RobotoCondensed-Regular.ttf"); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#0A0E13; font-family:"RC", "Roboto Condensed", Arial, sans-serif; color:#E8EDF2; }
+  .ecran { width:1024px; height:600px; background:#10161E; position:relative; overflow:hidden; margin:0 auto 24px; }
+  .o { position:absolute; white-space:nowrap; }
+  .lab { line-height:1.25; }
+  .titrev { position:absolute; right:24px; bottom:4px; font-size:16px; color:#9FB3C8; background:#10161E; }
+  svg { position:absolute; }
+</style>
+</head>
+<body>
+<script>
+const C = { texte:'#E8EDF2', gris:'#9FB3C8', bleu:'#3FA7FF', orange:'#FFA53F', rouge:'#FF5A5A', sombre:'#5B6B7C', vert:'#3FD08A',
+            piste:'#1F2B38', fond:'#10161E', carte:'#17202B', violet:'#C084FC', jaune:'#F5D04A' };
+const SERIES = ['#3FA7FF', '#3FD08A', '#FFA53F', '#C084FC', '#FF5A5A', '#F5D04A'];   // ecranDebitsFonctions.SERIES
+// Valeurs PAC (remplacées par celles du relevé MQTT) : aller, retour en °C, pression en bar
+const VAL = { aller: 45.3, retour: 53.2, pression: 0.84, age: '2 min' };   // relevé du 2026-12-08 à 04:48
+const PAC = [   // nom, valeur, unité, couleur de série, axe (°C gauche, bar droite)
+  ['T° eau aller PAC', VAL.aller, '°C', '#FF5A5A', 'c'],
+  ['T° eau retour PAC', VAL.retour, '°C', '#3FA7FF', 'c'],
+  ['Pression du circuit', VAL.pression, 'bar', '#F5D04A', 'b'],
+];
+const VOIES = [['Cuisine + WC', 4.20], ['Salon + SàM', 5.10], ['Salle de bain', 2.70], ['Ch. parentale', 0.60], ['Ch. Camille', 1.90], ['Ch. Axel & Gaël', 2.10]];
+const virg = (v, d) => v.toFixed(d).replace('.', ',');
+
+function lab(p, x, y, w, h, txt, taille, coul, align) {
+  const d = document.createElement('div'); d.className = 'o lab';
+  Object.assign(d.style, { left:x+'px', top:y+'px', width:w+'px', height:h+'px', fontSize:taille+'px', color:coul,
+                           textAlign: align === 2 ? 'right' : align === 1 ? 'center' : 'left' });
+  d.textContent = txt; p.appendChild(d); return d;
+}
+function boite(p, x, y, w, h, coul, r, bord) {
+  const d = document.createElement('div'); d.className = 'o';
+  Object.assign(d.style, { left:x+'px', top:y+'px', width:w+'px', height:h+'px', background:coul, borderRadius:(r||0)+'px' });
+  if (bord) d.style.border = bord; p.appendChild(d); return d;
+}
+// barre de la variante C du 2026-12-06 : piste opaque, contour 2 px à la couleur de l'état, remplissage en retrait de 3 px
+function barre(p, x, y, w, h, part, coul) {
+  boite(p, x, y, w, h, C.piste, h/2, '2px solid ' + coul);
+  const iw = (w - 6) * Math.min(part, 1);
+  if (iw > 1) boite(p, x + 3, y + 3, Math.max(iw, h - 6), h - 6, coul, (h - 6)/2);
+}
+// case à cocher LVGL (thème sombre) : carré arrondi, coche blanche sur la couleur de la série, vide = contour seul
+function caseC(p, x, y, coul, cochee) {
+  boite(p, x, y, 30, 30, cochee ? coul : C.fond, 7, '2px solid ' + coul);
+  if (cochee) lab(p, x, y - 2, 30, 30, '✓', 24, C.fond, 1).style.fontWeight = 'bold';
+}
+function listeDeroulante(p, x, y, w, texte) {
+  boite(p, x, y, w, 52, C.piste, 12);
+  lab(p, x + 16, y + 11, w - 50, 32, texte, 24, C.texte);
+  lab(p, x + w - 40, y + 9, 30, 32, '▾', 26, C.gris, 1);
+}
+function entete(e) {   // page 0 de pages.jsonl : titre fixe, le même sur toutes les pages
+  boite(e, 16, 8, 64, 48, C.piste, 14); [20, 30, 40].forEach(y => boite(e, 32, y, 32, 4, C.texte, 2));
+  lab(e, 96, 14, 210, 40, 'Débits nourrice', 32, C.texte);
+  boite(e, 312, 30, 12, 12, C.vert, 6);
+  lab(e, 332, 22, 300, 28, 'relevé il y a 4 s sur 60 s', 20, C.gris);
+  lab(e, 580, 14, 420, 40, 'Total 16,60 L/min', 32, C.bleu, 2);
+}
+// courbes : fond carte, lignes horizontales, séries (fonctions du temps 0..1 -> valeur), axes gauche et droit facultatifs
+function graphe(e, x, y, w, h, series, axeG, axeD, axeX) {
+  boite(e, x, y, w, h, C.carte, 16);
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('width', w); s.setAttribute('height', h); s.style.left = x + 'px'; s.style.top = y + 'px';
+  const n = 5;
+  for (let k = 1; k < n; k++) {
+    const l = document.createElementNS(s.namespaceURI, 'line');
+    Object.entries({ x1: 0, x2: w, y1: h * k / n, y2: h * k / n, stroke: C.piste, 'stroke-width': 1 }).forEach(([a, b]) => l.setAttribute(a, b));
+    s.appendChild(l);
+  }
+  series.forEach(([f, coul, visible]) => {
+    if (!visible) return;
+    const pts = []; for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push((t * (w - 8) + 4).toFixed(1) + ',' + ((1 - f(t)) * (h - 8) + 4).toFixed(1)); }
+    const pl = document.createElementNS(s.namespaceURI, 'polyline');
+    Object.entries({ points: pts.join(' '), fill: 'none', stroke: coul, 'stroke-width': 3, 'stroke-linejoin': 'round' }).forEach(([a, b]) => pl.setAttribute(a, b));
+    s.appendChild(pl);
+  });
+  e.appendChild(s);
+  if (axeG) axeG.forEach((t, k) => lab(e, x + 10, y + h * k / n + 4, 120, 22, t, 16, C.gris));
+  if (axeD) axeD.forEach((t, k) => lab(e, x + w - 130, y + h * k / n + 4, 120, 22, t, 16, C.gris, 2));
+  axeX.forEach((t, k) => lab(e, x + (w - 120) * k / (axeX.length - 1), y + h + 6, 120, 22, t, 16, C.gris, k === 0 ? 0 : k === axeX.length - 1 ? 2 : 1));
+}
+const AXE_C = ['60 °C', '48', '36', '24', '12'], AXE_B = ['2 bar', '1,6', '1,2', '0,8', '0,4'];
+const AXE_X_PAC = ['-5 h', '-4 h', '-3 h', '-2 h', '-1 h', 'maintenant'], AXE_X_DEB = ['-30 min', '-20 min', '-10 min', 'maintenant'];
+// formes plausibles : aller qui monte par cycles de compresseur, retour qui suit, pression stable
+const ondule = (base, amp, per, ph) => t => base + amp * Math.sin(2 * Math.PI * (t * per + ph));
+const FPAC = [t => ondule(VAL.aller, 3, 4, 0)(t) / 60, t => ondule(VAL.retour, 2, 4, 0.08)(t) / 60, t => (VAL.pression + 0.03 * Math.sin(t * 9)) / 2];
+const FDEB = VOIES.map(([, q], i) => t => (q + 0.3 * Math.sin(t * (5 + i) + i)) / 6);
+
+function pageP1(e) {   // lignes à barre comme la page 1
+  entete(e);
+  PAC.forEach(([nom, v, un, , ax], i) => {
+    const y = 110 + 120 * i, d = ax === 'b' ? 2 : 1, coul = ax === 'b' && v < 1 ? C.orange : C.bleu;
+    lab(e, 24, y, 300, 40, nom, 32, C.texte);
+    barre(e, 330, y + 4, 430, 34, ax === 'b' ? v / 1.8 : v / 60, coul);
+    lab(e, 770, y - 10, 150, 56, virg(v, d), 48, ax === 'b' && v < 1 ? C.orange : C.texte, 2);
+    lab(e, 928, y + 10, 70, 30, un, 24, C.gris);
+    lab(e, 330, y + 44, 430, 24, ax === 'b' ? 'basse (1 à 1,8 bar conseillé)' : 'barre de 0 à 60 °C', 18, ax === 'b' && v < 1 ? C.orange : C.gris);
+  });
+  boite(e, 24, 470, 976, 2, C.piste);
+  lab(e, 24, 486, 600, 30, 'Écart aller - retour : ' + virg(VAL.aller - VAL.retour, 1) + ' °C', 26, C.texte);
+  lab(e, 24, 530, 976, 26, 'Mesures du Pi de la cave il y a ' + VAL.age + ' (une toutes les 5 min)', 20, C.gris);
+}
+function pageP2(e) {   // trois tuiles
+  entete(e);
+  PAC.forEach(([nom, v, un, , ax], i) => {
+    const x = 24 + 332 * i, d = ax === 'b' ? 2 : 1, alerte = ax === 'b' && v < 1, coul = alerte ? C.orange : C.bleu;
+    boite(e, x, 84, 312, 330, C.carte, 20, '3px solid ' + coul);
+    lab(e, x, 108, 312, 34, nom, 28, C.texte, 1);
+    lab(e, x, 170, 312, 110, virg(v, d), 96, alerte ? C.orange : C.texte, 1);
+    lab(e, x, 290, 312, 36, un, 30, C.gris, 1);
+    lab(e, x, 360, 312, 30, alerte ? 'basse (1 à 1,8 bar)' : 'normale', 24, coul, 1);
+  });
+  lab(e, 24, 440, 976, 40, 'Écart aller - retour : ' + virg(VAL.aller - VAL.retour, 1) + ' °C', 32, C.texte, 1);
+  lab(e, 24, 530, 976, 26, 'Mesures du Pi de la cave il y a ' + VAL.age + ' (une toutes les 5 min)', 20, C.gris, 1);
+}
+// C1 : liste en haut de la colonne gauche, case à cocher à la place de la pastille, courbe à droite (géométrie de la page 2)
+function pageC1(e, debits) {
+  entete(e);
+  listeDeroulante(e, 24, 74, 414, debits ? 'Débits' : 'Pressions et T° Eau PAC');
+  const lignes = debits ? VOIES.map(([n, q], i) => [n, virg(q, 2), 'L/min', SERIES[i], i !== 3]) :
+                          PAC.map(([n, v, un, coul, ax], i) => [n, virg(v, ax === 'b' ? 2 : 1), un, coul, true]);
+  const pas = debits ? 66 : 110, y0 = debits ? 140 : 160;
+  lignes.forEach(([n, v, un, coul, coche], i) => {
+    const y = y0 + pas * i;
+    caseC(e, 24, y + 2, coul, coche);
+    lab(e, 66, y, 190, 32, n, 20, coche ? C.texte : C.sombre);
+    lab(e, 246, y - 6, 126, 44, v, 36, coche ? C.texte : C.sombre, 2);
+    lab(e, 378, y + 8, 60, 26, un, 20, C.gris);
+  });
+  if (debits) graphe(e, 448, 76, 552, 420, FDEB.map((f, i) => [f, SERIES[i], i !== 3]), ['6 L/min'], null, AXE_X_DEB);
+  else graphe(e, 448, 76, 552, 420, FPAC.map((f, i) => [f, PAC[i][3], true]), AXE_C, AXE_B, AXE_X_PAC);
+}
+// C2 : courbe pleine largeur, liste et cases en légende sous la courbe
+function pageC2(e, debits) {
+  entete(e);
+  if (debits) graphe(e, 24, 72, 976, 330, FDEB.map((f, i) => [f, SERIES[i], i !== 3]), ['6 L/min'], null, AXE_X_DEB);
+  else graphe(e, 24, 72, 976, 330, FPAC.map((f, i) => [f, PAC[i][3], true]), AXE_C, AXE_B, AXE_X_PAC);
+  listeDeroulante(e, 24, 448, 230, debits ? 'Débits' : 'Pressions et T° PAC');
+  const lignes = debits ? VOIES.map(([n, q], i) => [n, virg(q, 2) + ' L/min', SERIES[i], i !== 3]) :
+                          PAC.map(([n, v, un, coul, ax]) => [n, virg(v, ax === 'b' ? 2 : 1) + ' ' + un, coul, true]);
+  lignes.forEach(([n, v, coul, coche], i) => {
+    const col = i % 3, ligne = Math.floor(i / 3), x = 274 + 244 * col, y = (debits ? 444 : 460) + 66 * ligne;
+    boite(e, x, y, 232, 58, C.carte, 12);
+    caseC(e, x + 10, y + 14, coul, coche);
+    lab(e, x + 50, y + 4, 176, 24, n, 18, coche ? C.texte : C.sombre);
+    lab(e, x + 50, y + 28, 176, 26, v, 22, coche ? C.texte : C.sombre);
+  });
+}
+const V = {
+  P1: ['P1 : nouvelle page, lignes à barre (comme la page 1)', pageP1],
+  P2: ['P2 : nouvelle page, trois tuiles', pageP2],
+  C1: ['C1 : liste en haut à gauche, case à la place de la pastille (liste PAC)', e => pageC1(e, false)],
+  C1d: ['C1 : même page, liste « Débits », Ch. parentale décochée', e => pageC1(e, true)],
+  C2: ['C2 : courbe pleine largeur, liste et cases en légende dessous (liste PAC)', e => pageC2(e, false)],
+  C2d: ['C2 : même page, liste « Débits », Ch. parentale décochée', e => pageC2(e, true)],
+};
+const q = new URLSearchParams(location.search).get('v');
+(q ? [q] : Object.keys(V)).forEach(k => {
+  const e = document.createElement('div'); e.className = 'ecran'; V[k][1](e);
+  if (!q) { const t = document.createElement('div'); t.className = 'titrev'; t.textContent = V[k][0]; e.appendChild(t); }
+  document.body.appendChild(e);
+});
+</script>
+</body>
+</html>

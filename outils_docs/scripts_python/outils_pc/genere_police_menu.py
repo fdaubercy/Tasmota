@@ -25,7 +25,8 @@ SOURCE = "lib/libesp32_lvgl/LVGL_assets/fonts/Symbols/materialdesignicons-webfon
 CIBLES = ("data/bureau/tasmota32s3-ecran-debits-pac/mdi-menu.ttf", "data/cave/tasmota32s3-ecran/mdi-menu.ttf")
 DESCRIPTIONS = "outils_docs/atelier_ecrans/cartes/*/ecran.json"      # atelier_ecrans_description.DOSSIER
 GLYPHES = {"F058C": "water", "F012A": "chart-line", "F0493": "cog", "F05D1": "scale-balance", "F061A": "chip",
-           "F0432": "qrcode", "F02DC": "home", "F0127": "chart-areaspline", "F058F": "water-pump", "F0709": "restart"}
+           "F0432": "qrcode", "F02DC": "home", "F0127": "chart-areaspline", "F058F": "water-pump", "F0709": "restart",
+           "F050F": "thermometer", "F012C": "check"}
 
 
 def range_(code):

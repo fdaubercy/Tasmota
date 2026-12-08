@@ -191,6 +191,22 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   le mémo (une ligne `PRESSION_CIRCUIT_ERREUR:` par changement de message).
   Bancs : `banc_pression_circuit.py` (module, largeur de la ligne 1.3 à la police de l'écran, témoins), plus un cas dans
   `banc_ecran_debits.py`, `banc_dalle_memo.py` et `banc_memo.py`.
+- **T° de l'eau aller et retour de la PAC, choix des courbes** (plan `debits-pac-deux-cartes`, A9f, maquettes C1 et P1 de
+  `outils_docs/ecran_debits_7B/`) : depuis le 2026-12-08 à 05:16, `cave/pression` porte aussi `node1.capteur0` (aller) et
+  `node1.capteur1` (retour), sondes DS18B20 du Pi de la cave, `{"value": °C au dixième, "error"}` (129 octets) ; sonde sans
+  mesure depuis 15 min : `value` null, `error` 2, marquée par le nœud `a9e00001.c0ffee` seulement (`cave/capteurs` inchangé).
+  Lu par `pressionCircuit.recoit`, qui passe le message à `eauPac.be` (dossier du 7B ; un seul abonnement) ; sans `node1`
+  (ancien flux), rien ne change. États : normal, erreur (`error` 1 à 3 ou `value` null, rouge « erreur sonde »), inconnu
+  (aucun message depuis 15 min, gris « -,- ») ; `error` 4 (alarme de plage du Pi) ignoré. Affichage : page 8 de la dalle
+  « T° eau PAC » (tuile du menu, symbole thermomètre `F050F` de `mdi-menu.ttf`) : aller, retour, pression en lignes à barre
+  (0 à 60 °C ; pression comme la page 1), écart aller - retour, âge des mesures ; ligne « T° eau PAC aller / retour » sous la
+  pression de la page d'accueil web. Page « Courbes » (page 2, `ecranCourbes.be`) : liste déroulante `p2b5` « Débits »
+  (30 min, comme avant) ou « Pressions et T° Eau PAC » (5 h : un point toutes les 5 min, 60 points, tenus par `eauPac`
+  même quand la liste montre les débits) ; une case par série (`p2b11` à `p2b61`, coche = glyphe MDI `check` de
+  `mdi-menu.ttf`) qui masque ou montre sa courbe (`hide_series`) ; °C sur l'axe de gauche (0 à 60), bar sur l'axe secondaire
+  (0 à 2, étiquettes `p2b76` à `p2b84` visibles en liste PAC). Liste et cases reviennent à « Débits », tout coché, à chaque
+  démarrage de l'interface. Bancs : `banc_eau_pac.py` (module, témoins), cas A9f de `banc_ecran_debits.py` (liste, cases,
+  axes, page 8 ; témoins de `ecranCourbes.be`).
 - **Vérifier** : bancs hors carte `python outils_docs/scripts_python/berry/banc_debits.py` (calcul, JSON, écran, capteur
   muet, réglages, veille ; témoins) et `banc_demarrage.py --carte tasmota32s3-bureau-serveur-debits-pac` (code 0 = vert).
 

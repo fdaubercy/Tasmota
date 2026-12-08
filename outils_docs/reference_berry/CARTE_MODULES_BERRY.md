@@ -4,7 +4,7 @@
 > Sortie deterministe (ni date, ni ordre de hachage) : regeneree sans changement de fond, elle ne
 > donne aucun diff. La date de generation est celle du commit.
 
-90 modules (57 dans `data/fs`, 33 propres a une carte), 16 cartes.
+92 modules (57 dans `data/fs`, 35 propres a une carte), 16 cartes.
 
 ## Tableau
 
@@ -64,8 +64,10 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | `debitsSimulation` | Carte |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `debitsVue` | Carte |  |  |  | P C ON | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `debitsWifi` | Carte |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `eauPac` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `ecranCaveFonctions` | Carte |  |  |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |
 | `ecranCaveHaspmota` | Carte |  |  |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |
+| `ecranCourbes` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `ecranDebitsAcquisition` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `ecranDebitsFonctions` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `ecranDebitsQr` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -313,6 +315,8 @@ flowchart LR
     subgraph g_Carte["Carte"]
         m_controleEcranDebits["controleEcranDebits"]
         m_debitsVue["debitsVue"]
+        m_eauPac["eauPac"]
+        m_ecranCourbes["ecranCourbes"]
         m_ecranDebitsAcquisition["ecranDebitsAcquisition"]
         m_ecranDebitsFonctions["ecranDebitsFonctions"]
         m_ecranDebitsQr["ecranDebitsQr"]
@@ -365,6 +369,8 @@ flowchart LR
     m_rangeExtenderFonctions -.->|import| m_ledsPanelFonctions
     CARTE --> m_controleEcranDebits
     CARTE --> m_debitsVue
+    CARTE --> m_eauPac
+    CARTE --> m_ecranCourbes
     CARTE --> m_ecranDebitsAcquisition
     CARTE --> m_ecranDebitsFonctions
     CARTE --> m_ecranDebitsQr

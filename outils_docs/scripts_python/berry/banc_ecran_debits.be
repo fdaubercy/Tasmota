@@ -49,6 +49,8 @@ ecris(SORTIE + "/modules/ecranDebitsAcquisition.be", lis(ACQUISITION))
 ecris(SORTIE + "/modules/ecranDebitsQr.be", lis(QR))
 ecris(SORTIE + "/modules/mqtt.be", "import global\nvar m = module('mqtt')\nm.subscribe = def (t, f) global.ABONNES.push(t) end\nreturn m\n")
 ecris(SORTIE + "/modules/pressionCircuit.be", lis(CARTE + "pressionCircuit.be"))   # 7e ligne de la page 1 (son banc : banc_pression_circuit.py)
+ecris(SORTIE + "/modules/eauPac.be", lis(CARTE + "eauPac.be"))           # page 8 (A9f, son banc : banc_eau_pac.py)
+ecris(SORTIE + "/modules/ecranCourbes.be", lis(argument(9, CARTE + "ecranCourbes.be")))   # page 2 : liste, cases, courbe (A9f)
 # memo d'equilibrage (A9, banc_memo.py) : seul l'appel de every_second est verifie ici
 ecris(SORTIE + "/modules/memoRegles.be", "import global\nvar m = module('memoRegles')\nm.suit = def (now) global.MEMO_SUIT.push(now) end\nreturn m\n")
 ecris(SORTIE + "/modules/webserver.be", "import global\nvar w = module('webserver')\n"
@@ -70,7 +72,7 @@ ecris(SORTIE + "/modules/modbusFonctions.be", "import global\nvar m = module('mo
       "m.ipDe = def (a) global.ID_IP = a return global.IP_ACQ == nil ? nil : [global.IP_ACQ, 'apprise'] end\nreturn m\n")
 ecris(SORTIE + "/modules/haspmota.be", "import global\nvar h = module('haspmota')\nh.start = def (f) global.HASP_DEMARRE = f global.creeObjets() end\nh.lvh_page_cur_idx = 1\nh.page_show = def (a, an, d) global.PAGE_SHOW = [a, an, d] end\n" +
       "h.parse = def (l) global.HASP_LIGNES.push(l) end\nreturn h\n")      # parse : lignes passees une a une (les objets viennent de start)
-ecris(SORTIE + "/modules/lv.be", "import global\nvar l = module('lv')\nl.CHART_AXIS_PRIMARY_Y = 1\nl.CHART_POINT_NONE = 0x7FFFFFFF\n" +
+ecris(SORTIE + "/modules/lv.be", "import global\nvar l = module('lv')\nl.CHART_AXIS_PRIMARY_Y = 1\nl.CHART_AXIS_SECONDARY_Y = 2\nl.CHART_POINT_NONE = 0x7FFFFFFF\n" +
       "l.PART_INDICATOR = 0x20000\nl.PART_ITEMS = 0x50000\nl.disp = def () return global.FauxDisp() end\nl.layer_sys = def () return 'sys' end\n" +
       "l.get_hor_res = def () return 1024 end\nl.get_ver_res = def () return 600 end\nl.obj = def (p) return global.FauxVoile(p) end\nreturn l\n")
 sys.path().push(SORTIE + "/modules")
@@ -178,11 +180,12 @@ class ObjetEcran
     def member(k)    return self.attr.find(k)    end
 end
 class FauxChart    # objet LVGL du chart : series ajoutees, points pousses, axe
-    var series, points, axe, tailles
-    def init()    self.series = []    self.points = []    self.tailles = []    end
-    def add_series(c, axe)    self.series.push([c, axe])    self.points.push([])    return size(self.series) - 1    end
+    var series, points, axe, tailles, caches, axes
+    def init()    self.series = []    self.points = []    self.tailles = []    self.caches = []    self.axes = {}    end
+    def add_series(c, axe)    self.series.push([c, axe])    self.points.push([])    self.caches.push(false)    return size(self.series) - 1    end
     def set_next_value(s, v)    self.points[s].push(v)    end
-    def set_axis_range(a, mini, maxi)    self.axe = [a, mini, maxi]    end
+    def set_axis_range(a, mini, maxi)    self.axe = [a, mini, maxi]    self.axes[a] = [mini, maxi]    end
+    def hide_series(s, h)    self.caches[s] = h    end
     def set_style_size(w, h, sel)    self.tailles.push(sel)    end
     def set_style_line_width(w, sel) end
 end
@@ -325,8 +328,8 @@ for j: lignes
 end
 verifie("chaque ligne lisible et chaque objet dans la dalle 1024 x 600 : " + str(dehors), size(dehors) == 0)
 verifie("aucun objet en double : " + str(doublons), size(doublons) == 0)
-verifie("tuiles du menu : actions p1 a p6 (Debits, Courbes, Reglages, Equilibrage, Systeme, QR code), puis Radiateurs (p7) et Retour au memo (p4)",
-        actions == ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p4"])
+verifie("tuiles du menu : actions p1 a p6 (Debits, Courbes, Reglages, Equilibrage, Systeme, QR code), p8 (T° eau PAC, A9f), puis Radiateurs (p7) et Retour au memo (p4)",
+        actions == ["p1", "p2", "p3", "p4", "p5", "p6", "p8", "p7", "p4"])
 verifie("page 0 sans dimming_time ni antiburn ni fond (HASPmota ne gere pas la veille, layer_top transparent)", size(reglagesP0) == 0)
 var barres = []
 var sansContour = []
@@ -411,7 +414,8 @@ verifie("lignesWeb (vue A) : 13 lignes (pression sous le total, 3 reglages, bout
         && string.find(lw[2], "imprécis") >= 0 && string.find(lw[6], "relevé il y a 0 s sur 10 s") >= 0)
 verifie("lignesWeb : nom complet du persist (« Débit » garde sur la page web)", string.find(lw[0], "Débit Cuisine + WC") >= 0)
 verifie("lignesWeb : pression du circuit juste sous le total (A9e), sans mesure", string.find(lw[6], "Total") >= 0
-        && string.find(lw[7], "Pression du circuit") >= 0 && string.find(lw[7], "aucune mesure") >= 0)
+        && string.find(lw[7], "Pression du circuit") >= 0 && string.find(lw[7], "aucune mesure") >= 0
+        && string.find(lw[7], "T° eau PAC aller / retour") > string.find(lw[7], "Pression du circuit"))
 verifie("reglages en texte : 10 s, 5 min, 80 %", m["reglages"]["fenetre"] == "10 s" && m["reglages"]["veille"] == "5 min" && m["reglages"]["luminosite"] == "80 %" && size(m["reglages"]) == 3)
 # Page « QR code » : sous-map `qr` du modele, lue du fichier /json/qrcode.json et de la box, pas a chaque seconde
 print("--- page QR code")
@@ -564,7 +568,8 @@ verifie("limite Berry de 4 s (USE_BERRY_TIMEOUT) : tasmota.yield avant la 1re li
 verifie("chien de garde de la boucle (USE_ESP32_WDT, 5 s) : tasmota.delay a chaque yield, l'echeance Berry peut etre desarmee dans l'autoexec (essai du 2026-12-02)",
         global.NOURRIS == global.YIELDS)
 var ch = global.p2b70._lv_obj
-verifie("courbe : 6 series de la maquette sur l'axe principal, points sans pastille", size(ch.series) == 6 && ch.series[0] == ["#3FA7FF", 1] && ch.series[5] == ["#F5D04A", 1]
+verifie("courbe : 6 series de la maquette puis aller, retour (axe principal) et pression (secondaire, 0 a 200), points sans pastille", size(ch.series) == 9 && ch.series[0] == ["#3FA7FF", 1] && ch.series[5] == ["#F5D04A", 1]
+        && ch.series[6] == ["#FF5A5A", 1] && ch.series[7] == ["#3FA7FF", 1] && ch.series[8] == ["#F5D04A", 2] && ch.axes[2] == [0, 200]
         && ch.tailles == [0x20000])
 var regles = []
 for r: global.REGLES    regles.push(r[0])    end
@@ -592,14 +597,14 @@ end
 verifie("COMMANDES de la dalle : p3b52 et p3b62, chacune avec sa regle, son objet de pages.jsonl et une sous-commande documentee par l'aide", cmdsOk)
 var manque = []
 for a: ["hasp#p0b201#event", "hasp#p0b202#event", "hasp#p0b203#event", "hasp#p0b204#event", "hasp#p0b205#event", "hasp#p0b206#event",
-        "hasp#p0b230#event", "hasp#p0b233#event"]
+        "hasp#p0b208#event", "hasp#p0b230#event", "hasp#p0b233#event"]
     if (menu.find(a) == nil)    manque.push(a)    end
 end
-verifie("menu : ecranMenu.demarre appele (regles des 6 tuiles, du voile et du sandwich), plus de NAV dans l'interface " + str(manque),
-        size(manque) == 0 && size(menu) == 8 && !introspect.contains(ecranHaspmota, "NAV"))
+verifie("menu : ecranMenu.demarre appele (regles des 7 tuiles, du voile et du sandwich), plus de NAV dans l'interface " + str(manque),
+        size(manque) == 0 && size(menu) == 9 && !introspect.contains(ecranHaspmota, "NAV"))
 var tuiles = ecranMenu.etat()["tuiles"]
-verifie("menu : actif, tuiles 201 a 206 relevees (pages p1 a p6), actions videes (sinon HASPmota anime aussi)", ecranMenu.etat()["actif"]
-        && size(tuiles) == 6 && tuiles.find("p0b201") == "p1" && tuiles.find("p0b206") == "p6" && global.p0b201.action == "" && global.p0b206.action == "")
+verifie("menu : actif, tuiles 201 a 206 et 208 relevees (pages p1 a p6 et p8), actions videes (sinon HASPmota anime aussi)", ecranMenu.etat()["actif"]
+        && size(tuiles) == 7 && tuiles.find("p0b208") == "p8" && global.p0b208.action == "" && tuiles.find("p0b201") == "p1" && tuiles.find("p0b206") == "p6" && global.p0b201.action == "" && global.p0b206.action == "")
 global.PAGE_SHOW = nil
 ecranHaspmota.navigue("up", "hasp#p0b203#event")
 verifie("navigue ne connait que SAUTS : une tuile du menu n'y change pas de page", global.PAGE_SHOW == nil)
@@ -711,8 +716,67 @@ edf.ecran()
 global.HASP_DEMARRE = nil
 edf.demarreEcran(ecranHaspmota)
 verifie("objets neufs (redemarrage de l'interface) : tout reecrit, courbe reremplie, tuiles du menu relevees de nouveau", texte("p1b13") == "123,45"
-        && size(global.p2b70._lv_obj.points[0]) == 60 && size(ecranMenu.etat()["tuiles"]) == 6 && ecranMenu.etat()["actif"])
+        && size(global.p2b70._lv_obj.points[0]) == 60 && size(ecranMenu.etat()["tuiles"]) == 7 && ecranMenu.etat()["actif"])
 ch = global.p2b70._lv_obj
+
+import ecranCourbes
+import eauPac
+import pressionCircuit
+print("--- page Courbes : liste « Débits » / « Pressions et T° Eau PAC », cases (A9f, maquette C1) ; page 8")
+var regles9 = []
+for r: global.REGLES    if ((r[1] == ecranCourbes.choisit || r[1] == ecranCourbes.coche) && regles9.find(r[0]) == nil)    regles9.push(r[0])    end    end
+verifie("regles : liste p2b5 et 6 cases p2b11 a p2b61", regles9.find("hasp#p2b5") != nil && regles9.find("hasp#p2b11#event") != nil
+        && regles9.find("hasp#p2b61#event") != nil && size(regles9) == 7)
+edf.ecran()
+verifie("au demarrage : liste « Débits », 6 series visibles, celles de la PAC masquees, cases cochees, axes de la PAC caches",
+        ecranCourbes.liste == 0 && ch.caches == [false, false, false, false, false, false, true, true, true] && global.p2b11.text == ecranCourbes.COCHE
+        && global.p2b11.bg_color == "#3FA7FF" && global.p2b76.hidden == true && global.p2b84.hidden == true && texte("p2b72") == "-30 min")
+ecranCourbes.coche("up", "hasp#p2b31#event")
+edf.ecran()
+verifie("case 3 decochee : serie 3 masquee, case vide (fond de page), nom et valeur eteints", ch.caches[2] && !ch.caches[1]
+        && global.p2b31.bg_color == "#10161E" && global.p2b31.text == "" && global.p2b31.border_color == "#FFA53F" && global.p2b32.text_color == "#5B6B7C")
+ecranCourbes.coche("down", "hasp#p2b31#event")
+verifie("appui non relache : rien ne change", ch.caches[2])
+pressionCircuit.recoit('{"node2":{"capteur1":{"value":0.71,"error":0}},"node1":{"capteur0":{"value":35.3,"error":0},"capteur1":{"value":39.5,"error":0}}}', global.T * 1000)   # millis = T * 1000
+ecranCourbes.choisit({"event": "changed", "val": 1, "text": "Pressions et T° Eau PAC"}, "hasp#p2b5")
+global.T += 300                         # point de la PAC suivant (5 min), pousse la seconde d'apres
+edf.ecran()
+global.T += 1
+edf.ecran()
+verifie("liste PAC : debits masques, aller, retour, pression visibles, axe principal 0 a 60 °C", ecranCourbes.liste == 1
+        && ch.caches == [true, true, true, true, true, true, false, false, false] && ch.axes[1] == [0, 600])
+verifie("liste PAC : lignes aller, retour, pression (°C, bar), lignes 4 a 6 cachees", texte("p2b12") == "T° eau aller PAC" && texte("p2b13") == "35,3"
+        && texte("p2b14") == "°C" && texte("p2b23") == "39,5" && texte("p2b32") == "Pression du circuit" && texte("p2b33") == "0,71" && texte("p2b34") == "bar"
+        && global.p2b41.hidden == true && global.p2b64.hidden == true && global.p2b11.hidden == false && global.p2b11.bg_color == "#FF5A5A")
+verifie("liste PAC : etiquettes « 60 °C », « -5 h », axe des bar visible", texte("p2b71") == "60 °C" && texte("p2b72") == "-5 h" && global.p2b76.hidden == false
+        && texte("p2b76") == "2 bar")
+verifie("points de la PAC pousses sur leurs series (dixiemes de °C, centiemes de bar), sans toucher aux debits", size(ch.points[6]) >= 1
+        && ch.points[6][-1] == 353 && ch.points[8][-1] == 71 && size(ch.points[6]) == eauPac.points && size(ch.points[0]) > size(ch.points[6]))
+ecranCourbes.courbeMax = 9999                    # haut des debits change pendant la liste PAC
+edf.ecran()
+verifie("liste PAC : un changement du haut des debits ne touche pas l'axe des °C", ch.axes[1] == [0, 600])
+ecranCourbes.coche("up", "hasp#p2b31#event")
+verifie("liste PAC, case 3 decochee : pression masquee ; la case 3 des debits reste decochee a part", ch.caches[8] && ecranCourbes.cases[0][2] == false
+        && ecranCourbes.cases[1] == [true, true, false])
+ecranCourbes.coche("up", "hasp#p2b51#event")
+verifie("liste PAC : case 5 (ligne cachee) sans effet", ecranCourbes.cases[1] == [true, true, false])
+verifie("page 8 : aller « 35,3 », pression « 0,71 » orange, ecart -4,2 °C", texte("p8b13") == "35,3" && texte("p8b33") == "0,71"
+        && global.p8b33.text_color == "#FFA53F" && texte("p8b41") == "Écart aller - retour : -4,2 °C")
+ecranCourbes.choisit({"event": "down", "val": 0}, "hasp#p2b5")
+ecranCourbes.choisit({"event": "changed", "val": 5}, "hasp#p2b5")
+verifie("liste : evenement autre que changed, ou rang hors liste, ignores", ecranCourbes.liste == 1)
+ecranCourbes.choisit({"event": "changed", "val": 0}, "hasp#p2b5")
+edf.ecran()
+verifie("retour aux debits : axe principal rendu au haut des debits, case 3 toujours decochee, etiquettes de la PAC cachees",
+        ch.axes[1] == [0, ecranCourbes.courbeMax] && ecranCourbes.courbeMax != nil && ch.caches == [false, false, true, false, false, false, true, true, true]
+        && global.p2b76.hidden == true && string.find(texte("p2b71"), " L/min") > 0 && texte("p2b72") == "-30 min" && global.p2b41.hidden == false)
+ecranCourbes.choisit({"event": "changed", "val": 1}, "hasp#p2b5")
+global.HASP_DEMARRE = nil
+edf.demarreEcran(ecranHaspmota)
+ch = global.p2b70._lv_obj
+verifie("redemarrage de l'interface : liste « Débits », toutes les cases recochees (choix du 2026-12-08)", ecranCourbes.liste == 0
+        && ecranCourbes.cases == [[true, true, true, true, true, true], [true, true, true]] && ch.caches[2] == false)
+edf.ecran()
 
 print("--- boutons - / + de la page Reglages")
 global.SAUVES = 0

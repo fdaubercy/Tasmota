@@ -28,6 +28,9 @@ ecris(SORTIE + "/modules/haspmota.be", "import global\nvar h = module('haspmota'
 ecris(SORTIE + "/modules/path.be", "var p = module('path')\np.exists = def (f) return true end\nreturn p\n")
 ecris(SORTIE + "/modules/display.be", "var d = module('display')\nd.started = def () return true end\nreturn d\n")
 ecris(SORTIE + "/modules/pressionCircuit.be", lis(CARTE + "pressionCircuit.be"))      # ligne 1.3 (son banc : banc_pression_circuit.py)
+# page 2 et page 8 (A9f) : bouchons, leurs bancs sont banc_ecran_debits.py et banc_eau_pac.py
+ecris(SORTIE + "/modules/ecranCourbes.be", "var c = module('ecranCourbes')\nc.demarre = def () end\nc.ecrit = def (m, e) end\nreturn c\n")
+ecris(SORTIE + "/modules/eauPac.be", "var p = module('eauPac')\np.ecrit = def (e, ms) end\np.recoit = def (m, ms) return false end\nreturn p\n")
 ecris(SORTIE + "/modules/ecranFonctions.be", "var e = module('ecranFonctions')\ne.persist = def () return {} end\nreturn e\n")
 # modele et etat figes ; puissance d'un radiateur = son champ p (le calcul a son banc), agit note l'action
 ecris(SORTIE + "/modules/memoRegles.be", "import global\nvar m = module('memoRegles')\nm.modele = def (now) return global.MODELE end\n" +
