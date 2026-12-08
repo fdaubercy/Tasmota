@@ -37,11 +37,13 @@ MUTANTS = {
     "etat d'un seul env garde": ("envs[env] = empreinte", "envs = {}\n        envs[env] = empreinte"),
     "section : pas de rebouclage": ("apres = 1 if avant >= 65535 else avant + 1", "apres = avant + 1"),
     "ancien etat commun ignore": ('if connu is None and etat.get("h")', 'if False and etat.get("h")'),
-    "ancien etat commun sans controle": ('etat["h"] == _empreinte_commune(chemin_h)', "True"),
+    "ancien etat commun sans controle": ('etat["h"] in (_empreinte_commune(chemin_h), _empreinte_commune(chemin_h, True))', "True"),
+    "valeurs des mots de passe recomptees": ("if v1:\n        return lignes", "if True:\n        return lignes"),
+    "etat d'avant non repris": ("if connu == empreinte(chemin_h, noms, True):", "if False:"),
     "fin de section ignoree": ("if ouverte and FIN_SECTION.match(l):", "if False:"),
-    "fichier local hors empreinte": ("if i not in autres and not LIGNE_CFG_HOLDER.match(l)] + _fichier_local(chemin_h)",
+    "fichier local hors empreinte": ("if i not in autres and not LIGNE_CFG_HOLDER.match(l)] + _fichier_local(chemin_h, v1)",
                                      "if i not in autres and not LIGNE_CFG_HOLDER.match(l)] + []"),
-    "fichier local hors ancien etat commun": ("if not re.match(rb\"^\\s*#define\\s+CFG_HOLDER\\b\", l)] + _fichier_local(chemin_h)",
+    "fichier local hors ancien etat commun": ("if not re.match(rb\"^\\s*#define\\s+CFG_HOLDER\\b\", l)] + _fichier_local(chemin_h, v1)",
                                               "if not re.match(rb\"^\\s*#define\\s+CFG_HOLDER\\b\", l)] + []"),
 }
 
@@ -55,6 +57,14 @@ def module(source):
     m = types.ModuleType("cfg_holder_essai")
     exec(compile(source, "cfg_holder.py", "exec"), m.__dict__)
     return m
+
+
+def pose_etat(etat, env, valeur):
+    """Pose l'empreinte d'un env dans l'etat, sans toucher aux autres envs."""
+    import json
+    e = json.loads(etat.read_text(encoding="utf-8")) if etat.is_file() else {}
+    e.setdefault("envs", {})[env] = valeur
+    etat.write_text(json.dumps(e), encoding="utf-8")
 
 
 def cas(c):
@@ -79,7 +89,22 @@ def cas(c):
         c.enregistre(h, "s", (), etat)
         verifie("fichier local inchange -> pas d'increment", not c.doit_incrementer(h, "s", (), etat)[0])
         s.write_text('#define PASS_RGX "deux"\n', newline="\n")
-        verifie("valeur changee dans le fichier local -> increment", c.doit_incrementer(h, "s", (), etat)[0])
+        verifie("valeur changee dans le fichier local -> PAS d'increment (P0-18 : reglages gardes)", not c.doit_incrementer(h, "s", (), etat)[0])
+        s.write_text('// commentaire\n#define PASS_RGX "deux"\n', newline="\n")
+        verifie("commentaire ajoute au fichier local -> pas d'increment", not c.doit_incrementer(h, "s", (), etat)[0])
+        s.write_text('', newline="\n")
+        verifie("macro citee retiree du fichier local -> increment", c.doit_incrementer(h, "s", (), etat)[0])
+        # Migration : etat ecrit avant le 2026-12-08 (lignes entieres du fichier local, valeurs comprises)
+        s.write_text('#define PASS_RGX "trois"\n', newline="\n")
+        corps = [l for l in h.read_bytes().replace(b"\r\n", b"\n").split(b"\n") if not c.LIGNE_CFG_HOLDER.match(l)]
+        ancien = hashlib.sha1(b"\n".join(corps + [b'#define PASS_RGX "trois"', b""])).hexdigest()
+        pose_etat(etat, "m", ancien)
+        verifie("etat d'avant (valeurs comptees), fichiers inchanges -> pas d'increment", not c.doit_incrementer(h, "m", (), etat)[0])
+        verifie("etat d'avant repris : reecrit au nouveau format", c.empreinte(h) in etat.read_text() and ancien not in etat.read_text())
+        pose_etat(etat, "m", ancien)
+        s.write_text('#define PASS_RGX "quatre"\n', newline="\n")
+        verifie("etat d'avant, valeur changee depuis -> increment (rien a reprendre)", c.doit_incrementer(h, "m", (), etat)[0])
+        s.write_text('#define PASS_RGX "deux"\n', newline="\n")
         c.enregistre(h, "s", (), etat)
         s.write_text('#define PASS_RGX "deux"\n#define PASS_WEB "fs"\n', newline="\n")
         verifie("macro que le .h ne cite pas (PASS_WEB, FS seul) -> pas d'increment", not c.doit_incrementer(h, "s", (), etat)[0])

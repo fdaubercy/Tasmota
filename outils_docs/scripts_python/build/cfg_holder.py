@@ -62,9 +62,9 @@ def _section(lignes, noms):
     return next(((d, f) for d, f, titre in sections(lignes) if titre & set(noms)), None)
 
 
-def empreinte(chemin_h, noms=()):
+def empreinte(chemin_h, noms=(), v1=False):
     """sha1 de la partie commune du .h et de la section de l'env (`noms` : ses defines), lignes CFG_HOLDER exclues
-    (fins de ligne normalisees : le pre-script reecrit le .h en mode texte)."""
+    (fins de ligne normalisees : le pre-script reecrit le .h en mode texte), plus `_fichier_local`."""
     try:
         lignes = Path(chemin_h).read_bytes().replace(b"\r\n", b"\n").split(b"\n")
     except OSError:
@@ -72,18 +72,16 @@ def empreinte(chemin_h, noms=()):
     sienne = _section(lignes, noms)
     autres = {i for d, f, _ in sections(lignes) if (d, f) != sienne for i in range(d, f)}
     return hashlib.sha1(b"\n".join([l for i, l in enumerate(lignes)
-                                    if i not in autres and not LIGNE_CFG_HOLDER.match(l)] + _fichier_local(chemin_h))).hexdigest()
+                                    if i not in autres and not LIGNE_CFG_HOLDER.match(l)] + _fichier_local(chemin_h, v1))).hexdigest()
 
 
 DEFINE_PASS = re.compile(rb"^\s*#\s*define\s+(PASS_\w+)")
 
 
-def _fichier_local(chemin_h):
-    """Lignes du fichier local des mots de passe, voisin du .h (plan secrets-hors-depot) : le .h n'emploie que ses
-    macros, un mot de passe change doit donc compter comme un .h change. Absent : [].
+def _lignes_locales(chemin_h):
+    """Lignes du fichier local des mots de passe, voisin du .h (plan secrets-hors-depot). Absent : [].
     Un `#define PASS_X` que le .h ne cite pas est ecarte : il ne sert qu'a l'image du FS (marqueur @secret: d'un persist,
-    PASS_WEB du plan acces-web-cartes) et ne change pas le firmware ; le compter ferait monter CFG_HOLDER de toutes les
-    cartes, donc remettre leurs reglages a zero (2026-12-06). Toutes les autres lignes restent, dans l'ordre."""
+    PASS_WEB du plan acces-web-cartes) et ne change pas le firmware (2026-12-06). Toutes les autres lignes restent."""
     try:
         lignes = Path(chemin_h).with_name("user_config_secrets.h").read_bytes().replace(b"\r\n", b"\n").split(b"\n")
         texte_h = Path(chemin_h).read_bytes()
@@ -97,13 +95,24 @@ def _fichier_local(chemin_h):
     return gardees
 
 
-def _empreinte_commune(chemin_h):
+def _fichier_local(chemin_h, v1=False):
+    """Part du fichier local dans l'empreinte : les NOMS tries des `#define PASS_X` cites par le .h, sans valeur ni
+    commentaire (P0-18, 2026-12-08, decision de l'utilisateur) : changer un mot de passe ne remonte plus CFG_HOLDER,
+    donc ne remet plus les reglages des cartes a zero ; la carte recoit la valeur par commande. Ajouter ou retirer une
+    macro citee compte encore. v1 : lignes entieres, valeurs comprises (format d'avant, reprise des etats anciens)."""
+    lignes = _lignes_locales(chemin_h)
+    if v1:
+        return lignes
+    return sorted(m.group(1) for l in lignes if (m := DEFINE_PASS.match(l)))
+
+
+def _empreinte_commune(chemin_h, v1=False):
     """Empreinte de l'ancien etat commun (avant le CFG_HOLDER par env) : tout le .h sans les lignes `#define CFG_HOLDER`."""
     try:
         texte = Path(chemin_h).read_bytes().replace(b"\r\n", b"\n")
     except OSError:
         return ""
-    return hashlib.sha1(b"\n".join([l for l in texte.split(b"\n") if not re.match(rb"^\s*#define\s+CFG_HOLDER\b", l)] + _fichier_local(chemin_h))).hexdigest()
+    return hashlib.sha1(b"\n".join([l for l in texte.split(b"\n") if not re.match(rb"^\s*#define\s+CFG_HOLDER\b", l)] + _fichier_local(chemin_h, v1))).hexdigest()
 
 
 def incremente_section(chemin_h, noms):
@@ -141,12 +150,17 @@ def doit_incrementer(chemin_h, env, noms=(), fichier=FICHIER_ETAT):
     etat = _lit_etat(fichier)
     connus = etat.get("envs")
     connu = connus.get(env) if isinstance(connus, dict) else None
-    if connu is None and etat.get("h") and etat["h"] == _empreinte_commune(chemin_h):
+    if connu is None and etat.get("h") and etat["h"] in (_empreinte_commune(chemin_h), _empreinte_commune(chemin_h, True)):
         enregistre(chemin_h, env, noms, fichier)               # ancien etat commun, .h inchange depuis : repris tel quel
         return False, "user_config_override.h n'a pas change depuis le dernier increment (etat commun repris pour cet env)"
     if connu is None:
         return True, "premier build connu de cet env"
     if connu != empreinte(chemin_h, noms):
+        # shortcut: etat ecrit avant le 2026-12-08 (valeurs des mots de passe comptees), fichiers inchanges depuis : repris
+        # au nouveau format sans increment ; retirable quand chaque env aura ete compile une fois apres cette date.
+        if connu == empreinte(chemin_h, noms, True):
+            enregistre(chemin_h, env, noms, fichier)
+            return False, "user_config_override.h n'a pas change (etat repris au format sans valeurs des mots de passe)"
         return True, "user_config_override.h modifie (partie commune ou section de cet env) depuis son dernier increment"
     return False, "ni la partie commune de user_config_override.h ni la section de cet env n'ont change"
 
