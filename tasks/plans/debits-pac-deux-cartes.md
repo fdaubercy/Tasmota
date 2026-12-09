@@ -4,7 +4,7 @@ titre: Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maît
 objectif: Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs
 statut: actif
 cree: 2026-11-28
-maj: 2026-12-09 (A9f : durée réglable de la courbe des débits sur le 7B, commit f3171d2d7, FS envoyé et essayé ; reste la dalle vue)
+maj: 2026-12-09 (améliorations pression, mémo sans circulation, mesure rapide facultative : commit f6a9f159d)
 famille: debits-energie
 liens: debitmetres-chauffage, debits-deux-cartes, atelier-ecrans, historique-debits, equilibrage-par-la-carte, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
 spec: 2026-11-09-debits-deux-cartes-design.md, 2026-11-29-debits-vue-a-design.md, 2026-11-30-memo-equilibrage-design.md
@@ -716,7 +716,7 @@ graphique ; « Pressions et T° Eau PAC » montre de la même façon la pression
 ## Améliorations restantes
 - [ ] [projet] Mesure rapide (A6b, relectures du 2026-12-06) : clé `actif` dans le modèle d'écran `equilibrage` au lieu de la comparaison du libellé dans `ecranHaspmota.be` ; libellé du mémo (« Mesure rapide en cours · arrêter ») aligné sur « Lancer / Arrêter la mesure rapide » ; état « demande envoyée, en attente » après un clic tant que le bit 14 n'a pas confirmé ; bouton du mémo actif en simulation (voulu ?)
 - [ ] [projet] `dbEq`, `dbSimu`, `dbReg` de la page d'accueil du 7B sont des GET à effet de bord, déclenchables par un site tiers depuis le navigateur (mot de passe web exigé, Referer non contrôlé) : à durcir ensemble si voulu
-- [ ] [projet] Envoi d'un seul fichier par la page Build : `debitsFonctions.be` importe `debitsEquilibrage` hors `try` chaque seconde ; les deux fichiers vont ensemble (FS complet de l'acquisition)
+- [x] [projet] Envoi d'un seul fichier par la page Build : `debitsFonctions.be` importe `debitsEquilibrage` hors `try` chaque seconde ; les deux fichiers vont ensemble (FS complet de l'acquisition) ; `debitsFonctions.equilibrage()` (try, une ligne d'erreur), banc_debits mode sans module — preuve : commit f6a9f159d (2026-12-09), bancs VERTS (pression, mémo, écran, débits, équilibrage, simulation, dalle du mémo, démarrage des deux cartes)
 - [x] [projet] Pression du circuit : capteur muet republié par le Pi avec sa vieille valeur (vu par l'audit du Pi du 2026-12-05) — preuve : décision de l'utilisateur du
   2026-12-05 (le Pi ne le republie pas : `value` null, `error` 2, après 5 min sans mesure, pression seule) ; nœud
   `b53b13ff.ab945` du flux du Pi de la cave modifié par SSH (sauvegarde `flows_serveur-cave.json.avant-pression-muette-2026-12-05`,
@@ -728,15 +728,15 @@ graphique ; « Pressions et T° Eau PAC » montre de la même façon la pression
   (texte long, 538 caractères) ; `verifie_berry.py` 0 erreur ; `banc_memo` et `banc_dalle_memo` VERT ; envoyé au 7B par la
   page Build (buildfs, puis action « fichiers » avec `memoCases.be` seul et `BrRestart`, 7,9 s) ; `/equilibrage?f=cases`
   relu sur la carte : nouveau texte servi, état du mémo intact, `memoCases.bec` présent, menu actif, BootCount 106 inchangé
-- [ ] [projet] Mémo : `memoRegles.be::memoRegles_conseil` dit « Pas de mesure : l'acquisition ne répond pas » dès qu'aucun
+- [x] [projet] Mémo : `memoRegles.be::memoRegles_conseil` dit « Pas de mesure : l'acquisition ne répond pas » dès qu'aucun
   débit n'est retenu, y compris quand les 6 voies sont « muettes » (0 L/min depuis 10 min, circulateur arrêté) alors que la
   liaison est bonne (vu le 2026-12-05 : `etats` frais, âge 1 s, 6 débits à 0, 6 muets) ; distinguer « pas de relevé » de
-  « aucune circulation » dans le texte, avec un cas de `banc_memo`
-- [ ] [projet] Pression du circuit, remarques de `relecteur-berry` du 2026-12-05 laissées de côté : la ligne d'erreur de perte
+  « aucune circulation » dans le texte, avec un cas de `banc_memo` ; texte « Aucune circulation » si `etats` frais — preuve : commit f6a9f159d (2026-12-09), bancs VERTS (pression, mémo, écran, débits, équilibrage, simulation, dalle du mémo, démarrage des deux cartes)
+- [x] [projet] Pression du circuit, remarques de `relecteur-berry` du 2026-12-05 laissées de côté : la ligne d'erreur de perte
   n'est émise que par `pressionCircuit.be::pressionCircuit_ecrit` (appelé en dernier par `ecranHaspmota.affiche`, rien si la
   page 1 n'existe pas) ; aucun message depuis le démarrage = aucune ligne ; silence de plus de 24,8 jours = âge négatif,
   vieille valeur vue fraîche (remettre `recu` à nil à la perte) ; `ecranDebitsFonctions.be::ecranDebitsFonctions_echecPression`
-  garde un seul message pour les trois sites, jamais oublié après un succès
+  garde un seul message pour les trois sites, jamais oublié après un succès ; `pressionCircuit.suit` chaque seconde, `retabliPression` — preuve : commit f6a9f159d (2026-12-09), bancs VERTS (pression, mémo, écran, débits, équilibrage, simulation, dalle du mémo, démarrage des deux cartes)
 - [ ] [projet] Suites de la relecture du 2026-12-09 : `eauPac.be` a le même défaut des 24,8 jours que la pression (`recu`
   jamais remis à nil, âge négatif après un long silence, vieille valeur vue fraîche) ; l'aide du 7B pourrait garder sa liste
   résumée dans `ecranDebitsFonctions` et n'importer `ecranDebitsAide` que pour le détail, comme l'acquisition (`debitsAide.be`),
