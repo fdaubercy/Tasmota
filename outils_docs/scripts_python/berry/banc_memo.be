@@ -276,6 +276,12 @@ m = memoRegles.modele(NOW)
 var q = memoRegles.mesures(NOW)
 c = memoRegles.conseil(e, q, NOW)
 verifie("départ muet exclu : λ « ? », jamais visé", q[2] == nil && m["departs"][2]["exclu"] == true && m["departs"][2]["lambda"] == nil && c["depart"] != 3)
+global.ETATS = {"frais": true, "muets": [true, true, true, true, true, true], "imprecis": SANS["imprecis"], "simulation": false, "equilibrage": false}
+q = memoRegles.mesures(NOW)
+c = memoRegles.conseil(e, q, NOW)
+verifie("6 départs muets, liaison bonne (vu le 2026-12-05) : « aucune circulation », pas « l'acquisition ne répond pas »",
+        q == [nil, nil, nil, nil, nil, nil] && c["regle"] == "mesure" && c["depart"] == nil && string.find(c["texte"], "Aucune circulation") == 0
+        && string.find(c["texte"], "ne répond pas") < 0)
 global.ETATS = SANS
 var q0 = [4.6, 5.9, 0, 2.9, 2.1, 2.4]
 global.Q = q0

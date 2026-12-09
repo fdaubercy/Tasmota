@@ -42,7 +42,9 @@ b.prepare = def (sortie, modules)
           "e.etats = def (now) return e.perime(now) ? {'frais': false, 'muets': [false, false, false, false, false, false], 'imprecis': [false, false, false, false, false, false], 'simulation': false, 'equilibrage': false} : global.ETATS end\n" +
           "e.age = def (now) return global.TREL == nil ? nil : now - global.TREL end\n" +
           "e.nomVoie = def (n) return global.NOMS[n - 1] end\ne.imprecis = def (q) return q != nil && q > 0 && q < 1 end\n" +
-          "e.log = def (m, n) global.JOURNAL.push([m, n]) end\nreturn e\n")
+          "e.log = def (m, n) global.JOURNAL.push([m, n]) end\n" +
+          "e.echecPression = def (o, er, m) global.JOURNAL.push(['PRESSION_CIRCUIT_ERREUR: partie omise (' + o + ')', 1]) end\n" +
+          "e.retabliPression = def (o) end\nreturn e\n")
     ecris(sortie + "/modules/ecranDebitsAcquisition.be", "import global\nvar a = module('ecranDebitsAcquisition')\n" +
           "a.annoncee = def () return global.ANNONCEE end\na.fenetre = def () return global.ANNONCEE != nil ? global.ANNONCEE : 10 end\n" +
           "a.affichee = def () return global.ANNONCEE != nil ? global.ANNONCEE : 10 end\n" +

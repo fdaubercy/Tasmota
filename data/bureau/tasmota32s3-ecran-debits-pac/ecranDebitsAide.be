@@ -1,5 +1,6 @@
 # Aide de la commande ReglageEcranDebits (ecran 7B des debits), sortie de ecranDebitsFonctions.be le 2026-12-08 (500 lignes) :
-# importee seulement quand l'aide est demandee (diversFonctions.traiteAide, par ecranDebitsFonctions.aideReglageEcranDebits).
+# importee par diversFonctions.traiteAide a CHAQUE ReglageEcranDebits avec argument (liste resumee, sujet nil) : ce fichier part
+# toujours avec ecranDebitsFonctions.be (FS complet de la carte).
 # Le detail de simulation, equilibrage et courbe est dans leur module (ecranDebitsSimulation, ecranDebitsAcquisition, courbeDebits).
 var ecranDebitsAide = module("ecranDebitsAide")
 

@@ -32,6 +32,7 @@ os.mkdir(SORTIE + "/modules")
 ecris(SORTIE + "/modules/persist.be", "import global\nvar p = module('persist')\np.save = def (x) global.SAUVES += 1 end\nreturn p\n")
 ecris(SORTIE + "/modules/diversFonctions.be", "var d = module('diversFonctions')\nd.traiteAide = def (c, p, f, v) return false end\nreturn d\n")
 ecris(SORTIE + "/modules/debitsFonctions.be", lis(SOURCE_FONCTIONS))
+ecris(SORTIE + "/modules/debitsAide.be", lis("data/bureau/tasmota32s3-serveur-debits-pac/debitsAide.be"))   # aide de ReglageDebits
 ecris(SORTIE + "/modules/debitsEquilibrage.be", lis(SOURCE_EQ))
 ecris(SORTIE + "/modules/debitsSimulation.be", lis(CARTE + "debitsSimulation.be"))
 ecris(SORTIE + "/modules/debitsVue.be", lis(CARTE + "debitsVue.be"))

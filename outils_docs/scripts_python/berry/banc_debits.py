@@ -91,8 +91,23 @@ MUTANTS_PAGE = [
 ]
 
 
-def lance_berry(dossier, module=None, page=None):
-    args = [str(BERRY), BANC, str(dossier)] + ([str(module or MODULE), str(page)] if page else [str(module)] if module else [])
+# Temoins du mode sans debitsEquilibrage (copie du module lancee avec sans_eq=True)
+MUTANTS_SANS_EQ = [
+    ("erreur journalisee a chaque seconde", "        debitsFonctions.sansEquilibrage = true\n", ""),
+    ("import de la mesure rapide hors try (duree de releve)", "    var eq = debitsFonctions.equilibrage()    if (eq != nil && eq.actif())    return eq.fenetre()    end",
+     "    import debitsEquilibrage    if (debitsEquilibrage.actif())    return debitsEquilibrage.fenetre()    end"),
+    ("import de la mesure rapide hors try (push ModBus)", "(eq != nil && eq.actif() ? eq.BIT : 0)", "(debitsEquilibrage.actif() ? debitsEquilibrage.BIT : 0)"),
+    ("commande ReglageDebits dependante de debitsEquilibrage", "    var eq = debitsFonctions.equilibrage()       # nil sans",
+     "    import debitsEquilibrage\n    var eq = debitsEquilibrage       # nil sans"),
+    ("liste resumee de l'aide dans debitsAide", "    if (sujet == nil)\n        return [\n            [\"k\"", "    if (false)\n        return [\n            [\"k\""),
+]
+
+
+def lance_berry(dossier, module=None, page=None, sans_eq=False):
+    if sans_eq:                          # debitsEquilibrage.be absent du FS (debitsFonctions.be envoye seul par la page Build)
+        args = [str(BERRY), BANC, str(dossier), str(module or MODULE), str(PAGE), "sans-eq"]
+    else:
+        args = [str(BERRY), BANC, str(dossier)] + ([str(module or MODULE), str(page)] if page else [str(module)] if module else [])
     r = subprocess.run(args, cwd=RACINE, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     return r.stdout + r.stderr
 
@@ -105,7 +120,23 @@ def main():
         print("\n".join(l for l in sortie.splitlines() if not l.startswith("  OK")))
         print(f"  ({sum(l.startswith('  OK') for l in sortie.splitlines())} verifications OK)")
         ok = "BANC_DEBITS: OK" in sortie
+        (tmp / "sanseq").mkdir()
+        sans = lance_berry(tmp / "sanseq", sans_eq=True)
+        print("--- debitsEquilibrage absent du FS : " + ("OK" if "BANC_DEBITS_SANS_EQ: OK" in sans else "ECHEC\n" + sans[-1500:]))
+        ok = "BANC_DEBITS_SANS_EQ: OK" in sans and ok
         texte = MODULE.read_text(encoding="utf-8")
+        for i, (nom, avant, apres) in enumerate(MUTANTS_SANS_EQ):
+            if texte.count(avant) != 1:
+                print(f"  ECHEC temoin « {nom} » : texte absent ou ambigu dans le module")
+                ok = False
+                continue
+            d = tmp / f"sanseq{i}"
+            d.mkdir()
+            copie = d / "mutant.be"
+            copie.write_text(texte.replace(avant, apres), encoding="utf-8")
+            rouge = "BANC_DEBITS_SANS_EQ: OK" not in lance_berry(d, copie, sans_eq=True)
+            print(f"  {'OK   ' if rouge else 'ECHEC'} sans debitsEquilibrage : {nom}")
+            ok = ok and rouge
         print("--- Temoins (chaque mutant doit etre rouge)")
         for i, (nom, avant, apres) in enumerate(MUTANTS):
             if texte.count(avant) != 1:

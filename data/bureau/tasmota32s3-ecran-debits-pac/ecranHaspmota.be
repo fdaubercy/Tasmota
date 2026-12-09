@@ -267,6 +267,7 @@ def ecranHaspmota_memoPage4(m)
     import string
     import memoCases
     import ecranHaspmota
+    import ecranDebitsFonctions
     var e = ecranHaspmota.ecris
     if (ecranHaspmota.memoVue != m["phase"])    ecranHaspmota.memoPhase = nil    end    # l'etape a change de phase : la suivre
     var ph = ecranHaspmota.memoPhase != nil ? ecranHaspmota.memoPhase : m["phase"]
@@ -295,7 +296,15 @@ def ecranHaspmota_memoPage4(m)
         e("p4b15" + b, "border_color", oui ? "#3FD08A" : "#9FB3C8")
         e("p4b16" + b, "y", y + 9)
         var t = [x["court"], "#E8EDF2"]    # 1.3 : pression du circuit (A9e), omise si elle echoue
-        if (x["n"] == "1.3")    try    import pressionCircuit    t = pressionCircuit.dalle(x["court"], tasmota.millis())    except .. as er, ms    import ecranDebitsFonctions    ecranDebitsFonctions.echecPression("dalle", er, ms)    end    end
+        if (x["n"] == "1.3")
+            try
+                import pressionCircuit
+                t = pressionCircuit.dalle(x["court"], tasmota.millis())
+                ecranDebitsFonctions.retabliPression("dalle")
+            except .. as er, ms
+                ecranDebitsFonctions.echecPression("dalle", er, ms)
+            end
+        end
         e("p4b16" + b, "text", x["n"] + " " + t[0])
         e("p4b16" + b, "text_color", t[1])
         e("p4b17" + b, "y", y + 13)

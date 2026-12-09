@@ -1527,6 +1527,53 @@ pilote.every_second()
 pilote.every_250ms()
 verifie("puis le silence", size(global.JOURNAL) == 2)
 
+print("--- pression et T° eau PAC en echec : une ligne par partie, oubliee apres un succes ; suivi de la pression chaque seconde")
+import pressionCircuit as pcE
+import eauPac as epE
+def omises()    var n = 0    for l: global.JOURNAL    if (string.find(l[0], "partie omise") >= 0)    n += 1    end    end    return n    end
+def panneE(ms)    raise "essai", "panne"    end
+var lwP = pcE.ligneWeb
+var lwE = epE.ligneWeb
+var echE = epE.echantillonne
+pcE.depuis = nil
+global.JOURNAL = []
+pcE.ligneWeb = panneE
+edf.lignesWeb(global.T)
+edf.lignesWeb(global.T)
+verifie("page d'accueil : pression en echec deux fois, une ligne", omises() == 1)
+pcE.ligneWeb = lwP
+edf.lignesWeb(global.T)
+pcE.ligneWeb = panneE
+edf.lignesWeb(global.T)
+verifie("page d'accueil retablie puis de nouveau en echec (meme message) : une ligne de plus", omises() == 2)
+pcE.ligneWeb = lwP
+epE.ligneWeb = panneE
+edf.lignesWeb(global.T)
+verifie("T° eau PAC en echec, meme message qu'une autre partie : sa propre ligne", omises() == 3)
+epE.ligneWeb = lwE
+edf.lignesWeb(global.T)
+epE.ligneWeb = panneE
+edf.lignesWeb(global.T)
+verifie("T° eau PAC retablies puis de nouveau en echec : une ligne de plus", omises() == 4)
+epE.ligneWeb = lwE
+epE.echantillonne = panneE
+edf.ecran()
+edf.ecran()
+verifie("courbe de la PAC en echec deux fois : une ligne", omises() == 5)
+epE.echantillonne = echE
+edf.ecran()
+epE.echantillonne = panneE
+edf.ecran()
+verifie("courbe de la PAC retablie puis de nouveau en echec : une ligne de plus", omises() == 6)
+epE.echantillonne = echE
+verifie("ecran() suit la pression chaque seconde (pressionCircuit.suit, sans page 1)", pcE.depuis != nil)
+edf.echecPression("essai", "e", "m")
+edf.echecPression("essai", "e", "m")
+edf.retabliPression("essai")
+edf.retabliPression("essai")
+edf.echecPression("essai", "e", "m")
+verifie("echecPression / retabliPression directs : 2 lignes, retablir deux fois sans effet", omises() == 8)
+
 print("--- mineurs")
 var leve = false
 try    ecf.setmember("inexistant", 1)    except ..    leve = true    end

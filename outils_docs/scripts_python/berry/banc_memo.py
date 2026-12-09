@@ -26,6 +26,7 @@ MODULES = ["memoCases", "memoEquilibrage", "memoRegles", "memoPage", "debitsVue"
 MUTANTS = [
     ("seuil du pas a 0,25", "memoRegles", "return a < 0.20 ? 1", "return a < 0.25 ? 1"),
     ("R0 ignoree", "memoRegles", "if (memoRegles.r0(q, now))", "if (false)"),
+    ("departs muets pris pour une acquisition muette", "memoRegles", "ecranDebitsFonctions.etats(now)[\"frais\"] ?", "false ?"),
     ("R1 ignoree", "memoRegles", "if (!memoRegles.stable(now))", "if (false)"),
     ("R8 chaud a 60 s", "memoRegles", 'var r8 = e["chaud"] ? 300 : 60', 'var r8 = e["chaud"] ? 60 : 60'),
     ("R9 a 1 depart", "memoRegles", "if (ouvertes < 2)", "if (ouvertes < 1)"),

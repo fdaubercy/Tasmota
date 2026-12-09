@@ -37,10 +37,10 @@ MUTANTS_EQUILIBRAGE = [
     ("fenetre decimale acceptee", '(p[0] == "fenetre" && n != nil && n == int(n)', '(p[0] == "fenetre" && n != nil'),
 ]
 MUTANTS_FONCTIONS = [
-    ("fenetre rapide ignoree", "    import debitsEquilibrage    if (debitsEquilibrage.actif())    return debitsEquilibrage.fenetre()    end\n", ""),
-    ("bit 14 absent du mot d'etats", "(debitsEquilibrage.actif() ? debitsEquilibrage.BIT : 0)", "0"),
+    ("fenetre rapide ignoree", "    var eq = debitsFonctions.equilibrage()    if (eq != nil && eq.actif())    return eq.fenetre()    end\n", ""),
+    ("bit 14 absent du mot d'etats", "(eq != nil && eq.actif() ? eq.BIT : 0)", "0"),
     ("sous-commande equilibrage non routee", 'elif (f == "EQUILIBRAGE")', 'elif (f == "EQUILIBRAGE_")'),
-    ("etat absent de la reponse", ', "equilibrage": debitsEquilibrage.etat()}}))', "}}))"),
+    ("etat absent de la reponse", ', "equilibrage": eq != nil ? eq.etat() : nil}}))', "}}))"),
 ]
 
 

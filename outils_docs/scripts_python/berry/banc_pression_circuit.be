@@ -78,6 +78,8 @@ def remet()
     pressionCircuit.valeur = nil
     pressionCircuit.erreur = 0
     pressionCircuit.recu = nil
+    pressionCircuit.perdue = false
+    pressionCircuit.depuis = nil
     global.JOURNAL = []
     global.PERSIST = {}
 end
@@ -257,19 +259,31 @@ pressionCircuit.recoit(message(1.25, 0), 0)
 pressionCircuit.ecrit(ecris, 1000)
 verifie("normale : bleu, mot vide", global.ECRITS.find("p1b73.text_color") == "#3FA7FF" && global.ECRITS.find("p1b75.text") == "")
 
-print("--- Messages perdus : une erreur au passage a « inconnu »")
+print("--- Messages perdus : suivis chaque seconde par suit (meme sans page 1), une erreur au passage a « inconnu »")
 remet()
-pressionCircuit.ecrit(ecris, 2000000)
-verifie("avant le premier message : aucune erreur", erreurs() == 0)
-pressionCircuit.recoit(message(1.2, 0), 0)
-pressionCircuit.ecrit(ecris, 900000)
-pressionCircuit.ecrit(ecris, 900001)
-pressionCircuit.ecrit(ecris, 960000)
-verifie("plus de message depuis 15 min : une seule erreur PRESSION_CIRCUIT_ERREUR, pas une par seconde", erreurs() == 1
-    && string.find(global.JOURNAL[-1][0], "PRESSION_CIRCUIT_ERREUR: ") == 0)
+pressionCircuit.suit(0)
+pressionCircuit.suit(900000)
+verifie("15 min apres le premier suivi, aucun message : pas encore d'erreur", erreurs() == 0)
+pressionCircuit.suit(900001)
+pressionCircuit.suit(960000)
+verifie("aucun message depuis le demarrage, plus de 15 min : une seule erreur, « depuis le demarrage »", erreurs() == 1
+    && string.find(global.JOURNAL[-1][0], "PRESSION_CIRCUIT_ERREUR: ") == 0 && string.find(global.JOURNAL[-1][0], "depuis le demarrage") > 0)
 pressionCircuit.recoit(message(1.2, 0), 1000000)
-pressionCircuit.ecrit(ecris, 1000000)
-pressionCircuit.ecrit(ecris, 1900001)
-verifie("message revenu puis perdu de nouveau : une erreur de plus", erreurs() == 2)
+pressionCircuit.suit(1000000)
+pressionCircuit.suit(1900000)
+verifie("15 min tout juste apres un message : pas d'erreur", erreurs() == 1)
+pressionCircuit.suit(1900001)
+pressionCircuit.suit(1960000)
+verifie("plus de message depuis 15 min : une seule erreur PRESSION_CIRCUIT_ERREUR, pas une par seconde", erreurs() == 2
+    && string.find(global.JOURNAL[-1][0], "PRESSION_CIRCUIT_ERREUR: Aucune mesure du Pi de la cave depuis 15 min") == 0)
+verifie("a la perte, heure de reception oubliee : inconnu meme quand ms - recu deborderait (24,8 jours)", pressionCircuit.recu == nil
+    && pressionCircuit.etat(-2147000000)["etat"] == "inconnu" && pressionCircuit.etat(1960000)["texte"] == "-,--")
+pressionCircuit.recoit(message(1.2, 0), 2000000)
+pressionCircuit.suit(2000000)
+pressionCircuit.suit(2900001)
+verifie("message revenu puis perdu de nouveau : une erreur de plus", erreurs() == 3)
+global.ECRITS = {}
+pressionCircuit.ecrit(ecris, 5000000)
+verifie("l'affichage ne journalise rien (la perte est suivie par suit)", erreurs() == 3 && global.ECRITS.find("p1b73.text") == "-,--")
 
 print(echecs == 0 ? "BANC_PRESSION_CIRCUIT: OK" : "BANC_PRESSION_CIRCUIT: ECHEC (" + str(echecs) + ")")

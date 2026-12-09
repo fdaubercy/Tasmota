@@ -102,7 +102,9 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   mot d'états ModBus, durée annoncée au 7B (bits 16 à 21) = la fenêtre rapide, fraîcheur ModBus à 2 fenêtres rapides ;
   push du mot d'états dès le changement de mode. État et minutes restantes dans la réponse de `ReglageDebits`
   (`equilibrage`), rien dans le JSON SENSOR. Fenêtre courte = moins précise à petit débit sur les voies 3-6 (±2,3 % à
-  2 L/min en 2 s contre ±0,5 % en 10 s). Module `debitsEquilibrage.be` ; banc `banc_debits_equilibrage.py`. Sur l'écran
+  2 L/min en 2 s contre ±0,5 % en 10 s). Module `debitsEquilibrage.be` ; banc `banc_debits_equilibrage.py`. S'il manque sur
+  le FS (`debitsFonctions.be` envoyé seul par la page Build), la mesure et le push continuent sans mesure rapide, avec une
+  ligne `DEBITS_ERREUR:` (`debitsFonctions::equilibrage`). L'aide de `ReglageDebits` est dans `debitsAide.be`. Sur l'écran
   7B : `ReglageEcranDebits equilibrage [on|off]` (sans argument, l'inverse de l'état lu), bouton « Lancer / Arrêter la
   mesure rapide » en 6e ligne de la page Réglages de la dalle (lignes resserrées au pas de 88 px), sous la vue A de la
   page d'accueil (`?dbEq=on|off`) et dans la barre du haut du mémo `/equilibrage` (`POST action=rapide`, `v` = `on` ou
@@ -142,6 +144,8 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   « Équilibrage » de l'accueil du 7B). Deux pages portent le même nom : celle du 7B (port 80, le mémo) et l'ancienne
   page de l'acquisition, jointe par `http://<IP du 7B>:8080/equilibrage`. Le mémo suit 28 cases en 5 phases, calcule
   λ = (Q/ΣQ) / (P/ΣP) par départ et donne un conseil d'ouverture ou de fermeture en huitièmes de tour (règles R0 à R10).
+  Sans débit retenu : « Pas de mesure » si le mot d'états n'est plus frais (acquisition muette), « Aucune circulation »
+  s'il l'est (6 départs muets ou sous 1 L/min, circulateur arrêté).
   Modules du dossier du 7B : `memoCases.be` (textes des cases), `memoEquilibrage.be` (état, actions), `memoRegles.be`
   (estimateur, règles, modèle de la page et de la dalle), `memoPage.be` (route), `memo.html` et `memo.js` (rangés sous
   `/sd/html` et `/sd/js` au démarrage). État dans `/json/memoEquilibrage.json` du 7B, **hors persist** (exception datée du
@@ -184,11 +188,14 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   (`ecranDebitsFonctions::lignesWeb`), pastille, prérequis et bulle de la case 1.3 du mémo web, ligne 1.3 de la dalle
   terminée par « · 0,66 bar (1 à 1,8) ». Couleurs : normale en bleu, sous 1 bar orange « basse », au-dessus de 1,8 bar
   orange « haute », `error` 1 à 3 rouge « erreur capteur », aucun message depuis 15 min (ou avant le premier) gris « -,-- »
-  (la perte des messages est journalisée une fois en `erreur`). Réglages facultatifs, bloc
+  (la perte des messages est journalisée une fois en `erreur` par `pressionCircuit::suit`, appelé chaque seconde même sans
+  écran, aussi quand aucun message n'arrive dans les 15 min du démarrage ; l'heure de réception est alors oubliée, pour qu'un
+  silence de plus de 24,8 jours ne rende pas la vieille valeur fraîche). Réglages facultatifs, bloc
   `modules.ecranDebits` du persist : `"pression": {"topic", "min", "max", "peremption"}` (min et max en bar, péremption en
   min, à une décimale au plus : la ligne 1.3 de la dalle fait 300 px) ; valeur absente ou invalide = défaut (`cave/pression`,
   1, 1,8, 15). Le repère de la dalle reste à 1 bar sur 1,8. Un échec du module omet sa ligne sans casser la page, la dalle ni
-  le mémo (une ligne `PRESSION_CIRCUIT_ERREUR:` par changement de message).
+  le mémo (une ligne `PRESSION_CIRCUIT_ERREUR:` par partie et par changement de message, le message oublié après un succès
+  de la partie : `ecranDebitsFonctions::echecPression` et `retabliPression`).
   Bancs : `banc_pression_circuit.py` (module, largeur de la ligne 1.3 à la police de l'écran, témoins), plus un cas dans
   `banc_ecran_debits.py`, `banc_dalle_memo.py` et `banc_memo.py`.
 - **T° de l'eau aller et retour de la PAC, choix des courbes** (plan `debits-pac-deux-cartes`, A9f, maquettes C1 et P1 de

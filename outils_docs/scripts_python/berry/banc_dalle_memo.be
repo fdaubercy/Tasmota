@@ -22,7 +22,9 @@ ecris(SORTIE + "/modules/ecranHaspmota.be", lis(INTERFACE))
 ecris(SORTIE + "/modules/ecranMenu.be", lis("data/fs/ecranMenu.be"))     # menu sandwich, demarre par l'interface
 ecris(SORTIE + "/modules/memoCases.be", lis(CARTE + "memoCases.be"))
 ecris(SORTIE + "/modules/ecranDebitsFonctions.be", "import global\nvar e = module('ecranDebitsFonctions')\ne.COULEURS = {}\n" +
-      "e.log = def (m, n) global.JOURNAL.push([m, n]) end\nreturn e\n")
+      "e.log = def (m, n) global.JOURNAL.push([m, n]) end\n" +
+      "e.echecPression = def (o, er, m) global.JOURNAL.push(['PRESSION_CIRCUIT_ERREUR: partie omise (' + o + ')', 1]) end\n" +
+      "e.retabliPression = def (o) end\nreturn e\n")
 ecris(SORTIE + "/modules/haspmota.be", "import global\nvar h = module('haspmota')\nh.start = def (f) global.creeObjets() end\n" +
       "h.lvh_page_cur_idx = 4\nh.page_show = def (a, an, d) global.PAGE_SHOW = [a, an, d] end\nh.parse = def (l) end\nreturn h\n")
 ecris(SORTIE + "/modules/path.be", "var p = module('path')\np.exists = def (f) return true end\nreturn p\n")

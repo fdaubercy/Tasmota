@@ -67,6 +67,7 @@ def memoPage_etat(now)
         var p = pressionCircuit.etat(tasmota.millis())
         pr = {"etat": p["etat"], "texte": p["texte"], "age": p["age"], "plage": pressionCircuit.plage(),
               "min": pressionCircuit.virgule(pressionCircuit.reglage("min"), "%g")}
+        ecranDebitsFonctions.retabliPression("memo")
     except .. as er, ms
         ecranDebitsFonctions.echecPression("memo", er, ms)
     end

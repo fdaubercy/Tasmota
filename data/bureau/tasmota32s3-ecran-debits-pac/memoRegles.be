@@ -195,7 +195,10 @@ def memoRegles_conseil(e, q, now)
     import ecranDebitsFonctions
     var nb = 0
     for x: q    if (x != nil)    nb += 1    end    end
-    if (nb == 0)    return memoRegles.avis("mesure", "Pas de mesure : l'acquisition ne répond pas, aucun conseil.")    end
+    if (nb == 0)    # mot d'etats frais : la liaison est bonne, aucun depart ne circule (6 muets ou sous 1 L/min, circulateur arrete)
+        return memoRegles.avis("mesure", ecranDebitsFonctions.etats(now)["frais"] ? "Aucune circulation : départs muets ou sous 1 L/min, aucun conseil."
+                                                                                : "Pas de mesure : l'acquisition ne répond pas, aucun conseil.")
+    end
     if (memoRegles.r0(q, now))    return memoRegles.avis("R0", "Mesure invalide : ECS, dégivrage ou pompe arrêtée ? Aucun conseil.")    end
     if (!memoRegles.stable(now))    return memoRegles.avis("R1", "Attendre : débits pas encore stables sur 2 min.")    end
     var a = memoRegles.analyse(e, q)

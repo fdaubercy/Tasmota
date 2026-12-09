@@ -31,12 +31,14 @@ pressionCircuit.WEB = {"normal": "#E8EDF2", "bleu": "#3FA7FF", "basse": "#FFA53F
                        "inconnu": "#5B6B7C", "gris": "#999", "fond": "#3a3a3a", "repere": "#9FB3C8"}
 pressionCircuit.MOTS = {"basse": "basse", "haute": "haute", "erreur": "erreur capteur"}
 
-# Derniere mesure : valeur (bar, nil avant le premier message), erreur (champ error du Pi), recu (tasmota.millis()) ;
-# perdue : la perte des messages est deja journalisee (une ligne par perte, remise a false a la reception)
+# Derniere mesure : valeur (bar, nil avant le premier message), erreur (champ error du Pi), recu (tasmota.millis(), remis a nil
+# a la perte) ; perdue : la perte des messages est deja journalisee (une ligne par perte, remise a false a la reception) ;
+# depuis : tasmota.millis() du premier suivi (suit), pour signaler un Pi muet depuis le demarrage
 pressionCircuit.valeur = nil
 pressionCircuit.erreur = 0
 pressionCircuit.recu = nil
 pressionCircuit.perdue = false
+pressionCircuit.depuis = nil
 
 def pressionCircuit_log(msg, niveau)
     logFonctions.log(msg, niveau, "ecranDebits")
@@ -178,7 +180,7 @@ end
 pressionCircuit.dalle = pressionCircuit_dalle
 
 # 7e ligne de la page 1 (chaque seconde) : barre p1b72, valeur p1b73, etat p1b75 (74 px : « erreur » au lieu de « erreur
-# capteur ») ; la perte des messages du Pi (passage a « inconnu » apres une mesure) est journalisee une fois
+# capteur ») ; rien n'est journalise ici (la perte est suivie par suit)
 def pressionCircuit_ecrit(ecris, ms)
     import pressionCircuit
     var x = pressionCircuit.etat(ms)
@@ -189,13 +191,26 @@ def pressionCircuit_ecrit(ecris, ms)
     ecris("p1b73", "text_color", x["couleur"])
     ecris("p1b75", "text", x["etat"] == "erreur" ? "erreur" : x["mot"])
     ecris("p1b75", "text_color", x["couleur"])
-    if (x["etat"] == "inconnu" && pressionCircuit.recu != nil && !pressionCircuit.perdue)
-        pressionCircuit.perdue = true
-        pressionCircuit.log("PRESSION_CIRCUIT_ERREUR: Aucune mesure du Pi de la cave depuis " + str(pressionCircuit.reglage("peremption")) +
-            " min (" + pressionCircuit.reglage("topic") + ") !", LOG_LEVEL_ERREUR)
-    end
 end
 pressionCircuit.ecrit = pressionCircuit_ecrit
+
+# Suivi de chaque seconde (ecranDebitsFonctions.ecran, avec ou sans ecran) : perte des messages du Pi journalisee une fois,
+# apres une mesure (plus de `peremption` min sans message) ou depuis le demarrage (aucun message en `peremption` min). A la
+# perte, l'heure de reception est oubliee : ms - recu deborderait apres 24,8 jours de silence et la vieille valeur
+# redeviendrait fraiche
+def pressionCircuit_suit(ms)
+    import pressionCircuit
+    if (pressionCircuit.perdue)    return    end
+    if (pressionCircuit.depuis == nil)    pressionCircuit.depuis = ms    end
+    var per = pressionCircuit.reglage("peremption") * 60000
+    var r = pressionCircuit.recu
+    if (r != nil ? ms - r <= per : ms - pressionCircuit.depuis <= per)    return    end
+    pressionCircuit.perdue = true
+    pressionCircuit.recu = nil
+    pressionCircuit.log("PRESSION_CIRCUIT_ERREUR: Aucune mesure du Pi de la cave depuis " + (r != nil ? str(pressionCircuit.reglage("peremption")) +
+        " min" : "le demarrage") + " (" + pressionCircuit.reglage("topic") + ") !", LOG_LEVEL_ERREUR)
+end
+pressionCircuit.suit = pressionCircuit_suit
 
 # Abonnement au topic du Pi (le module mqtt le renouvelle a chaque reconnexion au broker)
 def pressionCircuit_abonne()

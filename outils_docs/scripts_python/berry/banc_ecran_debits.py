@@ -39,6 +39,12 @@ CONF_LV = RACINE / "tasmota/lvgl_berry/tasmota_lv_conf.h"
 # Chaque mutant doit rendre le banc rouge : (nom, texte du module, remplacement). Module des debits ecranDebitsFonctions.be :
 MUTANTS = [
     ("courbe de la PAC jamais echantillonnee (A9f)", "        eauPac.echantillonne(tasmota.millis())\n", ""),
+    ("pression non suivie chaque seconde", "        pressionCircuit.suit(tasmota.millis())\n", ""),
+    ("echec de la pression jamais oublie apres un succes", "    if (vu.contains(ou))    vu.remove(ou)    end\n", ""),
+    ("echec journalise a chaque appel", "if (vu.find(ou) == msg)", "if (vu.find(\"\") == msg)"),
+    ("page d'accueil jamais retablie", '        ecranDebitsFonctions.retabliPression("page d\'accueil")\n', ""),
+    ("T° eau PAC jamais retablies", '            ecranDebitsFonctions.retabliPression("T° eau PAC")\n', ""),
+    ("courbe de la PAC jamais retablie", '        ecranDebitsFonctions.retabliPression("courbe de la PAC")\n', ""),
     ("T° eau PAC absentes de la page d'accueil (A9f)", "            lp += eauPac.ligneWeb(tasmota.millis())\n", ""),
     ("bit 13 ignore", '"simulation": w != nil && (w & 8192) != 0', '"simulation": false'),
     ("page sans etat de simulation", 'ecranDebitsAcquisition.ageMesure(now), w["simulation"], regl)', "ecranDebitsAcquisition.ageMesure(now), nil, regl)"),
@@ -91,8 +97,8 @@ MUTANTS = [
     ("message fenetre jamais re-arme", "    ecranDebitsFonctions.toutesInconnues = toutes\n",
      "    ecranDebitsFonctions.toutesInconnues = ecranDebitsFonctions.toutesInconnues || toutes\n"),
     ("modele seulement avec un ecran",
-     '    var m = ecranDebitsFonctions.modele(tasmota.rtc()["local"])\n',
-     '    var m = ecranFonctions.interface == nil ? nil : ecranDebitsFonctions.modele(tasmota.rtc()["local"])\n'),
+     '    var m = ecranDebitsFonctions.modele(tasmota.rtc()["local"])   #',
+     '    var m = ecranFonctions.interface == nil ? nil : ecranDebitsFonctions.modele(tasmota.rtc()["local"])   #'),
     ("historique : inconnu trace a 0", "cent.push(q == nil ? nil :", "cent.push(q == nil ? 0 :"),
     ("axe sans minimum de 10 L/min", "hm < 1000 ? 1000 : hm", "hm"),
     ("axe non arrondi", "((courbeDebits.plusGrand() + 199) / 200) * 200", "courbeDebits.plusGrand()"),

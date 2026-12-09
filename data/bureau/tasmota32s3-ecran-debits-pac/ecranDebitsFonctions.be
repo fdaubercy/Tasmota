@@ -68,17 +68,25 @@ def ecranDebitsFonctions_log(msg, niveau)
 end
 ecranDebitsFonctions.log = ecranDebitsFonctions_log
 
-# Echec de la pression du circuit (A9e) dans une page ou sur la dalle : la page reste servie sans elle ; une ligne erreur par
-# CHANGEMENT de message, pas une par rafraichissement
-ecranDebitsFonctions.echecPressionVu = nil
+# Echec de la pression du circuit ou des T° eau PAC (A9e, A9f) dans une partie `ou` d'une page ou de la dalle : la partie est
+# omise ; une ligne erreur par CHANGEMENT de message de cette partie, pas une par rafraichissement ; retabliPression(ou), appele
+# apres chaque succes de la partie, oublie le message (le meme echec, plus tard, se journalise de nouveau)
+ecranDebitsFonctions.echecPressionVu = {}
 def ecranDebitsFonctions_echecPression(ou, e, m)
     import ecranDebitsFonctions
     var msg = str(e) + " " + str(m)
-    if (ecranDebitsFonctions.echecPressionVu == msg)    return    end
-    ecranDebitsFonctions.echecPressionVu = msg
+    var vu = ecranDebitsFonctions.echecPressionVu
+    if (vu.find(ou) == msg)    return    end
+    vu[ou] = msg
     ecranDebitsFonctions.log("PRESSION_CIRCUIT_ERREUR: partie omise (" + ou + ") : " + msg + " !", LOG_LEVEL_ERREUR)
 end
 ecranDebitsFonctions.echecPression = ecranDebitsFonctions_echecPression
+def ecranDebitsFonctions_retabliPression(ou)
+    import ecranDebitsFonctions
+    var vu = ecranDebitsFonctions.echecPressionVu
+    if (vu.contains(ou))    vu.remove(ou)    end
+end
+ecranDebitsFonctions.retabliPression = ecranDebitsFonctions_retabliPression
 
 # Bornes du reglage `cle` : celles des debits (fenetre), sinon celles de ecranFonctions (veille, extinction, luminosite) ; nil si inconnu
 def ecranDebitsFonctions_bornes(cle)
@@ -364,10 +372,12 @@ def ecranDebitsFonctions_lignesWeb(now)
         try                               # T° eau PAC (A9f) sous la pression, dans le meme element (deux <tr>)
             import eauPac
             lp += eauPac.ligneWeb(tasmota.millis())
+            ecranDebitsFonctions.retabliPression("T° eau PAC")
         except .. as e, m
             ecranDebitsFonctions.echecPression("T° eau PAC", e, m)
         end
         l.insert(ecranDebitsFonctions.NB_VOIES + (w["simulation"] ? 2 : 1), lp)
+        ecranDebitsFonctions.retabliPression("page d'accueil")
     except .. as e, m
         ecranDebitsFonctions.echecPression("page d'accueil", e, m)
     end
@@ -379,13 +389,21 @@ ecranDebitsFonctions.lignesWeb = ecranDebitsFonctions_lignesWeb
 def ecranDebitsFonctions_ecran()
     import ecranFonctions
     import ecranDebitsFonctions
-    var m = ecranDebitsFonctions.modele(tasmota.rtc()["local"])
     try                                   # point de la courbe de la PAC (A9f), meme sans ecran ni page affichee
         import eauPac
         eauPac.echantillonne(tasmota.millis())
+        ecranDebitsFonctions.retabliPression("courbe de la PAC")
     except .. as e, msg
         ecranDebitsFonctions.echecPression("courbe de la PAC", e, msg)
     end
+    try                                   # perte des messages du Pi journalisee meme sans page 1 (A9e)
+        import pressionCircuit
+        pressionCircuit.suit(tasmota.millis())
+        ecranDebitsFonctions.retabliPression("suivi de la pression")
+    except .. as e, msg
+        ecranDebitsFonctions.echecPression("suivi de la pression", e, msg)
+    end
+    var m = ecranDebitsFonctions.modele(tasmota.rtc()["local"])   # apres les deux suivis : un modele en echec ne les arrete pas
     if (ecranFonctions.interface != nil)    ecranFonctions.interface.affiche(m)    end
 end
 ecranDebitsFonctions.ecran = ecranDebitsFonctions_ecran

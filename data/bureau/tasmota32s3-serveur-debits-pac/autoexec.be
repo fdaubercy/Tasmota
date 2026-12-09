@@ -9,7 +9,7 @@ if demarrage.prologue()
     demarrage.importe(["configGlobal", "globalFonctions", "webFonctions", "modbusFonctions", "historiqueFonctions", "historiqueSeries", "graphiquesFonctions", "ledsFonctions"])
     demarrage.compileSocle()
     demarrage.compile(["udpFonctions"], "serveur.udp")
-    demarrage.compile(["debitsFonctions", "equilibragePage", "debitsVue", "debitsSimulation", "debitsEquilibrage", "debitsWifi"], "modules.debits")
+    demarrage.compile(["debitsFonctions", "equilibragePage", "debitsVue", "debitsSimulation", "debitsEquilibrage", "debitsWifi", "debitsAide"], "modules.debits")
 
     # controleGeneral AVANT i2c_ads1115 (lit controleGeneral.nbIOActivesJSON). Sans condition : init() porte la garde.
     demarrage.charge(["controleGeneral", "controleLedTemoin", "i2c_ads1115", "i2c_mcp23017", "modBus_Conn16channels", "modBus_TasmotaSlaveModBus", "controleWeb"])

@@ -12,6 +12,7 @@ var SORTIE = global._argv[1]
 var CARTE = "data/bureau/tasmota32s3-serveur-debits-pac/"
 var SOURCE = size(global._argv) > 2 ? global._argv[2] : CARTE + "debitsFonctions.be"
 var SOURCE_PAGE = size(global._argv) > 3 ? global._argv[3] : CARTE + "equilibragePage.be"   # temoin de la page
+var SANS_EQ = size(global._argv) > 4 && global._argv[4] == "sans-eq"   # debitsFonctions.be envoye seul : debitsEquilibrage absent
 
 def lis(chemin)
     var f = open(chemin, "r")
@@ -33,7 +34,8 @@ ecris(SORTIE + "/modules/debitsFonctions.be", lis(SOURCE))
 ecris(SORTIE + "/modules/equilibragePage.be", lis(SOURCE_PAGE))
 ecris(SORTIE + "/modules/debitsVue.be", lis(CARTE + "debitsVue.be"))      # vue A de la page d'accueil (banc_debits_vue.py)
 ecris(SORTIE + "/modules/debitsSimulation.be", lis(CARTE + "debitsSimulation.be"))   # simulation (banc_debits_simulation.py)
-ecris(SORTIE + "/modules/debitsEquilibrage.be", lis(CARTE + "debitsEquilibrage.be"))   # mesure rapide (banc_debits_equilibrage.py)
+if (!SANS_EQ)    ecris(SORTIE + "/modules/debitsEquilibrage.be", lis(CARTE + "debitsEquilibrage.be"))    end   # mesure rapide (banc_debits_equilibrage.py)
+if (!SANS_EQ)    ecris(SORTIE + "/modules/debitsAide.be", lis(CARTE + "debitsAide.be"))    end   # detail de l'aide de ReglageDebits
 ecris(SORTIE + "/modules/debitsWifi.be", lis(CARTE + "debitsWifi.be"))   # retour sur l'AP du 7B (banc_debits_wifi.py)
 ecris(SORTIE + "/modules/path.be", "import global\nimport os\nvar p = module('path')\np.exists = def (f) return (f == '/json/pages.jsonl' && global.PAGE_PRESENTE) || (f == '/sd/html/equilibrage.html' && global.PAGE_EQ) || (f == '/sd/js/equilibrage_carte.js' && global.CODE_EQ) || (f == global.REGLAGES_BANC && os.path.exists(f)) end\nreturn p\n")
 # Faux serveur web : reponse gardee dans global.HTTP (code, type, corps, fermee) ; routes et arguments de la requete
@@ -133,6 +135,23 @@ def erreurs()
     var n = 0
     for l: global.JOURNAL    if (l[1] == global.LOG_LEVEL_ERREUR)    n += 1    end    end
     return n
+end
+
+if (SANS_EQ)    # page Build, un seul fichier envoye : la mesure continue sans mesure rapide, une erreur, pas une par seconde
+    import debitsFonctions
+    global.JOURNAL = []
+    global.modules["debits"]["fenetre"] = 12
+    var fSans = [debitsFonctions.fenetre(), debitsFonctions.fenetre()]
+    var pubSans = true
+    try    debitsFonctions.publieModbus([1.5, nil, nil, nil, nil, nil])    except .. as eS, mS    pubSans = false    print(eS, mS)    end
+    var errSans = erreurs()
+    var aideSans = debitsFonctions.aideReglageDebits(nil)      # liste resumee sans debitsAide.be (lue a chaque commande)
+    var cmdSans = true
+    try    debitsFonctions.reglageDebits("ReglageDebits", 0, "fenetre 15", nil)    except .. as eC, mC    cmdSans = false    print(eC, mC)    end
+    cmdSans = cmdSans && global.modules["debits"]["fenetre"] == 15 && json.load(global.REPONSE)["ReglageDebits"]["equilibrage"] == nil
+    print((fSans == [12, 12] && pubSans && errSans == 1 && string.find(global.JOURNAL[0][0], "DEBITS_ERREUR: ") == 0 && size(aideSans) == 6 && cmdSans)
+          ? "BANC_DEBITS_SANS_EQ: OK" : "BANC_DEBITS_SANS_EQ: ECHEC " + str([fSans, pubSans, errSans, cmdSans, global.JOURNAL]))
+    raise "fin", "banc sans debitsEquilibrage termine"
 end
 
 import debitsFonctions

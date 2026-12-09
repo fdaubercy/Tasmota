@@ -32,10 +32,27 @@ def debitsFonctions_log(msg, niveau)
 end
 debitsFonctions.log = debitsFonctions_log
 
+# Module de la mesure rapide (A6b), nil s'il manque sur le FS ou echoue a l'import (debitsFonctions.be envoye seul par la page
+# Build) : une erreur journalisee une fois, mesure et push continuent sans mesure rapide jusqu'au redemarrage
+debitsFonctions.sansEquilibrage = false
+def debitsFonctions_equilibrage()
+    import debitsFonctions
+    if (debitsFonctions.sansEquilibrage)    return nil    end
+    try
+        import debitsEquilibrage
+        return debitsEquilibrage
+    except .. as e, m
+        debitsFonctions.sansEquilibrage = true
+        debitsFonctions.log("DEBITS_ERREUR: debitsEquilibrage absent ou en echec, mesure rapide ignoree : " + str(e) + " " + str(m) + " !", LOG_LEVEL_ERREUR)
+    end
+    return nil
+end
+debitsFonctions.equilibrage = debitsFonctions_equilibrage
+
 # Duree de releve (s) : mesure rapide (A6b), sinon persist, defaut si absente, non entiere ou hors 2..60 (bits 16 a 21) ; contains d'abord
 def debitsFonctions_fenetre()
     import debitsFonctions
-    import debitsEquilibrage    if (debitsEquilibrage.actif())    return debitsEquilibrage.fenetre()    end
+    var eq = debitsFonctions.equilibrage()    if (eq != nil && eq.actif())    return eq.fenetre()    end
     var f = modules.contains("debits") ? modules["debits"].find("fenetre", debitsFonctions.FENETRE_DEFAUT) : debitsFonctions.FENETRE_DEFAUT
     return (type(f) == "int" && f >= 2 && f <= 60) ? f : debitsFonctions.FENETRE_DEFAUT
 end
@@ -195,13 +212,13 @@ debitsFonctions.fenetreModbus = nil                      # fenetre (s) des limit
 def debitsFonctions_publieModbus(d)
     import debitsFonctions
     import debitsSimulation
-    import debitsEquilibrage
     import modbusFonctions
+    var eq = debitsFonctions.equilibrage()
     var valeurs = []
     # bit 13 : simulation (A2b) ; bit 14 : mesure rapide (A6b) ; bits 16 a 21 : duree de releve en s, suivie par le 7B (A6i) ;
     # bits 22 a 27 : numero de mesure, inchange par un push de reglage (A6j) ; le mot reste sous 2^28, loin de la sentinelle
     var etats = debitsFonctions.BIT_GROUPE | (debitsSimulation.actif() ? debitsSimulation.BIT : 0) |
-                (debitsEquilibrage.actif() ? debitsEquilibrage.BIT : 0) | (debitsFonctions.fenetre() << 16) |
+                (eq != nil && eq.actif() ? eq.BIT : 0) | (debitsFonctions.fenetre() << 16) |
                 (debitsFonctions.numero << 22)
     for i: 0 .. debitsFonctions.NB_VOIES - 1
         valeurs.push(d[i] == nil ? modbusFonctions.SENTINELLE_UINT32 : int(d[i] * 100 + 0.5))
@@ -353,9 +370,9 @@ def debitsFonctions_demarreEcran()
 end
 debitsFonctions.demarreEcran = debitsFonctions_demarreEcran
 
-# Aide de la commande ReglageDebits, appelee SEULEMENT par diversFonctions.traiteAide
+# Aide de la commande ReglageDebits, appelee SEULEMENT par diversFonctions.traiteAide : liste resumee ici (lue a chaque
+# commande avec argument), detail d'un sujet dans debitsAide.be
 def debitsFonctions_aideReglageDebits(sujet)
-    import string
     if (sujet == nil)
         return [
             ["k", "k <voie 1-6> <Hz par L/min>", "facteur du debitmetre (YF-B2 : 11)"],
@@ -366,32 +383,8 @@ def debitsFonctions_aideReglageDebits(sujet)
             ["equilibrage", "equilibrage <on|off|fenetre <s>|duree <min>>", "mesure rapide pendant l'equilibrage, arret seul"]
         ]
     end
-    sujet = string.toupper(sujet)
-    if (sujet == "SIMULATION")    import debitsSimulation    return debitsSimulation.aide()    end
-    if (sujet == "EQUILIBRAGE")    import debitsEquilibrage    return debitsEquilibrage.aide()    end
-    if (sujet == "K")
-        return ["Parametre : numero de voie (1 a 6) puis K en Hz par L/min (0,1 a 1000).",
-                "Effet : debit = frequence / K. Etalonnage : K corrige = K x debit affiche / debit reel.",
-                "Sauvegarde : entree de la voie, environnement.debitmetres (voies 1-2) ou compteurs (3-6) (persist.save).",
-                "Exemple : ReglageDebits k 3 11.4"]
-    end
-    if (sujet == "NOM")
-        return ["Parametre : numero de voie (1 a 6) puis le nom (espaces permis, 24 caracteres au plus).",
-                "Sauvegarde : entree de la voie, environnement.debitmetres (voies 1-2) ou compteurs (3-6) (persist.save).",
-                "Exemple : ReglageDebits nom 1 Salon"]
-    end
-    if (sujet == "FENETRE")
-        return ["Parametre : duree en s (2 a 60) entre deux mesures ; plus longue = plus precise aux petits debits.",
-                "Sauvegarde : modules debits fenetre (persist.save).",
-                "Exemple : ReglageDebits fenetre 10"]
-    end
-    if (sujet == "VEILLE")
-        return ["Parametre : minutes (0 a 120) sans toucher l'ecran avant sa mise en veille ; 0 = jamais.",
-                "Effet : luminosite a 25 %, puis ecran eteint 30 s plus tard ; un toucher le rallume. Applique sans redemarrer.",
-                "Sauvegarde : modules debits veille (persist.save).",
-                "Exemple : ReglageDebits veille 5"]
-    end
-    return nil
+    import debitsAide
+    return debitsAide.aide(sujet)
 end
 debitsFonctions.aideReglageDebits = debitsFonctions_aideReglageDebits
 
@@ -440,7 +433,7 @@ def debitsFonctions_reglageDebits(cmd, idx, payload, payload_json)
     import diversFonctions
     import debitsFonctions
     import debitsSimulation
-    import debitsEquilibrage
+    var eq = debitsFonctions.equilibrage()       # nil sans debitsEquilibrage sur le FS : le reste de la commande marche
     if diversFonctions.traiteAide("ReglageDebits", payload, debitsFonctions.aideReglageDebits, true)    return    end
 
     var texte = string.tr(str(payload), "	", " ")
@@ -488,13 +481,13 @@ def debitsFonctions_reglageDebits(cmd, idx, payload, payload_json)
     elif (f == "SIMULATION")
         debitsSimulation.commande(size(p) > 1 ? p[1] : "", arg)
     elif (f == "EQUILIBRAGE")
-        debitsEquilibrage.commande(size(p) > 1 ? p[1] + (size(arg) > 0 ? " " + arg : "") : "")
+        if (eq != nil)    eq.commande(size(p) > 1 ? p[1] + (size(arg) > 0 ? " " + arg : "") : "")    end
     end
 
     var voies = []
     for i: 0 .. debitsFonctions.NB_VOIES - 1    voies.push(debitsFonctions.voie(i))    end
     tasmota.resp_cmnd(json.dump({"ReglageDebits": {"fenetre": debitsFonctions.fenetre(), "veille": debitsFonctions.veille(), "voies": voies, "debits": debitsFonctions.debits,
-                                                      "muets": debitsFonctions.muets, "ecran_ms": debitsFonctions.ecranMs, "simulation": debitsSimulation.profils, "equilibrage": debitsEquilibrage.etat()}}))
+                                                      "muets": debitsFonctions.muets, "ecran_ms": debitsFonctions.ecranMs, "simulation": debitsSimulation.profils, "equilibrage": eq != nil ? eq.etat() : nil}}))
 end
 debitsFonctions.reglageDebits = debitsFonctions_reglageDebits
 

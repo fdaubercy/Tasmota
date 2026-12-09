@@ -4,7 +4,7 @@
 > Sortie deterministe (ni date, ni ordre de hachage) : regeneree sans changement de fond, elle ne
 > donne aucun diff. La date de generation est celle du commit.
 
-94 modules (57 dans `data/fs`, 37 propres a une carte), 16 cartes.
+95 modules (57 dans `data/fs`, 38 propres a une carte), 16 cartes.
 
 ## Tableau
 
@@ -60,6 +60,7 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | `controleRideau` | Carte |  |  |  |  |  |  |  |  |  |  |  |  |  | S P I ON |  |  |  |  |
 | `courbeDebits` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `cuveFonctions` | Carte |  |  |  |  |  |  |  |  |  |  |  | P C ON |  |  |  |  |  |  |
+| `debitsAide` | Carte |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `debitsEquilibrage` | Carte |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `debitsFonctions` | Carte |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `debitsSimulation` | Carte |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -443,6 +444,7 @@ flowchart LR
     end
     subgraph g_Carte["Carte"]
         m_controleDebits["controleDebits"]
+        m_debitsAide["debitsAide"]
         m_debitsEquilibrage["debitsEquilibrage"]
         m_debitsFonctions["debitsFonctions"]
         m_debitsSimulation["debitsSimulation"]
@@ -493,6 +495,7 @@ flowchart LR
     m_ledsFonctions -.->|import| m_ledsPanelFonctions
     m_rangeExtenderFonctions -.->|import| m_ledsPanelFonctions
     CARTE --> m_controleDebits
+    CARTE --> m_debitsAide
     CARTE --> m_debitsEquilibrage
     CARTE --> m_debitsFonctions
     CARTE --> m_debitsSimulation
