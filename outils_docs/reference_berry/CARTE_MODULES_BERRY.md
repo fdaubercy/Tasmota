@@ -4,7 +4,7 @@
 > Sortie deterministe (ni date, ni ordre de hachage) : regeneree sans changement de fond, elle ne
 > donne aucun diff. La date de generation est celle du commit.
 
-92 modules (57 dans `data/fs`, 35 propres a une carte), 16 cartes.
+94 modules (57 dans `data/fs`, 37 propres a une carte), 16 cartes.
 
 ## Tableau
 
@@ -58,6 +58,7 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | `controlePompeVideCave` | Carte |  |  |  |  |  | S P I ON |  | S P I ON |  |  |  |  |  |  |  |  |  |  |
 | `controlePortail` | Carte |  |  |  |  |  |  |  |  |  | S P |  |  | S P I ON |  |  |  |  |  |
 | `controleRideau` | Carte |  |  |  |  |  |  |  |  |  |  |  |  |  | S P I ON |  |  |  |  |
+| `courbeDebits` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `cuveFonctions` | Carte |  |  |  |  |  |  |  |  |  |  |  | P C ON |  |  |  |  |  |  |
 | `debitsEquilibrage` | Carte |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `debitsFonctions` | Carte |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -69,6 +70,7 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | `ecranCaveHaspmota` | Carte |  |  |  |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |
 | `ecranCourbes` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `ecranDebitsAcquisition` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `ecranDebitsAide` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `ecranDebitsFonctions` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `ecranDebitsQr` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `ecranDebitsSimulation` | Carte |  |  |  | P C ON |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -314,10 +316,12 @@ flowchart LR
     end
     subgraph g_Carte["Carte"]
         m_controleEcranDebits["controleEcranDebits"]
+        m_courbeDebits["courbeDebits"]
         m_debitsVue["debitsVue"]
         m_eauPac["eauPac"]
         m_ecranCourbes["ecranCourbes"]
         m_ecranDebitsAcquisition["ecranDebitsAcquisition"]
+        m_ecranDebitsAide["ecranDebitsAide"]
         m_ecranDebitsFonctions["ecranDebitsFonctions"]
         m_ecranDebitsQr["ecranDebitsQr"]
         m_ecranDebitsSimulation["ecranDebitsSimulation"]
@@ -368,10 +372,12 @@ flowchart LR
     m_ledsFonctions -.->|import| m_ledsPanelFonctions
     m_rangeExtenderFonctions -.->|import| m_ledsPanelFonctions
     CARTE --> m_controleEcranDebits
+    CARTE --> m_courbeDebits
     CARTE --> m_debitsVue
     CARTE --> m_eauPac
     CARTE --> m_ecranCourbes
     CARTE --> m_ecranDebitsAcquisition
+    CARTE --> m_ecranDebitsAide
     CARTE --> m_ecranDebitsFonctions
     CARTE --> m_ecranDebitsQr
     CARTE --> m_ecranDebitsSimulation

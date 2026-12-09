@@ -1,5 +1,5 @@
 # Page « Courbes » (page 2) de l'ecran des debits, interface HASPmota (plan tasks/plans/debits-pac-deux-cartes.md, A9f, maquette C1
-# de outils_docs/ecran_debits_7B/) : liste deroulante p2b5 « Débits » (6 voies, 30 min) ou « Pressions et T° Eau PAC » (T° aller,
+# de outils_docs/ecran_debits_7B/) : liste deroulante p2b5 « Débits » (6 voies, duree reglee : courbeDebits.be) ou « Pressions et T° Eau PAC » (T° aller,
 # T° retour, pression ; 5 h, eauPac.be) ; ligne r (1 a 6) : p2b<r>1 case (bouton carre : coche = fond de la couleur de la serie),
 # +2 nom, +3 valeur, +4 unite ; une case decochee masque sa serie. Courbe p2b70 : 9 series LVGL ajoutees sous le chart HASPmota
 # (6 debits et 2 T° sur l'axe principal, la pression sur le secondaire), seules celles de la liste montree et cochees sont
@@ -10,7 +10,7 @@
 var ecranCourbes = module("ecranCourbes")
 
 ecranCourbes.SERIES_PAC = ["#FF5A5A", "#3FA7FF", "#F5D04A"]        # aller, retour, pression (maquette C1)
-ecranCourbes.AXE_X = [["-30 min", "-20 min", "-10 min", "maint."], ["-5 h", "-3 h 20", "-1 h 40", "maint."]]
+ecranCourbes.AXE_PAC = ["-5 h", "-3 h 20", "-1 h 40", "maint."]      # liste « Débits » : m["axe"] (courbeDebits.axe, duree reglee)
 ecranCourbes.MAX_C = 600                    # haut de l'axe principal en liste PAC : 60 °C en dixiemes (eauPac.MAX)
 ecranCourbes.MAX_B = 200                    # haut de l'axe secondaire : 2 bar en centiemes
 ecranCourbes.COCHE = ""               # U+E12C : glyphe MDI « check » (F012C) de mdi-menu.ttf, police des cases
@@ -144,7 +144,7 @@ def ecranCourbes_ecrit(m, e)
         for i: 3 .. 5    ecranCourbes.ligne(e, i)    end
     end
     e("p2b71", "text", l == 1 ? "60 °C" : string.format("%d L/min", m["courbeMax"] / 100))
-    for k: 0 .. 3    e("p2b" + str(72 + k), "text", ecranCourbes.AXE_X[l][k])    end
+    for k: 0 .. 3    e("p2b" + str(72 + k), "text", l == 1 ? ecranCourbes.AXE_PAC[k] : m["axe"]["x" + str(k + 1)])    end
     for k: 76 .. 84    e("p2b" + str(k), "hidden", l == 0)    end
     ecranCourbes.trace(m)
 end

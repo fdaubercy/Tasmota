@@ -4,7 +4,7 @@
 # puis un mot d'etats) arrivent par le releve groupe ou par le push UDP et sont rangees par modBus_TasmotaSlaveModBus
 # dans les 7 entrees analogiques virtuelles `modules.ecranDebits.environnement.analogiques` (value, etatConstate,
 # constateA en secondes). Ce module les LIT, en tire un MODELE D'ECRAN independant de la bibliotheque graphique, garde
-# l'historique de la courbe (par ecranFonctions). Le DESSIN est fait par une INTERFACE (voir l'API ci-dessous). Le GENERIQUE d'ecran
+# l'historique de la courbe (par courbeDebits.be). Le DESSIN est fait par une INTERFACE (voir l'API ci-dessous). Le GENERIQUE d'ecran
 # (choix de l'interface, veille, luminosite par l'expandeur 0x24, historique circulaire) est dans ecranFonctions.be, solidifiable.
 # Mot d'etats (analogique7) : bit i (0 a 5) = voie i+1 muette, bit 6+i = voie i+1 imprecise, bit 12 = groupe servi,
 # bit 13 = simulation, bit 14 = mesure rapide (A6b), bits 16 a 21 = duree de releve de l'acquisition en s (ecranDebitsAcquisition, A6i),
@@ -22,10 +22,10 @@
 #   affiche(modele)  -> ecrit le modele sur l'ecran. Appele CHAQUE SECONDE (l'age du releve change) : n'ecrire sur un objet
 #                       que ce qui a change depuis la derniere fois (cache par objet et attribut), jamais tout.
 # Pages : 1 « Debits » (modele A : nom, barre, debit + unite, part du total), 2 « Courbes » (modele D : puce de la couleur
-# de la serie, nom, debit + unite ; courbe des 30 dernieres minutes des 6 voies), 3 « Reglages » (releve, veille, luminosite,
+# de la serie, nom, debit + unite ; courbe des 6 voies sur la duree reglee), 3 « Reglages » (releve, courbe, veille, luminosite,
 # chacun avec un bouton - et un bouton +, puis les boutons de simulation et de mesure rapide). Commun a toutes : en-tete (titre « Débits nourrice », pastille de liaison, texte du
 # releve, total a droite) et menu sandwich en haut a gauche (data/fs/ecranMenu.be), tuile de la page courante en bleu.
-# Boutons - / + : ecranDebitsFonctions.ajuste(cle, pas) ; cle "fenetre" pas 1, "veille" pas 1, "luminosite" pas 10.
+# Boutons - / + : ecranDebitsFonctions.ajuste(cle, pas) ; cle "fenetre" pas 1, "courbe" +-1 (duree voisine), "veille" pas 1, "luminosite" pas 10.
 # Veille, luminosite et voile anti-clic du reveil sont faits par ecranFonctions (lv.disp().get_inactive_time()) : rien a faire
 # dans l'interface.
 # Modele (ecranDebitsFonctions.modele(now)), une map :
@@ -36,11 +36,12 @@
 #   "age"        : secondes depuis le dernier releve ModBus (nil : jamais) ; "releve" : texte de l'age de la MESURE de l'acquisition
 #                  (ecranDebitsAcquisition.ageMesure, A6j : "relevé il y a 4 s sur 10 s")
 #   "liaison"    : cle de COULEURS de la pastille ("vert" a moins de 2 durees de releve, "muet" au-dela, "inconnu" sans releve)
-#   "historique" : 6 listes de ecranFonctions.HISTO_POINTS entiers en centiemes de L/min, du plus vieux au plus recent, nil = inconnu
-#                  (lv.CHART_POINT_NONE) ; un point toutes les 30 s ; couleur de la voie i = SERIES[i]
+#   "historique" : 6 listes de courbeDebits.POINTS entiers en centiemes de L/min, du plus vieux au plus recent, nil = inconnu
+#                  (lv.CHART_POINT_NONE) ; un point = moyenne sur duree / POINTS (courbeDebits) ; couleur de la voie i = SERIES[i]
+#   "axe"        : etiquettes du temps {"x1": "-2 h", "x2", "x3", "x4": "maint."} (courbeDebits.axe)
 #   "points"     : nombre de points ajoutes depuis le demarrage (pousser seulement les nouveaux, set_next_value)
 #   "courbeMax"  : haut de l'axe des debits, en centiemes (multiple de 2 L/min, 10 L/min au moins)
-#   "reglages"   : textes {"fenetre": "10 s", "veille": "5 min" ou "jamais", "luminosite": "80 %"}
+#   "reglages"   : textes {"fenetre": "10 s", "courbe": "30 min", "veille": "5 min" ou "jamais", "luminosite": "80 %"}
 #   "simulation" : {"opa" (fond du bandeau, 0 ou 255), "icone", "texte", "bouton"} (ecranDebitsSimulation.bandeau, bit 13 frais)
 #   "equilibrage": {"bouton" : "Lancer la mesure rapide" ou "Arrêter la mesure rapide" (bit 14 frais, ecranDebitsAcquisition.boutonEquilibrage)}
 # Ressources : rendu SANS image (formes, couleurs, polices embarquees robotocondensed). Aucune image ni ressource ne s'ajoute
@@ -52,9 +53,9 @@ var ecranDebitsFonctions = module("ecranDebitsFonctions")
 ecranDebitsFonctions.NB_VOIES = 6
 # Reglage propre aux debits (modules.ecranDebits.fenetre) : [minimum, maximum, defaut, unite] ; veille, extinction et luminosite
 # sont ceux de ecranFonctions.BORNES
-ecranDebitsFonctions.BORNES = {"fenetre": [2, 60, 10, "s"]}
+ecranDebitsFonctions.BORNES = {"fenetre": [2, 60, 10, "s"], "courbe": [30, 720, 30, "min"]}   # courbe : seulement courbeDebits.DUREES
 # Reglages de la page d'accueil, les memes que la page Reglages de la dalle : [titre, cle, pas d'un bouton - / +]
-ecranDebitsFonctions.REGLAGES_WEB = [["Relevé des débits", "fenetre", 1], ["Veille de l'écran", "veille", 1], ["Luminosité", "luminosite", 10]]
+ecranDebitsFonctions.REGLAGES_WEB = [["Relevé des débits", "fenetre", 1], ["Courbe des débits", "courbe", 1], ["Veille de l'écran", "veille", 1], ["Luminosité", "luminosite", 10]]
 ecranDebitsFonctions.COULEURS = {"normal": "#E8EDF2", "imprecis": "#FFA53F", "muet": "#FF5A5A", "inconnu": "#5B6B7C",
                                  "arret": "#9FB3C8", "bleu": "#3FA7FF", "vert": "#3FD08A"}
 ecranDebitsFonctions.SERIES = ["#3FA7FF", "#3FD08A", "#FFA53F", "#C084FC", "#FF5A5A", "#F5D04A"]
@@ -100,6 +101,8 @@ ecranDebitsFonctions.reglage = ecranDebitsFonctions_reglage
 def ecranDebitsFonctions_courant(cle)
     import ecranDebitsFonctions
     import ecranDebitsAcquisition
+    import courbeDebits
+    if (cle == "courbe")    return courbeDebits.duree()    end     # valeur hors DUREES (editee a la main) : 30
     return cle == "fenetre" ? ecranDebitsAcquisition.affichee() : ecranDebitsFonctions.reglage(cle)
 end
 ecranDebitsFonctions.courant = ecranDebitsFonctions_courant
@@ -110,21 +113,30 @@ def ecranDebitsFonctions_fixe(cle, n, differe)
     import ecranFonctions
     import ecranDebitsFonctions
     import ecranDebitsAcquisition
+    import courbeDebits
     var b = ecranDebitsFonctions.bornes(cle)
-    if (b == nil || !ecranFonctions.regle(cle, n, b, differe))    return false    end
+    if (b == nil || (cle == "courbe" && courbeDebits.DUREES.find(n) == nil) || !ecranFonctions.regle(cle, n, b, differe))    return false    end
     if (cle == "fenetre")    ecranDebitsAcquisition.demandeFenetre(n, differe ? ecranDebitsAcquisition.DELAI_APPUI : 0)    end
     return true
 end
 ecranDebitsFonctions.fixe = ecranDebitsFonctions_fixe
 
-# Bouton - / + (dalle ou page) : valeur affichee + pas, ramenee dans les bornes, appliquee en differe
+# Cible d'un bouton - / + du reglage `cle` valant `n` : n + pas ramene dans les bornes (duree voisine pour la courbe), nil a la borne
+def ecranDebitsFonctions_cible(cle, n, pas)
+    import ecranDebitsFonctions
+    import courbeDebits
+    if (cle == "courbe")    return courbeDebits.voisine(n, pas)    end
+    var b = ecranDebitsFonctions.bornes(cle)
+    var c = n + pas < b[0] ? b[0] : (n + pas > b[1] ? b[1] : n + pas)
+    return c == n ? nil : c
+end
+ecranDebitsFonctions.cible = ecranDebitsFonctions_cible
+
+# Bouton - / + (dalle ou page) : valeur affichee + pas, appliquee en differe ; appui a la borne : ni persist ni HTTP vers l'acquisition
 def ecranDebitsFonctions_ajuste(cle, pas)
     import ecranDebitsFonctions
-    var b = ecranDebitsFonctions.bornes(cle)
-    var c = ecranDebitsFonctions.courant(cle)
-    var n = c + pas < b[0] ? b[0] : (c + pas > b[1] ? b[1] : c + pas)
-    if (n == c)    return false    end      # appui a la borne : ni persist ni HTTP vers l'acquisition
-    return ecranDebitsFonctions.fixe(cle, n, true)
+    var n = ecranDebitsFonctions.cible(cle, ecranDebitsFonctions.courant(cle), pas)
+    return n != nil && ecranDebitsFonctions.fixe(cle, n, true)
 end
 ecranDebitsFonctions.ajuste = ecranDebitsFonctions_ajuste
 
@@ -267,19 +279,19 @@ ecranDebitsFonctions.nomDalle = ecranDebitsFonctions_nomDalle
 
 # Modele d'ecran (voir l'API en tete) a l'instant `now` ; met aussi a jour l'historique et le message « fenetre ? »
 def ecranDebitsFonctions_modele(now)
-    import ecranFonctions
     import ecranDebitsFonctions
     import ecranDebitsSimulation
     import ecranDebitsAcquisition
     import ecranDebitsQr
+    import courbeDebits
     import string
     var d = ecranDebitsFonctions.debits(now)
     ecranDebitsFonctions.suitFenetre(d)
     var cent = []
     for q: d    cent.push(q == nil ? nil : int(q * 100 + 0.5))    end
-    if (ecranFonctions.echantillonne(cent))
+    if (courbeDebits.echantillonne(cent, tasmota.millis()))
         # haut de l'axe : multiple de 2 L/min, 10 L/min au moins
-        var hm = ((ecranFonctions.histoMax() + 199) / 200) * 200
+        var hm = ((courbeDebits.plusGrand() + 199) / 200) * 200
         ecranDebitsFonctions.courbeMax = hm < 1000 ? 1000 : hm
     end
     var w = ecranDebitsFonctions.etats(now)
@@ -308,17 +320,19 @@ def ecranDebitsFonctions_modele(now)
         liaison = age <= 2 * f ? "vert" : "muet"
     end
     return {"voies": voies, "total": total, "age": age, "releve": releve, "liaison": liaison,
-            "historique": ecranFonctions.histo, "points": ecranFonctions.points, "courbeMax": ecranDebitsFonctions.courbeMax,
+            "historique": courbeDebits.histo, "points": courbeDebits.points, "courbeMax": ecranDebitsFonctions.courbeMax, "axe": courbeDebits.axe(),
             "qr": ecranDebitsQr.qr(now), "simulation": ecranDebitsSimulation.bandeau(w["simulation"], releve),
             "equilibrage": {"bouton": ecranDebitsAcquisition.boutonEquilibrage(w["equilibrage"])}, "reglages": ecranDebitsFonctions.textesReglages()}
 end
 ecranDebitsFonctions.modele = ecranDebitsFonctions_modele
 
-# Textes des reglages affiches (dalle et page) : {"fenetre": "10 s", "veille": "5 min" ou "jamais", "luminosite": "80 %"}
+# Textes des reglages affiches (dalle et page) : {"fenetre": "10 s", "courbe": "2 h", "veille": "5 min" ou "jamais", "luminosite": "80 %"}
 def ecranDebitsFonctions_textesReglages()
     import ecranDebitsFonctions
+    import courbeDebits
     var veille = ecranDebitsFonctions.courant("veille")
-    return {"fenetre": str(ecranDebitsFonctions.courant("fenetre")) + " s", "veille": veille == 0 ? "jamais" : str(veille) + " min",
+    return {"fenetre": str(ecranDebitsFonctions.courant("fenetre")) + " s", "courbe": courbeDebits.texte(courbeDebits.duree()),
+            "veille": veille == 0 ? "jamais" : str(veille) + " min",
             "luminosite": str(ecranDebitsFonctions.courant("luminosite")) + " %"}
 end
 ecranDebitsFonctions.textesReglages = ecranDebitsFonctions_textesReglages
@@ -339,9 +353,8 @@ def ecranDebitsFonctions_lignesWeb(now)
     var t = ecranDebitsFonctions.textesReglages()
     var regl = []
     for r: ecranDebitsFonctions.REGLAGES_WEB
-        var b = ecranDebitsFonctions.bornes(r[1])
         var n = ecranDebitsFonctions.courant(r[1])
-        regl.push([r[0], r[1], t[r[1]], n > b[0] ? (n - r[2] < b[0] ? b[0] : n - r[2]) : nil, n < b[1] ? (n + r[2] > b[1] ? b[1] : n + r[2]) : nil])
+        regl.push([r[0], r[1], t[r[1]], ecranDebitsFonctions.cible(r[1], n, -r[2]), ecranDebitsFonctions.cible(r[1], n, r[2])])
     end
     var l = debitsVue.lignes(voies, ecranDebitsAcquisition.fenetre(), ecranDebitsAcquisition.ageMesure(now), w["simulation"], regl)
     l.push(ecranDebitsAcquisition.ligneEquilibrage(w["equilibrage"]))   # sous le bouton de simulation ; la pression s'insere par index depuis le debut
@@ -387,47 +400,10 @@ def ecranDebitsFonctions_demarreEcran(itf)
 end
 ecranDebitsFonctions.demarreEcran = ecranDebitsFonctions_demarreEcran
 
-# Aide de la commande ReglageEcranDebits, appelee SEULEMENT par diversFonctions.traiteAide
+# Aide de la commande ReglageEcranDebits, appelee SEULEMENT par diversFonctions.traiteAide : texte dans ecranDebitsAide.be
 def ecranDebitsFonctions_aideReglageEcranDebits(sujet)
-    import string
-    if (sujet == nil)
-        return [
-            ["fenetre", "fenetre <s>", "duree de releve des debits, 2 a 60 s, demandee a l'acquisition (« Relevé des débits »)"],
-            ["veille", "veille <min>", "ecran a 10 % apres <min> sans toucher, 0 = jamais"],
-            ["extinction", "extinction <min>", "ecran eteint <min> apres la gradation, 0 = jamais"],
-            ["luminosite", "luminosite <%>", "luminosite en service, 10 a 100 %"],
-            ["pwmInverse", "pwmInverse ON|OFF", "sens du PWM du retroeclairage (ON : valeur haute = sombre)"],
-            ["simulation", "simulation [rampe|off]", "debits fictifs de l'acquisition, relaye a celle-ci (bouton de la page Reglages)"],
-            ["equilibrage", "equilibrage [on|off]", "mesure rapide de l'acquisition (releve toutes les 2 s), relayee a celle-ci (bouton de la page Reglages)"]
-        ]
-    end
-    sujet = string.toupper(sujet)
-    if (sujet == "SIMULATION")    import ecranDebitsSimulation    return ecranDebitsSimulation.aide()    end
-    if (sujet == "EQUILIBRAGE")    import ecranDebitsAcquisition    return ecranDebitsAcquisition.aideEquilibrage()    end
-    if (sujet == "FENETRE")
-        return ["Parametre : duree en s (2 a 60), envoyee a l'acquisition (ReglageDebits fenetre) ; plus longue : plus precise a petit debit, plus lente.",
-                "Effet : l'acquisition l'annonce dans son mot d'etats ; une voie sans mesure depuis 2 durees est « inconnu ».",
-                "Sauvegarde : modules ecranDebits fenetre (secours tant que l'acquisition n'annonce rien).", "Exemple : ReglageEcranDebits fenetre 10"]
-    end
-    if (sujet == "VEILLE")
-        return ["Parametre : minutes (0 a 120) sans toucher l'ecran avant la gradation a 10 % ; 0 = jamais.",
-                "Effet : puis ecran eteint apres `extinction` minutes ; un toucher le rallume (sans actionner le bouton touche).",
-                "Sauvegarde : modules ecranDebits veille (persist.save).", "Exemple : ReglageEcranDebits veille 5"]
-    end
-    if (sujet == "EXTINCTION")
-        return ["Parametre : minutes (0 a 240) a 10 % avant d'eteindre l'ecran ; 0 = reste a 10 %.",
-                "Sauvegarde : modules ecranDebits extinction (persist.save).", "Exemple : ReglageEcranDebits extinction 30"]
-    end
-    if (sujet == "LUMINOSITE")
-        return ["Parametre : pourcentage (10 a 100), applique sans redemarrer ; aussi par la page Reglages de l'ecran.",
-                "Sauvegarde : modules ecranDebits luminosite (persist.save).", "Exemple : ReglageEcranDebits luminosite 80"]
-    end
-    if (sujet == "PWMINVERSE")
-        return ["Parametre : ON (defaut, d'apres la demo Waveshare : valeur haute du registre = ecran sombre) ou OFF.",
-                "Effet : a changer si l'ecran s'assombrit quand la luminosite monte.",
-                "Sauvegarde : modules ecranDebits pwmInverse (persist.save).", "Exemple : ReglageEcranDebits pwmInverse OFF"]
-    end
-    return nil
+    import ecranDebitsAide
+    return ecranDebitsAide.aide(sujet)
 end
 ecranDebitsFonctions.aideReglageEcranDebits = ecranDebitsFonctions_aideReglageEcranDebits
 
@@ -444,6 +420,7 @@ ecranDebitsFonctions.entier = ecranDebitsFonctions_entier
 
 #- Exemples :
     ReglageEcranDebits fenetre 10      => releve des debits toutes les 10 s, demande a l'acquisition
+    ReglageEcranDebits courbe 120      => courbe des debits sur 2 h (30, 60, 120, 360 ou 720 min)
     ReglageEcranDebits veille 5        => ecran a 10 % apres 5 min sans toucher (0 = jamais)
     ReglageEcranDebits extinction 30   => eteint 30 min apres la gradation (0 = jamais)
     ReglageEcranDebits luminosite 80   => luminosite en service
@@ -468,7 +445,8 @@ def ecranDebitsFonctions_reglageEcranDebits(cmd, idx, payload, payload_json)
     var arg = size(p) > 1 ? p[1] : ""
     var b = ecranDebitsFonctions.bornes(cle)
     if (b != nil && !ecranDebitsFonctions.fixe(cle, ecranDebitsFonctions.entier(arg), false))
-        ecranDebitsFonctions.log("REGLAGE_ECRAN_DEBITS_ERREUR: " + cle + " '" + arg + "' refuse : " + str(b[0]) + " a " + str(b[1]) + " " + b[3] + " attendu !", LOG_LEVEL_ERREUR)
+        ecranDebitsFonctions.log("REGLAGE_ECRAN_DEBITS_ERREUR: " + cle + " '" + arg + "' refuse : " + (cle == "courbe" ? "30, 60, 120, 360 ou 720" :
+                                 str(b[0]) + " a " + str(b[1])) + " " + b[3] + " attendu !", LOG_LEVEL_ERREUR)
     elif (cle == "pwminverse")
         arg = string.toupper(arg)
         if (arg != "ON" && arg != "OFF")
@@ -487,7 +465,8 @@ def ecranDebitsFonctions_reglageEcranDebits(cmd, idx, payload, payload_json)
         import ecranDebitsAcquisition
         ecranDebitsAcquisition.equilibre(arg)
     end
-    var r = {"pwmInverse": ecranFonctions.pwmInverse() ? "ON" : "OFF", "fenetre": ecranDebitsFonctions.courant("fenetre")}
+    import courbeDebits
+    var r = {"pwmInverse": ecranFonctions.pwmInverse() ? "ON" : "OFF", "fenetre": ecranDebitsFonctions.courant("fenetre"), "courbe": courbeDebits.duree()}
     for k: ecranFonctions.BORNES.keys()    r[k] = ecranDebitsFonctions.reglage(k)    end
     tasmota.resp_cmnd(json.dump({"ReglageEcranDebits": r}))
 end

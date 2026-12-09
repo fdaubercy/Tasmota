@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Écran débits 7B : page Réglages à 6 lignes (durée de la courbe)</title>
+<!-- Plan debits-pac-deux-cartes, A9f (demande du 2026-12-08) : ligne « Courbe des débits » ajoutée a la page 3. Geometrie de
+     pages.jsonl (page 3 du 2026-12-08), 6 lignes au pas de 86 px a partir de y 72 (boutons 72 px, derniere ligne finie a 574).
+     ?v=A : nouvelle ligne en 4e (apres les reglages - / +) ; ?v=B : en 2e (sous le releve). Sans parametre : les deux. -->
+<style>
+  @font-face { font-family:"RC"; src:url("../../data/bureau/tasmota32s3-ecran-debits-pac/RobotoCondensed-Regular.ttf"); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#0A0E13; font-family:"RC", "Roboto Condensed", Arial, sans-serif; color:#E8EDF2; }
+  .ecran { width:1024px; height:600px; background:#10161E; position:relative; overflow:hidden; margin:0 auto 24px; }
+  .o { position:absolute; white-space:nowrap; line-height:1.25; }
+  .b { position:absolute; display:flex; align-items:center; justify-content:center; background:#1F2B38; border-radius:36px; }
+  .titrev { position:absolute; right:24px; bottom:2px; font-size:16px; color:#9FB3C8; background:#10161E; }
+</style>
+</head>
+<body>
+<script>
+const C = { texte:'#E8EDF2', gris:'#9FB3C8', bleu:'#3FA7FF', vert:'#3FD08A', piste:'#1F2B38' };
+function lab(p, x, y, w, h, t, taille, coul, align) {
+  const d = document.createElement('div'); d.className = 'o';
+  Object.assign(d.style, { left:x+'px', top:y+'px', width:w+'px', height:h+'px', fontSize:taille+'px', color:coul || C.texte,
+                           textAlign: align === 1 ? 'center' : 'left' });
+  d.textContent = t; p.appendChild(d);
+}
+function btn(p, x, y, w, h, t, taille, neuf) {
+  const d = document.createElement('div'); d.className = 'b';
+  Object.assign(d.style, { left:x+'px', top:y+'px', width:w+'px', height:h+'px', fontSize:taille+'px' });
+  if (neuf) d.style.boxShadow = '0 0 0 2px ' + C.bleu;
+  d.textContent = t; p.appendChild(d);
+}
+const LIGNES = {
+  releve: ['Relevé des débits', 'plus long : plus précis, plus lent à réagir', '20 s'],
+  courbe: ['Courbe des débits', 'durée affichée ; un point = moyenne des relevés', '2 h', true],
+  veille: ["Veille de l'écran", '10 % sans toucher, puis éteint', '5 min'],
+  lumi:   ['Luminosité', 'en service, réveil au toucher', '100 %'],
+  simu:   ['Simulation', 'débits fictifs en rampe, 0 à 12 L/min', null, 'Simuler les débits'],
+  rapide: ['Mesure rapide', 'relevé toutes les 2 s, arrêt seul après 10 min', null, 'Lancer la mesure rapide'],
+};
+const ORDRES = { A: ['releve', 'veille', 'lumi', 'courbe', 'simu', 'rapide'], B: ['releve', 'courbe', 'veille', 'lumi', 'simu', 'rapide'] };
+const NOMS = { A: 'A : « Courbe des débits » en 4e ligne, après les réglages - / +', B: 'B : « Courbe des débits » en 2e ligne, sous le relevé' };
+function ecran(v) {
+  const e = document.createElement('div'); e.className = 'ecran';
+  btn(e, 16, 8, 64, 48, '', 0); [20, 30, 40].forEach(y => { const t = document.createElement('div'); t.className = 'o';
+    Object.assign(t.style, { left:'32px', top:y+'px', width:'32px', height:'4px', background:C.texte, borderRadius:'2px' }); e.appendChild(t); });
+  lab(e, 96, 14, 210, 40, 'Débits nourrice', 32);
+  const p = document.createElement('div'); p.className = 'o';
+  Object.assign(p.style, { left:'312px', top:'30px', width:'12px', height:'12px', background:C.vert, borderRadius:'6px' }); e.appendChild(p);
+  lab(e, 332, 22, 300, 28, 'relevé il y a 4 s sur 20 s', 20, C.gris);
+  lab(e, 580, 14, 420, 40, 'Total 16,60 L/min', 32, C.bleu);
+  e.lastChild.style.textAlign = 'right';
+  ORDRES[v].forEach((k, i) => {
+    const [titre, sous, val, bouton] = LIGNES[k], y = 72 + 86 * i, neuf = LIGNES[k][3] === true;
+    lab(e, 60, y + 4, 440, 36, titre, 28, neuf ? C.bleu : C.texte);
+    lab(e, 60, y + 44, 440, 26, sous, 20, C.gris);
+    if (val !== null) {
+      btn(e, 520, y, 96, 72, '-', 36, neuf); lab(e, 626, y + 14, 200, 44, val, 36, C.texte, 1); btn(e, 836, y, 96, 72, '+', 36, neuf);
+    } else btn(e, 520, y, 412, 72, bouton, 28);
+  });
+  if (!new URLSearchParams(location.search).get('v')) { const t = document.createElement('div'); t.className = 'titrev'; t.textContent = NOMS[v]; e.appendChild(t); }
+  document.body.appendChild(e);
+}
+const q = new URLSearchParams(location.search).get('v');
+(q ? [q] : ['A', 'B']).forEach(ecran);
+</script>
+</body>
+</html>

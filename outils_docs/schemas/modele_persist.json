@@ -3326,6 +3326,7 @@
 			}
 		},
 		"cles_propres": [
+			"courbe",
 			"dimensions",
 			"extinction",
 			"fenetre",

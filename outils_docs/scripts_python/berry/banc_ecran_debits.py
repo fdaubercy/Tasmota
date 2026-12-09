@@ -29,6 +29,8 @@ GENERIQUE = RACINE / "data" / "fs" / "ecranFonctions.be"
 SIMULATION = CARTE / "ecranDebitsSimulation.be"
 ACQUISITION = CARTE / "ecranDebitsAcquisition.be"
 COURBES = CARTE / "ecranCourbes.be"
+COURBE_DEBITS = CARTE / "courbeDebits.be"
+AIDE = CARTE / "ecranDebitsAide.be"
 VERT = "BANC_ECRAN_DEBITS: OK"
 PAGES = CARTE / "pages.jsonl"
 ECRAN_JSON = RACINE / "outils_docs/atelier_ecrans/cartes/tasmota32s3-bureau-ecran-debits-pac/ecran.json"
@@ -54,7 +56,6 @@ MUTANTS = [
     ("ligne de mesure rapide sans l'etat", 'ligneEquilibrage(w["equilibrage"])', "ligneEquilibrage(false)"),
     ("modele sans l'etat de la mesure rapide", 'boutonEquilibrage(w["equilibrage"])', "boutonEquilibrage(false)"),
     ("sous-commande equilibrage non routee", 'elif (cle == "equilibrage")', 'elif (cle == "equilibrage_")'),
-    ("detail de l'aide equilibrage absent", 'if (sujet == "EQUILIBRAGE")', 'if (sujet == "EQUILIBRAGE_")'),
     ("centiemes pris pour des L/min", "v == nil ? nil : v / 100.0", "v == nil ? nil : v / 1.0"),
     ("etatConstate ignore", 'e.find("etatConstate") != "valide"', "false"),
     ("fraicheur d'une seule fenetre", 'now - t > 2 * ecranDebitsAcquisition.fenetre()', 'now - t > ecranDebitsAcquisition.fenetre()'),
@@ -94,9 +95,9 @@ MUTANTS = [
      '    var m = ecranFonctions.interface == nil ? nil : ecranDebitsFonctions.modele(tasmota.rtc()["local"])\n'),
     ("historique : inconnu trace a 0", "cent.push(q == nil ? nil :", "cent.push(q == nil ? 0 :"),
     ("axe sans minimum de 10 L/min", "hm < 1000 ? 1000 : hm", "hm"),
-    ("axe non arrondi", "((ecranFonctions.histoMax() + 199) / 200) * 200", "ecranFonctions.histoMax()"),
+    ("axe non arrondi", "((courbeDebits.plusGrand() + 199) / 200) * 200", "courbeDebits.plusGrand()"),
     ("fenetre 1 acceptee", '"fenetre": [2, 60, 10, "s"]', '"fenetre": [1, 60, 10, "s"]'),
-    ("bouton sans retour dans les bornes", "c + pas < b[0] ? b[0] : (c + pas > b[1] ? b[1] : c + pas)", "c + pas"),
+    ("bouton sans retour dans les bornes", "n + pas < b[0] ? b[0] : (n + pas > b[1] ? b[1] : n + pas)", "n + pas"),
     ("pwmInverse invalide accepte", 'if (arg != "ON" && arg != "OFF")', "if (false)"),
     ("pwmInverse non reapplique", "            persist.save(true)\n            ecranFonctions.etatVeille = nil\n", "            persist.save(true)\n"),
     ("objets neufs non remplis au demarrage", "    ecranDebitsFonctions.ecran()\n    return true", "    return true"),
@@ -105,15 +106,24 @@ MUTANTS = [
     ("pastille sur le reglage du 7B", "liaison = age <= 2 * f ?", 'liaison = age <= 2 * ecranDebitsFonctions.reglage("fenetre") ?'),
     ("dalle sur le persist, pas sur l'acquisition", 'return cle == "fenetre" ? ecranDebitsAcquisition.affichee() : ecranDebitsFonctions.reglage(cle)',
      "return ecranDebitsFonctions.reglage(cle)"),
-    ("bouton depuis le persist", "var c = ecranDebitsFonctions.courant(cle)", "var c = ecranDebitsFonctions.reglage(cle)"),
-    ("appui a la borne relaye a l'acquisition", "    if (n == c)    return false    end", ""),
+    ("bouton depuis le persist", "ecranDebitsFonctions.cible(cle, ecranDebitsFonctions.courant(cle), pas)",
+     "ecranDebitsFonctions.cible(cle, ecranDebitsFonctions.reglage(cle), pas)"),
+    ("appui a la borne relaye a l'acquisition", "return c == n ? nil : c", "return c"),
     ("duree jamais demandee a l'acquisition", '    if (cle == "fenetre")    ecranDebitsAcquisition.demandeFenetre(', '    if (false)    ecranDebitsAcquisition.demandeFenetre('),
     ("appuis non regroupes", "differe ? ecranDebitsAcquisition.DELAI_APPUI : 0", "0"),
     ("commande fenetre non relayee", "!ecranDebitsFonctions.fixe(cle, ecranDebitsFonctions.entier(arg), false)",
      "!ecranFonctions.regle(cle, ecranDebitsFonctions.entier(arg), b)"),
     ("commande en differe", "ecranDebitsFonctions.entier(arg), false))", "ecranDebitsFonctions.entier(arg), true))"),
     ("page sans reglages", 'w["simulation"], regl)', 'w["simulation"])'),
-    ("bouton + de la page au-dela de la borne", "n < b[1] ? (n + r[2] > b[1] ? b[1] : n + r[2]) : nil", "n + r[2]"),
+    ("bouton + de la page sans la cible bornee", "ecranDebitsFonctions.cible(r[1], n, r[2])])", "n + r[2]])"),
+    # duree de la courbe des debits (A9f, maquette B) ; le calcul est teste par MUTANTS_COURBE_DEBITS
+    ("fixe accepte une duree de courbe hors liste", '(cle == "courbe" && courbeDebits.DUREES.find(n) == nil) || ', ""),
+    ("bouton de la courbe au pas entier", '    if (cle == "courbe")    return courbeDebits.voisine(n, pas)    end\n', ""),
+    ("duree affichee lue telle quelle dans le persist", '    if (cle == "courbe")    return courbeDebits.duree()    end', ""),
+    ("modele sans etiquettes du temps", ' "axe": courbeDebits.axe(),', ""),
+    ("page sans la duree de la courbe", '["Courbe des débits", "courbe", 1], ', ""),
+    ("courbe des debits sur l'historique fixe de 30 s", "courbeDebits.echantillonne(cent, tasmota.millis())", "ecranFonctions.echantillonne(cent)"),
+    ("reponse de la commande sans la courbe", ', "courbe": courbeDebits.duree()}', "}"),
 ]
 # Temoins du generique d'ecran ecranFonctions.be
 MUTANTS_GENERIQUE = [
@@ -177,6 +187,30 @@ MUTANTS_GENERIQUE = [
     ("points de l'historique non comptes", "    ecranFonctions.points = ecranFonctions.points + 1\n", ""),
 ]
 # Temoins de l'interface ecranHaspmota.be
+# Temoins de la courbe des debits courbeDebits.be (A9f : duree reglable, moyenne par point)
+MUTANTS_COURBE_DEBITS = [
+    ("point = derniere valeur, pas la moyenne", "l.push(s[i][1] > 0 ? (s[i][0] + s[i][1] / 2) / s[i][1] : nil)", "l.push(valeurs[i])"),
+    ("moyenne sans arrondi", "(s[i][0] + s[i][1] / 2) / s[i][1]", "s[i][0] / s[i][1]"),
+    ("lecture de la milliseconde du point comptee dans le suivant", "    if (ms == courbeDebits.debut)    return false    end", ""),
+    ("sommes gardees d'un point a l'autre", "        s[i] = [0, 0]\n", ""),
+    ("valeur inconnue comptee a 0", "if (valeurs[i] != nil)    s[i][0] += valeurs[i]    s[i][1] += 1    end",
+     "s[i][0] += valeurs[i] == nil ? 0 : valeurs[i]    s[i][1] += 1"),
+    ("pas fixe de 30 s", "ms - a < d * 60000 / courbeDebits.POINTS", "ms - a < 30000"),
+    ("changement de duree sans vidage", "if (d != courbeDebits.dureeVue || ", "if ("),
+    ("vidage sans repousser la courbe", "    if (courbeDebits.histo != nil)    courbeDebits.points += courbeDebits.POINTS    end", ""),
+    ("pas de point tout de suite apres un vidage", "    courbeDebits.debut = nil\nend", "end"),
+    ("duree hors liste acceptee", "return courbeDebits.DUREES.find(d) != nil ? d : courbeDebits.DEFAUT", "return d"),
+    ("duree voisine sans borne", "return (i < 0 || i >= size(courbeDebits.DUREES)) ? nil : courbeDebits.DUREES[i]",
+     "return courbeDebits.DUREES[i % size(courbeDebits.DUREES)]"),
+    ("etiquette du milieu fausse", "courbeDebits.texte(d * 2 / 3)", "courbeDebits.texte(d / 2)"),
+    ("heures entieres en « h 00 »", 'd % 60 == 0 ? str(d / 60) + " h" :', "false ? nil :"),
+]
+# Temoins de l'aide de ReglageEcranDebits (ecranDebitsAide.be)
+MUTANTS_AIDE = [
+    ("detail de l'aide equilibrage absent", 'if (sujet == "EQUILIBRAGE")', 'if (sujet == "EQUILIBRAGE_")'),
+    ("detail de l'aide courbe absent", 'if (sujet == "COURBE")', 'if (sujet == "COURBE_")'),
+    ("courbe absente de la liste de l'aide", '            ["courbe", "courbe <min>",', '            ["courbe_", "courbe <min>",'),
+]
 MUTANTS_INTERFACE = [
     ("chemin de pages.jsonl hors de /json/", 'ecranHaspmota.PAGES = "/json/pages.jsonl"', 'ecranHaspmota.PAGES = "/pages.jsonl"'),
     ("7e ligne de la page 1 jamais ecrite (pression, A9e)", "    pressionCircuit.ecrit(e, tasmota.millis())\n", ""),
@@ -270,7 +304,8 @@ MUTANTS_DRIVER = [
     ("bouton de mesure rapide de la page ignore", "                ecranDebitsAcquisition.equilibre(q)\n", ""),
     ("dbEq quelconque relaye", 'if (q == "on" || q == "off")', "if (q != nil)"),
     ("boutons de reglage de la page ignores", "                ecranDebitsFonctions.fixe(r[0], ecranDebitsFonctions.entier(r[1]), true)\n", ""),
-    ("dbReg : cle hors de la dalle acceptee", '(r[0] == "fenetre" || r[0] == "veille" || r[0] == "luminosite")', "true"),
+    ("dbReg : duree de la courbe ignoree", 'r[0] == "courbe" || ', ""),
+    ("dbReg : cle hors de la dalle acceptee", '(r[0] == "fenetre" || r[0] == "courbe" || r[0] == "veille" || r[0] == "luminosite")', "true"),
     ("dbReg : persist ecrit a chaque clic", "ecranDebitsFonctions.entier(r[1]), true)", "ecranDebitsFonctions.entier(r[1]), false)"),
 ]
 # Temoins de la simulation vue du 7B ecranDebitsSimulation.be
@@ -320,9 +355,10 @@ MUTANTS_ACQUISITION = [
 ]
 
 
-def lance_berry(dossier, module="-", driver="-", interface="-", generique="-", simulation="-", acquisition="-", courbes="-"):
+def lance_berry(dossier, module="-", driver="-", interface="-", generique="-", simulation="-", acquisition="-", courbes="-",
+                courbe="-", aide="-"):
     args = [str(BERRY), BANC, str(dossier), str(module), str(driver), str(interface), str(generique), str(simulation), str(acquisition),
-            "-", str(courbes)]
+            "-", str(courbes), str(courbe), str(aide)]
     try:
         r = subprocess.run(args, cwd=RACINE, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
                            stdin=subprocess.DEVNULL)
@@ -393,17 +429,18 @@ def chevauchements(pages, page):
 
 
 def controle_page3():
-    """Page 3 (Reglages) : 5 lignes au pas de 88 px (releve, veille, luminosite, simulation, mesure rapide), rien ne se recouvre."""
+    """Page 3 (Reglages) : 6 lignes au pas de 86 px (releve, courbe, veille, luminosite, simulation, mesure rapide ; maquette B du
+    2026-12-08), rien ne se recouvre."""
     pages = PAGES.read_text(encoding="utf-8")
     objs = {j["id"]: j for j in (json.loads(l) for l in pages.splitlines() if l.strip()) if j.get("page") == 3 and j.get("id")}
-    ys = [objs[i]["y"] for i in (22, 32, 42, 52, 62) if i in objs]
+    ys = [objs[i]["y"] for i in (22, 72, 32, 42, 52, 62) if i in objs]
     pas = [b - a for a, b in zip(ys, ys[1:])]
     ecarts = chevauchements(pages, 3)
-    ok = len(ys) == 5 and pas == [88, 88, 88, 88] and not ecarts and objs[62]["text"] == "Lancer la mesure rapide"
+    ok = len(ys) == 6 and pas == [86] * 5 and not ecarts and objs[62]["text"] == "Lancer la mesure rapide"
     print(f"--- page 3 de pages.jsonl : boutons de lignes a y={ys}, pas {pas}, chevauchements : {ecarts or 'aucun'}")
     # temoins : la derniere ligne reculee sur la precedente, ou poussee hors de la dalle
-    haut = pages.replace('"id":62,"obj":"btn","x":520,"y":452', '"id":62,"obj":"btn","x":520,"y":400')
-    bas = pages.replace('"id":62,"obj":"btn","x":520,"y":452', '"id":62,"obj":"btn","x":520,"y":560')
+    haut = pages.replace('"id":62,"obj":"btn","x":520,"y":502', '"id":62,"obj":"btn","x":520,"y":450')
+    bas = pages.replace('"id":62,"obj":"btn","x":520,"y":502', '"id":62,"obj":"btn","x":520,"y":560')
     for nom, texte in [("ligne 6 sur la simulation", haut), ("ligne 6 hors de la dalle", bas)]:
         rouge = texte != pages and bool(chevauchements(texte, 3))
         print(f"  {'OK   ' if rouge else 'ECHEC'} page 3 : {nom}")
@@ -473,6 +510,9 @@ def main():
         ok = temoins(tmp, SIMULATION, MUTANTS_SIMULATION, "simulation", lambda d, c: lance_berry(d, "-", "-", "-", "-", c)) and ok
         ok = temoins(tmp, ACQUISITION, MUTANTS_ACQUISITION, "acquisition", lambda d, c: lance_berry(d, "-", "-", "-", "-", "-", c)) and ok
         ok = temoins(tmp, COURBES, MUTANTS_COURBES, "courbes", lambda d, c: lance_berry(d, "-", "-", "-", "-", "-", "-", c)) and ok
+        ok = temoins(tmp, COURBE_DEBITS, MUTANTS_COURBE_DEBITS, "courbeDebits",
+                     lambda d, c: lance_berry(d, "-", "-", "-", "-", "-", "-", "-", c)) and ok
+        ok = temoins(tmp, AIDE, MUTANTS_AIDE, "aide", lambda d, c: lance_berry(d, "-", "-", "-", "-", "-", "-", "-", "-", c)) and ok
     print("BANC_ECRAN_DEBITS (enveloppe):", "VERT" if ok else "ROUGE")
     return 0 if ok else 1
 

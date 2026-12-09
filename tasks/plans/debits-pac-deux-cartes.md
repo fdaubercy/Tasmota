@@ -4,7 +4,7 @@ titre: Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maît
 objectif: Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs
 statut: actif
 cree: 2026-11-28
-maj: 2026-12-07 (A6j terminée : bandeau du 7B jusqu'à 56 s sur 60 s, FS des deux cartes envoyés ; A4 : relevé de 24 h noté)
+maj: 2026-12-08 (A9f : durée réglable de la courbe des débits faite hors carte, bancs verts ; FS du 7B à envoyer)
 famille: debits-energie
 liens: debitmetres-chauffage, debits-deux-cartes, atelier-ecrans, historique-debits, equilibrage-par-la-carte, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
 spec: 2026-11-09-debits-deux-cartes-design.md, 2026-11-29-debits-vue-a-design.md, 2026-11-30-memo-equilibrage-design.md
@@ -695,7 +695,23 @@ graphique ; « Pressions et T° Eau PAC » montre de la même façon la pression
   masque sur le graphique, valeurs de la liste choisie à gauche ; historique des 3 nouvelles séries tenu même quand la liste
   montre les débits ; banc `banc_ecran_debits.py` (changement de liste, case décochée = série masquée, témoins)
 - [ ] Atelier des écrans (`ecran.json` puis `pages.jsonl`), RAM mesurée avant et après (tas du 7B), docs (`DEBITS_PAC.md`),
-  relectures, commit ; avec l'accord de l'utilisateur, FS du 7B et captures de la dalle
+  relectures, commit ; avec l'accord de l'utilisateur, FS du 7B et captures de la dalle.
+  Fait le 2026-12-08 : commit ca737f87f ; FS du 7B par la page Build (accord de l'utilisateur), premier essai en échec au PC
+  (`uv` en délai dépassé, CPU à 100 %, `setup_python_env` à None, carte non touchée), second réussi (buildfs 541 s), carte
+  redémarrée vers 19:20:30 en « RTC Watch dog reset » (motif connu, voir A4), stable ensuite ; tas 102 Ko avant, 103 Ko après
+  (PSRAM 2 657 puis 2 700 Ko) ; sur la carte à 19:25 : `eauPac.bec` et `ecranCourbes.bec` présents, 9 séries, page 8 « 44,5 »,
+  « 51,1 », « 0,77 », écart -6,6 °C, ligne web « T° eau PAC aller / retour 44,5 / 51,1 °C écart -6,6 °C ». Reste : la dalle vue
+  par l'utilisateur (page 8, liste PAC et cases de la page Courbes)
+- [ ] Durée réglable de la courbe des débits (demande de l'utilisateur du 2026-12-08, proposition acceptée) : ligne « Courbe des
+  débits » sur la page Réglages de la dalle et la page web, 30 min, 1 h, 2 h, 6 h ou 12 h (60 points, un point = moyenne des
+  relevés depuis le précédent), persist `modules.ecranDebits`, `ReglageEcranDebits courbe <min>` ; changement = courbe vidée ;
+  liste PAC fixe à 5 h ; maquette de la page Réglages à 6 lignes d'abord ; bancs avec témoins
+  Fait le 2026-12-08 (pas encore sur la carte) : maquette B choisie (`outils_docs/ecran_debits_7B/README.md`) ; `courbeDebits.be`
+  (dossier du 7B, FS seul : l'historique solidifié de `ecranFonctions` reste pour la cave), aide de `ReglageEcranDebits` sortie
+  dans `ecranDebitsAide.be` (`ecranDebitsFonctions.be` 497 → 475 lignes), page 3 réécrite par l'atelier (6 lignes au pas de 86 px),
+  étiquettes du temps de la page 2 suivant la durée, `dbReg=courbe` sur la page d'accueil ; `banc_ecran_debits.py` VERT
+  (299 vérifications ; témoins de `courbeDebits.be` et de l'aide), `banc_demarrage.py --carte` réenregistré (2 `.bec`, 2 règles).
+  Reste : relectures, commit, FS du 7B avec l'accord de l'utilisateur, essai sur la dalle
 
 ## Améliorations restantes
 - [ ] [projet] Mesure rapide (A6b, relectures du 2026-12-06) : clé `actif` dans le modèle d'écran `equilibrage` au lieu de la comparaison du libellé dans `ecranHaspmota.be` ; libellé du mémo (« Mesure rapide en cours · arrêter ») aligné sur « Lancer / Arrêter la mesure rapide » ; état « demande envoyée, en attente » après un clic tant que le bit 14 n'a pas confirmé ; bouton du mémo actif en simulation (voulu ?)

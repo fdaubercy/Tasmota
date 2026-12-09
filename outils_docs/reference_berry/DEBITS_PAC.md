@@ -201,12 +201,21 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   « T° eau PAC » (tuile du menu, symbole thermomètre `F050F` de `mdi-menu.ttf`) : aller, retour, pression en lignes à barre
   (0 à 60 °C ; pression comme la page 1), écart aller - retour, âge des mesures ; ligne « T° eau PAC aller / retour » sous la
   pression de la page d'accueil web. Page « Courbes » (page 2, `ecranCourbes.be`) : liste déroulante `p2b5` « Débits »
-  (30 min, comme avant) ou « Pressions et T° Eau PAC » (5 h : un point toutes les 5 min, 60 points, tenus par `eauPac`
+  (durée réglable, puce suivante) ou « Pressions et T° Eau PAC » (5 h : un point toutes les 5 min, 60 points, tenus par `eauPac`
   même quand la liste montre les débits) ; une case par série (`p2b11` à `p2b61`, coche = glyphe MDI `check` de
   `mdi-menu.ttf`) qui masque ou montre sa courbe (`hide_series`) ; °C sur l'axe de gauche (0 à 60), bar sur l'axe secondaire
   (0 à 2, étiquettes `p2b76` à `p2b84` visibles en liste PAC). Liste et cases reviennent à « Débits », tout coché, à chaque
   démarrage de l'interface. Bancs : `banc_eau_pac.py` (module, témoins), cas A9f de `banc_ecran_debits.py` (liste, cases,
   axes, page 8 ; témoins de `ecranCourbes.be`).
+- **Durée de la courbe des débits** (plan `debits-pac-deux-cartes`, A9f, maquette B de `outils_docs/ecran_debits_7B/`) :
+  `modules.ecranDebits.courbe` en minutes, 30 (défaut, aussi pour une valeur hors liste), 60, 120, 360 ou 720. Réglée par la
+  ligne « Courbe des débits » de la page 3 de la dalle (2e ligne, boutons `p3b72` et `p3b74`, valeur `p3b73`), la même ligne
+  de la page d'accueil web (`dbReg=courbe:<min>`) ou `ReglageEcranDebits courbe <min>`. 60 points ; un point = moyenne des
+  débits lus chaque seconde depuis le point précédent (donc des relevés, pondérés par leur durée), le premier tout de suite ;
+  changer la durée vide la courbe. Étiquettes du temps (`p2b72` à `p2b75`) suivant la durée. Tenu par `courbeDebits.be`
+  (dossier du 7B, FS seul) : l'historique de `ecranFonctions` (pas fixe de 30 s, solidifié) ne sert plus qu'à l'écran de la
+  cave. L'aide de `ReglageEcranDebits` est dans `ecranDebitsAide.be`, importé seulement quand on la demande. Bancs : cas
+  « courbe des débits » de `banc_ecran_debits.py`, témoins de `courbeDebits.be` et de l'aide.
 - **Vérifier** : bancs hors carte `python outils_docs/scripts_python/berry/banc_debits.py` (calcul, JSON, écran, capteur
   muet, réglages, veille ; témoins) et `banc_demarrage.py --carte tasmota32s3-bureau-serveur-debits-pac` (code 0 = vert).
 

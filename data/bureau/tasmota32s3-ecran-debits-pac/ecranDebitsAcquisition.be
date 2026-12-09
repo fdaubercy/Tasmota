@@ -156,7 +156,7 @@ def ecranDebitsAcquisition_ligneEquilibrage(actif)
 end
 ecranDebitsAcquisition.ligneEquilibrage = ecranDebitsAcquisition_ligneEquilibrage
 
-# Detail de l'aide « ReglageEcranDebits equilibrage » (appele par ecranDebitsFonctions.aideReglageEcranDebits)
+# Detail de l'aide « ReglageEcranDebits equilibrage » (appele par ecranDebitsAide.aide)
 def ecranDebitsAcquisition_aideEquilibrage()
     return ["Parametre : on, off, ou rien (l'inverse de l'etat lu : bit 14 du mot d'etats de l'acquisition).",
             "Effet : envoie ReglageDebits equilibrage <on|off> a l'acquisition (IP apprise par ModBus) : releve toutes les 2 s, arret seul apres 30 min.",

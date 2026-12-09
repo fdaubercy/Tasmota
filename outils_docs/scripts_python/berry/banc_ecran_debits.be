@@ -47,6 +47,8 @@ ecris(SORTIE + "/modules/ecranFonctions.be", lis(GENERIQUE))
 ecris(SORTIE + "/modules/ecranDebitsSimulation.be", lis(SIMULATION))
 ecris(SORTIE + "/modules/ecranDebitsAcquisition.be", lis(ACQUISITION))
 ecris(SORTIE + "/modules/ecranDebitsQr.be", lis(QR))
+ecris(SORTIE + "/modules/courbeDebits.be", lis(argument(10, CARTE + "courbeDebits.be")))   # courbe a duree reglable (A9f)
+ecris(SORTIE + "/modules/ecranDebitsAide.be", lis(argument(11, CARTE + "ecranDebitsAide.be")))      # aide de ReglageEcranDebits
 ecris(SORTIE + "/modules/mqtt.be", "import global\nvar m = module('mqtt')\nm.subscribe = def (t, f) global.ABONNES.push(t) end\nreturn m\n")
 ecris(SORTIE + "/modules/pressionCircuit.be", lis(CARTE + "pressionCircuit.be"))   # 7e ligne de la page 1 (son banc : banc_pression_circuit.py)
 ecris(SORTIE + "/modules/eauPac.be", lis(CARTE + "eauPac.be"))           # page 8 (A9f, son banc : banc_eau_pac.py)
@@ -328,8 +330,8 @@ for j: lignes
 end
 verifie("chaque ligne lisible et chaque objet dans la dalle 1024 x 600 : " + str(dehors), size(dehors) == 0)
 verifie("aucun objet en double : " + str(doublons), size(doublons) == 0)
-verifie("tuiles du menu : actions p1 a p6 (Debits, Courbes, Reglages, Equilibrage, Systeme, QR code), p8 (T° eau PAC, A9f), puis Radiateurs (p7) et Retour au memo (p4)",
-        actions == ["p1", "p2", "p3", "p4", "p5", "p6", "p8", "p7", "p4"])
+verifie("tuiles du menu : Debits, T° eau PAC (p8, entre Debits et Courbes, demande du 2026-12-08), Courbes, Reglages, Equilibrage, Systeme, QR code, puis Radiateurs (p7) et Retour au memo (p4)",
+        actions == ["p1", "p8", "p2", "p3", "p4", "p5", "p6", "p7", "p4"])
 verifie("page 0 sans dimming_time ni antiburn ni fond (HASPmota ne gere pas la veille, layer_top transparent)", size(reglagesP0) == 0)
 var barres = []
 var sansContour = []
@@ -384,7 +386,9 @@ pose(7, 4096 + 1, 21)
 verifie("mot d'etats perime : non frais, aucun muet", edf.etats(global.T)["frais"] == false && edf.etats(global.T)["muets"] == [false, false, false, false, false, false])
 
 print("--- modele d'ecran")
-def raz()    ecf.histo = nil    ecf.histoA = nil    ecf.points = 0    edf.courbeMax = 1000    end
+import courbeDebits
+var cbd = courbeDebits
+def raz()    cbd.histo = nil    cbd.debut = nil    cbd.points = 0    cbd.dureeVue = nil    edf.courbeMax = 1000    end
 efface()
 global.JOURNAL = []
 edf.modele(global.T)
@@ -409,14 +413,15 @@ e3["nom"] = nom3
 verifie("total de 6 voies valides : « Total 324,0 L/min » sans « partiel »", m["total"] == "Total 324,0 L/min")
 verifie("releve recu a l'instant : « relevé il y a 0 s », pastille verte", m["age"] == 0 && m["releve"] == "relevé il y a 0 s sur 10 s" && m["liaison"] == "vert")
 var lw = edf.lignesWeb(global.T)
-verifie("lignesWeb (vue A) : 13 lignes (pression sous le total, 3 reglages, bouton de simulation, bouton de mesure rapide en dernier), 123,45 en voie 1, voie 2 muette, voie 3 imprecise, releve il y a 0 s sur 10 s",
-        size(lw) == 13 && string.find(lw[11], "dbSimu=rampe") >= 0 && string.find(lw[12], "dbEq=on") >= 0 && string.find(lw[0], ">123,45<") >= 0 && string.find(lw[1], "capteur muet ?") >= 0
+verifie("lignesWeb (vue A) : 14 lignes (pression sous le total, 4 reglages, bouton de simulation, bouton de mesure rapide en dernier), 123,45 en voie 1, voie 2 muette, voie 3 imprecise, releve il y a 0 s sur 10 s",
+        size(lw) == 14 && string.find(lw[12], "dbSimu=rampe") >= 0 && string.find(lw[13], "dbEq=on") >= 0 && string.find(lw[0], ">123,45<") >= 0 && string.find(lw[1], "capteur muet ?") >= 0
         && string.find(lw[2], "imprécis") >= 0 && string.find(lw[6], "relevé il y a 0 s sur 10 s") >= 0)
 verifie("lignesWeb : nom complet du persist (« Débit » garde sur la page web)", string.find(lw[0], "Débit Cuisine + WC") >= 0)
 verifie("lignesWeb : pression du circuit juste sous le total (A9e), sans mesure", string.find(lw[6], "Total") >= 0
         && string.find(lw[7], "Pression du circuit") >= 0 && string.find(lw[7], "aucune mesure") >= 0
         && string.find(lw[7], "T° eau PAC aller / retour") > string.find(lw[7], "Pression du circuit"))
-verifie("reglages en texte : 10 s, 5 min, 80 %", m["reglages"]["fenetre"] == "10 s" && m["reglages"]["veille"] == "5 min" && m["reglages"]["luminosite"] == "80 %" && size(m["reglages"]) == 3)
+verifie("reglages en texte : 10 s, 30 min, 5 min, 80 %", m["reglages"]["fenetre"] == "10 s" && m["reglages"]["courbe"] == "30 min" && m["reglages"]["veille"] == "5 min"
+        && m["reglages"]["luminosite"] == "80 %" && size(m["reglages"]) == 4)
 # Page « QR code » : sous-map `qr` du modele, lue du fichier /json/qrcode.json et de la box, pas a chaque seconde
 print("--- page QR code")
 import ecranDebitsQr as edq
@@ -536,6 +541,92 @@ for k: 1 .. 70
 end
 verifie("73 points : la liste reste a 60, plus de trace des premiers", size(h[0]) == 60 && h[0][0] == 1234 && m["points"] == 73)
 verifie("haut de l'axe : 12,34 L/min arrondi a 14 L/min (multiple de 2)", m["courbeMax"] == 1400)
+verifie("duree par defaut : 30 min, etiquettes -30 / -20 / -10 min, reglage « 30 min », historique de ecranFonctions inutilise",
+        [m["axe"]["x1"], m["axe"]["x2"], m["axe"]["x3"], m["axe"]["x4"]] == ["-30 min", "-20 min", "-10 min", "maint."] && m["reglages"]["courbe"] == "30 min"
+        && ecf.histo == nil)
+
+print("--- historique generique de ecranFonctions (ecran de la cave ; le 7B a le sien, courbeDebits)")
+ecf.histo = nil    ecf.histoA = nil    ecf.points = 0
+verifie("premier point tout de suite, 60 valeurs par serie", ecf.echantillonne([150, 250]) && ecf.points == 1 && size(ecf.histo[0]) == 60
+        && ecf.histo[0][59] == 150 && ecf.histo[0][58] == nil)
+global.T += 29
+verifie("29 s plus tard : pas de point", !ecf.echantillonne([160, 250]) && ecf.points == 1)
+global.T += 1
+verifie("30 s : un point, le plus vieux retire, 60 valeurs", ecf.echantillonne([160, 250]) && ecf.points == 2 && ecf.histo[0][59] == 160
+        && ecf.histo[0][58] == 150 && size(ecf.histo[0]) == 60)
+ecf.histo = nil    ecf.histoA = nil    ecf.points = 0
+
+print("--- courbe des debits : duree reglable, un point = moyenne depuis le precedent (A9f, maquette B)")
+var hAvant = h
+global.modules["ecranDebits"]["courbe"] = 60
+global.T += 1
+poseTout([1000, 250, 350, 450, 550, 650], 4096, 0)
+m = edf.modele(global.T)
+h = m["historique"]
+verifie("courbe 60 min : courbe videe (nouvelles listes, 60 points de plus pour tout repousser), premier point tout de suite",
+        h != hAvant && m["points"] == 73 + 60 + 1 && size(h[0]) == 60 && h[0][59] == 1000 && h[0][58] == nil && h[0][0] == nil)
+verifie("courbe 60 min : etiquettes -1 h / -40 min / -20 min, reglage « 1 h »",
+        [m["axe"]["x1"], m["axe"]["x2"], m["axe"]["x3"]] == ["-1 h", "-40 min", "-20 min"] && m["reglages"]["courbe"] == "1 h")
+for k: 1 .. 59
+    global.T += 1
+    poseTout([k < 30 ? 100 : 200, 250, 350, 450, 550, 650], 4096, 0)
+    m = edf.modele(global.T)
+end
+verifie("59 s apres le point : pas encore de point (pas de 60 s)", m["points"] == 134 && h[0][59] == 1000)
+global.T += 1
+poseTout([200, 250, 350, 450, 550, 650], 4096, 0)
+pose(2, 250, 99)
+m = edf.modele(global.T)
+verifie("60 s : un point = moyenne des 60 lectures (29 a 1,00 et 31 a 2,00 L/min -> 152), arrondie", m["points"] == 135 && h[0][59] == 152 && h[0][58] == 1000)
+verifie("voie inconnue a la derniere seconde seulement : moyenne des 59 lectures connues", h[1][59] == 250)
+for k: 1 .. 60
+    global.T += 1
+    poseTout([300, 250, 350, 450, 550, 650], 4096, 0)
+    pose(3, 350, 99)
+    m = edf.modele(global.T)
+end
+verifie("voie inconnue sur tout le pas : point nil (trou)", m["points"] == 136 && h[2][59] == nil && h[0][59] == 300)
+global.modules["ecranDebits"]["courbe"] = 45
+global.T += 1
+m = edf.modele(global.T)
+verifie("duree hors liste (45) dans le persist : 30 min par defaut, courbe videe", m["axe"]["x1"] == "-30 min" && m["reglages"]["courbe"] == "30 min"
+        && m["points"] == 136 + 60 + 1 && m["historique"] != h)
+var axes = []
+for d: [120, 360, 720]
+    global.modules["ecranDebits"]["courbe"] = d
+    m = edf.modele(global.T)
+    axes.push([m["axe"]["x1"], m["axe"]["x2"], m["axe"]["x3"], m["reglages"]["courbe"]])
+end
+verifie("etiquettes 2 h, 6 h, 12 h : " + str(axes), axes == [["-2 h", "-1 h 20", "-40 min", "2 h"], ["-6 h", "-4 h", "-2 h", "6 h"], ["-12 h", "-8 h", "-4 h", "12 h"]])
+global.modules["ecranDebits"]["courbe"] = 720
+global.T += 1
+m = edf.modele(global.T)
+var p720 = m["points"]
+global.T += 718
+m = edf.modele(global.T)
+var p719 = m["points"]
+global.T += 1
+verifie("12 h : pas de 720 s (rien a 719 s, un point a 720 s)", p719 == p720 && edf.modele(global.T)["points"] == p720 + 1)
+global.TIMERS = {}
+global.SAUVES = 0
+var aj = [edf.ajuste("courbe", 1), global.modules["ecranDebits"]["courbe"], edf.ajuste("courbe", -1), global.modules["ecranDebits"]["courbe"]]
+verifie("boutons : + a 12 h refuse (borne), - vers 6 h, persist ecrit en differe : " + str(aj), aj == [false, 720, true, 360] && global.SAUVES == 0
+        && global.TIMERS.find("ecranFonctions_sauve") != nil)
+global.modules["ecranDebits"]["courbe"] = 45
+verifie("duree hors liste (45) editee a la main : affichee 30 min, le bouton + mene a 1 h", edf.courant("courbe") == 30
+        && edf.ajuste("courbe", 1) && global.modules["ecranDebits"]["courbe"] == 60)
+global.modules["ecranDebits"]["courbe"] = 30
+verifie("bouton - a 30 min refuse, + vers 1 h", !edf.ajuste("courbe", -1) && edf.ajuste("courbe", 1) && global.modules["ecranDebits"]["courbe"] == 60)
+verifie("fixe : 45 refuse (hors liste, meme dans les bornes), 120 accepte", !edf.fixe("courbe", 45, false) && global.modules["ecranDebits"]["courbe"] == 60
+        && edf.fixe("courbe", 120, false) && global.modules["ecranDebits"]["courbe"] == 120)
+global.modules["ecranDebits"]["courbe"] = 30
+raz()
+for k: 1 .. 73                                   # historique d'avant cette section : 73 points a 12,34 L/min
+    global.T += 30
+    poseTout([1234, 250, 350, 450, 550, 650], 4096, 0)
+    m = edf.modele(global.T)
+end
+verifie("retour a 30 min : 73 points, axe 14 L/min (etat attendu par la suite du banc)", m["points"] == 73 && m["courbeMax"] == 1400)
 
 print("--- ecran HASPmota : demarrage")
 import ecranHaspmota
@@ -583,8 +674,8 @@ for r: global.REGLES
     ids = ids && r[2] == "ecranHaspmota"
     if (r[1] == ecranHaspmota.bouton)    nBoutons += 1    elif (r[1] == ecranHaspmota.navigue)    nNav += 1    elif (r[1] == ecranHaspmota.commande)    nCmd += 1    end
 end
-verifie("6 regles des boutons - / +, 2 sauts du memo (Radiateurs, Retour), 2 commandes (simulation, mesure rapide : hasp#pNbNN#event), id ecranHaspmota ; celles du menu, id ecranMenu",
-        nBoutons == 6 && nNav == 2 && nCmd == 2 && regles.find("hasp#p3b52#event") != nil && regles.find("hasp#p3b62#event") != nil && regles.find("hasp#p3b22#event") != nil && ids)
+verifie("8 regles des boutons - / + (dont la courbe p3b72, p3b74), 2 sauts du memo (Radiateurs, Retour), 2 commandes (simulation, mesure rapide : hasp#pNbNN#event), id ecranHaspmota ; celles du menu, id ecranMenu",
+        nBoutons == 8 && nNav == 2 && regles.find("hasp#p3b72#event") != nil && regles.find("hasp#p3b74#event") != nil && nCmd == 2 && regles.find("hasp#p3b52#event") != nil && regles.find("hasp#p3b62#event") != nil && regles.find("hasp#p3b22#event") != nil && ids)
 # Chaque bouton a commande de la dalle : sa regle, son objet dans pages.jsonl (generee par l'atelier) et une sous-commande documentee
 var cmdsOk = size(ecranHaspmota.COMMANDES) == 2
 for idE: ecranHaspmota.COMMANDES.keys()
@@ -638,7 +729,7 @@ verifie("page Courbes : memes valeurs et couleurs", texte("p2b13") == "123,45" &
 verifie("en-tete : total, releve, pastille verte", texte("p0b4") == "Total 324,0 L/min" && texte("p0b3") == "relevé il y a 0 s sur 10 s" && global.p0b2.bg_color == "#3FD08A")
 verifie("menu : tuile « Débits » (page 1) en bleu, symbole et nom fonces ; les autres en gris, texte clair", global.p0b201.bg_color == "#3FA7FF" && global.p0b202.bg_color == "#1F2B38"
         && global.p0b203.bg_color == "#1F2B38" && global.p0b211.text_color == "#06121F" && global.p0b221.text_color == "#06121F" && global.p0b212.text_color == "#E8EDF2")
-verifie("page Reglages : 10 s, 5 min, 80 %", texte("p3b23") == "10 s" && texte("p3b33") == "5 min" && texte("p3b43") == "80 %")
+verifie("page Reglages : 10 s, 30 min, 5 min, 80 %", texte("p3b23") == "10 s" && texte("p3b73") == "30 min" && texte("p3b33") == "5 min" && texte("p3b43") == "80 %")
 verifie("courbe : les 60 points de l'historique pousses par serie au 1er affichage, axe 0 a 14 L/min", size(ch.points[0]) == 60 && ch.points[0][59] == 1234 && ch.points[0][0] == 1234
         && size(ch.points[5]) == 60 && ch.axe == [1, 0, 1400] && texte("p2b71") == "14 L/min")
 pose(6, 7, 99)
@@ -926,9 +1017,9 @@ global.JOURNAL = []
 global.SAUVES = 0
 r("ReglageEcranDebits", 0, "fenetre 15", nil)
 var rep = json.load(global.REPONSE)["ReglageEcranDebits"]
-verifie("fenetre 15 : ecrite au persist, sauvee tout de suite, relayee a l'acquisition sans attendre, reponse avec les 5 reglages", edf.reglage("fenetre") == 15 && global.SAUVES == 1
+verifie("fenetre 15 : ecrite au persist, sauvee tout de suite, relayee a l'acquisition sans attendre, reponse avec les 6 reglages", edf.reglage("fenetre") == 15 && global.SAUVES == 1
         && size(global.TIMERS) == 1 && global.TIMERS.find("ecranDebitsFenetre")[0] == 0
-        && rep["fenetre"] == 15 && rep["veille"] == 5 && rep["extinction"] == 30 && rep["luminosite"] == 80 && rep["pwmInverse"] == "ON" && size(rep) == 5)
+        && rep["fenetre"] == 15 && rep["veille"] == 5 && rep["extinction"] == 30 && rep["luminosite"] == 80 && rep["pwmInverse"] == "ON" && rep["courbe"] == 30 && size(rep) == 6)
 r("ReglageEcranDebits", 0, "fenetre 1", nil)
 r("ReglageEcranDebits", 0, "fenetre 61", nil)
 r("ReglageEcranDebits", 0, "fenetre abc", nil)
@@ -960,7 +1051,8 @@ global.modules["ecranDebits"]["veille"] = 5
 var aide = edf.aideReglageEcranDebits
 var cles = []
 for a: aide(nil)    cles.push(a[0])    end
-verifie("aide : fenetre, veille, extinction, luminosite, pwmInverse, simulation, equilibrage, detail de chacune", cles == ["fenetre", "veille", "extinction", "luminosite", "pwmInverse", "simulation", "equilibrage"]
+verifie("aide : fenetre, courbe, veille, extinction, luminosite, pwmInverse, simulation, equilibrage, detail de chacune", cles == ["fenetre", "courbe", "veille", "extinction", "luminosite", "pwmInverse", "simulation", "equilibrage"]
+        && aide("courbe") != nil && string.find(aide("COURBE")[-1], "ReglageEcranDebits courbe 120") >= 0
         && aide("simulation") != nil && aide("equilibrage") != nil && size(aide("EQUILIBRAGE")) >= 3 && string.find(aide("EQUILIBRAGE")[-1], "ReglageEcranDebits equilibrage") >= 0 && aide("FENETRE") != nil && aide("veille") != nil && aide("extinction") != nil && aide("luminosite") != nil && aide("pwminverse") != nil && aide("autre") == nil)
 
 print("--- simulation (plan debits-pac-deux-cartes A2b) : bit 13, bandeau, bouton, relais vers l'acquisition")
@@ -1088,10 +1180,12 @@ global.modules["ecranDebits"]["veille"] = 5
 global.modules["ecranDebits"]["luminosite"] = 80
 poseTout([100, 100, 100, 100, 100, 100], 4096 + (30 << 16), 5)
 var lw6 = edf.lignesWeb(global.T)
-verifie("page web : releve 30 s (- vers 29, + vers 31), veille 5 min (4, 6), luminosite 80 % (70, 90), simulation puis mesure rapide", size(lw6) == 13
+verifie("page web : releve 30 s (- vers 29, + vers 31), courbe 30 min (+ vers 60 seul), veille 5 min (4, 6), luminosite 80 % (70, 90), simulation puis mesure rapide", size(lw6) == 14
         && string.find(lw6[8], "Relevé des débits") >= 0 && string.find(lw6[8], "dbReg=fenetre:29") >= 0 && string.find(lw6[8], "dbReg=fenetre:31") >= 0
-        && string.find(lw6[8], ">30 s<") >= 0 && string.find(lw6[9], "dbReg=veille:4") >= 0 && string.find(lw6[9], "dbReg=veille:6") >= 0
-        && string.find(lw6[10], "dbReg=luminosite:70") >= 0 && string.find(lw6[10], "dbReg=luminosite:90") >= 0 && string.find(lw6[11], "dbSimu=") >= 0)
+        && string.find(lw6[8], ">30 s<") >= 0 && string.find(lw6[9], "Courbe des débits") >= 0 && string.find(lw6[9], ">30 min<") >= 0
+        && string.find(lw6[9], "dbReg=courbe:60") >= 0 && string.find(lw6[9], "dbReg=courbe:") == string.find(lw6[9], "dbReg=courbe:60")
+        && string.find(lw6[10], "dbReg=veille:4") >= 0 && string.find(lw6[10], "dbReg=veille:6") >= 0
+        && string.find(lw6[11], "dbReg=luminosite:70") >= 0 && string.find(lw6[11], "dbReg=luminosite:90") >= 0 && string.find(lw6[12], "dbSimu=") >= 0)
 verifie("pied de la page : « relevé il y a 5 s sur 30 s »", string.find(lw6[6], "relevé il y a 5 s sur 30 s") >= 0)
 poseTout([100, 100, 100, 100, 100, 100], 4096 + (60 << 16), 5)
 lw6 = edf.lignesWeb(global.T)
@@ -1174,21 +1268,21 @@ try
     var eqm = edf.modele(global.T).find("equilibrage", {})
     var eqw = edf.lignesWeb(global.T)
     verifie("hors mesure rapide : bit 14 faux, bouton « Lancer la mesure rapide », ligne de la page vers dbEq=on apres le bouton de simulation", edf.etats(global.T).find("equilibrage") == false
-            && eqm.find("bouton") == "Lancer la mesure rapide" && size(eqw) == 13 && string.find(eqw[11], "dbSimu=rampe") >= 0
-            && eqw[12] == "<tr><td colspan=2 style='padding-top:8px'><button onclick='la(\"&dbEq=on\");'>Lancer la mesure rapide</button></td></tr>")
+            && eqm.find("bouton") == "Lancer la mesure rapide" && size(eqw) == 14 && string.find(eqw[12], "dbSimu=rampe") >= 0
+            && eqw[13] == "<tr><td colspan=2 style='padding-top:8px'><button onclick='la(\"&dbEq=on\");'>Lancer la mesure rapide</button></td></tr>")
     poseTout([100, 200, 300, 400, 500, 600], 4096 + 16384, 0)
     eqm = edf.modele(global.T).find("equilibrage", {})
     eqw = edf.lignesWeb(global.T)
     verifie("bit 14 frais : equilibrage vrai, simulation faux (bits independants), bouton « Arrêter la mesure rapide », ligne vers dbEq=off, fond bleu et texte sombre",
             edf.etats(global.T).find("equilibrage") == true && edf.etats(global.T)["simulation"] == false && eqm.find("bouton") == "Arrêter la mesure rapide"
-            && eqw[12] == "<tr><td colspan=2 style='padding-top:8px'><button onclick='la(\"&dbEq=off\");' style='background:#3FA7FF;color:#10161E'>Arrêter la mesure rapide</button></td></tr>")
-    verifie("ligne de la page : aucune accolade (la page de Tasmota remplace {s} {m} {e} {t} dans le texte)", string.find(eqw[12], "{") < 0 && string.find(eda.ligneEquilibrage(false), "{") < 0)
+            && eqw[13] == "<tr><td colspan=2 style='padding-top:8px'><button onclick='la(\"&dbEq=off\");' style='background:#3FA7FF;color:#10161E'>Arrêter la mesure rapide</button></td></tr>")
+    verifie("ligne de la page : aucune accolade (la page de Tasmota remplace {s} {m} {e} {t} dans le texte)", string.find(eqw[13], "{") < 0 && string.find(eda.ligneEquilibrage(false), "{") < 0)
     poseTout([100, 200, 300, 400, 500, 600], 4096 + 8192, 0)
     verifie("bit 13 seul : simulation vraie, equilibrage faux", edf.etats(global.T).find("equilibrage") == false && edf.etats(global.T)["simulation"] == true)
     poseTout([100, 200, 300, 400, 500, 600], 4096 + 8192 + 16384 + (2 << 16), 0)
     eqw = edf.lignesWeb(global.T)
     verifie("bits 13 et 14 ensemble, duree annoncee 2 s : les deux vrais, page avec bandeau, pression sous le total, boutons de simulation puis de mesure rapide",
-            edf.etats(global.T).find("equilibrage") == true && edf.etats(global.T)["simulation"] == true && eda.annoncee() == 2 && size(eqw) == 14
+            edf.etats(global.T).find("equilibrage") == true && edf.etats(global.T)["simulation"] == true && eda.annoncee() == 2 && size(eqw) == 15
             && string.find(eqw[8], "Pression du circuit") >= 0 && string.find(eqw[-2], "dbSimu=off") >= 0 && string.find(eqw[-1], "dbEq=off") >= 0)
     pose(7, 4096 + 16384, 21)
     verifie("mot d'etats perime : mesure rapide inconnue (faux), bouton « Lancer la mesure rapide »", edf.etats(global.T).find("equilibrage") == false
@@ -1247,7 +1341,7 @@ try
             && eda.equilibre("maybe") == false && erreurs() == 1 && eda.equilibre("") == true)
     global.TIMERS = {}
     var repE = json.load(global.REPONSE)["ReglageEcranDebits"]
-    verifie("la reponse de ReglageEcranDebits garde ses 5 reglages (la mesure rapide n'y est pas : elle vit dans l'acquisition)", size(repE) == 5 && repE.contains("fenetre"))
+    verifie("la reponse de ReglageEcranDebits garde ses 6 reglages (la mesure rapide n'y est pas : elle vit dans l'acquisition)", size(repE) == 6 && repE.contains("fenetre"))
 except .. as eeq, meq
     verifie("mesure rapide : aucune exception (" + str(eeq) + " " + str(meq) + ")", false)
 end
@@ -1342,7 +1436,7 @@ verifie("every_second : l'ecran est rafraichi, aucun log dans ce callback freque
 verifie("every_second : memoRegles.suit appele a l'heure locale", size(global.MEMO_SUIT) > 0 && global.MEMO_SUIT[-1] == global.T)
 global.WEB = []
 pilote.web_sensor()
-verifie("web_sensor : 13 lignes de la vue A (pression du circuit, boutons de simulation et de mesure rapide compris) envoyees, aucun log", size(global.WEB) == 13 && string.find(global.WEB[0], ">543,21<") >= 0 && size(global.JOURNAL) == 0)
+verifie("web_sensor : 14 lignes de la vue A (pression du circuit, boutons de simulation et de mesure rapide compris) envoyees, aucun log", size(global.WEB) == 14 && string.find(global.WEB[0], ">543,21<") >= 0 && size(global.JOURNAL) == 0)
 global.ARGS = {"dbSimu": "rampe"}
 global.TIMERS = {}
 global.URLS = []
@@ -1379,6 +1473,13 @@ global.ARGS = {"dbReg": "fenetre:31"}
 pilote.web_sensor()
 global.TIMERS["ecranDebitsFenetre"][1]()
 verifie("web_sensor : dbReg=fenetre:31 relaye ReglageDebits fenetre 31", global.URLS == ["http://192.168.4.2/cm?cmnd=ReglageDebits%20fenetre%2031"])
+global.ARGS = {"dbReg": "courbe:45"}
+pilote.web_sensor()
+var cb45 = global.modules["ecranDebits"].find("courbe")
+global.ARGS = {"dbReg": "courbe:120"}
+pilote.web_sensor()
+verifie("web_sensor : dbReg=courbe:120 applique (courbe:45, hors liste, ignore)", cb45 != 45 && edf.reglage("courbe") == 120)
+global.modules["ecranDebits"]["courbe"] = 30
 global.TIMERS = {}
 global.URLS = []
 var ext = edf.reglage("extinction")

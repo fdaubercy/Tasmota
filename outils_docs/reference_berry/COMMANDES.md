@@ -93,6 +93,7 @@ Sur le maître ModBus (`data/fs/modBus_TasmotaSlaveModBus.be`, enregistrée sous
 - `ReglageEcranDebits equilibrage [on|off]` (écran 7B) : relaie `ReglageDebits equilibrage <cible>` à l'acquisition ; sans argument, l'inverse de l'état lu (bit 14). Même effet que le bouton « mesure rapide » de la page Réglages, de la page d'accueil et du mémo `/equilibrage`.
 - `ReglageEcranDebits simulation [rampe|off]` (écran 7B) : relaie `ReglageDebits simulation tous <cible>` à l'acquisition ; sans argument, l'inverse de l'état lu. Même effet que le bouton de la page Réglages de l'écran.
 - `ReglageEcranDebits fenetre <s>` (écran 7B, « Relevé des débits ») : 2 à 60 s, relayée à l'acquisition (`ReglageDebits fenetre <s>`), qui l'annonce ensuite dans son mot d'états. Aussi par les boutons - / + de la dalle et de la page d'accueil du 7B.
+- `ReglageEcranDebits courbe <min>` (écran 7B, « Courbe des débits ») : durée de la courbe des débits, 30, 60, 120, 360 ou 720 min (60 points, un point = moyenne des relevés depuis le précédent) ; changer la durée vide la courbe. Gardée dans `modules.ecranDebits.courbe`. Aussi par les boutons - / + de la dalle et de la page d'accueil du 7B.
 - Les autres sous-commandes (`k`, `nom`, `fenetre`, `veille`...) : `ReglageDebits aide`, `ReglageEcranDebits aide`, et `outils_docs/reference_berry/DEBITS_PAC.md`.
 
 ## Commandes sans sous-commande documentée ici

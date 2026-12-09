@@ -4,14 +4,14 @@
 # ecranLvgl.be. Compile en .bec par demarrage.compile, importe par controleEcranDebits.be. Non solidifie.
 # Objets : page 0 (sur toutes les pages) p0b1 titre, p0b2 pastille, p0b3 releve, p0b4 total, p0b201 a p0b236 menu sandwich (construit par l'atelier, gere par ecranMenu.be) ;
 # page 1 voie n : p1b<10n+1> nom, +2 barre, +3 debit, +4 unite, +5 part ; page 2 (liste, cases, courbe) : ecranCourbes.be ;
-# page 8 : eauPac.be ; page 3 : p3b<k>3 valeur, p3b<k>2 bouton -, p3b<k>4 bouton + (k = 2 fenetre, 3 veille,
-# 4 luminosite), p3b52 bouton de simulation, p3b62 bouton de mesure rapide ; p0b6 fond du bandeau de simulation, p0b7 son icone, p0b8 son texte. Sans image (consigne de l'en-tete de ecranDebitsFonctions). Logs : charte du CLAUDE.md (ecranDebitsFonctions.log, seuil `general`).
+# page 8 : eauPac.be ; page 3 : p3b<k>3 valeur, p3b<k>2 bouton -, p3b<k>4 bouton + (k = 2 fenetre, 7 courbe,
+# 3 veille, 4 luminosite), p3b52 bouton de simulation, p3b62 bouton de mesure rapide ; p0b6 fond du bandeau de simulation, p0b7 son icone, p0b8 son texte. Sans image (consigne de l'en-tete de ecranDebitsFonctions). Logs : charte du CLAUDE.md (ecranDebitsFonctions.log, seuil `general`).
 var ecranHaspmota = module("ecranHaspmota")
 ecranHaspmota.PAGES = "/json/pages.jsonl"
 ecranHaspmota.AMORCE = "/json/pagesAmorce.jsonl"   # page 1 vide : HASPmota demarre dessus, puis PAGES ligne a ligne (demarre)
 # Boutons - / + de la page Reglages -> ecranDebitsFonctions.ajuste(cle, pas), par une regle HASPmota (evenement "up")
 ecranHaspmota.BOUTONS = {"p3b22": ["fenetre", -1], "p3b24": ["fenetre", 1], "p3b32": ["veille", -1], "p3b34": ["veille", 1],
-                         "p3b42": ["luminosite", -10], "p3b44": ["luminosite", 10]}
+                         "p3b42": ["luminosite", -10], "p3b44": ["luminosite", 10], "p3b72": ["courbe", -1], "p3b74": ["courbe", 1]}
 # Boutons qui lancent une commande Tasmota (toucher « commande » de l'atelier), par une regle HASPmota (evenement "up")
 ecranHaspmota.COMMANDES = {"p3b52": "ReglageEcranDebits simulation", "p3b62": "ReglageEcranDebits equilibrage"}
 ecranHaspmota.cache = {}       # "p1b13.text" -> valeur deja ecrite (objets neufs : cache vide)
@@ -168,6 +168,7 @@ def ecranHaspmota_affiche(m)
     end
     var r = m["reglages"]
     e("p3b23", "text", r["fenetre"])
+    e("p3b73", "text", r["courbe"])
     e("p3b33", "text", r["veille"])
     e("p3b43", "text", r["luminosite"])
     var s = m["simulation"]

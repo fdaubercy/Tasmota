@@ -113,7 +113,7 @@ class CONTROLE_EcranDebits : Driver
             end
             # Boutons - / + des reglages (A6i) : dbReg=<cle>:<valeur>, la cible portee par le bouton ; le reste est ignore
             var r = webserver.has_arg("dbReg") ? string.split(webserver.arg("dbReg"), ":") : []
-            if (size(r) == 2 && (r[0] == "fenetre" || r[0] == "veille" || r[0] == "luminosite"))
+            if (size(r) == 2 && (r[0] == "fenetre" || r[0] == "courbe" || r[0] == "veille" || r[0] == "luminosite"))
                 ecranDebitsFonctions.fixe(r[0], ecranDebitsFonctions.entier(r[1]), true)
             end
             for l:ecranDebitsFonctions.lignesWeb(tasmota.rtc()["local"])    tasmota.web_send(l)    end

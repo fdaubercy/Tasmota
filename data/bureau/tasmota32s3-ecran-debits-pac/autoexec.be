@@ -10,9 +10,10 @@ if demarrage.prologue()
     demarrage.compile(["rangeExtenderFonctions"], "serveur.rangeExtender")
     # ecranFonctions est solidifie ; debitsVue : vue A de la page ; ecranDebitsAcquisition : relais et duree de releve (A6i) ;
     # memoCases, memoEquilibrage, memoRegles, memoPage : memo d'equilibrage (A9), page /equilibrage ; pressionCircuit : pression
-    # du circuit (A9e, abonne par controleEcranDebits.init) ; eauPac : T° eau PAC (A9f) ; ecranCourbes : page 2 ; appel sur UNE ligne
+    # du circuit (A9e, abonne par controleEcranDebits.init) ; eauPac : T° eau PAC (A9f) ; courbeDebits :
+    # courbe des debits a duree reglable ; ecranDebitsAide : aide de ReglageEcranDebits ; ecranCourbes : page 2 ; appel sur UNE ligne
     # (carte_modules_berry.py et banc_demarrage lisent demarrage.compile ligne par ligne)
-    demarrage.compile(["ecranDebitsFonctions", "debitsVue", "ecranDebitsSimulation", "ecranDebitsAcquisition", "ecranDebitsQr", "memoCases", "memoEquilibrage", "memoRegles", "memoPage", "pressionCircuit", "eauPac"], "modules.ecranDebits")
+    demarrage.compile(["ecranDebitsFonctions", "debitsVue", "ecranDebitsSimulation", "ecranDebitsAcquisition", "ecranDebitsQr", "courbeDebits", "ecranDebitsAide", "memoCases", "memoEquilibrage", "memoRegles", "memoPage", "pressionCircuit", "eauPac"], "modules.ecranDebits")
     demarrage.compile(["ecranMenu", "ecranCourbes", "ecranHaspmota", "ecranLvgl"], "modules.ecranDebits")   # menu sandwich (importe par ecranHaspmota), puis l'interface : une seule sur le FS, l'absente est ignoree
     demarrage.compile(["ecranSysteme"], "modules.ecranSysteme")   # page Systeme de l'ecran
 

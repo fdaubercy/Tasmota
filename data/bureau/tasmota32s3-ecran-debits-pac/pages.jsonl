@@ -4,24 +4,24 @@
 {"page":0,"id":201,"obj":"btn","x":28,"y":76,"w":190,"h":140,"radius":16,"border_width":0,"bg_color":"#3FA7FF","text":"","hidden":true,"text_color":"#06121F","action":"p1"}
 {"page":0,"id":211,"obj":"label","x":28,"y":92,"w":190,"h":52,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44"}
 {"page":0,"id":221,"obj":"label","x":28,"y":152,"w":190,"h":36,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"Débits","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26"}
-{"page":0,"id":202,"obj":"btn","x":234,"y":76,"w":190,"h":140,"radius":16,"border_width":0,"bg_color":"#1F2B38","text":"","hidden":true,"action":"p2"}
-{"page":0,"id":212,"obj":"label","x":234,"y":92,"w":190,"h":52,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44"}
-{"page":0,"id":222,"obj":"label","x":234,"y":152,"w":190,"h":36,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"Courbes","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26"}
-{"page":0,"id":203,"obj":"btn","x":440,"y":76,"w":190,"h":140,"radius":16,"border_width":0,"bg_color":"#1F2B38","text":"","hidden":true,"action":"p3"}
-{"page":0,"id":213,"obj":"label","x":440,"y":92,"w":190,"h":52,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44"}
-{"page":0,"id":223,"obj":"label","x":440,"y":152,"w":190,"h":36,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"Réglages","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26"}
-{"page":0,"id":204,"obj":"btn","x":28,"y":232,"w":190,"h":140,"radius":16,"border_width":0,"bg_color":"#1F2B38","text":"","hidden":true,"action":"p4"}
-{"page":0,"id":214,"obj":"label","x":28,"y":248,"w":190,"h":52,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44"}
-{"page":0,"id":224,"obj":"label","x":28,"y":308,"w":190,"h":36,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"Équilibrage","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26"}
-{"page":0,"id":205,"obj":"btn","x":234,"y":232,"w":190,"h":140,"radius":16,"border_width":0,"bg_color":"#1F2B38","text":"","hidden":true,"action":"p5"}
-{"page":0,"id":215,"obj":"label","x":234,"y":248,"w":190,"h":52,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44"}
-{"page":0,"id":225,"obj":"label","x":234,"y":308,"w":190,"h":36,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"Système","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26"}
-{"page":0,"id":206,"obj":"btn","x":440,"y":232,"w":190,"h":140,"radius":16,"border_width":0,"bg_color":"#1F2B38","text":"","hidden":true,"action":"p6"}
-{"page":0,"id":216,"obj":"label","x":440,"y":248,"w":190,"h":52,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44"}
-{"page":0,"id":226,"obj":"label","x":440,"y":308,"w":190,"h":36,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"QR code","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26"}
-{"page":0,"id":208,"obj":"btn","x":28,"y":388,"w":190,"h":140,"radius":16,"border_width":0,"bg_color":"#1F2B38","text":"","hidden":true,"action":"p8"}
-{"page":0,"id":218,"obj":"label","x":28,"y":404,"w":190,"h":52,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44"}
-{"page":0,"id":228,"obj":"label","x":28,"y":464,"w":190,"h":36,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"T° eau PAC","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26"}
+{"page":0,"id":208,"obj":"btn","x":234,"y":76,"w":190,"h":140,"radius":16,"border_width":0,"bg_color":"#1F2B38","text":"","hidden":true,"action":"p8"}
+{"page":0,"id":218,"obj":"label","x":234,"y":92,"w":190,"h":52,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44"}
+{"page":0,"id":228,"obj":"label","x":234,"y":152,"w":190,"h":36,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"T° eau PAC","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26"}
+{"page":0,"id":202,"obj":"btn","x":440,"y":76,"w":190,"h":140,"radius":16,"border_width":0,"bg_color":"#1F2B38","text":"","hidden":true,"action":"p2"}
+{"page":0,"id":212,"obj":"label","x":440,"y":92,"w":190,"h":52,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44"}
+{"page":0,"id":222,"obj":"label","x":440,"y":152,"w":190,"h":36,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"Courbes","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26"}
+{"page":0,"id":203,"obj":"btn","x":28,"y":232,"w":190,"h":140,"radius":16,"border_width":0,"bg_color":"#1F2B38","text":"","hidden":true,"action":"p3"}
+{"page":0,"id":213,"obj":"label","x":28,"y":248,"w":190,"h":52,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44"}
+{"page":0,"id":223,"obj":"label","x":28,"y":308,"w":190,"h":36,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"Réglages","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26"}
+{"page":0,"id":204,"obj":"btn","x":234,"y":232,"w":190,"h":140,"radius":16,"border_width":0,"bg_color":"#1F2B38","text":"","hidden":true,"action":"p4"}
+{"page":0,"id":214,"obj":"label","x":234,"y":248,"w":190,"h":52,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44"}
+{"page":0,"id":224,"obj":"label","x":234,"y":308,"w":190,"h":36,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"Équilibrage","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26"}
+{"page":0,"id":205,"obj":"btn","x":440,"y":232,"w":190,"h":140,"radius":16,"border_width":0,"bg_color":"#1F2B38","text":"","hidden":true,"action":"p5"}
+{"page":0,"id":215,"obj":"label","x":440,"y":248,"w":190,"h":52,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44"}
+{"page":0,"id":225,"obj":"label","x":440,"y":308,"w":190,"h":36,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"Système","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26"}
+{"page":0,"id":206,"obj":"btn","x":28,"y":388,"w":190,"h":140,"radius":16,"border_width":0,"bg_color":"#1F2B38","text":"","hidden":true,"action":"p6"}
+{"page":0,"id":216,"obj":"label","x":28,"y":404,"w":190,"h":52,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"","text_font":"A:sd/polices/mdi-menu.ttf-44"}
+{"page":0,"id":226,"obj":"label","x":28,"y":464,"w":190,"h":36,"align":1,"text_color":"#E8EDF2","click":false,"hidden":true,"text":"QR code","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26"}
 {"page":0,"id":232,"obj":"obj","x":28,"y":546,"w":610,"h":4,"radius":2,"border_width":0,"click":false,"adjustable":false,"bg_color":"#3FA7FF","hidden":true}
 {"page":0,"id":233,"obj":"btn","x":16,"y":8,"w":64,"h":48,"radius":14,"border_width":0,"text":"","bg_color":"#1F2B38"}
 {"page":0,"id":234,"obj":"obj","x":32,"y":20,"w":32,"h":4,"radius":2,"border_width":0,"click":false,"adjustable":false,"bg_color":"#E8EDF2"}
@@ -74,6 +74,26 @@
 {"page":1,"id":75,"obj":"label","x":926,"y":512,"w":74,"h":26,"text":"","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8","align":2}
 {"page":1,"id":76,"obj":"obj","x":542,"y":504,"w":2,"h":36,"radius":0,"border_width":0,"bg_color":"#9FB3C8","click":false,"adjustable":false,"comment":"Repere du minimum conseille (1 bar sur 1,8) : fixe, ne suit pas modules.ecranDebits.pression"}
 {"page":1,"id":77,"obj":"label","x":533,"y":541,"w":20,"h":22,"text":"1","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-16","text_color":"#9FB3C8","align":1}
+{"page":8,"comment":"T° eau aller et retour PAC, pression (maquette P1, A9f) : ecrite par eauPac.ecrit (message cave/pression)"}
+{"page":8,"id":0,"bg_color":"#10161E","bg_grad_color":"#10161E","text_color":"#E8EDF2"}
+{"page":8,"id":11,"obj":"label","x":24,"y":110,"w":300,"h":40,"text":"T° eau aller PAC","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-32","text_color":"#E8EDF2"}
+{"page":8,"id":12,"obj":"bar","x":330,"y":114,"w":430,"h":34,"min":0,"max":100,"val":0,"radius":17,"bg_color":"#1F2B38","radius10":17,"bg_color10":"#3FA7FF","bg_opa":255,"border_width":2,"border_color":"#5B6B7C","pad_all":3}
+{"page":8,"id":13,"obj":"label","x":770,"y":100,"w":150,"h":56,"text":"-,-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-48","text_color":"#5B6B7C","align":2}
+{"page":8,"id":14,"obj":"label","x":928,"y":120,"w":70,"h":30,"text":"°C","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-24","text_color":"#9FB3C8"}
+{"page":8,"id":15,"obj":"label","x":330,"y":154,"w":430,"h":24,"text":"","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-18","text_color":"#9FB3C8"}
+{"page":8,"id":21,"obj":"label","x":24,"y":230,"w":300,"h":40,"text":"T° eau retour PAC","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-32","text_color":"#E8EDF2"}
+{"page":8,"id":22,"obj":"bar","x":330,"y":234,"w":430,"h":34,"min":0,"max":100,"val":0,"radius":17,"bg_color":"#1F2B38","radius10":17,"bg_color10":"#3FA7FF","bg_opa":255,"border_width":2,"border_color":"#5B6B7C","pad_all":3}
+{"page":8,"id":23,"obj":"label","x":770,"y":220,"w":150,"h":56,"text":"-,-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-48","text_color":"#5B6B7C","align":2}
+{"page":8,"id":24,"obj":"label","x":928,"y":240,"w":70,"h":30,"text":"°C","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-24","text_color":"#9FB3C8"}
+{"page":8,"id":25,"obj":"label","x":330,"y":274,"w":430,"h":24,"text":"","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-18","text_color":"#9FB3C8"}
+{"page":8,"id":31,"obj":"label","x":24,"y":350,"w":300,"h":40,"text":"Pression du circuit","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-32","text_color":"#E8EDF2"}
+{"page":8,"id":32,"obj":"bar","x":330,"y":354,"w":430,"h":34,"min":0,"max":100,"val":0,"radius":17,"bg_color":"#1F2B38","radius10":17,"bg_color10":"#3FA7FF","bg_opa":255,"border_width":2,"border_color":"#5B6B7C","pad_all":3}
+{"page":8,"id":33,"obj":"label","x":770,"y":340,"w":150,"h":56,"text":"-,-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-48","text_color":"#5B6B7C","align":2}
+{"page":8,"id":34,"obj":"label","x":928,"y":360,"w":70,"h":30,"text":"bar","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-24","text_color":"#9FB3C8"}
+{"page":8,"id":35,"obj":"label","x":330,"y":394,"w":430,"h":24,"text":"","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-18","text_color":"#9FB3C8"}
+{"page":8,"id":40,"obj":"obj","x":24,"y":470,"w":976,"h":2,"radius":0,"border_width":0,"bg_color":"#1F2B38","click":false,"adjustable":false}
+{"page":8,"id":41,"obj":"label","x":24,"y":486,"w":976,"h":34,"text":"Écart aller - retour : -,- °C","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26","text_color":"#E8EDF2"}
+{"page":8,"id":42,"obj":"label","x":24,"y":530,"w":976,"h":28,"text":"Aucune mesure des sondes du Pi de la cave","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
 {"page":2,"comment":"Courbes (maquette C1, A9f) : liste « Débits » (30 min) ou « Pressions et T° Eau PAC » (5 h), une case par serie ; valeurs a gauche, courbe a droite (9 series ajoutees par ecranCourbes)"}
 {"page":2,"id":0,"bg_color":"#10161E","bg_grad_color":"#10161E","text_color":"#E8EDF2"}
 {"page":2,"id":11,"obj":"btn","x":24,"y":140,"w":34,"h":34,"radius":8,"border_width":2,"border_color":"#3FA7FF","bg_color":"#3FA7FF","text":"","text_font":"A:sd/polices/mdi-menu.ttf-26","text_color":"#10161E","comment":"Case de la serie de la ligne (A9f) : ecrite et basculee par ecranCourbes.be"}
@@ -116,29 +136,34 @@
 {"page":2,"id":82,"obj":"label","x":460,"y":248,"w":120,"h":22,"text":"36","text_font":16,"text_color":"#9FB3C8","hidden":true}
 {"page":2,"id":83,"obj":"label","x":460,"y":332,"w":120,"h":22,"text":"24","text_font":16,"text_color":"#9FB3C8","hidden":true}
 {"page":2,"id":84,"obj":"label","x":460,"y":416,"w":120,"h":22,"text":"12","text_font":16,"text_color":"#9FB3C8","hidden":true}
-{"page":3,"comment":"Reglages : fenetre de mesure, veille, luminosite, simulation (bouton -> ReglageEcranDebits simulation), mesure rapide (bouton -> ReglageEcranDebits equilibrage) ; boutons - / + -> ecranDebitsFonctions.ajuste (regles hasp#p3bNN#event) ; 5 lignes au pas de 88 px"}
+{"page":3,"comment":"Reglages : fenetre de mesure, duree de la courbe des debits, veille, luminosite, simulation (bouton -> ReglageEcranDebits simulation), mesure rapide (bouton -> ReglageEcranDebits equilibrage) ; boutons - / + -> ecranDebitsFonctions.ajuste (regles hasp#p3bNN#event) ; 6 lignes au pas de 86 px (maquette B du 2026-12-08)"}
 {"page":3,"id":0,"bg_color":"#10161E","bg_grad_color":"#10161E","text_color":"#E8EDF2"}
-{"page":3,"id":21,"obj":"label","x":60,"y":104,"w":420,"h":36,"text":"Relevé des débits","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
-{"page":3,"id":25,"obj":"label","x":60,"y":144,"w":420,"h":26,"text":"plus long : plus précis, plus lent à réagir","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
-{"page":3,"id":22,"obj":"btn","x":520,"y":100,"w":96,"h":72,"radius":36,"border_width":0,"text":"-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
-{"page":3,"id":23,"obj":"label","x":626,"y":114,"w":200,"h":44,"text":"10 s","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","text_color":"#E8EDF2","align":1}
-{"page":3,"id":24,"obj":"btn","x":836,"y":100,"w":96,"h":72,"radius":36,"border_width":0,"text":"+","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
-{"page":3,"id":31,"obj":"label","x":60,"y":192,"w":420,"h":36,"text":"Veille de l'écran","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
-{"page":3,"id":35,"obj":"label","x":60,"y":232,"w":420,"h":26,"text":"10 % sans toucher, puis éteint","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
-{"page":3,"id":32,"obj":"btn","x":520,"y":188,"w":96,"h":72,"radius":36,"border_width":0,"text":"-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
-{"page":3,"id":33,"obj":"label","x":626,"y":202,"w":200,"h":44,"text":"5 min","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","text_color":"#E8EDF2","align":1}
-{"page":3,"id":34,"obj":"btn","x":836,"y":188,"w":96,"h":72,"radius":36,"border_width":0,"text":"+","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
-{"page":3,"id":41,"obj":"label","x":60,"y":280,"w":420,"h":36,"text":"Luminosité","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
-{"page":3,"id":45,"obj":"label","x":60,"y":320,"w":420,"h":26,"text":"en service, réveil au toucher","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
-{"page":3,"id":42,"obj":"btn","x":520,"y":276,"w":96,"h":72,"radius":36,"border_width":0,"text":"-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
-{"page":3,"id":43,"obj":"label","x":626,"y":290,"w":200,"h":44,"text":"80 %","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","text_color":"#E8EDF2","align":1}
-{"page":3,"id":44,"obj":"btn","x":836,"y":276,"w":96,"h":72,"radius":36,"border_width":0,"text":"+","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
-{"page":3,"id":51,"obj":"label","x":60,"y":368,"w":420,"h":36,"text":"Simulation","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
-{"page":3,"id":55,"obj":"label","x":60,"y":408,"w":420,"h":26,"text":"débits fictifs en rampe, 0 à 12 L/min","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
-{"page":3,"id":52,"obj":"btn","x":520,"y":364,"w":412,"h":72,"radius":36,"border_width":0,"text":"Simuler les débits","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","bg_color":"#1F2B38","text_color":"#E8EDF2"}
-{"page":3,"id":61,"obj":"label","x":60,"y":456,"w":420,"h":36,"text":"Mesure rapide","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
-{"page":3,"id":65,"obj":"label","x":60,"y":496,"w":420,"h":26,"text":"relevé toutes les 2 s, arrêt seul après 30 min","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
-{"page":3,"id":62,"obj":"btn","x":520,"y":452,"w":412,"h":72,"radius":36,"border_width":0,"text":"Lancer la mesure rapide","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":21,"obj":"label","x":60,"y":76,"w":420,"h":36,"text":"Relevé des débits","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
+{"page":3,"id":25,"obj":"label","x":60,"y":116,"w":420,"h":26,"text":"plus long : plus précis, plus lent à réagir","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
+{"page":3,"id":22,"obj":"btn","x":520,"y":72,"w":96,"h":72,"radius":36,"border_width":0,"text":"-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":23,"obj":"label","x":626,"y":86,"w":200,"h":44,"text":"10 s","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","text_color":"#E8EDF2","align":1}
+{"page":3,"id":24,"obj":"btn","x":836,"y":72,"w":96,"h":72,"radius":36,"border_width":0,"text":"+","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":71,"obj":"label","x":60,"y":162,"w":420,"h":36,"text":"Courbe des débits","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
+{"page":3,"id":75,"obj":"label","x":60,"y":202,"w":420,"h":26,"text":"durée affichée ; un point = moyenne des relevés","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
+{"page":3,"id":72,"obj":"btn","x":520,"y":158,"w":96,"h":72,"radius":36,"border_width":0,"text":"-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":73,"obj":"label","x":626,"y":172,"w":200,"h":44,"text":"30 min","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","text_color":"#E8EDF2","align":1}
+{"page":3,"id":74,"obj":"btn","x":836,"y":158,"w":96,"h":72,"radius":36,"border_width":0,"text":"+","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":31,"obj":"label","x":60,"y":248,"w":420,"h":36,"text":"Veille de l'écran","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
+{"page":3,"id":35,"obj":"label","x":60,"y":288,"w":420,"h":26,"text":"10 % sans toucher, puis éteint","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
+{"page":3,"id":32,"obj":"btn","x":520,"y":244,"w":96,"h":72,"radius":36,"border_width":0,"text":"-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":33,"obj":"label","x":626,"y":258,"w":200,"h":44,"text":"5 min","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","text_color":"#E8EDF2","align":1}
+{"page":3,"id":34,"obj":"btn","x":836,"y":244,"w":96,"h":72,"radius":36,"border_width":0,"text":"+","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":41,"obj":"label","x":60,"y":334,"w":420,"h":36,"text":"Luminosité","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
+{"page":3,"id":45,"obj":"label","x":60,"y":374,"w":420,"h":26,"text":"en service, réveil au toucher","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
+{"page":3,"id":42,"obj":"btn","x":520,"y":330,"w":96,"h":72,"radius":36,"border_width":0,"text":"-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":43,"obj":"label","x":626,"y":344,"w":200,"h":44,"text":"80 %","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","text_color":"#E8EDF2","align":1}
+{"page":3,"id":44,"obj":"btn","x":836,"y":330,"w":96,"h":72,"radius":36,"border_width":0,"text":"+","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-36","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":51,"obj":"label","x":60,"y":420,"w":420,"h":36,"text":"Simulation","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
+{"page":3,"id":55,"obj":"label","x":60,"y":460,"w":420,"h":26,"text":"débits fictifs en rampe, 0 à 12 L/min","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
+{"page":3,"id":52,"obj":"btn","x":520,"y":416,"w":412,"h":72,"radius":36,"border_width":0,"text":"Simuler les débits","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","bg_color":"#1F2B38","text_color":"#E8EDF2"}
+{"page":3,"id":61,"obj":"label","x":60,"y":506,"w":420,"h":36,"text":"Mesure rapide","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","text_color":"#E8EDF2"}
+{"page":3,"id":65,"obj":"label","x":60,"y":546,"w":420,"h":26,"text":"relevé toutes les 2 s, arrêt seul après 30 min","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}
+{"page":3,"id":62,"obj":"btn","x":520,"y":502,"w":412,"h":72,"radius":36,"border_width":0,"text":"Lancer la mesure rapide","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","bg_color":"#1F2B38","text_color":"#E8EDF2"}
 {"page":4,"comment":"Mémo d'équilibrage (D3, plan debits-pac-deux-cartes A9c) : cases de la phase affichée, étape agrandie avec Fait, conseil, minuteur, 6 tuiles ; écrit par ecranHaspmota.memo (variante LVGL figée)"}
 {"page":4,"id":0,"bg_color":"#10161E","bg_grad_color":"#10161E","text_color":"#E8EDF2"}
 {"page":4,"id":130,"obj":"btn","x":24,"y":64,"w":44,"h":44,"radius":12,"border_width":0,"text":"<","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-28","bg_color":"#1F2B38","text_color":"#E8EDF2"}
@@ -349,23 +374,3 @@
 {"page":7,"id":64,"obj":"label","x":728,"y":278,"w":252,"h":52,"text":"- W","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-44","text_color":"#3FA7FF"}
 {"page":7,"id":65,"obj":"label","x":728,"y":344,"w":252,"h":60,"text":"","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-16","text_color":"#9FB3C8"}
 {"page":7,"id":91,"obj":"btn","x":708,"y":432,"w":292,"h":60,"radius":30,"border_width":0,"text":"Retour au mémo","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-24","bg_color":"#1F2B38","text_color":"#E8EDF2","action":"p4"}
-{"page":8,"comment":"T° eau aller et retour PAC, pression (maquette P1, A9f) : ecrite par eauPac.ecrit (message cave/pression)"}
-{"page":8,"id":0,"bg_color":"#10161E","bg_grad_color":"#10161E","text_color":"#E8EDF2"}
-{"page":8,"id":11,"obj":"label","x":24,"y":110,"w":300,"h":40,"text":"T° eau aller PAC","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-32","text_color":"#E8EDF2"}
-{"page":8,"id":12,"obj":"bar","x":330,"y":114,"w":430,"h":34,"min":0,"max":100,"val":0,"radius":17,"bg_color":"#1F2B38","radius10":17,"bg_color10":"#3FA7FF","bg_opa":255,"border_width":2,"border_color":"#5B6B7C","pad_all":3}
-{"page":8,"id":13,"obj":"label","x":770,"y":100,"w":150,"h":56,"text":"-,-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-48","text_color":"#5B6B7C","align":2}
-{"page":8,"id":14,"obj":"label","x":928,"y":120,"w":70,"h":30,"text":"°C","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-24","text_color":"#9FB3C8"}
-{"page":8,"id":15,"obj":"label","x":330,"y":154,"w":430,"h":24,"text":"","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-18","text_color":"#9FB3C8"}
-{"page":8,"id":21,"obj":"label","x":24,"y":230,"w":300,"h":40,"text":"T° eau retour PAC","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-32","text_color":"#E8EDF2"}
-{"page":8,"id":22,"obj":"bar","x":330,"y":234,"w":430,"h":34,"min":0,"max":100,"val":0,"radius":17,"bg_color":"#1F2B38","radius10":17,"bg_color10":"#3FA7FF","bg_opa":255,"border_width":2,"border_color":"#5B6B7C","pad_all":3}
-{"page":8,"id":23,"obj":"label","x":770,"y":220,"w":150,"h":56,"text":"-,-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-48","text_color":"#5B6B7C","align":2}
-{"page":8,"id":24,"obj":"label","x":928,"y":240,"w":70,"h":30,"text":"°C","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-24","text_color":"#9FB3C8"}
-{"page":8,"id":25,"obj":"label","x":330,"y":274,"w":430,"h":24,"text":"","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-18","text_color":"#9FB3C8"}
-{"page":8,"id":31,"obj":"label","x":24,"y":350,"w":300,"h":40,"text":"Pression du circuit","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-32","text_color":"#E8EDF2"}
-{"page":8,"id":32,"obj":"bar","x":330,"y":354,"w":430,"h":34,"min":0,"max":100,"val":0,"radius":17,"bg_color":"#1F2B38","radius10":17,"bg_color10":"#3FA7FF","bg_opa":255,"border_width":2,"border_color":"#5B6B7C","pad_all":3}
-{"page":8,"id":33,"obj":"label","x":770,"y":340,"w":150,"h":56,"text":"-,-","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-48","text_color":"#5B6B7C","align":2}
-{"page":8,"id":34,"obj":"label","x":928,"y":360,"w":70,"h":30,"text":"bar","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-24","text_color":"#9FB3C8"}
-{"page":8,"id":35,"obj":"label","x":330,"y":394,"w":430,"h":24,"text":"","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-18","text_color":"#9FB3C8"}
-{"page":8,"id":40,"obj":"obj","x":24,"y":470,"w":976,"h":2,"radius":0,"border_width":0,"bg_color":"#1F2B38","click":false,"adjustable":false}
-{"page":8,"id":41,"obj":"label","x":24,"y":486,"w":976,"h":34,"text":"Écart aller - retour : -,- °C","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-26","text_color":"#E8EDF2"}
-{"page":8,"id":42,"obj":"label","x":24,"y":530,"w":976,"h":28,"text":"Aucune mesure des sondes du Pi de la cave","text_font":"A:sd/polices/RobotoCondensed-Regular.ttf-20","text_color":"#9FB3C8"}

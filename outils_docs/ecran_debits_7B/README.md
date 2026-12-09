@@ -48,3 +48,13 @@ valeurs du relevé MQTT `cave/capteurs` du 2026-12-08 à 04:48 (aller 45,3 °C, 
 - `pac-C2.png`, `pac-C2d.png` : courbe pleine largeur, liste et cases en légende dessous (deux rangées de trois).
 
 **Choix de l'utilisateur (2026-12-08) : C1 et P1**, avec l'écart aller - retour ; ligne des T° eau PAC aussi sur la page d'accueil web du 7B ; liste PAC sur 5 h (60 points à 5 min) ; cases toutes cochées au démarrage, non gardées.
+
+## Durée de la courbe des débits, page Réglages (2026-12-08)
+
+Plan `tasks/plans/debits-pac-deux-cartes.md`, A9f. Code `maquettes_reglages_courbe.html` (`?v=A`, `B`) ; captures
+`reglages-A.png` (ligne « Courbe des débits » en 4e position) et `reglages-B.png` (en 2e, sous « Relevé des débits »).
+Six lignes au pas de 86 px à partir de y 72 (la dernière finit à 574).
+
+**Choix de l'utilisateur (2026-12-08) : B.** Durées 30 min, 1 h, 2 h, 6 h, 12 h ; 60 points, un point = moyenne des
+relevés depuis le précédent ; changer la durée vide la courbe ; la liste PAC reste sur 5 h. Aussi sur la page d'accueil
+web du 7B et par `ReglageEcranDebits courbe <min>`.

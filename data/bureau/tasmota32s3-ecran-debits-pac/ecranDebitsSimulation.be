@@ -35,7 +35,7 @@ def ecranDebitsSimulation_commande(arg)
 end
 ecranDebitsSimulation.commande = ecranDebitsSimulation_commande
 
-# Detail de l'aide « ReglageEcranDebits simulation » (appele par ecranDebitsFonctions.aideReglageEcranDebits)
+# Detail de l'aide « ReglageEcranDebits simulation » (appele par ecranDebitsAide.aide)
 def ecranDebitsSimulation_aide()
     return ["Parametre : rampe, off, ou rien (l'inverse de l'etat lu dans le mot d'etats de l'acquisition).",
             "Effet : envoie ReglageDebits simulation tous <cible> a l'acquisition (IP apprise par ModBus) ; bandeau SIMULATION tant qu'elle dure.",
