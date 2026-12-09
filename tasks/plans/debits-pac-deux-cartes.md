@@ -4,7 +4,7 @@ titre: Débits de la PAC sur deux cartes, acquisition esclave et écran 7B maît
 objectif: Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B maître id 0, reliés par RS485 et push UDP), puis poser et étalonner les capteurs
 statut: actif
 cree: 2026-11-28
-maj: 2026-12-08 (A9f : durée réglable de la courbe des débits faite hors carte, bancs verts ; FS du 7B à envoyer)
+maj: 2026-12-09 (A9f : durée réglable de la courbe des débits sur le 7B, commit f3171d2d7, FS envoyé et essayé ; reste la dalle vue)
 famille: debits-energie
 liens: debitmetres-chauffage, debits-deux-cartes, atelier-ecrans, historique-debits, equilibrage-par-la-carte, ecran-cave-vues-commandes, envs-grenier-rdc-sonoff-cave
 spec: 2026-11-09-debits-deux-cartes-design.md, 2026-11-29-debits-vue-a-design.md, 2026-11-30-memo-equilibrage-design.md
@@ -702,7 +702,7 @@ graphique ; « Pressions et T° Eau PAC » montre de la même façon la pression
   (PSRAM 2 657 puis 2 700 Ko) ; sur la carte à 19:25 : `eauPac.bec` et `ecranCourbes.bec` présents, 9 séries, page 8 « 44,5 »,
   « 51,1 », « 0,77 », écart -6,6 °C, ligne web « T° eau PAC aller / retour 44,5 / 51,1 °C écart -6,6 °C ». Reste : la dalle vue
   par l'utilisateur (page 8, liste PAC et cases de la page Courbes)
-- [ ] Durée réglable de la courbe des débits (demande de l'utilisateur du 2026-12-08, proposition acceptée) : ligne « Courbe des
+- [x] Durée réglable de la courbe des débits (demande de l'utilisateur du 2026-12-08, proposition acceptée) : ligne « Courbe des — preuve : commit f3171d2d7 ; FS du 7B par la page Build le 2026-12-09 (SUCCESS 600 s, 03:01) ; sur la carte à 03:02 : `courbeDebits.bec` et `ecranDebitsAide.bec` présents, p3b73 « 30 min », `ReglageEcranDebits courbe 60` -> p3b73 « 1 h », p2b72 « -1 h », courbe vidée (points 2 -> 64), 45 refusé, retour à 30 ; tas 102 -> 103 Ko
   débits » sur la page Réglages de la dalle et la page web, 30 min, 1 h, 2 h, 6 h ou 12 h (60 points, un point = moyenne des
   relevés depuis le précédent), persist `modules.ecranDebits`, `ReglageEcranDebits courbe <min>` ; changement = courbe vidée ;
   liste PAC fixe à 5 h ; maquette de la page Réglages à 6 lignes d'abord ; bancs avec témoins
@@ -711,7 +711,7 @@ graphique ; « Pressions et T° Eau PAC » montre de la même façon la pression
   dans `ecranDebitsAide.be` (`ecranDebitsFonctions.be` 497 → 475 lignes), page 3 réécrite par l'atelier (6 lignes au pas de 86 px),
   étiquettes du temps de la page 2 suivant la durée, `dbReg=courbe` sur la page d'accueil ; `banc_ecran_debits.py` VERT
   (299 vérifications ; témoins de `courbeDebits.be` et de l'aide), `banc_demarrage.py --carte` réenregistré (2 `.bec`, 2 règles).
-  Reste : relectures, commit, FS du 7B avec l'accord de l'utilisateur, essai sur la dalle
+  Reste : la dalle vue par l'utilisateur (page 3 et boutons - / +, page Courbes à 1 h ou plus)
 
 ## Améliorations restantes
 - [ ] [projet] Mesure rapide (A6b, relectures du 2026-12-06) : clé `actif` dans le modèle d'écran `equilibrage` au lieu de la comparaison du libellé dans `ecranHaspmota.be` ; libellé du mémo (« Mesure rapide en cours · arrêter ») aligné sur « Lancer / Arrêter la mesure rapide » ; état « demande envoyée, en attente » après un clic tant que le bit 14 n'a pas confirmé ; bouton du mémo actif en simulation (voulu ?)
