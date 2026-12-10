@@ -219,6 +219,7 @@ MUTANTS_AIDE = [
     ("detail de l'aide courbe absent", 'if (sujet == "COURBE")', 'if (sujet == "COURBE_")'),
 ]
 MUTANTS_INTERFACE = [
+    ("dalle : bouton bleu selon le libelle (bleu perdu pendant une demande)", 'var rap = m["equilibrage"].find("actif", false)', 'var rap = m["equilibrage"]["bouton"] == "Arrêter la mesure rapide"'),
     ("chemin de pages.jsonl hors de /json/", 'ecranHaspmota.PAGES = "/json/pages.jsonl"', 'ecranHaspmota.PAGES = "/pages.jsonl"'),
     ("7e ligne de la page 1 jamais ecrite (pression, A9e)", "    pressionCircuit.ecrit(e, tasmota.millis())\n", ""),
     # Limite Berry de Tasmota (USE_BERRY_TIMEOUT, 4 s par appel) : haspmota.start(PAGES) la depassait (6,8 s, plantage, A9d)
@@ -290,6 +291,8 @@ MUTANTS_COURBES = [
 ]
 # Temoins du driver controleEcranDebits.be
 MUTANTS_DRIVER = [
+    ("dbEq, dbSimu, dbReg sans controle du Referer", "|| self.memeSite()", "|| true"),
+    ("Referer a faux prefixe accepte (hote sans /)", 'string.find(r, "http://" + h + "/") == 0', 'string.find(r, "http://" + h) == 0'),
     ("commande non declaree", 'tasmota.add_cmd("ReglageEcranDebits", ecranDebitsFonctions.reglageEcranDebits)', ""),
     ("pression du circuit non abonnee (A9e)", "            pressionCircuit.abonne()\n", ""),
     ("bloc du persist non pose", '        ecranFonctions.bloc = "ecranDebits"    # reglages de l\'ecran : modules.ecranDebits du persist\n', ""),
@@ -307,9 +310,9 @@ MUTANTS_DRIVER = [
     ("retablissement repete a chaque tic", "        self.echecs.remove(cle)\n", ""),
     ("veille non suivie", "        ecranFonctions.suitVeille()\n", ""),
     ("bouton de simulation de la page ignore", "                ecranDebitsSimulation.commande(s)\n", ""),
-    ("dbSimu quelconque relaye", 'if (s == "rampe" || s == "off")', "if (s != nil)"),
+    ("dbSimu quelconque relaye", 'if (ok && (s == "rampe" || s == "off"))', "if (ok && s != nil)"),
     ("bouton de mesure rapide de la page ignore", "                ecranDebitsAcquisition.equilibre(q)\n", ""),
-    ("dbEq quelconque relaye", 'if (q == "on" || q == "off")', "if (q != nil)"),
+    ("dbEq quelconque relaye", 'if (ok && (q == "on" || q == "off"))', "if (ok && q != nil)"),
     ("boutons de reglage de la page ignores", "                ecranDebitsFonctions.fixe(r[0], ecranDebitsFonctions.entier(r[1]), true)\n", ""),
     ("dbReg : duree de la courbe ignoree", 'r[0] == "courbe" || ', ""),
     ("dbReg : cle hors de la dalle acceptee", '(r[0] == "fenetre" || r[0] == "courbe" || r[0] == "veille" || r[0] == "luminosite")', "true"),
@@ -325,6 +328,10 @@ MUTANTS_SIMULATION = [
 ]
 # Temoins du relais HTTP et de la duree de releve ecranDebitsAcquisition.be (A2b, A6i)
 MUTANTS_ACQUISITION = [
+    ("mesure rapide : ordre refuse par l'acquisition, « demandée » gardee 30 s", 'if (!ok && string.find(commande, "equilibrage") == 0)', "if (false)"),
+    ("mesure rapide : demande jamais close par le bit 14", "if (q != nil && (q[0] == actif || ", "if (q != nil && (false || "),
+    ("mesure rapide : demande jamais abandonnee", "tasmota.millis() - q[1] > ecranDebitsAcquisition.ATTENTE_MS))", "false))"),
+    ("mesure rapide : demande posee meme si le relais echoue", 'demandeEq = ok ? [cible == "on", tasmota.millis()] : nil', 'demandeEq = [cible == "on", tasmota.millis()]'),
     ("A6j : changement de numero jamais date", "ecranDebitsAcquisition.numeroVu)    ecranDebitsAcquisition.mesureA = c", "ecranDebitsAcquisition.numeroVu)    ecranDebitsAcquisition.mesureA = nil"),
     ("A6j : mesure datee a la lecture, pas a la reception", "ecranDebitsAcquisition.mesureA = c    end", "ecranDebitsAcquisition.mesureA = now    end"),
     ("A6j : heure de mesure future acceptee", "(t == nil || t > now ||", "(t == nil ||"),
@@ -335,7 +342,7 @@ MUTANTS_ACQUISITION = [
      "ecranDebitsAcquisition.envoie(ip[0], commande)"),
     ("IP inconnue non signalee", "    if (ip == nil)\n", "    if (false)\n"),
     ("esclave du persist ignore", "modbusFonctions.ipDe(esclave)", "modbusFonctions.ipDe(2)"),
-    ("code HTTP ignore", "if (code == 200)", "if (true)"),
+    ("code HTTP ignore", "ok = code == 200", "ok = true"),
     ("double appui empile deux envois", "    tasmota.remove_timer(id)\n", ""),
     ("webclient non ferme", "    try    w.close()    except .. end\n", ""),
     ("delais au-dela des 4 s d'un appel Berry", "w.set_timeouts(2000, 1500)", "w.set_timeouts(2000, 2000)"),
@@ -352,9 +359,8 @@ MUTANTS_ACQUISITION = [
     ("mesure rapide : cible quelconque acceptee", 'if (cible != "on" && cible != "off")', "if (false)"),
     ("mesure rapide : cible en majuscules refusee", "var cible = string.tolower(str(arg))", "var cible = str(arg)"),
     ("mesure rapide : bascule envoyee sans cible", 'relaie("equilibrage " + cible, 0, "ecranDebitsEquilibrage")', 'relaie("equilibrage", 0, "ecranDebitsEquilibrage")'),
-    ("mesure rapide : jamais relayee", 'return ecranDebitsAcquisition.relaie("equilibrage " + cible, 0, "ecranDebitsEquilibrage")', "return true"),
-    ("mesure rapide : echec du relais cache", 'return ecranDebitsAcquisition.relaie("equilibrage " + cible, 0, "ecranDebitsEquilibrage")',
-     'ecranDebitsAcquisition.relaie("equilibrage " + cible, 0, "ecranDebitsEquilibrage")\n    return true'),
+    ("mesure rapide : jamais relayee", 'var ok = ecranDebitsAcquisition.relaie("equilibrage " + cible, 0, "ecranDebitsEquilibrage")', "var ok = true"),
+    ("mesure rapide : echec du relais cache", "    return ok\nend\necranDebitsAcquisition.equilibre", "    return true\nend\necranDebitsAcquisition.equilibre"),
     ("mesure rapide : cible refusee sans erreur", "attendu !\", LOG_LEVEL_ERREUR)\n        return false", "attendu !\", LOG_LEVEL_DEBUG)\n        return false"),
     ("mesure rapide : libelle du bouton inverse", 'actif ? "Arrêter la mesure rapide" : "Lancer la mesure rapide"', 'actif ? "Lancer la mesure rapide" : "Arrêter la mesure rapide"'),
     ("mesure rapide : ligne toujours vers dbEq=on", 'actif ? "off" : "on", actif ?', '"on", actif ?'),

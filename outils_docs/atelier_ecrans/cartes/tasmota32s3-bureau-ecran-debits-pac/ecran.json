@@ -29,6 +29,7 @@
  {"cle":"simulation.texte","type":"texte","exemple":"SIMULATION · relevé il y a 4 s"},
  {"cle":"simulation.bouton","type":"texte","exemple":"Arrêter la simulation"},
  {"cle":"equilibrage.bouton","type":"texte","exemple":"Arrêter la mesure rapide"},
+ {"cle":"equilibrage.actif","type":"booleen","exemple":true},
  {"cle":"qr.texte","type":"texte","exemple":"https://exemple.fr/fiche/ecran-debits"},
  {"cle":"qr.hostname","type":"texte","exemple":"ECRAN-DEBITS-PAC"},
  {"cle":"qr.ip","type":"texte","exemple":"192.168.0.51"},

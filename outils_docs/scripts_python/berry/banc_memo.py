@@ -66,6 +66,8 @@ MUTANTS = [
      "ecranDebitsAcquisition.equilibre(v)\n        if (false)"),
     ("rapide absent de la liste blanche", "memoPage", ', "rapide": ["v"]}', "}"),
     ("rapide confie au memo (action inconnue)", "memoPage", 'if (action == "rapide")', "if (false)"),
+    ("rapide accepte en simulation", "memoPage", 'if (v == "on" && ecranDebitsFonctions.etats(now)["simulation"])', 'if (false)'),
+    ("rapide off refuse en simulation", "memoPage", 'if (v == "on" && ecranDebitsFonctions.etats(now)["simulation"])', 'if (ecranDebitsFonctions.etats(now)["simulation"])'),
     ("etat sans la mesure rapide", "memoPage", 'r["rapide"] = ecranDebitsFonctions.etats(now)["equilibrage"]', 'r["rapide"] = false'),
 ]
 
@@ -77,7 +79,8 @@ CONTROLES_PAGE = [
     ("style de la pilule active", "memo.html", r"\.pill\.on\{background:var\(--bleu\)"),
     ("clic : POST rapide, ordre explicite (jamais une bascule)", "memo.js", r"post\(\{ action: 'rapide', v: E\.rapide \? 'off' : 'on' \}\)"),
     ("clic avant la premiere lecture du modele : rien envoye", "memo.js", r"if \(E\) post\(\{ action: 'rapide'"),
-    ("libelle selon l'etat lu", "memo.js", r"now\.rapide \? 'Mesure rapide en cours · arrêter' : 'Lancer la mesure rapide'"),
+    ("libelle venu de la carte (demandee, arreter, lancer)", "memo.js", r"\$\('rapide'\)\.textContent = now\.rapideBouton \|\| "),
+    ("bouton desactive en simulation, sauf pour arreter", "memo.js", r"\$\('rapide'\)\.disabled = !!now\.simulation && !now\.rapide"),
     ("classe distincte quand elle est en cours", "memo.js", r"classList\.toggle\('on', !!now\.rapide\)"),
 ]
 

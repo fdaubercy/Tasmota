@@ -179,7 +179,7 @@ def ecranHaspmota_affiche(m)
     e("p3b52", "text", s["bouton"])
     e("p3b52", "bg_color", sim ? c["imprecis"] : "#1F2B38")
     e("p3b52", "text_color", sim ? "#10161E" : c["normal"])
-    var rap = m["equilibrage"]["bouton"] == "Arrêter la mesure rapide"     # mesure rapide (A6b) : bouton bleu tant qu'elle dure
+    var rap = m["equilibrage"].find("actif", false)     # mesure rapide (A6b) : bouton bleu tant qu'elle dure (bit 14 confirme)
     e("p3b62", "text", m["equilibrage"]["bouton"])
     e("p3b62", "bg_color", rap ? c["bleu"] : "#1F2B38")
     e("p3b62", "text_color", rap ? "#10161E" : c["normal"])

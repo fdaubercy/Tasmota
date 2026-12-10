@@ -93,27 +93,43 @@ class CONTROLE_EcranDebits : Driver
         webserver.content_send("<p></p><form action='/equilibrage' method='get'><button>Équilibrage</button></form>")
     end
 
+    # Referer de la requete en cours sur le meme hote qu'elle (casse libre) : la page qui l'envoie est servie par la carte
+    def memeSite()
+        import string
+        import webserver
+        var r = webserver.header("Referer")
+        var h = webserver.header("Host")
+        if (r == nil || h == nil)    return false    end
+        r = string.tolower(r)
+        h = string.tolower(h)
+        return string.find(r, "http://" + h + "/") == 0 || string.find(r, "https://" + h + "/") == 0
+    end
+
     # Page d'accueil : vue A des debits (callback de chaque rafraichissement de la page : jamais de log info ici)
     def web_sensor()
         import string
         import ecranDebitsFonctions
         import webserver
         try
+            # Commandes dbSimu, dbEq, dbReg (GET) : seulement depuis une page de la carte (Referer sur le meme hote que la requete),
+            # sinon un lien d'un autre site ouvert dans le navigateur les declencherait
+            var ok = !(webserver.has_arg("dbSimu") || webserver.has_arg("dbEq") || webserver.has_arg("dbReg")) || self.memeSite()
+            if (!ok)    ecranDebitsFonctions.log("ECRAN_DEBITS_WEB: commande de la page d'accueil ignoree : Referer d'un autre site ou absent !", LOG_LEVEL_DEBUG)    end
             # Bouton de la vue A (simulation, plan A2b) : cible portee par la requete de rafraichissement, relayee a l'acquisition
             var s = webserver.has_arg("dbSimu") ? webserver.arg("dbSimu") : nil
-            if (s == "rampe" || s == "off")
+            if (ok && (s == "rampe" || s == "off"))
                 import ecranDebitsSimulation
                 ecranDebitsSimulation.commande(s)
             end
             # Bouton de la mesure rapide (A6b) : dbEq=on|off, valeurs exactes seulement (vide ou autre : ignore), relaye a l'acquisition
             var q = webserver.has_arg("dbEq") ? webserver.arg("dbEq") : nil
-            if (q == "on" || q == "off")
+            if (ok && (q == "on" || q == "off"))
                 import ecranDebitsAcquisition
                 ecranDebitsAcquisition.equilibre(q)
             end
             # Boutons - / + des reglages (A6i) : dbReg=<cle>:<valeur>, la cible portee par le bouton ; le reste est ignore
             var r = webserver.has_arg("dbReg") ? string.split(webserver.arg("dbReg"), ":") : []
-            if (size(r) == 2 && (r[0] == "fenetre" || r[0] == "courbe" || r[0] == "veille" || r[0] == "luminosite"))
+            if (ok && size(r) == 2 && (r[0] == "fenetre" || r[0] == "courbe" || r[0] == "veille" || r[0] == "luminosite"))
                 ecranDebitsFonctions.fixe(r[0], ecranDebitsFonctions.entier(r[1]), true)
             end
             for l:ecranDebitsFonctions.lignesWeb(tasmota.rtc()["local"])    tasmota.web_send(l)    end

@@ -43,7 +43,7 @@
 #   "courbeMax"  : haut de l'axe des debits, en centiemes (multiple de 2 L/min, 10 L/min au moins)
 #   "reglages"   : textes {"fenetre": "10 s", "courbe": "30 min", "veille": "5 min" ou "jamais", "luminosite": "80 %"}
 #   "simulation" : {"opa" (fond du bandeau, 0 ou 255), "icone", "texte", "bouton"} (ecranDebitsSimulation.bandeau, bit 13 frais)
-#   "equilibrage": {"bouton" : "Lancer la mesure rapide" ou "Arrêter la mesure rapide" (bit 14 frais, ecranDebitsAcquisition.boutonEquilibrage)}
+#   "equilibrage": {"bouton" (ecranDebitsAcquisition.boutonEquilibrage : Lancer, Arrêter ou demandee), "actif" (bit 14 frais)}
 # Ressources : rendu SANS image (formes, couleurs, polices embarquees robotocondensed). Aucune image ni ressource ne s'ajoute
 # sans l'accord de l'utilisateur ; si une est retenue, elle va dans /sd/<type>/ sur la carte (data/sd/<type>/ au depot), comme
 # /sd/html, /sd/js, /sd/css. L'image du FS est plate : gestionFileFolder.listeEtRepartitLesFichiers range au demarrage par
@@ -330,7 +330,7 @@ def ecranDebitsFonctions_modele(now)
     return {"voies": voies, "total": total, "age": age, "releve": releve, "liaison": liaison,
             "historique": courbeDebits.histo, "points": courbeDebits.points, "courbeMax": ecranDebitsFonctions.courbeMax, "axe": courbeDebits.axe(),
             "qr": ecranDebitsQr.qr(now), "simulation": ecranDebitsSimulation.bandeau(w["simulation"], releve),
-            "equilibrage": {"bouton": ecranDebitsAcquisition.boutonEquilibrage(w["equilibrage"])}, "reglages": ecranDebitsFonctions.textesReglages()}
+            "equilibrage": {"bouton": ecranDebitsAcquisition.boutonEquilibrage(w["equilibrage"]), "actif": w["equilibrage"]}, "reglages": ecranDebitsFonctions.textesReglages()}
 end
 ecranDebitsFonctions.modele = ecranDebitsFonctions_modele
 

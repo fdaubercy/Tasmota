@@ -56,7 +56,8 @@ ecris(SORTIE + "/modules/ecranCourbes.be", lis(argument(9, CARTE + "ecranCourbes
 # memo d'equilibrage (A9, banc_memo.py) : seul l'appel de every_second est verifie ici
 ecris(SORTIE + "/modules/memoRegles.be", "import global\nvar m = module('memoRegles')\nm.suit = def (now) global.MEMO_SUIT.push(now) end\nreturn m\n")
 ecris(SORTIE + "/modules/webserver.be", "import global\nvar w = module('webserver')\n"
-      "w.has_arg = def (n) return global.ARGS.contains(n) end\nw.arg = def (n) return global.ARGS[n] end\nreturn w\n")
+      "w.has_arg = def (n) return global.ARGS.contains(n) end\nw.arg = def (n) return global.ARGS[n] end\n"
+      "w.header = def (n) return global.HEADERS.find(n) end\nreturn w\n")
 # demarrage.importeUn : meme code que data/fs/demarrage.be (import par le nom)
 ecris(SORTIE + "/modules/demarrage.be", "var d = module('demarrage')\nd.importeUn = def (nom) return compile('return (def () import ' + nom + ' as _m return _m end)()')() end\nreturn d\n")
 ecris(SORTIE + "/modules/ecranLvgl.be", "import global\nvar m = module('ecranLvgl')\nm.demarre = def () global.LVGL_DEMARRE = true return true end\nm.affiche = def (x) global.LVGL_AFFICHE = x end\nreturn m\n")
@@ -152,6 +153,7 @@ global.URLS = []
 global.CODE_HTTP = 200
 global.IP_ACQ = "192.168.4.2"
 global.ARGS = {}
+global.HEADERS = {"Referer": "http://192.168.0.51/", "Host": "192.168.0.51"}   # page de la carte (dbSimu, dbEq, dbReg)
 class FauxDisp    def get_inactive_time()    return global.INACTIF    end    end
 global.FauxDisp = FauxDisp
 global.VOILES = []
@@ -1328,6 +1330,38 @@ try
     verifie("sans cible, mesure rapide en cours : off", cibleEq("", 4096 + 16384) == [urlEq("off")])
     verifie("on explicite alors qu'elle tourne deja : on envoye (jamais l'inverse de l'etat lu)", cibleEq("on", 4096 + 16384) == [urlEq("on")])
     verifie("off explicite alors qu'elle est arretee : off envoye", cibleEq("off", 4096) == [urlEq("off")])
+    # Ordre envoye, en attente du bit 14 (relecture du 2026-12-06) : libelle « demandee », cle actif = etat confirme par l'acquisition
+    eda.demandeEq = nil
+    poseTout([100, 200, 300, 400, 500, 600], 4096, 0)
+    eda.equilibre("on")
+    var eqa = edf.modele(global.T).find("equilibrage", {})
+    edf.ecran()
+    verifie("ordre on, bit 14 pas encore leve : « Mesure rapide demandée », actif faux, dalle sans fond bleu", eqa.find("bouton") == "Mesure rapide demandée"
+            && eqa.find("actif") == false && texte("p3b62") == "Mesure rapide demandée" && global.p3b62.bg_color == "#1F2B38")
+    poseTout([100, 200, 300, 400, 500, 600], 4096 + 16384, 0)
+    eqa = edf.modele(global.T).find("equilibrage", {})
+    verifie("bit 14 leve : demande close, « Arrêter la mesure rapide », actif vrai", eqa.find("bouton") == "Arrêter la mesure rapide"
+            && eqa.find("actif") == true && eda.demandeEq == nil)
+    eda.equilibre("off")
+    eqa = edf.modele(global.T).find("equilibrage", {})
+    edf.ecran()
+    verifie("ordre off en attente : « Mesure rapide demandée », actif vrai (etat confirme), dalle encore bleue", eqa.find("bouton") == "Mesure rapide demandée"
+            && eqa.find("actif") == true && texte("p3b62") == "Mesure rapide demandée" && global.p3b62.bg_color == "#3FA7FF")
+    global.T += 31
+    poseTout([100, 200, 300, 400, 500, 600], 4096 + 16384, 0)
+    verifie("ordre jamais confirme apres 30 s : abandonne, libelle de l'etat lu", eda.boutonEquilibrage(true) == "Arrêter la mesure rapide" && eda.demandeEq == nil)
+    global.T -= 31
+    global.IP_ACQ = nil
+    eda.equilibre("on")
+    verifie("relais refuse (IP inconnue) : aucune demande en attente", eda.demandeEq == nil)
+    global.IP_ACQ = "192.168.4.2"
+    global.CODE_HTTP = 500
+    global.TIMERS = {}
+    eda.equilibre("on")
+    var enAttente = eda.demandeEq != nil
+    for k: global.TIMERS.keys()    global.TIMERS[k][1]()    end
+    verifie("ordre refuse par l'acquisition (500) : demande close a la reponse, pas 30 s de « demandée »", enAttente && eda.demandeEq == nil)
+    global.CODE_HTTP = 200
     verifie("ON et Off en majuscules : acceptes, envoyes en minuscules", cibleEq("ON", 4096) == [urlEq("on")] && cibleEq("Off", 4096 + 16384) == [urlEq("off")])
     poseTout([100, 200, 300, 400, 500, 600], 4096 + 16384, 21)
     global.TIMERS = {}
@@ -1470,6 +1504,26 @@ for cibleW: ["", "ON", "abc", "1", "on ", "toggle"]
     pilote.web_sensor()
 end
 verifie("web_sensor : dbEq vide, en majuscules ou quelconque ignore (valeurs exactes on et off seulement, pas de bascule par une URL tronquee)", size(global.TIMERS) == 0 && size(global.URLS) == 0)
+# Commande portee par un lien d'un autre site (relecture du 2026-12-06) : ignoree ; la page est envoyee quand meme
+var veilleAvant = edf.reglage("veille")
+for h: [{"Referer": "http://exemple.com/piege.html", "Host": "192.168.0.51"}, {"Host": "192.168.0.51"},
+        {"Referer": "http://192.168.0.51.exemple.com/", "Host": "192.168.0.51"}, {"Referer": "http://192.168.0.51/"}]
+    global.HEADERS = h
+    for a: [{"dbEq": "on"}, {"dbSimu": "rampe"}, {"dbReg": "veille:" + str(veilleAvant + 1)}]
+        global.ARGS = a
+        global.WEB = []
+        pilote.web_sensor()
+    end
+end
+verifie("web_sensor : Referer d'un autre site, absent, faux prefixe ou Host absent : dbEq, dbSimu, dbReg ignores, page envoyee",
+        size(global.TIMERS) == 0 && size(global.URLS) == 0 && edf.reglage("veille") == veilleAvant && size(global.WEB) == 14)
+global.HEADERS = {"Referer": "HTTP://Ecran-Debits.local/?m=1", "Host": "ecran-debits.local"}
+global.ARGS = {"dbEq": "on"}
+pilote.web_sensor()
+verifie("web_sensor : Referer du meme hote (casse libre, chemin quelconque) : dbEq accepte", global.TIMERS.contains("ecranDebitsEquilibrage"))
+global.HEADERS = {"Referer": "http://192.168.0.51/", "Host": "192.168.0.51"}
+global.TIMERS = {}
+global.URLS = []
 global.ARGS = {"dbReg": "luminosite:70"}
 global.SAUVES = 0
 pilote.web_sensor()

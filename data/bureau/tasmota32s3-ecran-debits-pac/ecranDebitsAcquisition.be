@@ -11,6 +11,7 @@ ecranDebitsAcquisition.ID_DEFAUT = 1          # esclave ModBus de l'acquisition 
 ecranDebitsAcquisition.DELAI_APPUI = 1500     # ms apres le dernier appui - / + avant d'envoyer la duree demandee
 ecranDebitsAcquisition.ATTENTE_MS = 30000     # demande non confirmee par le mot d'etats apres ce delai : abandonnee
 ecranDebitsAcquisition.demande = nil          # [duree demandee (s), tasmota.millis()] en attente de confirmation
+ecranDebitsAcquisition.demandeEq = nil        # [mesure rapide demandee (bool), tasmota.millis()] en attente du bit 14
 
 # Duree annoncee par l'acquisition : bits 16 a 21 de la valeur BRUTE de l'entree 7 (sa fraicheur depend de cette duree), nil
 # si l'acquisition n'annonce rien (0) ou hors 2 a 60 s
@@ -107,11 +108,13 @@ def ecranDebitsAcquisition_envoie(ip, commande)
     import ecranDebitsFonctions
     var url = "http://" + ip + "/cm?cmnd=ReglageDebits%20" + string.replace(commande, " ", "%20")
     var w = webclient()
+    var ok = false
     try
         w.set_timeouts(2000, 1500)         # reponse, connexion : sous USE_BERRY_TIMEOUT (4 s par appel Berry)
         w.begin(url)
         var code = w.GET()
-        if (code == 200)
+        ok = code == 200
+        if (ok)
             ecranDebitsFonctions.log("RELAIS_ACQUISITION: « " + commande + " » envoye a l'acquisition (" + ip + ") !", LOG_LEVEL_INFO)
         else
             ecranDebitsFonctions.log("RELAIS_ACQUISITION_ERREUR: l'acquisition (" + ip + ") repond " + str(code) + " a « " + commande + " » !", LOG_LEVEL_ERREUR)
@@ -120,6 +123,10 @@ def ecranDebitsAcquisition_envoie(ip, commande)
         ecranDebitsFonctions.log("RELAIS_ACQUISITION_ERREUR: acquisition (" + ip + ") injoignable : " + str(err) + " " + str(m) + " !", LOG_LEVEL_ERREUR)
     end
     try    w.close()    except .. end
+    if (!ok && string.find(commande, "equilibrage") == 0)    # ordre de mesure rapide refuse : plus de « demandée »
+        import ecranDebitsAcquisition
+        ecranDebitsAcquisition.demandeEq = nil
+    end
 end
 ecranDebitsAcquisition.envoie = ecranDebitsAcquisition_envoie
 
@@ -136,12 +143,22 @@ def ecranDebitsAcquisition_equilibre(arg)
         ecranDebitsFonctions.log("EQUILIBRAGE_ERREUR: cible '" + str(arg) + "' refusee : on ou off attendu !", LOG_LEVEL_ERREUR)
         return false
     end
-    return ecranDebitsAcquisition.relaie("equilibrage " + cible, 0, "ecranDebitsEquilibrage")
+    var ok = ecranDebitsAcquisition.relaie("equilibrage " + cible, 0, "ecranDebitsEquilibrage")
+    ecranDebitsAcquisition.demandeEq = ok ? [cible == "on", tasmota.millis()] : nil
+    return ok
 end
 ecranDebitsAcquisition.equilibre = ecranDebitsAcquisition_equilibre
 
-# Libelle du bouton de la mesure rapide (page Reglages de la dalle, modele d'ecran `equilibrage.bouton`)
+# Libelle du bouton de la mesure rapide (dalle, accueil, memo) pour l'etat `actif` lu (bit 14) : « demandee » tant que l'ordre envoye
+# n'est ni confirme par le bit 14 ni abandonne (ATTENTE_MS)
 def ecranDebitsAcquisition_boutonEquilibrage(actif)
+    import ecranDebitsAcquisition
+    var q = ecranDebitsAcquisition.demandeEq
+    if (q != nil && (q[0] == actif || tasmota.millis() - q[1] > ecranDebitsAcquisition.ATTENTE_MS))
+        ecranDebitsAcquisition.demandeEq = nil
+        q = nil
+    end
+    if (q != nil)    return "Mesure rapide demandée"    end
     return actif ? "Arrêter la mesure rapide" : "Lancer la mesure rapide"
 end
 ecranDebitsAcquisition.boutonEquilibrage = ecranDebitsAcquisition_boutonEquilibrage

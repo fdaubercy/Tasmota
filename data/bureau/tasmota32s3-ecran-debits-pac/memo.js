@@ -126,7 +126,8 @@ function rend() {
   const qs = now.departs.map(d => d.q).filter(q => q != null);
   $('total').textContent = qs.length ? 'Total ' + fr(qs.reduce((a, b) => a + b, 0), 1) + ' L/min' : 'Total ?';
   pression(now.pression || {});
-  $('rapide').textContent = now.rapide ? 'Mesure rapide en cours · arrêter' : 'Lancer la mesure rapide';
+  $('rapide').textContent = now.rapideBouton || (now.rapide ? 'Arrêter la mesure rapide' : 'Lancer la mesure rapide');
+  $('rapide').disabled = !!now.simulation && !now.rapide;   // en simulation : arrêter seulement
   $('rapide').classList.toggle('on', !!now.rapide);
   C.phases.forEach((t, i) => {
     const p = i + 1, cs = C.cases.filter(c => c.phase === p), nd = cs.filter(c => now.cochees.includes(c.n)).length;

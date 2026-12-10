@@ -59,6 +59,7 @@ def memoPage_etat(now)
     r["message"] = debitsVue.echappe(m["message"])
     r["age"] = ecranDebitsFonctions.age(now)
     r["rapide"] = ecranDebitsFonctions.etats(now)["equilibrage"]   # mesure rapide en cours (bit 14 frais)
+    r["rapideBouton"] = ecranDebitsAcquisition.boutonEquilibrage(r["rapide"])   # libelle, « demandee » en attente du bit 14
     r["fenetre"] = ecranDebitsAcquisition.affichee()
     r["seance"] = {"ouverte": e["seance"]["ouverte"], "fenetreAvant": e["seance"]["fenetreAvant"]}
     var pr = {"etat": "inconnu", "texte": "-,--", "age": nil, "plage": "", "min": ""}
@@ -102,6 +103,9 @@ def memoPage_traite(methode, args, referer, now)
         import ecranDebitsAcquisition
         var v = a.find("v")
         if (v != "on" && v != "off")    return [400, json.dump({"erreur": "v : on ou off attendu"}), memoPage.JSON]    end
+        import ecranDebitsFonctions
+        # en simulation : « on » refuse (debits fictifs), « off » accepte (arreter une mesure lancee avant la simulation)
+        if (v == "on" && ecranDebitsFonctions.etats(now)["simulation"])    return [400, json.dump({"erreur": "simulation : débits fictifs, mesure rapide inutile"}), memoPage.JSON]    end
         if (!ecranDebitsAcquisition.equilibre(v))    return [400, json.dump({"erreur": "acquisition inconnue : mesure rapide non demandée"}), memoPage.JSON]    end
         return [200, "{\"ok\":true}", memoPage.JSON]
     end

@@ -49,7 +49,8 @@ b.prepare = def (sortie, modules)
           "a.annoncee = def () return global.ANNONCEE end\na.fenetre = def () return global.ANNONCEE != nil ? global.ANNONCEE : 10 end\n" +
           "a.affichee = def () return global.ANNONCEE != nil ? global.ANNONCEE : 10 end\n" +
           "a.demandeFenetre = def (s, d) global.DEMANDES.push(s) return global.RELAIS_OK end\n" +
-          "a.equilibre = def (v) global.EQUILIBRES.push(v) return global.RELAIS_OK end\nreturn a\n")
+          "a.equilibre = def (v) global.EQUILIBRES.push(v) return global.RELAIS_OK end\n" +
+          "a.boutonEquilibrage = def (x) return x ? 'Arrêter la mesure rapide' : 'Lancer la mesure rapide' end\nreturn a\n")
     # path de Tasmota sur de vrais fichiers du dossier de sortie (rename : copie puis suppression, refuse si la source manque)
     ecris(sortie + "/modules/path.be", "import os\nvar p = module('path')\n" +
           "p.exists = def (f) try open(f, 'r').close() return true except .. return false end end\n" +

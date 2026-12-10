@@ -108,8 +108,12 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   7B : `ReglageEcranDebits equilibrage [on|off]` (sans argument, l'inverse de l'état lu), bouton « Lancer / Arrêter la
   mesure rapide » en 6e ligne de la page Réglages de la dalle (lignes resserrées au pas de 88 px), sous la vue A de la
   page d'accueil (`?dbEq=on|off`) et dans la barre du haut du mémo `/equilibrage` (`POST action=rapide`, `v` = `on` ou
-  `off`) ; ordre relayé par HTTP à l'acquisition comme la simulation, bouton bleu tant que le bit 14 est lu. Le 7B ne
-  connaît pas les minutes restantes. `ecranDebitsAcquisition.be` ; bancs `banc_ecran_debits.py` et `banc_memo.py`.
+  `off` ; en simulation, `on` refusé et `off` accepté) ; ordre relayé par HTTP à l'acquisition comme la simulation, bouton bleu tant que le bit 14
+  est lu, libellé « Mesure rapide demandée » entre l'ordre et sa confirmation par le bit 14 (abandonné après 30 s,
+  ou dès que l'acquisition refuse l'ordre). Le 7B
+  ne connaît pas les minutes restantes. Les liens `?dbEq`, `?dbSimu` et `?dbReg` de la page d'accueil ne sont suivis que si
+  le Referer désigne le même hôte que la requête (`controleEcranDebits::memeSite`) : un lien d'un autre site ne les
+  déclenche pas. `ecranDebitsAcquisition.be` ; bancs `banc_ecran_debits.py` et `banc_memo.py`.
 - **Écran** : le code d'écran de `debitsFonctions.be` (pages, veille `modules.debits.veille`) ne sert plus depuis que
   l'écran est sur la carte d'affichage (`drivers.ecran` OFF sur l'acquisition). Veille de l'écran : `ReglageEcranDebits
   veille` sur l'affichage.
