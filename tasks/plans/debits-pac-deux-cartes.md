@@ -700,14 +700,14 @@ graphique ; « Pressions et T° Eau PAC » montre de la même façon la pression
 - [x] Page « Courbes » : liste déroulante « Débits » / « Pressions et T° Eau PAC », une case par série qui l'affiche ou la — preuve : 2026-12-08, `ecranCourbes.be` (courbe sortie d'`ecranHaspmota.be`, 498 → 446 lignes), 9 séries (pression sur l'axe secondaire), `hide_series`, cases `p2b11` à `p2b61` ; `banc_ecran_debits.py` VERT (281 vérifications ; 21 témoins de `ecranCourbes.be` rouges, dont 2 ajoutés après avoir survécu : axe des débits en liste PAC, cases gardées au redémarrage) ; `banc_demarrage.py --carte` VERT après réenregistrement (2 `.bec` de plus)
   masque sur le graphique, valeurs de la liste choisie à gauche ; historique des 3 nouvelles séries tenu même quand la liste
   montre les débits ; banc `banc_ecran_debits.py` (changement de liste, case décochée = série masquée, témoins)
-- [ ] Atelier des écrans (`ecran.json` puis `pages.jsonl`), RAM mesurée avant et après (tas du 7B), docs (`DEBITS_PAC.md`),
+- [x] Atelier des écrans (`ecran.json` puis `pages.jsonl`), RAM mesurée avant et après (tas du 7B), docs (`DEBITS_PAC.md`),
   relectures, commit ; avec l'accord de l'utilisateur, FS du 7B et captures de la dalle.
   Fait le 2026-12-08 : commit ca737f87f ; FS du 7B par la page Build (accord de l'utilisateur), premier essai en échec au PC
   (`uv` en délai dépassé, CPU à 100 %, `setup_python_env` à None, carte non touchée), second réussi (buildfs 541 s), carte
   redémarrée vers 19:20:30 en « RTC Watch dog reset » (motif connu, voir A4), stable ensuite ; tas 102 Ko avant, 103 Ko après
   (PSRAM 2 657 puis 2 700 Ko) ; sur la carte à 19:25 : `eauPac.bec` et `ecranCourbes.bec` présents, 9 séries, page 8 « 44,5 »,
   « 51,1 », « 0,77 », écart -6,6 °C, ligne web « T° eau PAC aller / retour 44,5 / 51,1 °C écart -6,6 °C ». Reste : la dalle vue
-  par l'utilisateur (page 8, liste PAC et cases de la page Courbes)
+  par l'utilisateur (page 8, liste PAC et cases de la page Courbes) — preuve : 2026-12-10, dalle (page 8, liste PAC, cases de la page Courbes) vue par l'utilisateur
 - [x] Durée réglable de la courbe des débits (demande de l'utilisateur du 2026-12-08, proposition acceptée) : ligne « Courbe des — preuve : commit f3171d2d7 ; FS du 7B par la page Build le 2026-12-09 (SUCCESS 600 s, 03:01) ; sur la carte à 03:02 : `courbeDebits.bec` et `ecranDebitsAide.bec` présents, p3b73 « 30 min », `ReglageEcranDebits courbe 60` -> p3b73 « 1 h », p2b72 « -1 h », courbe vidée (points 2 -> 64), 45 refusé, retour à 30 ; tas 102 -> 103 Ko
   débits » sur la page Réglages de la dalle et la page web, 30 min, 1 h, 2 h, 6 h ou 12 h (60 points, un point = moyenne des
   relevés depuis le précédent), persist `modules.ecranDebits`, `ReglageEcranDebits courbe <min>` ; changement = courbe vidée ;
