@@ -113,6 +113,25 @@ cas("non-garde : apres la fin de la garde", 'def f(x)\n  import json\n  if logFo
     [(4, "non-garde")])
 cas("conforme : json.dump en erreur (toujours emis)", 'def f(x)\n  import json\n  logFonctions.log("MOD: " + json.dump(x), LOG_LEVEL_ERREUR)\nend\n', [])
 
+print("\n== 1 bis. Commandes a secret (plan rotation-secrets-cartes) ==")
+S = "commande-secret"
+cas("secret : RgxPassword sans _", 'def f(m)\n  tasmota.cmd("RgxPassword " + m, true)\nend\n', [(2, S)])
+cas("secret : _RgxSSId sans true en dur", 'def f()\n  tasmota.cmd("_RgxSSId", boolMute)\nend\n', [(2, S)])
+cas("secret : _RgxAddress sans mute", 'def f(a)\n  tasmota.cmd("_RgxAddress " + a)\nend\n', [(2, S)])
+cas("secret : rgxsubnet en minuscules", 'def f(a)\n  tasmota.cmd("rgxsubnet " + a, true)\nend\n', [(2, S)])
+cas("secret : Password1 (reponse en clair)", 'def f(m)\n  tasmota.cmd("_Password1 " + m, true)\nend\n', [(2, S)])
+cas("secret : _Password2 (reponse en clair)", 'def f(m)\n  tasmota.cmd("_Password2 " + m, true)\nend\n', [(2, S)])
+cas("secret : Password sans index = 1", 'def f(m)\n  tasmota.cmd("Password " + m, true)\nend\n', [(2, S)])
+cas("secret : WebPassword (index 1, en clair)", 'def f(m)\n  tasmota.cmd("WebPassword " + m, true)\nend\n', [(2, S)])
+cas("secret : Backlog portant un mot de passe", 'def f(s, m)\n  tasmota.cmd("Backlog RgxSSId " + s + "; RgxPassword " + m, true)\nend\n', [(2, S)])
+cas("secret : string.format", 'def f(m)\n  tasmota.cmd(string.format("RgxPassword %s", m), true)\nend\n', [(2, S)])
+cas("conforme : _RgxPassword muet", 'def f(m)\n  tasmota.cmd("_RgxPassword " + m, true)\nend\n', [])
+cas("conforme : _Password3 et index calcule", 'def f(n, m)\n  tasmota.cmd("_Password3 " + m, true)\n  tasmota.cmd("_Password" + str(n + 2) + " " + m, true)\nend\n', [])
+cas("conforme : WebPassword2 (reponse masquee)", 'def f(m)\n  tasmota.cmd("WebPassword2 " + m, true)\nend\n', [])
+cas("conforme : RgxState, RgxClients, RgxPort (sans mot de passe)",
+    'def f()\n  tasmota.cmd("RgxState ON", boolMute)\n  tasmota.cmd("RgxClients", boolMute)\n  tasmota.cmd("RgxPort tcp, 8080, 10.0.0.2, 80", boolMute)\nend\n', [])
+cas("conforme : SSId seul, Backlog sans secret", 'def f()\n  tasmota.cmd("SSId1", boolMute)\n  tasmota.cmd("Backlog Power1 0; Power2 0", boolMute)\nend\n', [])
+
 print("\n== 2. verifie_berry.py en vrai ==")
 with tempfile.TemporaryDirectory() as dossier:
     d = Path(dossier)
@@ -151,6 +170,8 @@ for l in lignes:
 print("    " + (r.stdout.strip().splitlines() or ["(aucune sortie)"])[-1])
 print("    par regle : " + ", ".join(f"{k} {v}" for k, v in sorted(par_regle.items())))
 verifie("passe complete : code 0 (data/ compile)", r.returncode == 0, f"rc={r.returncode}")
+verifie("passe complete : aucune commande a secret publiee (A1 de rotation-secrets-cartes)",
+        par_regle.get("commande-secret", 0) == 0, "\n      ".join(l for l in lignes if "[commande-secret]" in l))
 
 print("\n== 4. Mutants sur le vrai code : les ecarts corriges par P7.3/P7.5/P7.4, remis un par un ==")
 
@@ -184,6 +205,13 @@ mute = source.replace("detail = logFonctions.actif(", "detail = logFonctions.ina
 apres = sum(r == "non-garde" for _, r, _ in charte_logs.controle("modbusFonctions.be", mute))
 verifie(f"mutant garde actif() retiree (audit C4) : tohex des trames signales ({avant} -> {apres})",
         mute != source and apres >= avant + 2, f"{avant} -> {apres}")
+
+vus, total = mutants("data/fs/rangeExtenderFonctions.be", 'cmd("_Rgx', 'cmd("Rgx', "commande-secret")
+verifie(f"mutants _ retire des Rgx* (A1) : tous signales ({vus}/{total})", total >= 5 and vus == total, f"{vus}/{total}")
+vus, total = mutants("data/fs/rangeExtenderFonctions.be", '"]), true)', '"]), boolMute)', "commande-secret")
+verifie(f"mutants true remplace par boolMute (A1) : tous signales ({vus}/{total})", total >= 4 and vus == total, f"{vus}/{total}")
+vus, total = mutants("data/fs/configGlobal.be", '"_Password" + str(n + 2)', '"Password1"', "commande-secret")
+verifie(f"mutant _Password<n+2> remplace par Password1 (A1) : signale ({vus}/{total})", total == 1 and vus == 1, f"{vus}/{total}")
 
 print("\n== 5. Hook d'edition de Claude (.claude/hooks/verifie_berry_edition.py), dans un faux depot ==")
 HOOK = RACINE / ".claude" / "hooks" / "verifie_berry_edition.py"

@@ -15,6 +15,9 @@ REGLES CONTROLEES
   erreur-prefixe  log de niveau erreur dans un except sans _ERREUR dans le prefixe (regle 2)
   info-frequent   info dans every_50ms/100ms/250ms/every_second/web_sensor/json_append (regle 4)
   non-garde       debug/detail qui construit json.dump ou tohex hors garde actif() (regle 5)
+  commande-secret tasmota.cmd qui publierait un mot de passe sur MQTT : RgxSSId/RgxPassword/RgxAddress/RgxSubnet
+                  sans prefixe _ ou sans true en dur, Password1/2 (ou WebPassword1), Backlog portant un mot de
+                  passe (plan tasks/plans/rotation-secrets-cartes.md, A1 ; hors charte des logs, meme mecanisme)
 
 LIMITES (lecture du texte, rien n'est execute)
 ----------------------------------------------
@@ -27,6 +30,8 @@ LIMITES (lecture du texte, rien n'est execute)
   n'est pas encore charge (demarrage.be).
 - Les callbacks de reception (regles ModbusReceived, UDP...) ne sont pas reconnus par leur nom : la
   regle 4 n'y est pas controlee.
+- commande-secret : seule la chaine en tete du 1er argument de tasmota.cmd est lue ; une commande passee par
+  une variable, ou un index calcule ("_Password" + str(n + 2)), n'est pas jugee.
 """
 import re
 import sys
@@ -42,6 +47,10 @@ PREFIXE = re.compile(r"[A-Z][A-Z0-9_]*:(?:\s|\\[tn])")
 NIVEAU_CHIFFRE_ADMIS = {"demarrage.be"}
 # La fonction de log commune est le seul log() direct legitime
 LOG_DIRECT_ADMIS = {"logFonctions_log"}
+# Reponse = bloc entier de l'AP, mot de passe compris (xdrv_58) : prefixe _ (pas de MQTT) et true en dur
+RGX_SECRET = re.compile(r"(_?)rgx(ssid|password|address|subnet)\b", re.I)
+# Reponse en clair : Password1/2 (sans index = 1), WebPassword1 ; Password3/4 et WebPassword2 masquent
+PASSWORD = re.compile(r"_?(web)?password(\d*)(?=\s|$)", re.I)
 
 LEXEME = re.compile(r"""
     (?P<blanc>[ \t\r]+)
@@ -189,8 +198,36 @@ def controle(chemin, source):
                 args = arguments(lex, i + 1, j)
                 verifie_appel(lex, i, j, args, nom, pile, gardes, en_except, avertit)
                 i = j
+            elif texte == "cmd" and precedent == "." and i >= 2 and lex[i - 2][1] == "tasmota":
+                message = commande_secret(arguments(lex, i + 1, fin_parenthese(lex, i + 1)))
+                if message:
+                    avertit(ligne, "commande-secret", message)
         i += 1
     return avis
+
+
+def commande_secret(args):
+    """Message si ce tasmota.cmd(...) peut publier un mot de passe sur MQTT, sinon None."""
+    lit = texte_litteral(args[0]) if args else None
+    if lit is None:
+        return None
+    if re.match(r"backlog\b", lit, re.I):
+        chaines = " ".join(t for g, t, _ in args[0] if g == "chaine")
+        if re.search(r"password|rgx(ssid|address|subnet)", chaines, re.I):
+            return "Backlog portant un mot de passe : execute plus tard sans masque, un tasmota.cmd(\"_...\", true) par commande"
+        return None
+    m = RGX_SECRET.match(lit)
+    if m:
+        muet = len(args) > 1 and [t for _, t, _ in args[1]] == ["true"]
+        if not (m.group(1) and muet):
+            return "commande Rgx dont la reponse porte le mot de passe de l'AP : prefixe _ et true en dur"
+        return None
+    m = PASSWORD.match(lit)
+    if not m or not m.group(2) and m.end() == len(lit) and len(args[0]) > 1:
+        return None                     # pas un Password, ou index calcule : non juge
+    if (m.group(2) or "1") in (("1",) if m.group(1) else ("1", "2")):
+        return "Password1/2 ou WebPassword1 : reponse en clair, meme muette (log) ; _Password3/4 ou WebPassword2, appel muet"
+    return None
 
 
 def verifie_appel(lex, i, j, args, nom, pile, gardes, en_except, avertit):

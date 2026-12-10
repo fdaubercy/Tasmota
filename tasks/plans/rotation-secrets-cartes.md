@@ -111,7 +111,7 @@ Décision de l'utilisateur du 10/12 : à partir du 7B, compilation seule par la 
 ## A6 — Vérification, clôture, retour
 - [ ] Anciennes valeurs refusées : l'utilisateur essaie depuis son téléphone un AP avec l'ancien mot de passe (refus) puis le nouveau ; FTP d'une carte : ancien refusé, nouveau accepté (`ftplib`, sortie = codes)
 - [ ] `garde_lecture.py --public origin/development` : `PASS_RGX`, `PASS_FTP`, `PASS_IPHONE` « NON publique » ; puis `PASS_*_ANCIEN` retirés du fichier local et `tasmota/user_config_override.h.bak` supprimé (accord)
-- [ ] Règle « commande à secret = `_` + mute » écrite dans la skill `tasmota-berry` ; leçon dans `tasks/lessons.md` ; `controleur-secrets` avant chaque commit, `preparateur-push` avant un push
+- [x] Règle « commande à secret = `_` + mute » écrite dans la skill `tasmota-berry` ; leçon dans `tasks/lessons.md` ; `controleur-secrets` avant chaque commit, `preparateur-push` avant un push — preuve : règle 5 de `~/.claude/skills/tasmota-berry/SKILL.md` (hors dépôt, 10/12) ; leçon [2026-12-10] « configExtenderByJson et configGlobal lancaient… » de `tasks/lessons.md` ; `controleur-secrets` lancé avant chaque commit du plan (c42d7fc25 et suivant)
 - [ ] Retour à serveurs-pi-b1 (A14 de `securite-secrets` : RGX et FTP faits, Wi-Fi de la maison restant ; purge de `logs_mqtt.txt` côté Pi)
 
 ## Améliorations restantes
@@ -120,7 +120,7 @@ Décision de l'utilisateur du 10/12 : à partir du 7B, compilation seule par la 
 - [ ] [projet] Greniers sautés en A4 (10/12) : ancien firmware, donc `configExtenderByJson` y publie encore le mot de passe de l'AP sur MQTT au démarrage de Berry ; en A5, ne pas leur envoyer de persist à la nouvelle `PASS_RGX` avant leur flash (ou `rangeExtender.activation` OFF)
 - [ ] [conversation] Second temps de P0-18 : Wi-Fi de la maison (`PASS_WIFI_MAISON`), fenêtre choisie par l'utilisateur ; même mécanique (`_Password3` sur toutes les cartes, puis Freebox, Pi de la cave, appareils)
 - [ ] [projet] `.h` : `STA_PASS2` des 4 sections d'esclaves vers `PASS_IPHONE`, et écart du P4 (`.h` MAISON, persist iPhone), au prochain changement voulu de `CFG_HOLDER`
-- [ ] [projet] Contrôle mécanique dans `verifie_berry` : `tasmota.cmd` Rgx* ou `Password1/2` sans `_` = avertissement
+- [x] [projet] Contrôle mécanique dans `verifie_berry` : `tasmota.cmd` Rgx* ou `Password1/2` sans `_` = avertissement — preuve : règle `commande-secret` de `charte_logs.py::commande_secret` (10/12) ; `test_verifie_berry_charte.py` code 0, 10 témoins rouges avant, 3 mutants de la règle et 3 familles de mutants du vrai code (`_` retiré, `true` → `boolMute`, `Password1`) signalés ; passe sur `data/` : 0 `commande-secret`
 - [ ] [projet] ESP8266 sans Berry à `USE_FTP` (TV du salon, lumière de la porte de la cave) : ancien `PW_FTP` jusqu'à leur prochain flash
 
 ## Vérification
