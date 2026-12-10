@@ -38,6 +38,8 @@ CONF_LV = RACINE / "tasmota/lvgl_berry/tasmota_lv_conf.h"
 
 # Chaque mutant doit rendre le banc rouge : (nom, texte du module, remplacement). Module des debits ecranDebitsFonctions.be :
 MUTANTS = [
+    ("courbe absente de la liste de l'aide", '["courbe", "courbe <min>",', '["courbe_", "courbe <min>",'),
+    ("liste resumee de l'aide demandee a ecranDebitsAide.be", "    if (sujet == nil)\n        return [", "    if (false)\n        return ["),
     ("courbe de la PAC jamais echantillonnee (A9f)", "        eauPac.echantillonne(tasmota.millis())\n", ""),
     ("pression non suivie chaque seconde", "        pressionCircuit.suit(tasmota.millis())\n", ""),
     ("echec de la pression jamais oublie apres un succes", "    if (vu.contains(ou))    vu.remove(ou)    end\n", ""),
@@ -215,7 +217,6 @@ MUTANTS_COURBE_DEBITS = [
 MUTANTS_AIDE = [
     ("detail de l'aide equilibrage absent", 'if (sujet == "EQUILIBRAGE")', 'if (sujet == "EQUILIBRAGE_")'),
     ("detail de l'aide courbe absent", 'if (sujet == "COURBE")', 'if (sujet == "COURBE_")'),
-    ("courbe absente de la liste de l'aide", '            ["courbe", "courbe <min>",', '            ["courbe_", "courbe <min>",'),
 ]
 MUTANTS_INTERFACE = [
     ("chemin de pages.jsonl hors de /json/", 'ecranHaspmota.PAGES = "/json/pages.jsonl"', 'ecranHaspmota.PAGES = "/pages.jsonl"'),

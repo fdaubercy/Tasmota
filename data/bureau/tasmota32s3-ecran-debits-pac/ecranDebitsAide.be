@@ -1,24 +1,13 @@
-# Aide de la commande ReglageEcranDebits (ecran 7B des debits), sortie de ecranDebitsFonctions.be le 2026-12-08 (500 lignes) :
-# importee par diversFonctions.traiteAide a CHAQUE ReglageEcranDebits avec argument (liste resumee, sujet nil) : ce fichier part
-# toujours avec ecranDebitsFonctions.be (FS complet de la carte).
+# Detail de l'aide de ReglageEcranDebits (ecran 7B des debits), sorti de ecranDebitsFonctions.be le 2026-12-08 (500 lignes).
+# La liste resumee (sujet nil) est dans ecranDebitsFonctions.aideReglageEcranDebits, lue a chaque commande avec argument : ce
+# fichier n'est importe que pour le detail d'un sujet (ReglageEcranDebits aide <sujet>) ; sans lui, seul ce detail manque.
 # Le detail de simulation, equilibrage et courbe est dans leur module (ecranDebitsSimulation, ecranDebitsAcquisition, courbeDebits).
 var ecranDebitsAide = module("ecranDebitsAide")
 
-# Sujet nil : [cle, syntaxe, resume] par sous-commande ; sinon le detail du sujet (liste de lignes), nil s'il est inconnu
+# Detail du sujet (liste de lignes), nil s'il est inconnu ou absent
 def ecranDebitsAide_aide(sujet)
     import string
-    if (sujet == nil)
-        return [
-            ["fenetre", "fenetre <s>", "duree de releve des debits, 2 a 60 s, demandee a l'acquisition (« Relevé des débits »)"],
-            ["courbe", "courbe <min>", "duree de la courbe des debits : 30, 60, 120, 360 ou 720 min (« Courbe des débits »)"],
-            ["veille", "veille <min>", "ecran a 10 % apres <min> sans toucher, 0 = jamais"],
-            ["extinction", "extinction <min>", "ecran eteint <min> apres la gradation, 0 = jamais"],
-            ["luminosite", "luminosite <%>", "luminosite en service, 10 a 100 %"],
-            ["pwmInverse", "pwmInverse ON|OFF", "sens du PWM du retroeclairage (ON : valeur haute = sombre)"],
-            ["simulation", "simulation [rampe|off]", "debits fictifs de l'acquisition, relaye a celle-ci (bouton de la page Reglages)"],
-            ["equilibrage", "equilibrage [on|off]", "mesure rapide de l'acquisition (releve toutes les 2 s), relayee a celle-ci (bouton de la page Reglages)"]
-        ]
-    end
+    if (sujet == nil)    return nil    end
     sujet = string.toupper(sujet)
     if (sujet == "SIMULATION")    import ecranDebitsSimulation    return ecranDebitsSimulation.aide()    end
     if (sujet == "EQUILIBRAGE")    import ecranDebitsAcquisition    return ecranDebitsAcquisition.aideEquilibrage()    end

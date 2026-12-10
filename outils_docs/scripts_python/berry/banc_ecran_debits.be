@@ -347,6 +347,14 @@ import ecranFonctions
 import ecranDebitsFonctions
 var ecf = ecranFonctions
 var edf = ecranDebitsFonctions
+# Liste resumee de l'aide lue a CHAQUE ReglageEcranDebits avec argument : elle ne doit pas dependre de ecranDebitsAide.be (envoi
+# de ecranDebitsFonctions.be seul par la page Build) ; un import rate n'est pas mis en cache, le vrai fichier est relu ensuite
+ecris(SORTIE + "/modules/ecranDebitsAide.be", "raise 'import_error', 'ecranDebitsAide.be absent'\n")
+var aideSans = nil
+try    aideSans = edf.aideReglageEcranDebits(nil)    except .. as eA, mA    aideSans = mA    end
+ecris(SORTIE + "/modules/ecranDebitsAide.be", lis(argument(11, CARTE + "ecranDebitsAide.be")))
+verifie("aide resumee sans ecranDebitsAide.be : 8 sous-commandes (fenetre ... equilibrage), [cle, syntaxe, resume]",
+        isinstance(aideSans, list) && size(aideSans) == 8 && aideSans[0][0] == "fenetre" && aideSans[7][0] == "equilibrage" && size(aideSans[1]) == 3)
 verifie("bloc du persist non pose : reglages par defaut", ecf.reglage("veille") == 5 && edf.reglage("fenetre") == 10)
 ecf.bloc = "ecranDebits"    # pose par controleEcranDebits.init
 print("--- lecture des entrees")

@@ -92,8 +92,13 @@ eauPac.ecart = eauPac_ecart
 def eauPac_echantillonne(ms)
     import pressionCircuit
     import eauPac
-    # perime : heure oubliee, sinon ms - recu deborderait apres 24,8 jours de silence (millis sur 32 bits), vieille valeur vue fraiche
-    if (eauPac.recu != nil && eauPac.PEREMPTION < ms - eauPac.recu)    eauPac.recu = nil    end
+    # perime : heure oubliee, sinon ms - recu deborderait apres 24,8 jours de silence (millis sur 32 bits), vieille valeur vue
+    # fraiche ; valeurs effacees, sinon un message partiel ferait ressortir celle de la sonde illisible
+    if (eauPac.recu != nil && eauPac.PEREMPTION < ms - eauPac.recu)
+        eauPac.recu = nil
+        eauPac.valeurs = [nil, nil]
+        eauPac.erreurs = [0, 0]
+    end
     if (eauPac.dernier != nil && ms - eauPac.dernier < eauPac.PERIODE)    return false    end
     eauPac.dernier = ms
     var px = pressionCircuit.etat(ms)

@@ -222,7 +222,7 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   débits lus chaque seconde depuis le point précédent (donc des relevés, pondérés par leur durée), le premier tout de suite ;
   changer la durée vide la courbe. Étiquettes du temps (`p2b72` à `p2b75`) suivant la durée. Tenu par `courbeDebits.be`
   (dossier du 7B, FS seul) : l'historique de `ecranFonctions` (pas fixe de 30 s, solidifié) ne sert plus qu'à l'écran de la
-  cave. L'aide de `ReglageEcranDebits` est dans `ecranDebitsAide.be`, importé seulement quand on la demande. Bancs : cas
+  cave. L'aide de `ReglageEcranDebits` : la liste résumée est dans `ecranDebitsFonctions.be` (lue à chaque commande avec argument), le détail d'un sujet dans `ecranDebitsAide.be`, importé seulement pour lui (comme `debitsAide.be` sur l'acquisition). Bancs : cas
   « courbe des débits » de `banc_ecran_debits.py`, témoins de `courbeDebits.be` et de l'aide.
 - **Vérifier** : bancs hors carte `python outils_docs/scripts_python/berry/banc_debits.py` (calcul, JSON, écran, capteur
   muet, réglages, veille ; témoins) et `banc_demarrage.py --carte tasmota32s3-bureau-serveur-debits-pac` (code 0 = vert).

@@ -114,9 +114,14 @@ verifie("peremption : normale a 15 min pile, inconnue au-dela", eauPac.etat(0, 9
 eauPac.echantillonne(900000)
 verifie("suivi a 15 min pile : heure de reception gardee", eauPac.recu == 0)
 eauPac.echantillonne(900001)
-verifie("suivi au-dela : heure oubliee, sondes inconnues, valeurs gardees pour rien", eauPac.recu == nil && eauPac.etat(0, 900001)["etat"] == "inconnu")
-pressionCircuit.recoit(message("36", 0, "33", 0, "0.9"), 1000000)
-verifie("message suivant : heure reprise, normale", eauPac.recu == 1000000 && eauPac.etat(0, 1000000)["etat"] == "normal")
+verifie("suivi au-dela : heure oubliee, sondes inconnues, valeurs et erreurs effacees", eauPac.recu == nil
+        && eauPac.etat(0, 900001)["etat"] == "inconnu" && eauPac.valeurs == [nil, nil] && eauPac.erreurs == [0, 0])
+# Message partiel apres la perte : la sonde illisible ne ressort pas avec sa valeur d'avant la perte
+pressionCircuit.recoit(message('"x"', 0, "33", 0, "0.9"), 1000000)
+verifie("message partiel apres la perte : aller sans valeur (erreur), pas l'ancienne valeur vue normale", eauPac.recu == 1000000
+        && eauPac.etat(0, 1000000)["etat"] == "erreur" && eauPac.etat(1, 1000000)["texte"] == "33,0")
+pressionCircuit.recoit(message("36", 0, "33", 0, "0.9"), 1000001)
+verifie("message suivant : heure reprise, normale", eauPac.recu == 1000001 && eauPac.etat(0, 1000001)["etat"] == "normal")
 
 print("--- points de la courbe (5 min, 60 au plus)")
 remet()

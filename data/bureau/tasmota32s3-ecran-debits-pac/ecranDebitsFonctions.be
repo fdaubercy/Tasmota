@@ -418,8 +418,21 @@ def ecranDebitsFonctions_demarreEcran(itf)
 end
 ecranDebitsFonctions.demarreEcran = ecranDebitsFonctions_demarreEcran
 
-# Aide de la commande ReglageEcranDebits, appelee SEULEMENT par diversFonctions.traiteAide : texte dans ecranDebitsAide.be
+# Aide de ReglageEcranDebits (diversFonctions.traiteAide) : liste resumee ici, lue a chaque commande avec argument ; detail
+# (et exemples) dans ecranDebitsAide.be ; sans argument, la commande rend les reglages actuels
 def ecranDebitsFonctions_aideReglageEcranDebits(sujet)
+    if (sujet == nil)
+        return [
+            ["fenetre", "fenetre <s>", "duree de releve des debits, 2 a 60 s, demandee a l'acquisition (« Relevé des débits »)"],
+            ["courbe", "courbe <min>", "duree de la courbe des debits : 30, 60, 120, 360 ou 720 min (« Courbe des débits »)"],
+            ["veille", "veille <min>", "ecran a 10 % apres <min> sans toucher, 0 = jamais"],
+            ["extinction", "extinction <min>", "ecran eteint <min> apres la gradation, 0 = jamais"],
+            ["luminosite", "luminosite <%>", "luminosite en service, 10 a 100 %"],
+            ["pwmInverse", "pwmInverse ON|OFF", "sens du PWM du retroeclairage (ON : valeur haute = sombre)"],
+            ["simulation", "simulation [rampe|off]", "debits fictifs de l'acquisition, relaye a celle-ci (bouton de la page Reglages)"],
+            ["equilibrage", "equilibrage [on|off]", "mesure rapide de l'acquisition (releve toutes les 2 s), relayee a celle-ci (bouton de la page Reglages)"]
+        ]
+    end
     import ecranDebitsAide
     return ecranDebitsAide.aide(sujet)
 end
@@ -436,17 +449,6 @@ def ecranDebitsFonctions_entier(s)
 end
 ecranDebitsFonctions.entier = ecranDebitsFonctions_entier
 
-#- Exemples :
-    ReglageEcranDebits fenetre 10      => releve des debits toutes les 10 s, demande a l'acquisition
-    ReglageEcranDebits courbe 120      => courbe des debits sur 2 h (30, 60, 120, 360 ou 720 min)
-    ReglageEcranDebits veille 5        => ecran a 10 % apres 5 min sans toucher (0 = jamais)
-    ReglageEcranDebits extinction 30   => eteint 30 min apres la gradation (0 = jamais)
-    ReglageEcranDebits luminosite 80   => luminosite en service
-    ReglageEcranDebits pwmInverse OFF  => sens du PWM du retroeclairage
-    ReglageEcranDebits simulation      => lance ou arrete la simulation de l'acquisition (rampe | off)
-    ReglageEcranDebits equilibrage     => lance ou arrete la mesure rapide de l'acquisition (on | off)
-    ReglageEcranDebits                 => reglages actuels
--#
 def ecranDebitsFonctions_reglageEcranDebits(cmd, idx, payload, payload_json)
     import string
     import json
