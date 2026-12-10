@@ -144,7 +144,8 @@ Demande de l'utilisateur du 2026-11-29 : tester la chaîne acquisition → push 
   (~08:07, ~11:31, 01:49), deux coupures d'alimentation faites par l'utilisateur (11:50-12:34 et 15:05-16:33, « Vbat power on
   reset », confirmé le 2026-12-07), minuit du 2026-12-07 propre (« Software reset CPU », BootCount 115, `CONTROLE_GENERAL: Reboot
   du module programmé à 00:00` à 23:59:59). Plus longue tranche sans intervention : 16:33 à 00:00. Reste pour cocher : une
-  journée entière sans envoi ni coupure, et le contrôle du CH32 en fin de journée
+  journée entière sans envoi ni coupure, et le contrôle du CH32 en fin de journée. Le 2026-12-09 (FS de la courbe) et le
+  2026-12-10 (FS des améliorations f6a9f159d vers 05:00, choix de l'utilisateur) ne comptent pas : première journée possible le 2026-12-11
 - [x] Écran de la cave (`data/cave/tasmota32s3-ecran/display.ini`, toujours à 30 MHz et marges de la démo) : passer à 16 MHz en gardant les marges de la démo (retenu sur le 7B des débits le 2026-11-29 ; marges réduites instables) avant son premier essai sur carte (plantages à 30 MHz, CH32 bloqué ensuite). Fait au dépôt le 2026-11-29 (accord de l'utilisateur) : 16 MHz, pause I2C de 10 ms dans son `preinit.be` (banc `banc_preinit_7b.be` VERT sur ce fichier, ROUGE sur l'ancien), navigation sans animation dans `ecranCaveHaspmota.be` (`banc_ecran_cave.py` VERT, 121 contrôles, 4 témoins faits à la main ROUGES ; topic du banc lu dans le persist, il figeait `-v2`), `banc_demarrage.py` VERT (référence de la cave réenregistrée : + `ecranCaveHaspmota_navigue`). Reste : essai sur la carte — preuve :
   commit b638129d9 (`:H` de `data/cave/tasmota32s3-ecran/display.ini` passé de 30 à 16 MHz, `:V` de la démo) ; l'essai sur la
   carte est suivi par la première étape d'A9 de `tasks/plans/ecran-cave-vues-commandes.md` (flash USB de l'écran), le 2026-12-06
