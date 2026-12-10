@@ -204,7 +204,8 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   mesure depuis 15 min : `value` null, `error` 2, marquée par le nœud `a9e00001.c0ffee` seulement (`cave/capteurs` inchangé).
   Lu par `pressionCircuit.recoit`, qui passe le message à `eauPac.be` (dossier du 7B ; un seul abonnement) ; sans `node1`
   (ancien flux), rien ne change. États : normal, erreur (`error` 1 à 3 ou `value` null, rouge « erreur sonde »), inconnu
-  (aucun message depuis 15 min, gris « -,- ») ; `error` 4 (alarme de plage du Pi) ignoré. Affichage : page 8 de la dalle
+  (aucun message depuis 15 min, gris « -,- » ; l'heure de réception est alors oubliée par le suivi de chaque seconde, comme
+  pour la pression) ; `error` 4 (alarme de plage du Pi) ignoré. Affichage : page 8 de la dalle
   « T° eau PAC » (tuile du menu, symbole thermomètre `F050F` de `mdi-menu.ttf`) : aller, retour, pression en lignes à barre
   (0 à 60 °C ; pression comme la page 1), écart aller - retour, âge des mesures ; ligne « T° eau PAC aller / retour » sous la
   pression de la page d'accueil web. Page « Courbes » (page 2, `ecranCourbes.be`) : liste déroulante `p2b5` « Débits »

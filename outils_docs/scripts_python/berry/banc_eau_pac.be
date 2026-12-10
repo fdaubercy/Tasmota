@@ -109,6 +109,14 @@ remet()
 pressionCircuit.recoit(message("75", 0, "-3", 0, "0.9"), 0)
 verifie("barre bornee : 75 °C -> 100, -3 °C -> 0", eauPac.etat(0, 0)["barre"] == 100 && eauPac.etat(1, 0)["barre"] == 0)
 verifie("peremption : normale a 15 min pile, inconnue au-dela", eauPac.etat(0, 900000)["etat"] == "normal" && eauPac.etat(0, 900001)["etat"] == "inconnu")
+# Heure oubliee a la peremption par le suivi de chaque seconde : sinon ms - recu deborde apres 24,8 jours (millis sur 32 bits) et
+# la vieille valeur redevient « normale »
+eauPac.echantillonne(900000)
+verifie("suivi a 15 min pile : heure de reception gardee", eauPac.recu == 0)
+eauPac.echantillonne(900001)
+verifie("suivi au-dela : heure oubliee, sondes inconnues, valeurs gardees pour rien", eauPac.recu == nil && eauPac.etat(0, 900001)["etat"] == "inconnu")
+pressionCircuit.recoit(message("36", 0, "33", 0, "0.9"), 1000000)
+verifie("message suivant : heure reprise, normale", eauPac.recu == 1000000 && eauPac.etat(0, 1000000)["etat"] == "normal")
 
 print("--- points de la courbe (5 min, 60 au plus)")
 remet()

@@ -92,6 +92,8 @@ eauPac.ecart = eauPac_ecart
 def eauPac_echantillonne(ms)
     import pressionCircuit
     import eauPac
+    # perime : heure oubliee, sinon ms - recu deborderait apres 24,8 jours de silence (millis sur 32 bits), vieille valeur vue fraiche
+    if (eauPac.recu != nil && eauPac.PEREMPTION < ms - eauPac.recu)    eauPac.recu = nil    end
     if (eauPac.dernier != nil && ms - eauPac.dernier < eauPac.PERIODE)    return false    end
     eauPac.dernier = ms
     var px = pressionCircuit.etat(ms)

@@ -739,7 +739,8 @@ graphique ; « Pressions et T° Eau PAC » montre de la même façon la pression
   vieille valeur vue fraîche (remettre `recu` à nil à la perte) ; `ecranDebitsFonctions.be::ecranDebitsFonctions_echecPression`
   garde un seul message pour les trois sites, jamais oublié après un succès ; `pressionCircuit.suit` chaque seconde, `retabliPression` — preuve : commit f6a9f159d (2026-12-09), bancs VERTS (pression, mémo, écran, débits, équilibrage, simulation, dalle du mémo, démarrage des deux cartes)
 - [ ] [projet] Suites de la relecture du 2026-12-09 : `eauPac.be` a le même défaut des 24,8 jours que la pression (`recu`
-  jamais remis à nil, âge négatif après un long silence, vieille valeur vue fraîche) ; l'aide du 7B pourrait garder sa liste
+  jamais remis à nil, âge négatif après un long silence, vieille valeur vue fraîche ; corrigé le 2026-12-10 :
+  `eauPac.be::eauPac_echantillonne` oublie l'heure au-delà de la péremption, `banc_eau_pac` VERT, deux témoins) ; reste : l'aide du 7B pourrait garder sa liste
   résumée dans `ecranDebitsFonctions` et n'importer `ecranDebitsAide` que pour le détail, comme l'acquisition (`debitsAide.be`),
   mais `ecranDebitsFonctions.be` est à 494 lignes
 - [x] [projet] `data/fs` (maître Range Extender) : reposer la redirection `<maître>:<routagePort>` quand la fiche ImAlive d'un de SES esclaves arrive avec une IP changée (`discoveryFonctions_rangeFicheImAlive` → `rangeExtenderFonctions.redirige`), au lieu du seul `System#Boot` et de l'affichage de `/discovery` ; vu le 2026-11-30 après une bascule MAISON → AP du 7B de l'acquisition (A5b). Demande l'accord (data/fs) et la recompilation des maîtres (7B, P4) — preuve : réalisé le 2026-12-06 (décision de l'utilisateur), voir l'étape « Redirection 8080 après une bascule » d'A5b
