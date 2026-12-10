@@ -169,7 +169,7 @@ Demande de l'utilisateur du 2026-11-29 : tester la chaîne acquisition → push 
   « T1 : voie de chaque destinataire ») ; le persist de l'écran reste tel quel. Syslog du 2026-12-06 : après le redémarrage de
   08:07, 6 abandons `TERMINE_EN_VOL` (esclave 1) en une minute, « voie Serial » puis « voie UDP » à 08:08:00 quand la fiche de
   l'acquisition arrive, plus aucun abandon jusqu'à 10:46 ; reste à revoir après le flash du 7B du 2026-12-06
-- [ ] Garage : grille ModBus repassée (`testeur_udp`, onglet « Grille ModBus ») après le prochain flash d'une carte du garage, aucun écart
+- [x] Garage : grille ModBus repassée (`testeur_udp`, onglet « Grille ModBus ») après le prochain flash d'une carte du garage, aucun écart — preuve : 2026-12-10, grille repassée sans écart, constaté par l'utilisateur
 
 ## A5b — Retour de l'acquisition derrière le point d'accès du 7B (MAISON en secours)
 Demande du 2026-11-30 (« corriger l'accès de la carte d'acquisition au rangeextender ») ; option choisie : rappel par l'acquisition. Chaque bascule (`Ap 1` ou `Ap 2`) redémarre l'acquisition (`CmndAp`) et remet ses compteurs à zéro ; un redémarrage du 7B (AP absente moins de 10 min) n'en provoque aucune.
