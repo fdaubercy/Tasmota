@@ -449,7 +449,7 @@ celui de la mesure de l'acquisition (une par minute à 60 s). Choix de l'utilisa
 ## A8 — Plans rattachés
 - [ ] `tasks/plans/atelier-ecrans.md` réalisé et clos (preuve attendue : essai réel de son A20 sur l'écran des débits)
 - [ ] `tasks/plans/historique-debits.md` : son A4 (essai sur l'acquisition)
-- [ ] `tasks/plans/equilibrage-par-la-carte.md` : son A5 (FS envoyé, bouton « Équilibrage » depuis le téléphone, favori vers `/equilibrage`, tas mesuré avant et après)
+- [x] `tasks/plans/equilibrage-par-la-carte.md` : son A5 (FS envoyé, bouton « Équilibrage » depuis le téléphone, favori vers `/equilibrage`, tas mesuré avant et après) — preuve : 2026-12-10, constaté par l'utilisateur ; plan clos le 2026-12-10
 
 ## A9 — Mémo d'équilibrage guidé, servi par le 7B
 Demande de l'utilisateur du 2026-11-29 : un mémo pas à pas pour équilibrer la nourrice et les radiateurs (vérifications et
@@ -600,12 +600,12 @@ Interfaces : consomme `memoRegles.modele` et `memoEquilibrage.agit` (A9a). Pages
   rouvre la page de l'acquisition pour réenregistrer depuis son navigateur, sinon saisie directe au mémo. Départ 1
   « Cuisine + WC » et départ 2 « Salon + Salle à manger » : deux radiateurs en parallèle chacun, radiateur 2 à ajouter au
   mémo sur ces deux départs (case 3.1 du mémo : les deux départs cités, le 2026-12-05)
-- [ ] Séance courte en vrai : ouvrir (relevé passé à 30 s), photo, un conseil, Fait sur la dalle, case vue cochée sur la
-  page, attente grisée, fermer (relevé revenu à la durée d'avant) ; une simulation lancée refuse « Fait »
-- [ ] Question à l'utilisateur : retirer ou non la page `/equilibrage` de l'acquisition ; A8 et l'A5 de
+- [x] Séance courte en vrai : ouvrir (relevé passé à 30 s), photo, un conseil, Fait sur la dalle, case vue cochée sur la
+  page, attente grisée, fermer (relevé revenu à la durée d'avant) ; une simulation lancée refuse « Fait » — preuve : 2026-12-10, constaté par l'utilisateur
+- [x] Question à l'utilisateur : retirer ou non la page `/equilibrage` de l'acquisition ; A8 et l'A5 de
   `equilibrage-par-la-carte` cochés, ce plan-là clos avec son bilan ; commit par `/commite`. Décision du 2026-12-10 : la page
   de l'acquisition est GARDÉE (secours depuis le téléphone, réglages de radiateurs encore à reprendre vers le mémo). Reste : les
-  essais au téléphone de l'A5 de `equilibrage-par-la-carte` (bouton « Équilibrage », favori, puissances relues d'un autre appareil)
+  essais au téléphone de l'A5 de `equilibrage-par-la-carte` (bouton « Équilibrage », favori, puissances relues d'un autre appareil) — preuve : 2026-12-10, constaté par l'utilisateur (essais au téléphone faits) ; `equilibrage-par-la-carte` clos avec son bilan
 
 ## A9e — Pression du circuit sur le 7B (écran, page, mémo)
 Décidé avec l'utilisateur le 2026-12-05 sur aperçus (captures réelles retouchées) :

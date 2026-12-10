@@ -1,9 +1,9 @@
 ---
 chantier: equilibrage-par-la-carte
 titre: Page d'équilibrage de la nourrice servie par la carte des débits, débits lus en direct
-statut: actif
+statut: clos
 cree: 2026-11-09
-maj: 2026-11-28
+maj: 2026-12-10
 source: graceful-orbiting-pudding.md
 objectif: Ouvrir le guide d'équilibrage depuis la carte des débits et y lire les 6 débits mesurés, sans les taper à la main
 famille: debits-energie
@@ -53,8 +53,8 @@ Décisions de conception (à contester avant le feu vert) :
 - [x] Commit et push — preuve : `1e9b6c9cf` (deplacement seul, par erreur) puis `9719c6ac0` (13 fichiers), pousses
 
 ## A5 — Sur la carte (avec le matériel)
-- [ ] FS envoyé par la page Build ; bouton « Équilibrage » de l'accueil ouvert depuis le téléphone ; « Lire les débits » = valeurs de l'accueil ; suivi direct ; tas mesuré avant et après la première ouverture
-- [ ] Favori du téléphone vers `/equilibrage` : la page s'ouvre (relais) ; « Garder les puissances sur la carte » puis rechargement depuis un autre appareil : puissances retrouvées ; schéma sur les débits réels en suivi direct
+- [x] FS envoyé par la page Build ; bouton « Équilibrage » de l'accueil ouvert depuis le téléphone ; « Lire les débits » = valeurs de l'accueil ; suivi direct ; tas mesuré avant et après la première ouverture — preuve : 2026-12-10, constaté par l'utilisateur
+- [x] Favori du téléphone vers `/equilibrage` : la page s'ouvre (relais) ; « Garder les puissances sur la carte » puis rechargement depuis un autre appareil : puissances retrouvées ; schéma sur les débits réels en suivi direct — preuve : 2026-12-10, constaté par l'utilisateur
 
 ## A6 — Améliorations : schéma réel, réglages sur la carte, favori (demande du 2026-11-09)
 - [x] Code du mode carte sorti de la page dans `equilibrage_carte.js` (dossier de la carte, rangé dans `/sd/js/`), ajouté par la route après le fichier ; l'artifact n'en porte rien — preuve : `equilibragePage.be::equilibragePage_envoiePage` (CODE, erreur journalisée s'il manque) ; `banc_debits.py` : code ajouté dans un script, code absent → page servie et 1 erreur
@@ -73,3 +73,14 @@ Décisions de conception (à contester avant le feu vert) :
 ## Vérification
 - PC : banc Berry vert avec témoins, sonde Chrome verte, `banc_demarrage.py --carte tasmota32s3-bureau-serveur-debits-pac` vert.
 - Carte : la page s'ouvre depuis l'accueil, les 6 débits lus sont ceux de l'accueil, le suivi se rafraîchit à la cadence de la fenêtre.
+
+## Bilan
+- **Marché** : la page servie par la carte lit les 6 débits en direct ; le relais sans Referer a rendu le favori du téléphone
+  possible sans alléger le contrôle d'accès ; les réglages gardés sur la carte se relisent d'un autre appareil (essais au
+  téléphone constatés par l'utilisateur le 2026-12-10).
+- **Raté** : les puissances enregistrées dans `/json/equilibrage.json` de l'acquisition ont été effacées par un envoi du FS en
+  image : au 2026-12-10, `?f=reglages` rend `{}` et la reprise vers le mémo du 7B n'a rien à reprendre.
+- **Règle** : une donnée saisie par l'utilisateur sur une carte ne survit pas à un FS envoyé en image ; la relever avant
+  l'envoi, ou la garder hors image (même règle que `/json/memoEquilibrage.json` du 7B, `DEBITS_PAC.md`).
+- **Cases ouvertes** : aucune. La saisie des radiateurs au mémo est reportée à `debits-pac-deux-cartes` (A9d, « Reprise des
+  puissances »). La page reste en service, en secours du mémo du 7B (décision du 2026-12-10).
