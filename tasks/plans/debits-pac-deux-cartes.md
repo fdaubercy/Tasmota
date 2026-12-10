@@ -603,7 +603,9 @@ Interfaces : consomme `memoRegles.modele` et `memoEquilibrage.agit` (A9a). Pages
 - [ ] Séance courte en vrai : ouvrir (relevé passé à 30 s), photo, un conseil, Fait sur la dalle, case vue cochée sur la
   page, attente grisée, fermer (relevé revenu à la durée d'avant) ; une simulation lancée refuse « Fait »
 - [ ] Question à l'utilisateur : retirer ou non la page `/equilibrage` de l'acquisition ; A8 et l'A5 de
-  `equilibrage-par-la-carte` cochés, ce plan-là clos avec son bilan ; commit par `/commite`
+  `equilibrage-par-la-carte` cochés, ce plan-là clos avec son bilan ; commit par `/commite`. Décision du 2026-12-10 : la page
+  de l'acquisition est GARDÉE (secours depuis le téléphone, réglages de radiateurs encore à reprendre vers le mémo). Reste : les
+  essais au téléphone de l'A5 de `equilibrage-par-la-carte` (bouton « Équilibrage », favori, puissances relues d'un autre appareil)
 
 ## A9e — Pression du circuit sur le 7B (écran, page, mémo)
 Décidé avec l'utilisateur le 2026-12-05 sur aperçus (captures réelles retouchées) :
