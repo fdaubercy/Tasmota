@@ -30,6 +30,7 @@ MUTANTS = [
     ("alarme de plage (error 4) prise pour une panne", "elif ((eauPac.erreurs[i] >= 1 && eauPac.erreurs[i] <= 3) || v == nil)",
      "elif (eauPac.erreurs[i] != 0 || v == nil)"),
     ("jamais perimee", "ms - eauPac.recu > eauPac.PEREMPTION", "false"),
+    ("perime non oublie a la reception", "    eauPac.oublie(ms)    # avant lecture\n", ""),
     ("perimee a 15 min pile", "ms - eauPac.recu > eauPac.PEREMPTION", "ms - eauPac.recu >= eauPac.PEREMPTION"),
     ("barre non bornee en haut", "v > eauPac.MAX ? eauPac.MAX : ", ""),
     ("valeur gardee sur un message illisible", "            continue\n        end\n        eauPac.valeurs[i]", "        end\n        eauPac.valeurs[i]"),

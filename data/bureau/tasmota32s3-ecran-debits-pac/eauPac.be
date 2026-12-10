@@ -34,9 +34,23 @@ def eauPac_log(msg, niveau)
 end
 eauPac.log = eauPac_log
 
+# Perime a `ms` : heure oubliee, sinon ms - recu deborderait apres 24,8 jours de silence (millis sur 32 bits), vieille valeur vue
+# fraiche ; valeurs effacees, sinon un message partiel ferait ressortir celle de la sonde illisible. Appele par le suivi de chaque
+# seconde et avant chaque reception (un message partiel peut arriver avant le suivi)
+def eauPac_oublie(ms)
+    import eauPac
+    if (eauPac.recu != nil && eauPac.PEREMPTION < ms - eauPac.recu)
+        eauPac.recu = nil
+        eauPac.valeurs = [nil, nil]
+        eauPac.erreurs = [0, 0]
+    end
+end
+eauPac.oublie = eauPac_oublie
+
 # Message du Pi deja lu (map de pressionCircuit.recoit) a `ms` : garde les sondes lisibles ; true si node1 en portait une
 def eauPac_recoit(m, ms)
     import eauPac
+    eauPac.oublie(ms)    # avant lecture
     var n = isinstance(m, map) ? m.find("node1") : nil
     if (!isinstance(n, map))    return false    end      # pression seule : ancien flux
     var lu = false
@@ -92,13 +106,7 @@ eauPac.ecart = eauPac_ecart
 def eauPac_echantillonne(ms)
     import pressionCircuit
     import eauPac
-    # perime : heure oubliee, sinon ms - recu deborderait apres 24,8 jours de silence (millis sur 32 bits), vieille valeur vue
-    # fraiche ; valeurs effacees, sinon un message partiel ferait ressortir celle de la sonde illisible
-    if (eauPac.recu != nil && eauPac.PEREMPTION < ms - eauPac.recu)
-        eauPac.recu = nil
-        eauPac.valeurs = [nil, nil]
-        eauPac.erreurs = [0, 0]
-    end
+    eauPac.oublie(ms)
     if (eauPac.dernier != nil && ms - eauPac.dernier < eauPac.PERIODE)    return false    end
     eauPac.dernier = ms
     var px = pressionCircuit.etat(ms)

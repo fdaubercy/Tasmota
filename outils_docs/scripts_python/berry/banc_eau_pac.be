@@ -122,6 +122,12 @@ verifie("message partiel apres la perte : aller sans valeur (erreur), pas l'anci
         && eauPac.etat(0, 1000000)["etat"] == "erreur" && eauPac.etat(1, 1000000)["texte"] == "33,0")
 pressionCircuit.recoit(message("36", 0, "33", 0, "0.9"), 1000001)
 verifie("message suivant : heure reprise, normale", eauPac.recu == 1000001 && eauPac.etat(0, 1000001)["etat"] == "normal")
+# Meme cas sans suivi entre la perte et le message partiel (fenetre d'une seconde) : la reception oublie d'abord le perime
+remet()
+pressionCircuit.recoit(message("35.3", 0, "39.5", 0, "0.71"), 0)
+pressionCircuit.recoit(message('"x"', 0, "33", 0, "0.9"), 900001)
+verifie("message partiel perime sans suivi : aller sans valeur (erreur), pas 35,3 vu normal", eauPac.recu == 900001
+        && eauPac.etat(0, 900001)["etat"] == "erreur" && eauPac.etat(1, 900001)["texte"] == "33,0")
 
 print("--- points de la courbe (5 min, 60 au plus)")
 remet()
