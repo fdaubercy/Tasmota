@@ -1071,6 +1071,7 @@ poseTout([100, 200, 300, 400, 500, 600], 4096, 0)
 var sm = edf.modele(global.T)["simulation"]
 verifie("hors simulation : bandeau transparent et vide, bouton « Simuler les débits »", !edf.etats(global.T)["simulation"]
         && sm["opa"] == 0 && sm["icone"] == "" && sm["texte"] == "" && sm["bouton"] == "Simuler les débits")
+verifie("hors simulation : bandeau au repos partage (pas une map neuve par rafraichissement)", edf.modele(global.T)["simulation"] == edf.modele(global.T)["simulation"])
 verifie("hors simulation : page sans bandeau, bouton vers dbSimu=rampe (avant celui de la mesure rapide)", string.find(edf.lignesWeb(global.T)[0], "SIMULATION") < 0
         && string.find(edf.lignesWeb(global.T)[-2], "dbSimu=rampe") >= 0)
 poseTout([100, 200, 300, 400, 500, 600], 4096 + 8192, 0)

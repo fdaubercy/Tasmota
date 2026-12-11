@@ -85,6 +85,9 @@ def test_texte_special():
         verifie(f"TEXTE p1b1 {TEXTE}" in lignes and f"TEXTE p1b2 {TEXTE}" in lignes, "texte special restitue a l'identique",
                 sortie[-800:])
         verifie(f"CLIC p1b2 CMD {commande}" in lignes, "commande restituee a l'identique et executee", sortie[-800:])
+        appels = re.findall(r"tasmota\.cmd\((.*?)\)    end", s)
+        verifie(bool(appels) and all(a.endswith(", boolMute)") or a.endswith(", boolMute") for a in appels),
+                "commande : tasmota.cmd avec boolMute en 2e argument (charte du depot)", appels)
         verifie('CLIC p0b3 AJUSTE x"y\\z -1' in lignes, "fonction : arguments restitues", sortie[-800:])
         verifie("BANC_ECRAN_LVGL: OK" in sortie, "mini : demarre sans erreur", sortie[-800:])
 

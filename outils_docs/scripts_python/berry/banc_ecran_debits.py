@@ -321,6 +321,7 @@ MUTANTS_DRIVER = [
 ]
 # Temoins de la simulation vue du 7B ecranDebitsSimulation.be
 MUTANTS_SIMULATION = [
+    ("bandeau au repos recree a chaque appel", "    if (!sim)    return ecranDebitsSimulation.REPOS    end", '    if (!sim)    return {"opa": 0, "icone": "", "texte": "", "bouton": "Simuler les débits"}    end'),
     ("cible inversee", '["simulation"] ? "off" : "rampe"', '["simulation"] ? "rampe" : "off"'),
     ("cible quelconque acceptee", 'if (cible != "rampe" && cible != "off")', "if (false)"),
     ("simulation jamais relayee", 'ecranDebitsAcquisition.relaie("simulation tous " + cible, 0, "ecranDebitsSimulation")', "0"),

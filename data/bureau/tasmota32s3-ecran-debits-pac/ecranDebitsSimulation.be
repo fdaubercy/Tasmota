@@ -10,11 +10,12 @@
 var ecranDebitsSimulation = module("ecranDebitsSimulation")
 
 ecranDebitsSimulation.ICONE = "\xee\x99\xa8"          # U+E668 en UTF-8
+ecranDebitsSimulation.REPOS = {"opa": 0, "icone": "", "texte": "", "bouton": "Simuler les débits"}   # bandeau au repos, lu seulement : une map pour toutes les secondes
 
 # Partie « simulation » du modele d'ecran : fond du bandeau (bg_opa), icone, texte, libelle du bouton de la page Reglages
 def ecranDebitsSimulation_bandeau(sim, releve)
     import ecranDebitsSimulation
-    if (!sim)    return {"opa": 0, "icone": "", "texte": "", "bouton": "Simuler les débits"}    end
+    if (!sim)    return ecranDebitsSimulation.REPOS    end
     return {"opa": 255, "icone": ecranDebitsSimulation.ICONE, "texte": "SIMULATION · " + releve, "bouton": "Arrêter la simulation"}
 end
 ecranDebitsSimulation.bandeau = ecranDebitsSimulation_bandeau

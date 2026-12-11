@@ -14,7 +14,7 @@ def ecranLvgl_p3b32()    import ecranDebitsFonctions    ecranDebitsFonctions.aju
 def ecranLvgl_p3b34()    import ecranDebitsFonctions    ecranDebitsFonctions.ajuste("veille", 1)    end
 def ecranLvgl_p3b42()    import ecranDebitsFonctions    ecranDebitsFonctions.ajuste("luminosite", -10)    end
 def ecranLvgl_p3b44()    import ecranDebitsFonctions    ecranDebitsFonctions.ajuste("luminosite", 10)    end
-def ecranLvgl_p3b52()    tasmota.cmd("ReglageEcranDebits simulation")    end
+def ecranLvgl_p3b52()    tasmota.cmd("ReglageEcranDebits simulation", boolMute)    end
 def ecranLvgl_p4b186()    import ecranLvgl    ecranLvgl.montre(7)    end
 def ecranLvgl_p7b91()    import ecranLvgl    ecranLvgl.montre(4)    end
 def ecranLvgl_p5b120()    import ecranSysteme    ecranSysteme.appui(120)    end

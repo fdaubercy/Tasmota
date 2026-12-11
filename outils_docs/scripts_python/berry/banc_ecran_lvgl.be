@@ -49,6 +49,7 @@ fauxLog.actif = def (n, c) return true end
 global.logFonctions = fauxLog
 var fauxTasmota = module("tasmota")
 fauxTasmota.defer = def (f) global.DIFFERES.push(f) end
+global.boolMute = true                # 2e argument de chaque tasmota.cmd (charte du depot)
 fauxTasmota.cmd = def (c, muet) global.EFFETS.push("CMD " + c) return {} end
 global.tasmota = fauxTasmota
 

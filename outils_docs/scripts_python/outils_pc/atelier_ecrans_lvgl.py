@@ -123,8 +123,8 @@ def _toucher(nom, t, type_=None):
     if "page" in t:
         corps = f"import ecranLvgl    ecranLvgl.montre({int(t['page'])})"
     elif "commande" in t:
-        corps = (f"import string    tasmota.cmd(string.replace({chaine(t['commande'])}, \"%val%\", str(v)))"
-                 if change and "%val%" in t["commande"] else f"tasmota.cmd({chaine(t['commande'])})")
+        corps = (f"import string    tasmota.cmd(string.replace({chaine(t['commande'])}, \"%val%\", str(v)), boolMute)"
+                 if change and "%val%" in t["commande"] else f"tasmota.cmd({chaine(t['commande'])}, boolMute)")
     else:
         morceaux = str(t.get("fonction", "")).split(".")
         if len(morceaux) != 2 or not all(IDENT.fullmatch(x) for x in morceaux):
