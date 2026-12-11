@@ -76,6 +76,8 @@ class TasmotaStub
   def scale_uint(v, a, b, c, d) return int((v - a) * (d - c) / (b - a) + c) end
   def memory() return {"heap_free": 53, "frag": 37} end   # Ko et %, comme tasmota.memory() (section 32)
   def loglevel(n) return true end      # une sortie au moins ouverte : logFonctions.actif ne suit que le seuil (section 34)
+  var reponses                         # textes passes a response_append (SENSOR des json_append), si non nil
+  def response_append(s) if self.reponses != nil self.reponses.push(s) end end
 end
 class Driver end                       # classe de base des drivers Tasmota
 var tasmota = TasmotaStub()
@@ -2396,6 +2398,27 @@ tasmota.horloge = 0
 modules = sauveModules
 drivers = sauveDrivers
 serveur = sauveServeur
+
+# Esclave aux valeurs fictives (2026-12-11, simulation de l'acquisition des debits) : crochet facultatif
+# global.modbusEsclaveFictif(nom) -> bool ; ses entrees analogiques sont omises du SENSOR (l'historique du Pi lit tele/#)
+var sortieFictif = []
+tasmota.reponses = sortieFictif
+var mFictif = MaitreStub()
+mFictif.dataJson["TasmotaSlaveModBus"]["TasmotaSlaveModBus1"] = {"ANALOG": {"A1": 500}, "COUNTER": {"C1": 3}}
+mFictif.json_append()
+verifie("SENSOR sans crochet : ANALOG publie", true, string.find(sortieFictif[-1], "\"A1\":500") >= 0)
+global.modbusEsclaveFictif = def (nom) return nom == "TasmotaSlaveModBus1" end
+mFictif.json_append()
+verifie("SENSOR, esclave fictif : ANALOG omis, reste et autre esclave publies, dataJson intact", true,
+        string.find(sortieFictif[-1], "ANALOG") < 0 && string.find(sortieFictif[-1], "\"C1\":3") >= 0
+        && string.find(sortieFictif[-1], "TasmotaSlaveModBus2") >= 0 && mFictif.dataJson["TasmotaSlaveModBus"]["TasmotaSlaveModBus1"].contains("ANALOG"))
+global.modbusEsclaveFictif = def (nom) raise "value_error", "essai" end
+mFictif.json_append()
+verifie("SENSOR, crochet en erreur : ANALOG publie quand meme", true, string.find(sortieFictif[-1], "\"A1\":500") >= 0)
+global.modbusEsclaveFictif = nil
+mFictif.json_append()
+verifie("SENSOR, crochet remis a nil : ANALOG publie", true, string.find(sortieFictif[-1], "\"A1\":500") >= 0)
+tasmota.reponses = nil
 
 # P2-10 (2026-12-07) : les trames recues declenchent les regles par publish_rule, sans RESULT sur MQTT (65 % du trafic du broker)
 verifie("P2-10 : aucune trame recue publiee sur MQTT (publish_result)", 0, size(tasmota.mqttRESULT))

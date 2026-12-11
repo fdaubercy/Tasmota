@@ -655,10 +655,34 @@ class MODBUS_TASMOTA_SLAVE : Driver
     end
 
     # Ajoute 'dataJson["TasmotaSlaveModBus"]' au json Teleperiod
+    # Esclave aux valeurs fictives : crochet facultatif global.modbusEsclaveFictif(nom) -> bool, pose par une carte (le 7B pendant
+    # la simulation de son acquisition) ; ses entrees analogiques sont omises du SENSOR, que l'historique du Pi range (tele/#)
     def json_append()
         import json
+        import global
 
-        tasmota.response_append(", \"TasmotaSlaveModBus\":" + json.dump(self.dataJson["TasmotaSlaveModBus"]))
+        var d = self.dataJson["TasmotaSlaveModBus"]
+        var fictif = global.contains("modbusEsclaveFictif") ? global.modbusEsclaveFictif : nil
+        if (fictif != nil)
+            var c = {}
+            for nom: d.keys()
+                var e = d[nom]
+                var omis = false
+                try                   # crochet en erreur : publie
+                    omis = isinstance(e, map) && e.contains("ANALOG") && fictif(nom)
+                except .. as erreurCrochet
+                    omis = false
+                end
+                if (omis)
+                    var s = {}
+                    for k: e.keys()    if (k != "ANALOG")    s[k] = e[k]    end    end
+                    e = s
+                end
+                c[nom] = e
+            end
+            d = c
+        end
+        tasmota.response_append(", \"TasmotaSlaveModBus\":" + json.dump(d))
     end
 
     # Lecture groupee (2026-11-09, cle drivers.ModBus.environnement.TasmotaSlaveModBus.<nom>.lectureGroupee ON) : une

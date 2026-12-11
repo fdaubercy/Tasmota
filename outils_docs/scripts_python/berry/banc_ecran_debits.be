@@ -1458,6 +1458,11 @@ var pilote = chargeDriver()
 verifie("ecranHaspmota.bec seul : HASPmota demarre, commande declaree, driver ajoute, bloc ecranDebits", ecf.bloc == "ecranDebits" && size(global.DRIVERS) == 1 && global.COMMANDES.contains("ReglageEcranDebits")
         && global.HASP_DEMARRE == ecranHaspmota.AMORCE && str(ecf.interface) == str(ecranHaspmota) && erreurs() == 0 && infos() == 1)
 verifie("init : abonne a cave/pression (pression du circuit, A9e)", global.ABONNES.find("cave/pression") != nil)
+poseTout([100, 200, 300, 400, 500, 600], 4096 + 8192, 0)
+var fictifSimu = global.contains("modbusEsclaveFictif") ? global.modbusEsclaveFictif("TasmotaSlaveModBus1") : nil
+poseTout([100, 200, 300, 400, 500, 600], 4096, 0)
+verifie("init : crochet du SENSOR pose (modBus_TasmotaSlaveModBus.json_append), vrai en simulation (bit 13), faux sinon", fictifSimu == true
+        && global.modbusEsclaveFictif("TasmotaSlaveModBus1") == false)
 global.FICHIERS = [ecranHaspmota.PAGES, "/ecranHaspmota.be", "/ecranLvgl.bec"]
 chargeDriver()
 verifie("les deux interfaces : HASPmota retenue, une ligne info de plus", str(ecf.interface) == str(ecranHaspmota) && global.LVGL_DEMARRE == nil && infos() == 2 && erreurs() == 0)

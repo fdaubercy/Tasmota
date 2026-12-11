@@ -33,6 +33,13 @@ class CONTROLE_EcranDebits : Driver
         import ecranDebitsFonctions
         ecranFonctions.bloc = "ecranDebits"    # reglages de l'ecran : modules.ecranDebits du persist
         tasmota.add_cmd("ReglageEcranDebits", ecranDebitsFonctions.reglageEcranDebits)
+        # SENSOR : entrees de l'acquisition omises pendant sa simulation (bit 13), que l'historique du Pi rangerait
+        # (crochet de modBus_TasmotaSlaveModBus.json_append) ; shortcut: tout esclave vise, le 7B n'en a qu'un (l'acquisition)
+        import global
+        global.modbusEsclaveFictif = def (nom)
+            import ecranDebitsFonctions
+            return ecranDebitsFonctions.etats(tasmota.rtc()["local"])["simulation"]
+        end
         try
             ecranDebitsFonctions.demarreEcran(ecranFonctions.charge(["ecranHaspmota", "ecranLvgl"]))
         except .. as e, m

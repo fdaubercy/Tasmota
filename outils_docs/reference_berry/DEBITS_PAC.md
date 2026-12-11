@@ -92,8 +92,10 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
   `"Simulation":true` (historique et Pi épargnés), « (simulation) » dans `CAPTEUR_MUET_ERREUR`. Bouton « Simuler les
   débits » sous la vue A (rampe sur les 6 voies, puis off). Sur l'écran 7B : `ReglageEcranDebits simulation [rampe|off]`
   (sans argument, l'inverse de l'état lu) ou le bouton de la page Réglages, relayés par HTTP à l'IP de l'acquisition
-  apprise par ModBus. Modules `debitsSimulation.be` (acquisition) et `ecranDebitsSimulation.be` (7B) ; bancs
-  `banc_debits_simulation.py` et `banc_ecran_debits.py`.
+  apprise par ModBus. Le SENSOR du 7B omet alors les entrées `ANALOG` de l'acquisition (crochet
+  `global.modbusEsclaveFictif` posé par `controleEcranDebits`, lu par `modBus_TasmotaSlaveModBus` dans `json_append`) :
+  l'historique du Pi, qui range tout `tele/#`, ne les enregistre pas. Modules `debitsSimulation.be` (acquisition) et
+  `ecranDebitsSimulation.be` (7B) ; bancs `banc_debits_simulation.py`, `banc_ecran_debits.py` et `banc_test_modbus.py`.
 - **Mesure rapide** (équilibrage des nourrices, A6b) : `ReglageDebits equilibrage on` relève les débits toutes les
   `fenetreEquilibrage` s (défaut 2, réglable par `ReglageDebits equilibrage fenetre <2 à 60>`) au lieu de la fenêtre
   normale, puis revient seule à la fenêtre normale après `dureeEquilibrage` min (défaut 30, `ReglageDebits equilibrage
@@ -134,6 +136,27 @@ analyse `outils_docs/historique/ANALYSE_DEBITMETRES_CHAUFFAGE_2026-11-08.md`. **
 - **Essai de charge** (avant la pose) : un second ESP32 sous Tasmota standard envoie des impulsions sur les 6 entrées ;
   `python outils_docs/scripts_python/outils_pc/essai_charge_debits.py --generateur <ip> --carte <ip>` compte ce que la
   carte a reçu à chaque palier (écart < 0,5 % attendu) ; montage et câblage dans sa docstring (`--help`).
+- **Étalonnage à la pose** (plan `debits-pac-deux-cartes`, A7, capteurs posés ; fiche préparée le 2026-12-11, mesures à
+  venir). La pompe de l'EKHBRD règle sa vitesse pour tenir le ΔT `[A-02]` : son débit suit la demande. Chaque relevé
+  note donc l'heure, le mode (chauffage ou eau chaude) et le ΔT aller-retour de la page 8 du 7B.
+  1. **Avant la pose** : débit de la PAC, s'il est affiché. La notice d'installation de l'EKHBRD n'en parle pas : le
+     chercher dans les menus de la commande ; sinon noter le ΔT seul.
+  2. **K d'une voie, méthode du seau** : vider la voie dans un seau gradué (10 L au moins), chronométrer ; débit réel =
+     litres ÷ minutes. K corrigé = K × débit affiché ÷ débit réel, puis `ReglageDebits k <voie> <K>` sur la console de
+     l'acquisition (`http://192.168.0.51:8080/cs`, par la redirection du 7B) et relecture par `ReglageDebits`.
+  3. **Après la pose**, mêmes conditions qu'en 1 : `Total` (somme des 6 voies, JSON SENSOR et page) contre le débit de la
+     PAC. Écart commun aux 6 voies (même modèle de capteur) : K de chaque voie × `Total` ÷ débit de la PAC. Une voie seule
+     à part : la reprendre par la méthode du seau.
+  4. **Une semaine de marche** : aucun défaut de circulation `A6` sur la PAC (la notice ne chiffre pas de débit minimal).
+
+  | Date, heure | Mode | ΔT (°C) | Débit PAC (L/min) | `Total` (L/min) | Écart (%) |
+  |---|---|---|---|---|---|
+  | avant la pose | | | | — | — |
+  | après la pose | | | | | |
+
+  | Voie | Nom | K avant | Débit affiché | Débit réel (seau) | K corrigé |
+  |---|---|---|---|---|---|
+  | 1 à 6 | | | | | |
 - **Équilibrer la nourrice** : guide `outils_docs/chauffage/EQUILIBRAGE_CHAUFFAGE_NOURRICE.md`, et sa version animée pas
   à pas (estimateur des puissances, calculateur des débits cibles), `data/bureau/tasmota32s3-serveur-debits-pac/equilibrage.html` :
   servie par la carte (bouton « Équilibrage » de l'accueil, `/equilibrage`, débits lus sur la carte), ou ouverte seule

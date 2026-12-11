@@ -291,6 +291,7 @@ MUTANTS_COURBES = [
 ]
 # Temoins du driver controleEcranDebits.be
 MUTANTS_DRIVER = [
+    ("SENSOR : entrees fictives de l'acquisition publiees en simulation", "        global.modbusEsclaveFictif = def (nom)", "        var _ignore = def (nom)"),
     ("dbEq, dbSimu, dbReg sans controle du Referer", "|| self.memeSite()", "|| true"),
     ("Referer a faux prefixe accepte (hote sans /)", 'string.find(r, "http://" + h + "/") == 0', 'string.find(r, "http://" + h) == 0'),
     ("commande non declaree", 'tasmota.add_cmd("ReglageEcranDebits", ecranDebitsFonctions.reglageEcranDebits)', ""),
