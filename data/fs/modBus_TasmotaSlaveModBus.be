@@ -1,7 +1,7 @@
 #- TAILLE DU BINOME (genere par outils_docs/scripts_python/berry/mesure_binomes.py --ecrire, ne pas editer)
    fichier                                .be      .bec  solidifie
-   modBus_TasmotaSlaveModBus.be       96,8 Ko   36,9 Ko    27,4 Ko
-   total                              96,8 Ko   36,9 Ko    27,4 Ko  + 342 chaines
+   modBus_TasmotaSlaveModBus.be       98,1 Ko   37,4 Ko    27,8 Ko
+   total                              98,1 Ko   37,4 Ko    27,8 Ko  + 344 chaines
    .be : LittleFS si non solidifie (hors ce bloc). .bec : LittleFS, et ordre de grandeur de la RAM du code charge
    (berry.exe du PC). solidifie : partition app (objet xtensa -Os), pas de RAM pour le code ; chaines dans la
    table globale du firmware, en partie partagees. RAM reelle : tasmota.gc() sur une carte.

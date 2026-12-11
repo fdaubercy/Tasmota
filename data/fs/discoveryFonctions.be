@@ -1,6 +1,8 @@
 # TAILLE DU BINOME : voir le bloc en tete de controleDiscovery.be (genere par mesure_binomes.py, ne pas editer)
 #@ solidify:discoveryFonctions
 var discoveryFonctions = module("discoveryFonctions")
+# Une fonction qui en appelle une autre du module l'importe d'abord : la globale `discoveryFonctions` n'existe que si
+# controleDiscovery_init l'a publiee (un maitre sans controleDiscovery plantait a chaque ImAlive, 7B le 2026-11-29)
 
 # Etat modifiable du module, dans une GLOBALE (solidification 2026-09-27). Un module
 # solidifie est constant (en flash) : y ecrire leve "'module' value has no writable
@@ -57,6 +59,7 @@ discoveryFonctions.ecoute = discoveryFonctions_ecoute
 # reecrit a CHAQUE message, d'ou une rafale d'ecritures flash a chaque connexion MQTT
 # (messages retenus du broker), constatee sur la cuve le 2026-10-05.
 def discoveryFonctions_memeValeur(a, b)
+    import discoveryFonctions
     if (isinstance(a, map))
         if (!isinstance(b, map) || a.size() != b.size())    return false    end
         for cle: a.keys()
@@ -79,6 +82,7 @@ discoveryFonctions.memeValeur = discoveryFonctions_memeValeur
 # Charge /json/discovery.json en UNE lecture (l'ancien code le relisait 3 a 4 fois par message).
 # Rend {} si le fichier est absent, vide ou illisible.
 def discoveryFonctions_lisTable()
+    import discoveryFonctions
     import gestionFileFolder
     import json
 
@@ -97,6 +101,7 @@ discoveryFonctions.lisTable = discoveryFonctions_lisTable
 # change (audit N2/P5.2, 2026-10-24 : chaque ImAlive le reecrivait, une ecriture flash par esclave et par
 # telePeriod). Retourne true si discovery.json a ete reecrit.
 def discoveryFonctions_rangeFicheImAlive(mac, role, fiche)
+    import discoveryFonctions
     import gestionFileFolder
     import json
 
@@ -124,6 +129,7 @@ discoveryFonctions.rangeFicheImAlive = discoveryFonctions_rangeFicheImAlive
 # broker (charge vide retenue), ce qui la retire aussi de la table des autres modules.
 # Appelee a la reception de chaque 'sensors' (pas de timer : set_timer est peu fiable sur P4).
 def discoveryFonctions_purgeAnciennes(item, payload)
+    import discoveryFonctions
     import json
     import string
     import mqtt
@@ -201,6 +207,7 @@ end
 discoveryFonctions.aideReglageDiscovery = discoveryFonctions_aideReglageDiscovery
 
 def discoveryFonctions_reglageDiscovery(cmd, idx, payload, payload_json)
+    import discoveryFonctions
     import string
     import json
     import persist
@@ -239,6 +246,7 @@ discoveryFonctions.reglageDiscovery = discoveryFonctions_reglageDiscovery
 
 # Règles sur changement d'état lors du démarrage de Tasmota
 def discoveryFonctions_changementEtatDemarrage(value, trigger, msg)
+    import discoveryFonctions
     import persist
     import string
     import json
@@ -422,6 +430,7 @@ discoveryFonctions.changementEtatDemarrage = discoveryFonctions_changementEtatDe
 # récupère les données MQTT reçues
 # pour les messages liés à la découverte des modules Tasmota sur le réseau local
 def discoveryFonctions_mqtt_discovery(topic, idx, data, databytes)
+    import discoveryFonctions
     import gestionFileFolder
     import json
     import string
@@ -545,6 +554,7 @@ discoveryFonctions.mqtt_discovery = discoveryFonctions_mqtt_discovery
 # récupère les données MQTT reçues
 # pour les messages LWT sur le réseau local
 def discoveryFonctions_mqtt_lwt(topic, idx, data, databytes)
+    import discoveryFonctions
     import json
     import string
     import mqtt
@@ -626,6 +636,7 @@ discoveryFonctions.rssi = discoveryFonctions_rssi
 #   inconnu station associee sans fiche esclave
 # Une entree sans fiche esclaveN (module vu par la seule decouverte MQTT) n'est pas classee.
 def discoveryFonctions_etatReseau(table, rgx)
+    import discoveryFonctions
     import re
     import rangeExtenderFonctions
     var r = []
@@ -691,6 +702,7 @@ discoveryFonctions.etatReseau = discoveryFonctions_etatReseau
 # Une carte par esclave (classes esc-* de /sd/css/main.css) : liseré et badge a la couleur de l'etat, signal en barres.
 # liens : {MAC: url de sa page} (calcule par affichePageDiscovery), carte cliquable si l'esclave y figure
 def discoveryFonctions_afficheEtatReseau(table, liens)
+    import discoveryFonctions
     import webserver
     if (serveur.find("rangeExtender", {}).find("activation", "OFF") != "ON" || serveur["rangeExtender"].find("id", 99) != 0)    return    end
     var reponse = tasmota.cmd("RgxClients", boolMute)
@@ -728,6 +740,7 @@ discoveryFonctions.carte = discoveryFonctions_carte
 
 # Gestion de l'affichage de la page des modules découverts
 def discoveryFonctions_affichePageDiscovery()
+    import discoveryFonctions
     import webserver
     import gestionFileFolder
     import json

@@ -1,8 +1,8 @@
 #- TAILLE DU BINOME (genere par outils_docs/scripts_python/berry/mesure_binomes.py --ecrire, ne pas editer)
    fichier                                .be      .bec  solidifie
    controleDiscovery.be                7,4 Ko    2,9 Ko     2,0 Ko
-   discoveryFonctions.be              47,2 Ko   21,0 Ko    15,1 Ko
-   total                              54,6 Ko   23,9 Ko    17,0 Ko  + 337 chaines
+   discoveryFonctions.be              47,7 Ko   21,0 Ko    14,8 Ko
+   total                              55,1 Ko   23,9 Ko    16,8 Ko  + 337 chaines
    .be : LittleFS si non solidifie (hors ce bloc). .bec : LittleFS, et ordre de grandeur de la RAM du code charge
    (berry.exe du PC). solidifie : partition app (objet xtensa -Os), pas de RAM pour le code ; chaines dans la
    table globale du firmware, en partie partagees. RAM reelle : tasmota.gc() sur une carte.

@@ -221,6 +221,18 @@ verifie("esclave marque Online (vu en UDP)", "Online", (t != nil && t.contains(C
 verifie("heure + ipMaitre renvoyes (typeReglageHeure UDP)", 2, size(envois))
 
 print("")
+print("=== 1 bis. Maitre sans controleDiscovery (7B, 2026-11-29) : globale discoveryFonctions absente ===")
+# Sur la carte, le module solidifie s'importe, mais la globale du meme nom n'existe que si controleDiscovery_init l'a publiee :
+# chaque fonction du module qui en appelle une autre l'importe elle-meme (au banc, l'import recharge le vrai fichier)
+var dfBanc = discoveryFonctions
+discoveryFonctions = nil
+gestionFileFolder.fichiers = {}
+verifie("rangeFicheImAlive sans la globale : ne leve pas", "OK",
+        essaie(def () dfBanc.rangeFicheImAlive(CLE_CUVE, "esclave2", ficheCuve(true)["esclave2"]) end))
+verifie("rangeFicheImAlive sans la globale : fiche rangee sous la MAC", true, table() != nil && table().contains(CLE_CUVE))
+discoveryFonctions = dfBanc
+
+print("")
 print("=== 2. ImAlive, table deja remplie par MQTT + ancienne entree racine ===")
 var init2 = {}
 init2[CLE_CUVE] = {"config": configCuve(), "lwt": "Online"}
