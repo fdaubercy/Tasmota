@@ -125,14 +125,15 @@ def ecranHaspmota_demarre()
         tasmota.yield()    tasmota.delay(0)    haspmota.start(ecranHaspmota.AMORCE)
         # Voiles de veille orphelins (ecranFonctions.poseVoile) : un BrRestart ecran en veille garde l'objet LVGL, pas sa reference
         # Berry ; plein ecran sur layer_sys, ils avalaient tout appui (panne du 2026-12-11). Le curseur d'indev n'est pas cliquable.
-        import lv
-        import ecranFonctions
-        var sys = lv.layer_sys()    var v = ecranFonctions.voile    var vp = v != nil ? v._p : nil    var morts = 0
-        for k: range(sys.get_child_count() - 1, 0, -1)
-            var o = sys.get_child(k)
-            if (o._p != vp && o.has_flag(lv.OBJ_FLAG_CLICKABLE))    o.del()    morts += 1    end
-        end
-        if (morts > 0)    ecranDebitsFonctions.log("ECRAN_HASPMOTA: " + str(morts) + " voile(s) de veille orphelin(s) retire(s) !", LOG_LEVEL_INFO)    end
+        import lv    import ecranFonctions
+        try                              # un echec n'empeche ni les pages ni les regles
+            var sys = lv.layer_sys()    var v = ecranFonctions.voile    var vp = v != nil ? v._p : nil    var morts = 0
+            for k: range(sys.get_child_count() - 1, 0, -1)
+                var o = sys.get_child(k)
+                if (o._p != vp && o.has_flag(lv.OBJ_FLAG_CLICKABLE))    o.del()    morts += 1    end
+            end
+            if (morts > 0)    ecranDebitsFonctions.log("ECRAN_HASPMOTA: " + str(morts) + " voile(s) de veille orphelin(s) retire(s) !", LOG_LEVEL_INFO)    end
+        except .. as er, msg    ecranDebitsFonctions.log("ECRAN_HASPMOTA_ERREUR: voiles de veille orphelins non retires : " + str(er) + " " + str(msg) + " !", LOG_LEVEL_ERREUR)    end
         var f = open(ecranHaspmota.PAGES)    var nb = 0    var l = f.readline()
         while size(l) > 0                 # "" = fin ; pas de f.size() : sur PC son fseek recule (ftell faux en mode texte), boucle sans fin
             if (size(l) > 1 && l[0] != '#')    if (nb % 20 == 0)    tasmota.yield()    tasmota.delay(0)    end    haspmota.parse(l)    nb += 1    end    # comme _load
@@ -151,7 +152,8 @@ def ecranHaspmota_demarre()
         for id: ecranHaspmota.COMMANDES.keys()    tasmota.add_rule("hasp#" + id + "#event", ecranHaspmota.commande, "ecranHaspmota")    end
         import global
         ecranMenu.demarre({})            # tuiles du menu relevees sur les objets neufs (ecranMenu.be)
-        for p: haspmota.lvh_pages    if (p.id() != 0)    p._lv_scr.add_event_cb(ecranHaspmota.glisse, lv.EVENT_GESTURE, 0)    end    end
+        try    for p: haspmota.lvh_pages    if (p.id() != 0)    p._lv_scr.add_event_cb(ecranHaspmota.glisse, lv.EVENT_GESTURE, 0)    end    end
+        except .. as er, msg    ecranDebitsFonctions.log("ECRAN_HASPMOTA_ERREUR: glissement entre pages non pose : " + str(er) + " " + str(msg) + " !", LOG_LEVEL_ERREUR)    end
         # Action videe : sinon HASPmota change aussi de page, avec animation (lv_haspmota.be::event_cb)
         ecranHaspmota.SAUTS = {}
         for id: ["p4b186", "p7b91"]

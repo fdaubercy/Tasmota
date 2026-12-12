@@ -264,6 +264,17 @@ MUTANTS_INTERFACE = [
     ("texte du bouton de mesure rapide jamais sombre", 'rap ? "#10161E" : c["normal"]', 'c["normal"]'),
     ("commande de la mesure rapide non declaree", ', "p3b62": "ReglageEcranDebits equilibrage"', ""),
     ("commande de la mesure rapide vers la simulation", '"p3b62": "ReglageEcranDebits equilibrage"', '"p3b62": "ReglageEcranDebits simulation"'),
+    # voiles de veille orphelins et glissement entre pages (relecture du 2026-12-12)
+    ("purge des voiles arretee avant le premier enfant", "range(sys.get_child_count() - 1, 0, -1)", "range(sys.get_child_count() - 1, 1, -1)"),
+    ("voile suivi efface aussi", "if (o._p != vp && o.has_flag(", "if (o.has_flag("),
+    ("curseur non cliquable efface aussi", "o._p != vp && o.has_flag(lv.OBJ_FLAG_CLICKABLE)", "o._p != vp"),
+    ("purge des voiles sans try propre (un echec arrete le demarrage)", 'except .. as er, msg    ecranDebitsFonctions.log("ECRAN_HASPMOTA_ERREUR: voiles',
+     'except .. as er, msg    raise er, msg    ecranDebitsFonctions.log("ECRAN_HASPMOTA_ERREUR: voiles'),
+    ("pose des gestes sans try propre (un echec arrete le demarrage)", 'except .. as er, msg    ecranDebitsFonctions.log("ECRAN_HASPMOTA_ERREUR: glissement',
+     'except .. as er, msg    raise er, msg    ecranDebitsFonctions.log("ECRAN_HASPMOTA_ERREUR: glissement'),
+    ("glissement sans wait_release (le bouton touche recoit son up)", "    ind.wait_release()\n", ""),
+    ("geste pose aussi sur la page 0", "if (p.id() != 0)    p._lv_scr", "if (true)    p._lv_scr"),
+    ("glissement menu ouvert", ' || e["etat"] != 0)    return    end', ")    return    end"),
 ]
 # Temoins de la page Courbes (ecranCourbes.be, A9f : liste, cases, 9 series)
 MUTANTS_COURBES = [

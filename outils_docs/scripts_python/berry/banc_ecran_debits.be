@@ -676,6 +676,7 @@ global.HASP_LIGNES = []    global.YIELDS = []    global.NOURRIS = []
 var orphelins = [global.FauxVoile(global.SYS), global.FauxVoile(global.SYS), global.FauxVoile(global.SYS)]
 for v: orphelins    v.clic = true    end
 ecf.voile = orphelins[1]
+var curseur = global.FauxVoile(global.SYS)    curseur.clic = false     # curseur d'indev : non cliquable, garde
 verifie("ecran pret : HASPmota demarre sur l'amorce, pages lues en /json/pages.jsonl (rangement de l'image plate)", edf.demarreEcran(ecranHaspmota)
         && global.HASP_DEMARRE == "/json/pagesAmorce.jsonl" && ecranHaspmota.AMORCE == global.HASP_DEMARRE && PAGES_CARTE == "/json/pages.jsonl" && erreurs() == 2)
 var attendues = []
@@ -730,8 +731,8 @@ verifie("menu : actif, tuiles 201 a 206 et 208 relevees (pages p1 a p6 et p8), a
         && size(tuiles) == 7 && tuiles.find("p0b208") == "p8" && global.p0b208.action == "" && tuiles.find("p0b201") == "p1" && tuiles.find("p0b206") == "p6" && global.p0b201.action == "" && global.p0b206.action == "")
 var vuOrph = false
 for j: global.JOURNAL    if (string.find(j[0], "2 voile(s) de veille orphelin") >= 0 && j[1] == global.LOG_LEVEL_INFO)    vuOrph = true    end    end
-verifie("voiles de veille orphelins d'un BrRestart retires au demarrage, le voile suivi garde, une ligne info",
-        orphelins[0].efface && orphelins[2].efface && !orphelins[1].efface && vuOrph)
+verifie("voiles de veille orphelins d'un BrRestart retires au demarrage, le voile suivi et le curseur (non cliquable) gardes, une ligne info",
+        orphelins[0].efface && orphelins[2].efface && !orphelins[1].efface && vuOrph && !curseur.efface)
 ecf.voile = nil    global.VOILES = []
 var cbsOk = true
 for n: global.PAGES_HASP.keys()
@@ -1711,5 +1712,27 @@ verifie("entree : persist sans le bloc ecranDebits (ou sans environnement) : nil
 global.modules["ecranDebits"] = {}
 verifie("entree : bloc sans environnement : nil", edf.entree(1) == nil)
 global.modules["ecranDebits"] = sauve
+
+print("--- demarrage : purge des voiles et pose des gestes isolees")
+def demarreIsole()
+    global.JOURNAL = []    global.REGLES = []
+    for n: global.PAGES_HASP.keys()    global.PAGES_HASP[n]._lv_scr.cbs = []    end
+    var r = ecranHaspmota.demarre()
+    var regles = []    for x: global.REGLES    regles.push(x[0])    end
+    return [r, regles]
+end
+def journalise(motif)    for j: global.JOURNAL    if (string.find(j[0], motif) >= 0 && j[1] == global.LOG_LEVEL_ERREUR)    return true    end    end    return false    end
+var sysBon = global.SYS
+global.SYS = nil                                  # lv.layer_sys() rend nil : la purge leve
+var rv = demarreIsole()
+global.SYS = sysBon
+verifie("purge des voiles en echec : erreur journalisee, demarrage poursuivi (gestes poses, regles du memo)",
+        rv[0] && journalise("ECRAN_HASPMOTA_ERREUR: voiles de veille") && size(global.PAGES_HASP[1]._lv_scr.cbs) == 1 && rv[1].find("hasp#p7b31") != nil)
+var pagesBon = haspmota.lvh_pages
+haspmota.lvh_pages = {1: "page sans ecran"}       # p.id() leve : la pose des gestes echoue
+var rg = demarreIsole()
+haspmota.lvh_pages = pagesBon
+verifie("pose des gestes en echec : erreur journalisee, demarrage poursuivi (regles du memo posees)",
+        rg[0] && journalise("ECRAN_HASPMOTA_ERREUR: glissement") && rg[1].find("hasp#p7b31") != nil && rg[1].find("hasp#p4b130#event") != nil)
 
 print(ok ? "BANC_ECRAN_DEBITS: OK" : "BANC_ECRAN_DEBITS: ECHEC")
