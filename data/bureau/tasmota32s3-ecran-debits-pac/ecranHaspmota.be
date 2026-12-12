@@ -81,6 +81,29 @@ def ecranHaspmota_navigue(valeur, declencheur)
 end
 ecranHaspmota.navigue = ecranHaspmota_navigue
 
+# Geste sur l'ecran d'une page (lv.EVENT_GESTURE, pose par demarre sur l'ecran de chaque page, jamais sur la page 0 : layer_top
+# survit a un BrRestart avec un callback mort) : vers la gauche page suivante du menu, vers la droite precedente, en boucle, sans
+# animation. wait_release : le bouton ou le geste a commence ne recoit pas son "up". Menu ouvert, page hors menu (7) : rien.
+def ecranHaspmota_glisse(obj, ev)
+    import lv
+    import ecranMenu
+    import haspmota
+    var ind = lv.indev_active()
+    var d = ind.get_gesture_dir()
+    var e = ecranMenu.etat()
+    if ((d != lv.DIR_LEFT && d != lv.DIR_RIGHT) || e["etat"] != 0)    return    end
+    var vues = []
+    for a: e["tuiles"]    vues.push(a)    end      # "p3" : page de chaque tuile du menu
+    var pages = []
+    for n: 1 .. 9    if (vues.find("p" + str(n)) != nil)    pages.push(n)    end    end
+    var i = pages.find(haspmota.lvh_page_cur_idx)
+    if (i == nil)    return    end
+    ind.wait_release()
+    var cible = "p" + str(pages[(i + (d == lv.DIR_LEFT ? 1 : size(pages) - 1)) % size(pages)])
+    tasmota.defer(def ()    haspmota.page_show(cible, 0, 0)    end)
+end
+ecranHaspmota.glisse = ecranHaspmota_glisse
+
 # HASPmota sur l'amorce puis pages.jsonl ligne a ligne, yield + delay(0) toutes les 20 (d'un bloc, 6,8 s : limite Berry 4 s ou chien de garde
 # USE_ESP32_WDT 5 s, que yield ne nourrit plus si l'autoexec a desarme la limite) ; puis courbe et boutons de Reglages ; erreur journalisee sinon
 def ecranHaspmota_demarre()
@@ -99,7 +122,18 @@ def ecranHaspmota_demarre()
             return false
         end
         import haspmota
-        tasmota.yield()    tasmota.delay(0)    haspmota.start(ecranHaspmota.AMORCE)    var f = open(ecranHaspmota.PAGES)    var nb = 0    var l = f.readline()
+        tasmota.yield()    tasmota.delay(0)    haspmota.start(ecranHaspmota.AMORCE)
+        # Voiles de veille orphelins (ecranFonctions.poseVoile) : un BrRestart ecran en veille garde l'objet LVGL, pas sa reference
+        # Berry ; plein ecran sur layer_sys, ils avalaient tout appui (panne du 2026-12-11). Le curseur d'indev n'est pas cliquable.
+        import lv
+        import ecranFonctions
+        var sys = lv.layer_sys()    var v = ecranFonctions.voile    var vp = v != nil ? v._p : nil    var morts = 0
+        for k: range(sys.get_child_count() - 1, 0, -1)
+            var o = sys.get_child(k)
+            if (o._p != vp && o.has_flag(lv.OBJ_FLAG_CLICKABLE))    o.del()    morts += 1    end
+        end
+        if (morts > 0)    ecranDebitsFonctions.log("ECRAN_HASPMOTA: " + str(morts) + " voile(s) de veille orphelin(s) retire(s) !", LOG_LEVEL_INFO)    end
+        var f = open(ecranHaspmota.PAGES)    var nb = 0    var l = f.readline()
         while size(l) > 0                 # "" = fin ; pas de f.size() : sur PC son fseek recule (ftell faux en mode texte), boucle sans fin
             if (size(l) > 1 && l[0] != '#')    if (nb % 20 == 0)    tasmota.yield()    tasmota.delay(0)    end    haspmota.parse(l)    nb += 1    end    # comme _load
             l = f.readline()
@@ -117,6 +151,7 @@ def ecranHaspmota_demarre()
         for id: ecranHaspmota.COMMANDES.keys()    tasmota.add_rule("hasp#" + id + "#event", ecranHaspmota.commande, "ecranHaspmota")    end
         import global
         ecranMenu.demarre({})            # tuiles du menu relevees sur les objets neufs (ecranMenu.be)
+        for p: haspmota.lvh_pages    if (p.id() != 0)    p._lv_scr.add_event_cb(ecranHaspmota.glisse, lv.EVENT_GESTURE, 0)    end    end
         # Action videe : sinon HASPmota change aussi de page, avec animation (lv_haspmota.be::event_cb)
         ecranHaspmota.SAUTS = {}
         for id: ["p4b186", "p7b91"]

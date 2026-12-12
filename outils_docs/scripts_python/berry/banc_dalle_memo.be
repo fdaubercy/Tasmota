@@ -26,14 +26,17 @@ ecris(SORTIE + "/modules/ecranDebitsFonctions.be", "import global\nvar e = modul
       "e.echecPression = def (o, er, m) global.JOURNAL.push(['PRESSION_CIRCUIT_ERREUR: partie omise (' + o + ')', 1]) end\n" +
       "e.retabliPression = def (o) end\nreturn e\n")
 ecris(SORTIE + "/modules/haspmota.be", "import global\nvar h = module('haspmota')\nh.start = def (f) global.creeObjets() end\n" +
-      "h.lvh_page_cur_idx = 4\nh.page_show = def (a, an, d) global.PAGE_SHOW = [a, an, d] end\nh.parse = def (l) end\nreturn h\n")
+      "h.lvh_page_cur_idx = 4\nh.page_show = def (a, an, d) global.PAGE_SHOW = [a, an, d] end\nh.parse = def (l) end\nh.lvh_pages = {}\nreturn h\n")
+# lv : layer_sys vide (voiles orphelins) ; glissement entre pages : banc_ecran_debits.py
+ecris(SORTIE + "/modules/lv.be", "var l = module('lv')\nl.OBJ_FLAG_CLICKABLE = 2\nl.EVENT_GESTURE = 16\n" +
+      "class Sys def get_child_count() return 0 end end\nl.layer_sys = def () return Sys() end\nreturn l\n")
 ecris(SORTIE + "/modules/path.be", "var p = module('path')\np.exists = def (f) return true end\nreturn p\n")
 ecris(SORTIE + "/modules/display.be", "var d = module('display')\nd.started = def () return true end\nreturn d\n")
 ecris(SORTIE + "/modules/pressionCircuit.be", lis(CARTE + "pressionCircuit.be"))      # ligne 1.3 (son banc : banc_pression_circuit.py)
 # page 2 et page 8 (A9f) : bouchons, leurs bancs sont banc_ecran_debits.py et banc_eau_pac.py
 ecris(SORTIE + "/modules/ecranCourbes.be", "var c = module('ecranCourbes')\nc.demarre = def () end\nc.ecrit = def (m, e) end\nreturn c\n")
 ecris(SORTIE + "/modules/eauPac.be", "var p = module('eauPac')\np.ecrit = def (e, ms) end\np.recoit = def (m, ms) return false end\nreturn p\n")
-ecris(SORTIE + "/modules/ecranFonctions.be", "var e = module('ecranFonctions')\ne.persist = def () return {} end\nreturn e\n")
+ecris(SORTIE + "/modules/ecranFonctions.be", "var e = module('ecranFonctions')\ne.persist = def () return {} end\ne.voile = nil\nreturn e\n")
 # modele et etat figes ; puissance d'un radiateur = son champ p (le calcul a son banc), agit note l'action
 ecris(SORTIE + "/modules/memoRegles.be", "import global\nvar m = module('memoRegles')\nm.modele = def (now) return global.MODELE end\n" +
       "m.TYPES = {'a22': ['longueur'], 'a21': ['longueur'], 'a11': ['longueur'], 'a10': ['longueur'], 'a33': ['longueur'], 'f2': ['elements'],\n" +

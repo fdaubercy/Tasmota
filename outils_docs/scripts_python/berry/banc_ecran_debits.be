@@ -73,10 +73,11 @@ ecris(SORTIE + "/modules/gestionFileFolder.be", "import global\nimport string\nv
 ecris(SORTIE + "/modules/display.be", "import global\nvar d = module('display')\nd.started = def () return global.ECRAN_DEMARRE end\nreturn d\n")
 ecris(SORTIE + "/modules/modbusFonctions.be", "import global\nvar m = module('modbusFonctions')\nm.SENTINELLE_UINT32 = 0x7FFFFFFF\n"
       "m.ipDe = def (a) global.ID_IP = a return global.IP_ACQ == nil ? nil : [global.IP_ACQ, 'apprise'] end\nreturn m\n")
-ecris(SORTIE + "/modules/haspmota.be", "import global\nvar h = module('haspmota')\nh.start = def (f) global.HASP_DEMARRE = f global.creeObjets() end\nh.lvh_page_cur_idx = 1\nh.page_show = def (a, an, d) global.PAGE_SHOW = [a, an, d] end\n" +
+ecris(SORTIE + "/modules/haspmota.be", "import global\nvar h = module('haspmota')\nh.start = def (f) global.HASP_DEMARRE = f global.creeObjets() end\nh.lvh_page_cur_idx = 1\nh.page_show = def (a, an, d) global.PAGE_SHOW = [a, an, d] end\nh.lvh_pages = global.PAGES_HASP\n" +
       "h.parse = def (l) global.HASP_LIGNES.push(l) end\nreturn h\n")      # parse : lignes passees une a une (les objets viennent de start)
 ecris(SORTIE + "/modules/lv.be", "import global\nvar l = module('lv')\nl.CHART_AXIS_PRIMARY_Y = 1\nl.CHART_AXIS_SECONDARY_Y = 2\nl.CHART_POINT_NONE = 0x7FFFFFFF\n" +
-      "l.PART_INDICATOR = 0x20000\nl.PART_ITEMS = 0x50000\nl.disp = def () return global.FauxDisp() end\nl.layer_sys = def () return 'sys' end\n" +
+      "l.PART_INDICATOR = 0x20000\nl.PART_ITEMS = 0x50000\nl.disp = def () return global.FauxDisp() end\nl.layer_sys = def () return global.SYS end\n" +
+      "l.OBJ_FLAG_CLICKABLE = 2\nl.EVENT_GESTURE = 16\nl.DIR_LEFT = 1\nl.DIR_RIGHT = 2\nl.DIR_TOP = 4\nl.indev_active = def () return global.INDEV end\n" +
       "l.get_hor_res = def () return 1024 end\nl.get_ver_res = def () return 600 end\nl.obj = def (p) return global.FauxVoile(p) end\nreturn l\n")
 sys.path().push(SORTIE + "/modules")
 
@@ -126,6 +127,7 @@ fauxTasmota.resp_cmnd = def (r) global.REPONSE = r end
 fauxTasmota.add_driver = def (d) global.DRIVERS.push(d) end
 fauxTasmota.add_cmd = def (n, f) global.COMMANDES[n] = f end
 fauxTasmota.add_rule = def (p, f, id) global.REGLES.push([p, f, id]) end
+fauxTasmota.defer = def (f) f() end
 # comme tasmota_class.be::set_timer, un second appel du meme identifiant EMPILE un timer (cle id, id+"+", ...) ; remove_timer les retire tous
 fauxTasmota.set_timer = def (ms, f, id) var k = id  while global.TIMERS.contains(k)  k = str(k) + "+"  end  global.TIMERS[k] = [ms, f] end
 fauxTasmota.remove_timer = def (id) var k = id  while global.TIMERS.contains(k)  global.TIMERS.remove(k)  k = str(k) + "+"  end end
@@ -158,8 +160,8 @@ class FauxDisp    def get_inactive_time()    return global.INACTIF    end    end
 global.FauxDisp = FauxDisp
 global.VOILES = []
 class FauxVoile
-    var parent, efface, clic
-    def init(p)    self.parent = p    self.efface = false    global.VOILES.push(self)    end
+    var parent, efface, clic, _p
+    def init(p)    self.parent = p    self.efface = false    self._p = self    global.VOILES.push(self)    end
     def set_style_radius(v, s) end
     def set_style_border_width(v, s) end
     def set_style_bg_opa(v, s) end
@@ -167,12 +169,27 @@ class FauxVoile
     def set_width(w) end
     def set_height(h) end
     def set_clickable(c)    self.clic = c    end
+    def has_flag(f)    return f == 2 && self.clic == true    end
     def del()    self.efface = true    end
 end
 global.FauxVoile = FauxVoile
+# lv.layer_sys : ses enfants sont les voiles non effaces poses sur elle ; _p d'un objet = l'objet lui-meme
+class FauxSys
+    def enfants()    var r = []    for v: global.VOILES    if (!v.efface && v.parent == self)    r.push(v)    end    end    return r    end
+    def get_child_count()    return size(self.enfants())    end
+    def get_child(k)    return self.enfants()[k]    end
+end
+global.SYS = FauxSys()
+# Pages HASPmota (haspmota.lvh_pages, map id -> page) : l'ecran de chacune note ses callbacks ; indev du geste
+class FauxScr    var cbs    def init()    self.cbs = []    end    def add_event_cb(f, code, ud)    self.cbs.push([f, code])    end    end
+class FauxPage    var n, _lv_scr    def init(n)    self.n = n    self._lv_scr = FauxScr()    end    def id()    return self.n    end    end
+global.PAGES_HASP = {}
+for n: [0, 1, 2, 7, 8]    global.PAGES_HASP[n] = FauxPage(n)    end
+class FauxIndev    var dir, attend    def get_gesture_dir()    return self.dir    end    def wait_release()    self.attend = true    end    end
+global.INDEV = FauxIndev()
 def voileActif()
     var n = 0
-    for v: global.VOILES    if (!v.efface && v.clic && v.parent == "sys")    n += 1    end    end
+    for v: global.VOILES    if (!v.efface && v.clic && v.parent == global.SYS)    n += 1    end    end
     return n
 end
 # Objets HASPmota (pages.jsonl) : attributs gardes dans une map, comme les membres virtuels de lvh_obj
@@ -644,6 +661,7 @@ import introspect
 # Imports en tete de section : un import tardif dans le corps du banc (ici, juste avant « var regles = [] ») faisait lever
 # « 'string' value is not callable » a berry.exe, avec tout module (vu le 2026-12-03, cause non trouvee)
 import ecranMenu
+import haspmota
 var PAGES_CARTE = ecranHaspmota.PAGES                  # chemin sur la carte, verifie ci-dessous
 ecranHaspmota.PAGES = CARTE + "pages.jsonl"            # le vrai fichier du depot, lu par open() ; path.exists suit global.FICHIERS
 global.JOURNAL = []
@@ -654,6 +672,10 @@ global.ECRAN_DEMARRE = true
 global.REGLES = []
 poseTout([12345, 0, 50, 0, 20000, 7], 4096 + (1 << 1) + (1 << 8), 0)
 global.HASP_LIGNES = []    global.YIELDS = []    global.NOURRIS = []
+# Voiles de veille d'avant un BrRestart (objets LVGL gardes, reference Berry perdue) : retires au demarrage, le voile suivi garde
+var orphelins = [global.FauxVoile(global.SYS), global.FauxVoile(global.SYS), global.FauxVoile(global.SYS)]
+for v: orphelins    v.clic = true    end
+ecf.voile = orphelins[1]
 verifie("ecran pret : HASPmota demarre sur l'amorce, pages lues en /json/pages.jsonl (rangement de l'image plate)", edf.demarreEcran(ecranHaspmota)
         && global.HASP_DEMARRE == "/json/pagesAmorce.jsonl" && ecranHaspmota.AMORCE == global.HASP_DEMARRE && PAGES_CARTE == "/json/pages.jsonl" && erreurs() == 2)
 var attendues = []
@@ -706,6 +728,32 @@ verifie("menu : ecranMenu.demarre appele (regles des 7 tuiles, du voile et du sa
 var tuiles = ecranMenu.etat()["tuiles"]
 verifie("menu : actif, tuiles 201 a 206 et 208 relevees (pages p1 a p6 et p8), actions videes (sinon HASPmota anime aussi)", ecranMenu.etat()["actif"]
         && size(tuiles) == 7 && tuiles.find("p0b208") == "p8" && global.p0b208.action == "" && tuiles.find("p0b201") == "p1" && tuiles.find("p0b206") == "p6" && global.p0b201.action == "" && global.p0b206.action == "")
+var vuOrph = false
+for j: global.JOURNAL    if (string.find(j[0], "2 voile(s) de veille orphelin") >= 0 && j[1] == global.LOG_LEVEL_INFO)    vuOrph = true    end    end
+verifie("voiles de veille orphelins d'un BrRestart retires au demarrage, le voile suivi garde, une ligne info",
+        orphelins[0].efface && orphelins[2].efface && !orphelins[1].efface && vuOrph)
+ecf.voile = nil    global.VOILES = []
+var cbsOk = true
+for n: global.PAGES_HASP.keys()
+    var c = global.PAGES_HASP[n]._lv_scr.cbs
+    cbsOk = cbsOk && (n == 0 ? size(c) == 0 : (size(c) == 1 && c[0][0] == ecranHaspmota.glisse && c[0][1] == 16))
+end
+verifie("geste : callback EVENT_GESTURE sur l'ecran de chaque page, aucun sur la page 0 (layer_top survit a un BrRestart)", cbsOk)
+def glisse(page, dir)
+    haspmota.lvh_page_cur_idx = page    global.INDEV.dir = dir    global.INDEV.attend = false    global.PAGE_SHOW = nil
+    ecranHaspmota.glisse(nil, nil)
+    return global.PAGE_SHOW
+end
+verifie("glisse vers la gauche sur la page 1 : page 2 sans animation, appui du bouton annule (wait_release)", glisse(1, 1) == ["p2", 0, 0] && global.INDEV.attend)
+verifie("vers la droite sur la page 1 : derniere page du menu (8), en boucle", glisse(1, 2) == ["p8", 0, 0])
+verifie("vers la gauche sur la page 8 : retour a la page 1", glisse(8, 1) == ["p1", 0, 0])
+verifie("vers la droite sur la page 8 : page 6 (la 7 n'est pas dans le menu)", glisse(8, 2) == ["p6", 0, 0])
+verifie("page 7 (Radiateurs, hors menu) : rien, appui garde", glisse(7, 1) == nil && !global.INDEV.attend)
+verifie("geste vertical : rien, appui garde", glisse(1, 4) == nil && !global.INDEV.attend)
+ecranMenu.montre(1)
+verifie("menu ouvert : pas de glissement", glisse(1, 1) == nil)
+ecranMenu.montre(0)
+haspmota.lvh_page_cur_idx = 1
 global.PAGE_SHOW = nil
 ecranHaspmota.navigue("up", "hasp#p0b203#event")
 verifie("navigue ne connait que SAUTS : une tuile du menu n'y change pas de page", global.PAGE_SHOW == nil)
