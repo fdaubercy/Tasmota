@@ -125,8 +125,8 @@ def ecranHaspmota_demarre()
         tasmota.yield()    tasmota.delay(0)    haspmota.start(ecranHaspmota.AMORCE)
         # Voiles de veille orphelins (ecranFonctions.poseVoile) : un BrRestart ecran en veille garde l'objet LVGL, pas sa reference
         # Berry ; plein ecran sur layer_sys, ils avalaient tout appui (panne du 2026-12-11). Le curseur d'indev n'est pas cliquable.
-        import lv    import ecranFonctions
-        try                              # un echec n'empeche ni les pages ni les regles
+        import lv
+        try    import ecranFonctions     # un echec n'empeche ni les pages ni les regles
             var sys = lv.layer_sys()    var v = ecranFonctions.voile    var vp = v != nil ? v._p : nil    var morts = 0
             for k: range(sys.get_child_count() - 1, 0, -1)
                 var o = sys.get_child(k)

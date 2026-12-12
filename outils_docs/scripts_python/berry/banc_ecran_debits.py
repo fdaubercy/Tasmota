@@ -275,6 +275,10 @@ MUTANTS_INTERFACE = [
     ("glissement sans wait_release (le bouton touche recoit son up)", "    ind.wait_release()\n", ""),
     ("geste pose aussi sur la page 0", "if (p.id() != 0)    p._lv_scr", "if (true)    p._lv_scr"),
     ("glissement menu ouvert", ' || e["etat"] != 0)    return    end', ")    return    end"),
+    ("echec de la purge des voiles en debug (charte : un echec se logue en erreur)",
+     'non retires : " + str(er) + " " + str(msg) + " !", LOG_LEVEL_ERREUR)', 'non retires : " + str(er) + " " + str(msg) + " !", LOG_LEVEL_DEBUG)'),
+    ("echec de la pose des gestes en debug (charte : un echec se logue en erreur)",
+     'non pose : " + str(er) + " " + str(msg) + " !", LOG_LEVEL_ERREUR)', 'non pose : " + str(er) + " " + str(msg) + " !", LOG_LEVEL_DEBUG)'),
 ]
 # Temoins de la page Courbes (ecranCourbes.be, A9f : liste, cases, 9 series)
 MUTANTS_COURBES = [
