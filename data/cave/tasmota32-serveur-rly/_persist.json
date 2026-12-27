@@ -343,7 +343,7 @@
 						"virtuel": "OFF",
 						"value": 0,
 						"etat": "OFF",
-						"timer": 120,
+						"timer": 0,
 						"publishMQTT": {
 							"topic": [""]
 						},
@@ -370,7 +370,7 @@
 						"id": 1,
 						"value": 67.4,
 						"limites": [
-							50,
+							65,
 							75
 						],
 						"relaisLie": {

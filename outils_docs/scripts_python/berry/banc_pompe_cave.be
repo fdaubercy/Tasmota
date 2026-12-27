@@ -397,24 +397,25 @@ DRV.json_append()
 verifie("json_append repond quand meme", true, string.find(tasmota.reponse, "PompeVideCave") >= 0)
 
 print("--- hysteresis_humidite")
-# Bornes [50, 75] du thermometre AM2301 : >= 75 -> ordre ON, <= 50 -> ordre OFF, entre les deux -> aucun ordre ; une temperature ne commande rien
+# Bornes [65, 75] du thermometre AM2301 : >= 75 -> ordre ON, <= 65 -> ordre OFF, entre les deux -> aucun ordre ; une temperature ne commande rien
 # (globalFonctions.be::changementEtatCapteur). commandeRelaisLies est remplacee par un enregistreur : on lit les ordres envoyes au relais lie.
 monte([], false)
 var ordres = []
 GF.commandeRelaisLies = def(m, d, v, t) ordres.push(str(v)) end
 def humidite(v) GF.changementEtatCapteur(v, "AM2301#Humidity", nil, "Thermo-Hygrometre", "thermometre1") end
 def temperature(v) GF.changementEtatCapteur(v, "AM2301#Temperature", nil, "Thermo-Hygrometre", "thermometre1") end
-verifie("limites du persist", "[50, 75]", str(modules["Thermo-Hygrometre"]["environnement"]["thermometres"]["thermometre1"]["limites"]))
+verifie("ventilation sans minuterie (elle la coupait toutes les 2 min)", 0, modules["Thermo-Hygrometre"]["environnement"]["relais"]["relai1"]["timer"])
+verifie("limites du persist", "[65, 75]", str(modules["Thermo-Hygrometre"]["environnement"]["thermometres"]["thermometre1"]["limites"]))
 humidite(80)
 verifie("80 % (>= 75) : ON", "['ON']", str(ordres))
-humidite(60)
-verifie("60 % (entre les bornes) : aucun ordre de plus", "['ON']", str(ordres))
+humidite(70)
+verifie("70 % (entre les bornes) : aucun ordre de plus", "['ON']", str(ordres))
 humidite(74)
 verifie("74 % (juste sous la haute) : aucun ordre de plus", "['ON']", str(ordres))
-humidite(50)
-verifie("50 % (<= 50) : OFF", "['ON', 'OFF']", str(ordres))
-humidite(60)
-verifie("remontee a 60 % : aucun ordre de plus", "['ON', 'OFF']", str(ordres))
+humidite(65)
+verifie("65 % (<= 65) : OFF", "['ON', 'OFF']", str(ordres))
+humidite(70)
+verifie("remontee a 70 % : aucun ordre de plus", "['ON', 'OFF']", str(ordres))
 humidite(75)
 verifie("75 % (borne haute comprise) : ON", "['ON', 'OFF', 'ON']", str(ordres))
 temperature(20)

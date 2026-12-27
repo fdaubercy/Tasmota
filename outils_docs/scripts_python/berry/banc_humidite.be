@@ -116,7 +116,7 @@ def scenarios(carte, chemin)
     verifie("module charge et driver cree", true, DRV != nil)
     if DRV == nil    return    end
     verifie("cible de log declaree : humidite -> modules.Thermo-Hygrometre", "[['humidite', 'modules.Thermo-Hygrometre']]", str(logFonctions.declarees))
-    verifie("bornes du persist reel", "[50, 75]", str(DRV.bornes(DRV.thermo())))
+    verifie("bornes du persist reel", "[65, 75]", str(DRV.bornes(DRV.thermo())))
     verifie("routes /humidite GET et POST", "[['/humidite', 1], ['/humidite', 2]]", str(webserver.routes))
 
     # regle() : valeurs valides
