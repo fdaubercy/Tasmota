@@ -21,7 +21,7 @@ dossier Tasmota et envoyer : « Suis le plan `tasks/plans/cuve-installation-gara
 
 ### Faits établis
 - La cuve est enterrée sous 50 cm de terre, à 10 m du garage. Dimensions du persist : 340 x 180 cm, hauteur 110 cm.
-- Sonde de niveau 0-10 V, 31 mV/cm dans le persist : environ 3,4 V cuve pleine. Référence exacte inconnue.
+- Sonde de niveau : voir « Sonde de niveau et étalonnage » ci-dessous.
 - Ruban prévu : 131 LED (`nbLeds`). L'utilisateur parle d'un ruban 5 V ; la carte `carte_cuve` v0.3 est dessinée pour du WS2815 12 V.
 - Le code existe déjà : `cuveFonctions.be`, `controleCuve.be`, page `/cuve`, historique, ruban AUTO/MANUEL.
 - Le réseau du Pi du garage (type de partage, nom, réglages) est décrit dans le dépôt privé `serveurs-pi` : le lire avant A3
@@ -29,9 +29,29 @@ dossier Tasmota et envoyer : « Suis le plan `tasks/plans/cuve-installation-gara
 - Le MQTT de la carte vise déjà une adresse du réseau maison (`serveur.mqtt.hote` du persist) : à garder.
 - État de départ à relever : carte cuve et P4 en ligne ou non, capteur câblé ou non.
 
-### Architecture recommandée, à confirmer en A0
+### Sonde de niveau et étalonnage
+Référence donnée par l'utilisateur (annonce AliExpress, boutique « QD Sensor Store », 48,53 €, relevée le 2026-12-29) :
+
+| Caractéristique | Valeur de l'annonce |
+|---|---|
+| Désignation | capteur / transmetteur de niveau de liquide, sonde immergée inox, variante « 0-10V range 3M » |
+| Alimentation | 12 à 28 V continu : le 24 V convient |
+| Sortie de la variante | 0-10 V (l'annonce propose aussi 4-20 mA, 1-5 V et RS485) |
+| Plage | 3 m d'eau, soit 33,3 mV/cm à la sortie de la sonde |
+| Non indiqué | longueur du câble (« 3M » est la plage), précision, couleurs des fils, tube d'air |
+
+- `conversion_mV_cm` s'applique à la tension **à l'entrée de l'ADS1115**, donc après le pont
+  (`cuveFonctions.be`, calcul de `hauteurEau`). Avec le pont 24 kΩ / 10 kΩ (rapport 3,4), la valeur théorique est
+  33,3 / 3,4 = **9,8**. Le 31 du persist correspond à une sonde branchée sans pont : il afficherait environ 35 cm pour 110.
+- Cuve pleine (110 cm) : environ 3,67 V à la sonde et 1,08 V à l'entrée de l'ADS1115.
+
+### Architecture retenue
 - ESP32-S3 au garage, au sec. Seuls les câbles des sondes vont à la cuve : aucune électronique sous terre.
-- Matériel : le DevKit ESP32-S3 actuel et un ADS1115, sans nouvelle carte.
+- Matériel (choix de l'utilisateur, 2026-12-29) : le DevKit ESP32-S3 actuel enfiché sur la carte à bornier **eletechsup DNS3485**
+  (44 broches, 7-30 V, sortie 5 V d'au moins 0,5 A, boîtier rail DIN en option), un module ADS1115 et le pont 24 kΩ / 10 kΩ
+  **soudé** sur une petite plaque à trous. Aucun circuit imprimé à faire fabriquer.
+- La DNS3485 prend RX, TX et IO1 pour son RS485 : la cuve ne s'en sert pas. Elle reçoit le même 24 V que la sonde. Son 5 V
+  n'alimente que l'ESP32, jamais le ruban ; ne pas brancher l'USB en même temps sans avoir vérifié que les deux 5 V sont séparés.
 - L'ESP32 mesure, calcule et pilote le ruban ; le Pi archive, affiche et alerte. Échange en MQTT par le Wi-Fi du Pi.
 - La carte garde son propre point d'accès (Range Extender) pour un accès direct, sans adresse 192.168.0.x sur le réseau maison.
 
@@ -86,7 +106,7 @@ Si l'ESP32 et la sonde partagent le câble, limiter le ruban à 3 A. Alimentatio
 5 V 5 A près du ruban. Ne jamais envoyer le 5 V dans ce câble.
 
 **Piège du 0 V partagé** : avec le ruban et la sonde sur le même 0 V et l'ESP32 au garage, 1 A dans le câble décale la mesure
-d'environ 0,5 V, soit 15 cm d'eau à 31 mV/cm, et l'erreur suit la luminosité. Parades : câble séparé pour le ruban (retenu),
+d'environ 0,5 V, soit 15 cm d'eau à 33,3 mV/cm, et l'erreur suit la luminosité. Parades : câble séparé pour le ruban (retenu),
 mesure faite près de la cuve, ou sonde 4-20 mA.
 
 ### Règles à respecter
@@ -108,34 +128,44 @@ mesure faite près de la cuve, ou sonde 4-20 mA.
 | Tout sur le Pi | code à refaire en Python, Pi exposé aux surtensions du câble enterré |
 | KinCony B4M (70 $) | bon choix si le DevKit est abandonné : ADS1115, 1-Wire, 12-24 V ; isolation du RS485 non précisée |
 | Waveshare ESP32-S3-RS485-WLED (23,99 $) | sortie ruban égale à la tension d'entrée, niveau lu sans ADS1115 donc moins précis |
+| Module 0-25 V tout fait (30 kΩ / 7,5 kΩ) | l'utilisateur préfère souder le pont ; le code suppose le pont 24 kΩ / 10 kΩ |
+| Module analogique vers RS485 | utile seulement près de la cuve ; la carte est esclave ModBus, il faudrait un second bus dont elle serait maître |
+| DNDINS3 (même bornier sans alimentation ni RS485) | demanderait une alimentation 5 V à part pour l'ESP32 |
 | WLED séparé | utile seulement si le ruban est près de la cuve ; sinon `ledsFonctions` le pilote déjà |
 
 ## A0 : Décisions de l'utilisateur
-- [ ] Décision : garder le DevKit ESP32-S3 et l'ADS1115 (recommandé), ou acheter une carte
+- [x] Décision : DevKit ESP32-S3 sur carte à bornier DNS3485, ADS1115 et pont à souder — preuve : message de l'utilisateur du 2026-12-29
 - [ ] Décision : ruban au garage (recommandé) ou près de la cuve, et sa tension réelle lue sur le ruban (5 V ou 12 V)
 - [ ] Décision : la carte cuve rejoint le Wi-Fi du Pi en changeant `reseau1` de son persist (recommandé), ou le Pi reprend le nom du réseau du P4
 - [ ] Décision : avenir du P4 au garage (voir les plans de `serveurs-pi`)
 - [ ] Confirmer que la cuve a un regard accessible, et si un fourreau existe déjà (pompe, aspiration)
-- [ ] Confirmer la référence de la sonde de niveau : tension d'alimentation, plage de mesure, longueur du câble, tube d'air ou non
+- [x] Référence de la sonde de niveau donnée — preuve : capture de l'annonce du 2026-12-29, voir « Sonde de niveau et étalonnage »
+- [ ] Confirmer la longueur du câble de la sonde, les couleurs de ses fils et la présence d'un tube d'air
+- [ ] Confirmer que le DevKit a 2 x 22 broches et mesurer l'écart entre rangées : la DNS3485 accepte 25,4 ou 28 mm
 
 ## A1 : Achats
 - [ ] Sonde de niveau avec 15 m de câble, si celle en place est trop courte (10 m de trajet, plus la descente et le garage)
 - [ ] DS18B20 étanche, câble de 15 m ou rallonge
 - [ ] Cat6 F/UTP d'extérieur, gaine PE, 23 AWG monobrin, 100 % cuivre (jamais CCA), 15 m
 - [ ] Tube polyéthylène de 32 mm, ou 40 mm si le ruban est près de la cuve, avec grillage avertisseur et presse-étoupes
+- [ ] Carte eletechsup DNS3485 avec boîtier rail DIN (carte seule relevée à 17,69 € : https://fr.aliexpress.com/item/1005013245854984.html ; pas trouvée sur Amazon.fr)
+- [ ] Plaque à trous d'environ 5 x 7 cm et borniers à vis pour le pont
 - [ ] ADS1115, résistances 24 kΩ et 10 kΩ à 1 %, 4,7 kΩ et 2,2 kΩ, condensateurs 100 nF
-- [ ] Alimentation 24 V TBTS classe II pour la sonde, avec son fusible
+- [ ] Alimentation 24 V TBTS classe II pour la sonde et la DNS3485, avec un fusible sur le départ de la sonde
 - [ ] Protections contre les surtensions (TVS) pour chaque fil venant de la cuve, choisies d'après la fiche de la sonde
 - [ ] Alimentation du ruban, d'après A0. Au garage : 5 V 10 A pour 131 LED WS2812B, 74AHCT125 et 330 Ω (`CABLAGE_RUBAN_LED.md`)
 - [ ] Si le ruban est près de la cuve : U-1000 R2V 2 x 1,5 mm² de 15 m, alimentation 24 V 60 W, fusible 3 A, abaisseur 5 V 10 A en boîtier étanche, WLED
 
 ## A2 : Essai sur table, avant de creuser
-- [ ] Câbler l'ADS1115 en 3,3 V (SDA GPIO9, SCL GPIO8) avec le pont 24 kΩ / 10 kΩ et 100 nF sur A0, 0 V commun avec le 24 V
+- [ ] Souder le pont sur la plaque à trous : 24 kΩ entre le signal de la sonde et A0, 10 kΩ et 100 nF entre A0 et GND
+- [ ] Enficher le DevKit sur la DNS3485, sens de l'USB et repères des bornes vérifiés avant de mettre le 24 V
+- [ ] Contrôler au multimètre la sortie 5 V de la DNS3485, puis le 3,3 V
+- [ ] Câbler l'ADS1115 en 3,3 V (SDA GPIO9, SCL GPIO8), 0 V commun avec le 24 V
 - [ ] Câbler le DS18B20 sur GPIO18 avec 4,7 kΩ vers 3,3 V
 - [ ] Contrôler au multimètre, sonde débranchée de l'ADS1115 : jamais plus de 3 V après le pont pour 10 V à l'entrée
 - [ ] Relever sur la carte : `I2CScan` montre 0x48, `Status 10` montre le DS18B20, `ReglageAna cablage` annonce A0 en 0-10 V
 - [ ] Essai de la sonde dans un seau ou un tube à hauteurs mesurées : relever la tension à deux hauteurs au moins
-- [ ] Corriger `conversion_mV_cm` du persist si l'écart avec les 31 mV/cm est confirmé par la mesure
+- [ ] Remplacer `conversion_mV_cm` (31 aujourd'hui) dans le persist de la cuve par la valeur mesurée à l'entrée de l'ADS1115, attendue vers 9,8, puis relancer `banc_cuve.py` et `banc_cuve_page.py` (ce dernier vérifie 31 en dur : adapter ce contrôle)
 - [ ] Essai de 24 h des deux sondes avec leurs câbles de pleine longueur, sans lecture perdue
 
 ## A3 : Raccorder la carte au Wi-Fi du Pi
@@ -180,7 +210,7 @@ mesure faite près de la cuve, ou sonde 4-20 mA.
 
 ## Améliorations restantes
 - [ ] [projet] Alerte de niveau bas par MQTT
-- [ ] [projet] Carte porteuse `carte_cuve` v0.3 : choisir de la faire fabriquer ou de l'abandonner. Elle est prévue en 12 V ; un passage en 24 V demande au moins une autre TVS que la P6KE18CA, C1 en 50 V et la revue de la protection des voies 4-20 mA
+- [ ] [projet] Carte porteuse `carte_cuve` v0.3 : pas utilisée ici, l'utilisateur ne veut pas faire fabriquer de circuit (2026-12-29). Pour un autre usage : elle est prévue en 12 V ; un passage en 24 V demande au moins une autre TVS que la P6KE18CA, C1 en 50 V et la revue de la protection des voies 4-20 mA
 - [ ] [projet] Mettre à jour `outils_docs/materiel/modules_conseilles/` : B4M et DM4 absentes, prix relevés le 2026-12-29
 
 ## Vérification
@@ -190,4 +220,4 @@ Câblage de référence : `outils_docs/Electronique/ADS1115/CABLAGE_ADS1115.md` 
 Brochage : `data/garage/tasmota32s3-capteurs-cuve-modbus/_persist.json`, à confirmer avec `inventaire_materiel.py`.
 
 Sources des cartes (relevées le 2026-12-29) : https://www.kincony.com/esp32-smart-controller-b4m-4ch-mosfet.html,
-https://docs.waveshare.com/ESP32-S3-RS485-WLED.
+https://docs.waveshare.com/ESP32-S3-RS485-WLED. DNS3485 : `outils_docs/materiel/modules_conseilles/peripheriques.json`.

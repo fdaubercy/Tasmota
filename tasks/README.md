@@ -60,7 +60,7 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [cuve-installation-garage](plans/cuve-installation-garage.md) | Mesurer le niveau et la température de la cuve enterrée avec l'ESP32-S3 posé au garage, relié au Pi du garage… | 0 % (0/52) | 10 à vous, 10 sur carte | 2026-12-29 |
+| [cuve-installation-garage](plans/cuve-installation-garage.md) | Mesurer le niveau et la température de la cuve enterrée avec l'ESP32-S3 posé au garage, relié au Pi du garage… | 3 % (2/59) | 9 à vous, 10 sur carte | 2026-12-29 |
 | [tasmesh-evolution-amont](plans/tasmesh-evolution-amont.md) | Sonder arendst/Tasmota par une discussion courte, puis proposer de petits PR isolés sur TasMesh si les mainte… | 77 % (29/36) | 1 sur carte | 2026-12-09 |
 | [voie-reseau-ethernet](plans/voie-reseau-ethernet.md) | Qu'une carte en voie Ethernet garde tous ses services et ses esclaves, et ne devienne jamais injoignable si l… | 50 % (19/33) | 7 sur carte | 2026-11-28 |
 | [voie-mqtt](plans/voie-mqtt.md) | Commander des esclaves, lire leurs capteurs et être averti de leurs changements d'état par MQTT, à côté de Mo… | 95 % (60/64) | 2 à vous, 1 sur carte | 2026-11-21 |
