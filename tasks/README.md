@@ -13,13 +13,13 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-69 plans : 24 actif, 0 en-pause, 45 clos.
+71 plans : 24 actif, 0 en-pause, 47 clos.
 
 ### build
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [acces-web-cartes](plans/acces-web-cartes.md) | Plus aucune page ni route d'une carte Berry ne répond sans identifiants, /json ne renvoie jamais un mot de pa… | 30 % (9/23) | 6 à vous, 1 sur carte | 2026-12-06 |
+| [rotation-secrets-cartes](plans/rotation-secrets-cartes.md) | Les mots de passe des points d'accès Range Extender et du FTP des cartes ne sont plus ceux de l'historique pu… | 85 % (25/29) | 1 sur carte, 1 à vous | 2026-12-12 |
 | [cartes-simulees](plans/cartes-simulees.md) | Simuler n'importe quelle carte du parc hors ligne (pages réelles, routes Berry réelles, valeurs rejouées ou d… | 75 % (18/24) | 2 sur carte | 2026-11-14 |
 
 ### cave
@@ -34,8 +34,7 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [debits-pac-deux-cartes](plans/debits-pac-deux-cartes.md) | Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B… | 71 % (95/132) | 8 à vous, 6 sur carte | 2026-12-06 |
-| [equilibrage-par-la-carte](plans/equilibrage-par-la-carte.md) | Ouvrir le guide d'équilibrage depuis la carte des débits et y lire les 6 débits mesurés, sans les taper à la… | 83 % (20/22) | 1 sur carte | 2026-11-28 |
+| [debits-pac-deux-cartes](plans/debits-pac-deux-cartes.md) | Mettre en service les 6 débits de la nourrice sur deux ESP32-S3 (acquisition esclave id 1, écran Waveshare 7B… | 87 % (116/133) | 3 à vous, 3 sur carte | 2026-12-12 |
 | [historique-debits](plans/historique-debits.md) | Garder en flash l'historique des 6 débits et du total, et les voir en courbes sur la page /graphiques de la c… | 75 % (8/10) | — | 2026-11-28 |
 
 ### graphiques-ecrans
@@ -61,7 +60,8 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [tasmesh-evolution-amont](plans/tasmesh-evolution-amont.md) | Sonder arendst/Tasmota par une discussion courte, puis proposer de petits PR isolés sur TasMesh si les mainte… | 55 % (23/36) | 1 sur carte | 2026-12-05 |
+| [cuve-installation-garage](plans/cuve-installation-garage.md) | Mesurer le niveau et la température de la cuve enterrée avec l'ESP32-S3 posé au garage, relié au Pi du garage… | 0 % (0/52) | 10 à vous, 10 sur carte | 2026-12-29 |
+| [tasmesh-evolution-amont](plans/tasmesh-evolution-amont.md) | Sonder arendst/Tasmota par une discussion courte, puis proposer de petits PR isolés sur TasMesh si les mainte… | 77 % (29/36) | 1 sur carte | 2026-12-09 |
 | [voie-reseau-ethernet](plans/voie-reseau-ethernet.md) | Qu'une carte en voie Ethernet garde tous ses services et ses esclaves, et ne devienne jamais injoignable si l… | 50 % (19/33) | 7 sur carte | 2026-11-28 |
 | [voie-mqtt](plans/voie-mqtt.md) | Commander des esclaves, lire leurs capteurs et être averti de leurs changements d'état par MQTT, à côté de Mo… | 95 % (60/64) | 2 à vous, 1 sur carte | 2026-11-21 |
 | [plan-maison-echelle](plans/plan-maison-echelle.md) | Remplacer les pièces schématiques du plan de la maison par un vrai plan à l'échelle (en mètres), un étage par… | 3 % (1/25) | — | 2026-11-19 |
@@ -71,8 +71,8 @@ la validation d'un plan), tant que VS Code est ouvert (extension « Suivi du pla
 
 ### Plans clos
 
-- build (20) : [secrets-hors-depot](plans/secrets-hors-depot.md), [binomes-berry](plans/binomes-berry.md), [build-reparations](plans/build-reparations.md), [lib-ignore-cuve](plans/lib-ignore-cuve.md), [lib-ignore-envs](plans/lib-ignore-envs.md), [temps-compilation](plans/temps-compilation.md), [page-build-televersement](plans/page-build-televersement.md), [sauvegarde-config-cartes](plans/sauvegarde-config-cartes.md), [compilations-nuit](plans/compilations-nuit.md), [build-fin-partitions](plans/build-fin-partitions.md), [classement-par-lieu](plans/classement-par-lieu.md), [lieu-partage-syslog-mqtt](plans/lieu-partage-syslog-mqtt.md), [autoexec-bat](plans/autoexec-bat.md), [autoexec-mqtt-tapp](plans/autoexec-mqtt-tapp.md), [default-envs-page](plans/default-envs-page.md), [assistant-persist-modification](plans/assistant-persist-modification.md), [assistant-persist](plans/assistant-persist.md), [assistant-synchro-fork](plans/assistant-synchro-fork.md), [fichiers-berry-env](plans/fichiers-berry-env.md), [fichiers-berry-suppression](plans/fichiers-berry-suppression.md)
-- debits-energie (5) : [debitmetres-chauffage](plans/debitmetres-chauffage.md), [debits-deux-cartes](plans/debits-deux-cartes.md), [energie-differentiel](plans/energie-differentiel.md), [jauges-cuve](plans/jauges-cuve.md), [energie-atelier](plans/energie-atelier.md)
+- build (21) : [acces-web-cartes](plans/acces-web-cartes.md), [secrets-hors-depot](plans/secrets-hors-depot.md), [binomes-berry](plans/binomes-berry.md), [build-reparations](plans/build-reparations.md), [lib-ignore-cuve](plans/lib-ignore-cuve.md), [lib-ignore-envs](plans/lib-ignore-envs.md), [temps-compilation](plans/temps-compilation.md), [page-build-televersement](plans/page-build-televersement.md), [sauvegarde-config-cartes](plans/sauvegarde-config-cartes.md), [compilations-nuit](plans/compilations-nuit.md), [build-fin-partitions](plans/build-fin-partitions.md), [classement-par-lieu](plans/classement-par-lieu.md), [lieu-partage-syslog-mqtt](plans/lieu-partage-syslog-mqtt.md), [autoexec-bat](plans/autoexec-bat.md), [autoexec-mqtt-tapp](plans/autoexec-mqtt-tapp.md), [default-envs-page](plans/default-envs-page.md), [assistant-persist-modification](plans/assistant-persist-modification.md), [assistant-persist](plans/assistant-persist.md), [assistant-synchro-fork](plans/assistant-synchro-fork.md), [fichiers-berry-env](plans/fichiers-berry-env.md), [fichiers-berry-suppression](plans/fichiers-berry-suppression.md)
+- debits-energie (6) : [equilibrage-par-la-carte](plans/equilibrage-par-la-carte.md), [debitmetres-chauffage](plans/debitmetres-chauffage.md), [debits-deux-cartes](plans/debits-deux-cartes.md), [energie-differentiel](plans/energie-differentiel.md), [jauges-cuve](plans/jauges-cuve.md), [energie-atelier](plans/energie-atelier.md)
 - graphiques-ecrans (4) : [menu-sandwich-ecrans](plans/menu-sandwich-ecrans.md), [graphiques-web](plans/graphiques-web.md), [atelier-graphiques](plans/atelier-graphiques.md), [atelier-destinations](plans/atelier-destinations.md)
 - methode (8) : [navigateur-ftp-cartes](plans/navigateur-ftp-cartes.md), [navigateur-ftp-cartes-a5-reprise](plans/navigateur-ftp-cartes-a5-reprise.md), [menage-appliquer](plans/menage-appliquer.md), [menage-page](plans/menage-page.md), [sondes-en-cours](plans/sondes-en-cours.md), [audit-berry](plans/audit-berry.md), [plan-par-conversation](plans/plan-par-conversation.md), [suivi-plan](plans/suivi-plan.md)
 - modbus-reseau (7) : [rgx-ethernet-uplink](plans/rgx-ethernet-uplink.md), [rgx-ethernet-commande](plans/rgx-ethernet-commande.md), [blocage-trappe-mpu6050](plans/blocage-trappe-mpu6050.md), [inclinaison-trappe-mpu6050](plans/inclinaison-trappe-mpu6050.md), [ethernet-p4](plans/ethernet-p4.md), [alerte-firmware-c6](plans/alerte-firmware-c6.md), [modbus-garage](plans/modbus-garage.md)
