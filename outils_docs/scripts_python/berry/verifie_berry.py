@@ -55,6 +55,7 @@ Lit data/ et solidify_all_python.be ; n'ecrit qu'un preambule .be dans le dossie
 temporaire du systeme. N'ecrit jamais dans lib/libesp32/berry_custom : sans risque
 pendant un build.
 """
+import os
 import re
 import subprocess
 import sys
@@ -84,7 +85,7 @@ def trouve_racine() -> Path:
 
 def trouve_berry(racine: Path) -> Path:
     """L'interpreteur Berry natif livre avec le depot."""
-    for c in (racine / "lib" / "libesp32" / "berry" / "berry.exe",
+    for c in (racine / "lib" / "libesp32" / "berry" / ("berry.exe" if os.name == "nt" else "berry"),
               racine / "lib" / "libesp32" / "berry" / "berry"):
         if c.exists():
             return c

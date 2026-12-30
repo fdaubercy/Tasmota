@@ -22,6 +22,10 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 DOSSIER = tempfile.mkdtemp(prefix="banc_lanceur_")
 os.environ["OUTILS_TASMOTA_DOSSIER"] = DOSSIER          # avant tout import d'acces_web
 
+if os.name != "nt":
+    print("SAUTE : banc du Job Object et des consoles, propre a Windows")
+    sys.exit(0)
+
 import annuaire_lanceur as al          # noqa: E402
 import annuaire_presence as pre        # noqa: E402
 import annuaire_registre as reg        # noqa: E402

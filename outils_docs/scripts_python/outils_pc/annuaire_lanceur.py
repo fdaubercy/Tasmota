@@ -14,6 +14,8 @@
   synchro qui survit a l'annuaire ne doit pas ecrire dans un tube casse.
 - Arret : taskkill /T /F (l'arbre : le python.exe du penv est un lanceur qui cree un python enfant),
   puis verification de la mort ; un outil qui survit reste dans lances et arrete() rend False.
+- Sous Linux : un groupe de processus par outil ; ferme(), a la sortie de l'annuaire, arrete ceux qui sont dans_job.
+  shortcut: un annuaire tue net (kill -9) y laisse vivre ses outils ; un cgroup par outil le corrigerait.
 - derniers.json : derniers parametres choisis par outil, relus au prochain demarrage.
 """
 
@@ -21,6 +23,7 @@ import ctypes
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import threading
@@ -93,8 +96,7 @@ def _rattache(drapeaux):
     global _JOB
     if _JOB is not None:
         return True
-    if os.name != "nt":
-        print("[annuaire] pas de Job Object hors Windows : les outils survivront a l'annuaire", flush=True)
+    if os.name != "nt":               # pas de Job Object : Lanceur.ferme() arrete les outils
         return False
     k32 = _kernel32()
     job = k32.CreateJobObjectW(None, None)
@@ -128,6 +130,7 @@ class Lanceur:
         self.racine = Path(racine)
         self.python = python
         self.lances = {}         # id -> {"pid", "valeurs", "lie"}, outils lances depuis ce demarrage
+        self._outils = {}        # id -> Outil lance, pour ferme()
         self._processus = {}     # id -> Popen : garde le handle, le PID ne peut pas etre recycle
         self.jeton = None        # jeton de l'annuaire (pose par annuaire_outils.principal), commun aux outils lances
 
@@ -197,7 +200,8 @@ class Lanceur:
 
             def demarre(fl):
                 return subprocess.Popen(commande, cwd=str(self.racine), env=env, stdin=subprocess.DEVNULL,
-                                        stdout=sortie, stderr=subprocess.STDOUT, creationflags=fl)
+                                        stdout=sortie, stderr=subprocess.STDOUT, creationflags=fl,
+                                        start_new_session=os.name != "nt")
             lie = False          # True : breakaway refuse, l'outil hors job a ete relance DANS le job
             try:
                 p = demarre(drapeaux)
@@ -211,19 +215,34 @@ class Lanceur:
                 lie = True
         with _VERROU:
             self._processus[outil.id] = p
+            self._outils[outil.id] = outil
             self.lances[outil.id] = {"pid": p.pid, "valeurs": dict(valeurs or {}), "lie": lie}
         if valeurs is not None:
             self.memorise(outil.id, valeurs)
         return p.pid
 
     def _tue_arbre(self, pid):
-        """taskkill /T /F /PID (l'arbre) ; code de retour ignore, la mort est verifiee apres."""
+        """taskkill /T /F /PID (l'arbre) ; code de retour ignore, la mort est verifiee apres. Linux : son groupe."""
+        if os.name != "nt":
+            for tue in (os.killpg, os.kill):       # os.kill : le processus n'est pas chef de groupe
+                try:
+                    return tue(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            return
         try:
             subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], stdin=subprocess.DEVNULL,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                            creationflags=CREATE_NO_WINDOW, check=False, timeout=15)
         except (OSError, subprocess.TimeoutExpired):
             pass
+
+    def ferme(self):
+        """Sortie de l'annuaire hors Windows : arrete les outils dans_job (sous Windows, le Job Object s'en charge)."""
+        if os.name != "nt":
+            for id, connu in list(self.lances.items()):
+                if self._outils[id].dans_job:
+                    self.arrete(self._outils[id], connu["pid"])
 
     def _mort(self, pid):
         """True si le processus est termine (poll() si on tient son Popen, sinon par son PID)."""

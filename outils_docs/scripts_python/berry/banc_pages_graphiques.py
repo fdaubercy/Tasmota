@@ -27,6 +27,7 @@ La vraie carte : ni le serveur web de Tasmota (Referer), ni la RAM de l'ESP32 (b
 donne un ordre de grandeur), ni le vrai gabarit (bouchons de bouchons_berry/pages_graphiques/sd, action A3), ni le
 trace dans un navigateur.
 """
+import os
 import sys as _sys, pathlib as _pl  # suivi de l'avancement sur la page Sondes en cours
 _sys.path.append(str(_pl.Path(__file__).resolve().parent.parent / "outils_pc"))
 import suivi_sondes as _suivi; _suivi.suit_si_script_test()
@@ -52,7 +53,7 @@ def main() -> int:
     ap.add_argument("--sources", help="dossier contenant pagesGraphiques.be (temoin)")
     args = ap.parse_args()
     racine = trouve_racine()
-    berry = next((c for c in (racine / "lib/libesp32/berry/berry.exe", racine / "lib/libesp32/berry/berry") if c.exists()), None)
+    berry = next((c for c in (racine / ("lib/libesp32/berry/berry.exe" if os.name == "nt" else "lib/libesp32/berry/berry"), racine / "lib/libesp32/berry/berry") if c.exists()), None)
     if berry is None:
         sys.exit("ERREUR : berry.exe introuvable sous lib/libesp32/berry/.")
     sources = Path(args.sources).resolve() if args.sources else racine / "data/fs"

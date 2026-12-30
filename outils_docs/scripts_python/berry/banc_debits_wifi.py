@@ -5,6 +5,7 @@ banc_debits_wifi.be, puis temoins sur des copies de debitsWifi.be (chaque mutant
 
 Code de sortie 0 si tout est vert. Ne teste ni la vraie carte, ni le vrai Wi-Fi, ni le vrai 7B.
 """
+import os
 import sys as _sys, pathlib as _pl  # suivi de l'avancement sur la page Sondes en cours
 _sys.path.append(str(_pl.Path(__file__).resolve().parent.parent / "outils_pc"))
 import suivi_sondes as _suivi; _suivi.suit_si_script_test()
@@ -14,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[3]
-BERRY = RACINE / "lib/libesp32/berry/berry.exe"
+BERRY = RACINE / ("lib/libesp32/berry/berry.exe" if os.name == "nt" else "lib/libesp32/berry/berry")
 BANC = "outils_docs/scripts_python/berry/banc_debits_wifi.be"
 MODULE = RACINE / "data/bureau/tasmota32s3-serveur-debits-pac/debitsWifi.be"
 

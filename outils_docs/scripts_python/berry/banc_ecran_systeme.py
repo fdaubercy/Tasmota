@@ -7,6 +7,7 @@ l'atelier (outils_pc/atelier_ecrans_systeme.py::champs), puis temoins (copies mo
 Code de sortie 0 si tout est vert. Ne teste pas une vraie carte : ni tasmota.memory, ni les reponses reelles de Status 1/2/11,
 UfsSize, UfsFree, RgxClients (formes lues dans le C++ et posees a la main), ni HASPmota ou LVGL reels (interfaces simulees).
 """
+import os
 import sys as _sys, pathlib as _pl  # suivi de l'avancement sur la page Sondes en cours
 _sys.path.append(str(_pl.Path(__file__).resolve().parent.parent / "outils_pc"))
 import suivi_sondes as _suivi; _suivi.suit_si_script_test()
@@ -17,7 +18,7 @@ import tempfile
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[3]
-BERRY = RACINE / "lib/libesp32/berry/berry.exe"
+BERRY = RACINE / ("lib/libesp32/berry/berry.exe" if os.name == "nt" else "lib/libesp32/berry/berry")
 BANC = "outils_docs/scripts_python/berry/banc_ecran_systeme.be"
 MODULE = RACINE / "data/fs/ecranSysteme.be"
 DRIVER = RACINE / "data/fs/controleEcranSysteme.be"

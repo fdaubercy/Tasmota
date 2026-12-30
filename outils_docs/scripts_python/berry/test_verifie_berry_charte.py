@@ -218,7 +218,7 @@ HOOK = RACINE / ".claude" / "hooks" / "verifie_berry_edition.py"
 with tempfile.TemporaryDirectory() as dossier:
     faux = Path(dossier)
     for rel in ("outils_docs/scripts_python/berry/verifie_berry.py", "outils_docs/scripts_python/berry/charte_logs.py",
-                "lib/libesp32/berry/berry.exe", "lib/libesp32/berry_custom/solidify_all_python.be"):
+                ("lib/libesp32/berry/berry.exe" if os.name == "nt" else "lib/libesp32/berry/berry"), "lib/libesp32/berry_custom/solidify_all_python.be"):
         (faux / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(RACINE / rel, faux / rel)
     (faux / ".git").mkdir()

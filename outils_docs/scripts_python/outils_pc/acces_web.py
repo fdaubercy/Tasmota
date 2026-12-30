@@ -26,6 +26,10 @@ Regle d'acces (decidee le 2026-10-17) :
     Barre (acces_barre.py) : lien « Annuaire », liste « En cours » (fiches de presence vivantes, route_occupe du registre)
     et signal « termine » quand un outil passe d'occupe a libre ; GET /_barre.json derriere le controle d'acces.
 
+Serveur (2026-12-30) : annuaire toujours allume sur un serveur. Le fichier « adresse » du dossier de donnees (jamais dans ce
+depot public) donne l'adresse a ouvrir ; le jeton est alors fixe (fichier « jeton »), le cookie dure un an et la page
+s'ouvre avec le jeton. Sans ce fichier, rien ne change.
+
 Application (2026-11-14) : habille(html) ajoute a chaque page le manifeste, les icones (SVG et PNG 192/512/maskable,
 dessinees par acces_icone.py), theme-color, un script d'enregistrement du service worker /sw.js (page de repli
 quand l'outil est arrete : acces_repli.py) et la barre « Annuaire ». Routes publiques (aucun secret) :
@@ -57,7 +61,9 @@ import json
 import os
 import re
 import secrets
+import signal
 import socket
+import subprocess
 import threading
 import webbrowser
 from datetime import datetime
@@ -116,12 +122,42 @@ def est_local(adresse):
 
 
 def dossier_donnees():
-    """Dossier de donnees des outils : OUTILS_TASMOTA_DOSSIER, sinon %LOCALAPPDATA%\\outils_tasmota."""
+    """Dossier de donnees des outils : OUTILS_TASMOTA_DOSSIER, sinon %LOCALAPPDATA%\\outils_tasmota ou ~/.local/share/outils_tasmota."""
     force = os.environ.get("OUTILS_TASMOTA_DOSSIER")
     if force:
         return Path(force)
-    base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
+    base = os.environ.get("LOCALAPPDATA") or str(Path.home() / ("AppData/Local" if os.name == "nt" else ".local/share"))
     return Path(base) / "outils_tasmota"
+
+
+def adresse_serveur():
+    """Adresse fixe de cette machine si l'annuaire y est un service toujours allume, sinon None."""
+    try:
+        return (dossier_donnees() / "adresse").read_text(encoding="utf-8").strip() or None
+    except OSError:
+        return None
+
+
+def _jeton_fixe():
+    fichier = dossier_donnees() / "jeton"
+    try:
+        jeton = fichier.read_text(encoding="utf-8").strip()
+        if len(jeton) >= 16:
+            return jeton
+    except FileNotFoundError:
+        pass
+    jeton = secrets.token_urlsafe(24)
+    with open(os.open(fichier, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
+        f.write(jeton)
+    return jeton
+
+
+def stat_linux(pid):
+    """Champs de /proc/<pid>/stat a partir de l'etat (le nom, entre parentheses, peut contenir des espaces), ou None."""
+    try:
+        return Path(f"/proc/{int(pid)}/stat").read_text(errors="replace").rpartition(")")[2].split()
+    except (OSError, ValueError):
+        return None
 
 
 def pid_vivant(pid):
@@ -133,11 +169,8 @@ def pid_vivant(pid):
     if pid <= 0:
         return False
     if os.name != "nt":
-        try:
-            os.kill(pid, 0)
-            return True
-        except OSError:
-            return False
+        champs = stat_linux(pid)
+        return bool(champs) and champs[0] not in "ZX"     # zombie : fini, pas encore lu par son parent
     k32 = ctypes.windll.kernel32
     k32.OpenProcess.restype = ctypes.c_void_p
     k32.OpenProcess.argtypes = [ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32]
@@ -151,6 +184,31 @@ def pid_vivant(pid):
         return bool(k32.GetExitCodeProcess(h, ctypes.byref(code))) and code.value == 259     # STILL_ACTIVE
     finally:
         k32.CloseHandle(h)
+
+
+def tue_arbre(pid):
+    """Tue le processus et tous ses descendants (Windows : taskkill /T ; Linux : /proc). Rend (ok, message)."""
+    pid = int(pid)
+    if os.name == "nt":
+        r = subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=20)
+        return r.returncode == 0, (r.stdout or r.stderr).strip()[:200]
+    parents = {}
+    for d in Path("/proc").glob("[0-9]*"):
+        champs = stat_linux(d.name)
+        if champs:
+            parents.setdefault(int(champs[1]), []).append(int(d.name))
+    arbre = [pid]
+    for p in arbre:                          # la liste grandit : les fils des fils aussi
+        arbre += parents.get(p, [])
+    ok = False
+    for p in arbre:
+        try:
+            os.kill(p, signal.SIGKILL)
+            ok = ok or p == pid
+        except ProcessLookupError:
+            pass
+    return ok, "" if ok else "processus absent"
 
 
 def dossier_presence():
@@ -169,7 +227,8 @@ class Acces:
         # pop : le jeton ne doit pas passer aux sous-processus de l'outil (pio, git, claude...), qui n'en ont pas l'usage
         commun = os.environ.pop(VAR_JETON, "")
         self.partage = bool(re.fullmatch(r"[A-Za-z0-9_-]{16,}", commun))   # jeton de l'annuaire, commun a ses outils
-        self.jeton = commun if self.partage else secrets.token_urlsafe(18)
+        self.adresse = None if self.local else adresse_serveur()
+        self.jeton = commun if self.partage else _jeton_fixe() if self.adresse else secrets.token_urlsafe(18)
         self.cookie = f"jeton_{self.port}"      # les cookies ignorent le port : un nom par outil
 
     def lien_local(self, chemin="/"):
@@ -178,7 +237,11 @@ class Acces:
     def liens_reseau(self, chemin="/"):
         if self.local:
             return []
-        return [f"http://{ip}:{self.port}{chemin}?jeton={self.jeton}" for ip in ips_reseau()]
+        return [f"http://{ip}:{self.port}{chemin}?jeton={self.jeton}" for ip in ([self.adresse] if self.adresse else ips_reseau())]
+
+    def lien_a_ouvrir(self, chemin="/"):
+        """Page a ouvrir dans le navigateur : sur le serveur, son adresse avec le jeton (chaque appareil est admis d'office)."""
+        return self.liens_reseau(chemin)[0] if self.adresse else self.lien_local(chemin)
 
     def annonce(self, ouvrir=True, chemin="/"):
         """Affiche les liens (Ctrl+clic dans le terminal VS Code) et ouvre la page sur ce PC."""
@@ -192,7 +255,7 @@ class Acces:
             print("   (aucune adresse reseau trouvee : acces depuis ce PC seulement)", flush=True)
         self._ecrit_presence()
         if ouvrir:
-            threading.Timer(0.6, webbrowser.open, (self.lien_local(chemin),)).start()
+            threading.Timer(0.6, webbrowser.open, (self.lien_a_ouvrir(chemin),)).start()
 
     def _fiche(self):
         return dossier_presence() / f"{self.port}.json"
@@ -355,7 +418,8 @@ class Acces:
             reste = urlencode([(k, v) for k, v in params if k != "jeton"])
             handler.send_response(303)
             handler.send_header("Location", url.path + ("?" + reste if reste else ""))
-            handler.send_header("Set-Cookie", f"{self.cookie}={self.jeton}; HttpOnly; SameSite=Strict; Path=/")
+            handler.send_header("Set-Cookie", f"{self.cookie}={self.jeton}; HttpOnly; SameSite=Strict; Path=/"
+                                + ("; Max-Age=31536000" if self.adresse else ""))
             handler.send_header("Content-Length", "0")
             handler.end_headers()
             return False

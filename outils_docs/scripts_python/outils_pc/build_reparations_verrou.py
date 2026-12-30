@@ -22,19 +22,20 @@ _BUILD = re.compile(r"^(pio|platformio|scons|python[\d.]*w?|pyw?)(\.exe)?$", re.
 class ErreurVerrou(RuntimeError):
     """Le Restart Manager n'a pas pu dire qui tient le fichier (a ne pas confondre avec « personne »)."""
 
-_k32 = ctypes.WinDLL("kernel32", use_last_error=True)
 _H = wintypes.HANDLE
-_k32.CreateFileW.restype = _H
-_k32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD,
-                             wintypes.DWORD, _H]
-_k32.OpenProcess.restype = _H
-_k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
-_k32.CloseHandle.argtypes = [_H]
-_k32.TerminateProcess.argtypes = [_H, wintypes.UINT]
-_k32.QueryFullProcessImageNameW.argtypes = [_H, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
-_k32.CreateToolhelp32Snapshot.restype = _H
-_k32.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
-_k32.GetProcessTimes.argtypes = [_H] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+if os.name == "nt":
+    _k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    _k32.CreateFileW.restype = _H
+    _k32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD,
+                                 wintypes.DWORD, _H]
+    _k32.OpenProcess.restype = _H
+    _k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    _k32.CloseHandle.argtypes = [_H]
+    _k32.TerminateProcess.argtypes = [_H, wintypes.UINT]
+    _k32.QueryFullProcessImageNameW.argtypes = [_H, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
+    _k32.CreateToolhelp32Snapshot.restype = _H
+    _k32.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
+    _k32.GetProcessTimes.argtypes = [_H] + [ctypes.POINTER(wintypes.FILETIME)] * 4
 _INVALIDE = _H(-1).value
 
 
@@ -91,10 +92,11 @@ class _ENTREE(ctypes.Structure):
                 ("pcPriClassBase", wintypes.LONG), ("dwFlags", wintypes.DWORD), ("szExeFile", wintypes.WCHAR * 260)]
 
 
-_k32.Process32FirstW.argtypes = _k32.Process32NextW.argtypes = [_H, ctypes.POINTER(_ENTREE)]
-_nt = ctypes.WinDLL("ntdll")
-_nt.NtQueryInformationProcess.argtypes = [_H, ctypes.c_int, ctypes.c_void_p, wintypes.ULONG,
-                                          ctypes.POINTER(wintypes.ULONG)]
+if os.name == "nt":
+    _k32.Process32FirstW.argtypes = _k32.Process32NextW.argtypes = [_H, ctypes.POINTER(_ENTREE)]
+    _nt = ctypes.WinDLL("ntdll")
+    _nt.NtQueryInformationProcess.argtypes = [_H, ctypes.c_int, ctypes.c_void_p, wintypes.ULONG,
+                                              ctypes.POINTER(wintypes.ULONG)]
 
 
 def _table_processus():
@@ -136,7 +138,10 @@ def _ligne_commande(pid):
 
 
 def processus_du_fichier(chemin: str) -> list:
-    """Processus qui tiennent `chemin` : [{"pid", "nom", "ligne", "ancetres"}] ; un processus deja mort est omis."""
+    """Processus qui tiennent `chemin` : [{"pid", "nom", "ligne", "ancetres"}] ; un processus deja mort est omis.
+    Linux : [], un fichier ouvert n'y empeche ni l'ecriture ni la suppression."""
+    if os.name != "nt":
+        return []
     pids = _pids_rm(chemin)
     if not pids:
         return []
@@ -173,7 +178,7 @@ def classe(proc, pid_serie, liste_blanche) -> str:
 
 def est_libre(chemin) -> bool:
     """Vrai si `chemin` s'ouvre en partage exclusif (ou n'existe pas)."""
-    if not os.path.exists(chemin):
+    if os.name != "nt" or not os.path.exists(chemin):
         return True
     h = _k32.CreateFileW(os.path.abspath(chemin), 0x80000000, 0, None, 3, 0x80, None)
     if h in (None, _INVALIDE):

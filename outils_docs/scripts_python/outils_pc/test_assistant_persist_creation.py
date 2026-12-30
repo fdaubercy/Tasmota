@@ -221,7 +221,7 @@ def test_sans_secret(t):
 
 def test_demarrage(t):
     """La carte generee demarre sur le faux firmware : rubrique erreurs vide (banc_demarrage --dossier)."""
-    berry = RACINE / "lib/libesp32/berry/berry.exe"
+    berry = RACINE / ("lib/libesp32/berry/berry.exe" if os.name == "nt" else "lib/libesp32/berry/berry")
     if not berry.is_file():
         print("SKIP test_demarrage : berry.exe absent")
         return

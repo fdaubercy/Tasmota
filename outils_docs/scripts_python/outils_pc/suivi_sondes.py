@@ -93,8 +93,7 @@ def vivant(pid):
             ok = noyau.GetExitCodeProcess(ctypes.c_void_p(poignee), ctypes.byref(code))
             noyau.CloseHandle(ctypes.c_void_p(poignee))
             return bool(ok) and code.value == 259
-        os.kill(pid, 0)
-        return True
+        return Path(f"/proc/{pid}/stat").read_text(errors="replace").rpartition(")")[2].split()[0] not in "ZX"
     except PermissionError:
         return True
     except Exception:

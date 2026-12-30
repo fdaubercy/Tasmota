@@ -7,6 +7,7 @@ modifiees du module, chacune doit rendre le banc rouge).
 Code de sortie 0 si tout est vert. Ne teste pas une vraie carte : ni HASPmota ni LVGL reels (objets simules), ni l'inactivite
 mesuree par lv.disp().get_inactive_time() (pilotee par le banc).
 """
+import os
 import sys as _sys, pathlib as _pl  # suivi de l'avancement sur la page Sondes en cours
 _sys.path.append(str(_pl.Path(__file__).resolve().parent.parent / "outils_pc"))
 import suivi_sondes as _suivi; _suivi.suit_si_script_test()
@@ -18,7 +19,7 @@ import tempfile
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[3]
-BERRY = RACINE / "lib/libesp32/berry/berry.exe"
+BERRY = RACINE / ("lib/libesp32/berry/berry.exe" if os.name == "nt" else "lib/libesp32/berry/berry")
 BANC = "outils_docs/scripts_python/berry/banc_ecran_menu.be"
 MODULE = RACINE / "data/fs/ecranMenu.be"
 DESCRIPTIONS = "outils_docs/atelier_ecrans/cartes/*/ecran.json"      # atelier_ecrans_description.DOSSIER

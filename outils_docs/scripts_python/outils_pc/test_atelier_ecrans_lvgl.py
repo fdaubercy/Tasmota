@@ -3,6 +3,7 @@ Python de PlatformIO. Lit le depot (ecranLvgl.be des debits et la copie figee de
 outils_docs/atelier_ecrans/banc_ecran_debits_barre.json : le 7B est passe en mode menu, que ce generateur refuse ; plan
 menu-sandwich-ecrans, decision 9), n'ecrit que dans un dossier temporaire.
 Le comportement du module genere (objets, cache, couleurs, courbe, touchers) est verifie par berry/banc_ecran_lvgl.py."""
+import os
 import sys as _sys, pathlib as _pl  # suivi de l'avancement sur la page Sondes en cours
 _sys.path.append(str(_pl.Path(__file__).resolve().parent.parent / "outils_pc"))
 import suivi_sondes as _suivi; _suivi.suit_si_script_test()
@@ -22,7 +23,7 @@ ENV = "tasmota32s3-bureau-ecran-debits-pac"
 FICHIER = RACINE / "data/bureau/tasmota32s3-ecran-debits-pac/ecranLvgl.be"
 BARRE = json.loads((RACINE / "outils_docs/atelier_ecrans/banc_ecran_debits_barre.json").read_text(encoding="utf-8"))
 VERIFIE = RACINE / "outils_docs/scripts_python/berry/verifie_berry.py"
-BERRY = RACINE / "lib/libesp32/berry/berry.exe"
+BERRY = RACINE / ("lib/libesp32/berry/berry.exe" if os.name == "nt" else "lib/libesp32/berry/berry")
 BANC = "outils_docs/scripts_python/berry/banc_ecran_lvgl.be"
 TEXTE = 'Débit "5" \\ 100 %'
 ECHECS = []

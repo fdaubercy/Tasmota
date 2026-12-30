@@ -25,6 +25,7 @@ CE QU'IL NE TESTE PAS
 Voir l'en-tete de banc_boot.be : pas de timing ni de memoire reels, pas de bus ModBus ni I2C,
 le P4 seulement. Un banc vert ne remplace pas l'observation de la carte apres televersement.
 """
+import os
 import sys as _sys, pathlib as _pl  # suivi de l'avancement sur la page Sondes en cours
 _sys.path.append(str(_pl.Path(__file__).resolve().parent.parent / "outils_pc"))
 import suivi_sondes as _suivi; _suivi.suit_si_script_test()
@@ -45,7 +46,7 @@ def trouve_racine() -> Path:
 
 def trouve_berry(racine: Path) -> Path:
     """L'interpreteur Berry natif livre avec le depot."""
-    for c in (racine / "lib" / "libesp32" / "berry" / "berry.exe",
+    for c in (racine / "lib" / "libesp32" / "berry" / ("berry.exe" if os.name == "nt" else "berry"),
               racine / "lib" / "libesp32" / "berry" / "berry"):
         if c.exists():
             return c

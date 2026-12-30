@@ -7,6 +7,7 @@ police de l'ecran (label de 300 px), puis temoins (copies modifiees du module, c
 Code de sortie 0 si tout est vert. Ne teste ni le vrai broker, ni le vrai message du Pi (format recopie du flux Node-RED),
 ni l'affichage reel (objets HASPmota et page web relus a l'essai sur la carte).
 """
+import os
 import sys as _sys, pathlib as _pl  # suivi de l'avancement sur la page Sondes en cours
 _sys.path.append(str(_pl.Path(__file__).resolve().parent.parent / "outils_pc"))
 import suivi_sondes as _suivi; _suivi.suit_si_script_test()
@@ -17,7 +18,7 @@ import tempfile
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[3]
-BERRY = RACINE / "lib/libesp32/berry/berry.exe"
+BERRY = RACINE / ("lib/libesp32/berry/berry.exe" if os.name == "nt" else "lib/libesp32/berry/berry")
 BANC = "outils_docs/scripts_python/berry/banc_pression_circuit.be"
 CARTE = RACINE / "data/bureau/tasmota32s3-ecran-debits-pac"
 MODULE = CARTE / "pressionCircuit.be"

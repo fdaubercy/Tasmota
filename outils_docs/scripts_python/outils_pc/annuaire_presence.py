@@ -8,6 +8,7 @@ import ctypes
 import json
 import os
 import socket
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
@@ -20,6 +21,8 @@ PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 
 def pid_vivant(pid):
     """True si le processus existe et n'est pas termine (Windows : OpenProcess + GetExitCodeProcess)."""
+    if os.name != "nt":
+        return acces_web.pid_vivant(pid)
     try:
         pid = int(pid)
     except (TypeError, ValueError):
@@ -43,7 +46,14 @@ def pid_vivant(pid):
 
 
 def _heure_creation(pid):
-    """Heure locale de creation du processus (GetProcessTimes), ou None."""
+    """Heure locale de creation du processus (GetProcessTimes, ou /proc sous Linux), ou None."""
+    if os.name != "nt":
+        champs = acces_web.stat_linux(pid)
+        if not champs:
+            return None
+        # Age du processus : horloge depuis le demarrage, celle de starttime (btime de /proc/stat est faux dans un conteneur).
+        age = time.clock_gettime(time.CLOCK_BOOTTIME) - int(champs[19]) / os.sysconf("SC_CLK_TCK")
+        return datetime.fromtimestamp(time.time() - age)
     k32 = ctypes.windll.kernel32
     k32.OpenProcess.restype = ctypes.c_void_p
     k32.OpenProcess.argtypes = [ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32]
@@ -162,10 +172,11 @@ def etat_outils(lances, derniers, hote_client):
             e.update(etat="marche", port=port, debut=fiche.get("debut"),
                      peut_arreter=fiche.get("lance_par") == "annuaire" or lance_ici,
                      lance_ailleurs=fiche.get("lance_par") != "annuaire" and not lance_ici)
-            if hote_client is None:
+            serveur = acces_web.adresse_serveur()
+            if hote_client is None and not (serveur and fiche.get("jeton")):
                 e["lien"] = f"http://127.0.0.1:{port}/"
             elif fiche.get("jeton"):
-                e["lien"] = f"http://{hote_client}:{port}/?jeton={fiche['jeton']}"
+                e["lien"] = f"http://{hote_client or serveur}:{port}/?jeton={fiche['jeton']}"
         else:
             valeurs = derniers.get(o.id, {})
             e["port"] = attendus[o.id]

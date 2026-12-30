@@ -10,6 +10,7 @@ Toute carte du parc qui a un _persist.json est simulable (identite reseau, /sd, 
 berry.exe (accueil et routes de la carte) sont declares dans MODULES_BERRY : pour l'instant le rideau du garage seulement.
 CE QU'IL NE SIMULE PAS : les pages natives du C++ de Tasmota (Configuration, Console), /cm hors cas prevus.
 """
+import os
 import argparse
 import html
 import json
@@ -30,7 +31,7 @@ import lieux  # noqa: E402  (module voisin : puce d'un env)
 import re  # noqa: E402
 
 RACINE = next(p for p in Path(__file__).resolve().parents if (p / ".git").exists())
-BERRY = RACINE / "lib" / "libesp32" / "berry" / "berry.exe"
+BERRY = RACINE / "lib" / "libesp32" / "berry" / ("berry.exe" if os.name == "nt" else "berry")
 SCRIPTS = RACINE / "outils_docs" / "scripts_python" / "berry"
 # env -> script Berry qui rejoue UNE requete avec les vrais modules de la carte ; routes = chemins servis par ces modules
 MODULES_BERRY = {"tasmota32s3-garage-rideau-garage-modbus": {"script": "simule_carte_rideau.be", "routes": ["/rideau"]}}

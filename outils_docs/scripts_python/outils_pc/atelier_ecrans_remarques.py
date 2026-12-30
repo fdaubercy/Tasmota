@@ -358,10 +358,7 @@ def reglages_sans_hooks():
 
 
 def _arrete(p):
-    if os.name == "nt":
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
-    else:
-        p.kill()
+    acces_web.tue_arbre(p.pid)
 
 
 class Traitement:

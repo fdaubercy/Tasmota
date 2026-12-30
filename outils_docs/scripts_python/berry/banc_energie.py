@@ -7,6 +7,7 @@ Rendu : la page (css, html, js reels) est servie avec les donnees produites par 
 la page expose (data-valeurs, totaux, tuiles, rappel) et le POST du prix.
 Ne teste pas la vraie carte : ni le serveur web de Tasmota, ni la RAM, ni la vraie mesure.
 """
+import os
 import sys as _sys, pathlib as _pl  # suivi de l'avancement sur la page Sondes en cours
 _sys.path.append(str(_pl.Path(__file__).resolve().parent.parent / "outils_pc"))
 import suivi_sondes as _suivi; _suivi.suit_si_script_test()
@@ -27,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from banc_cuve_page import rend, trouve_navigateur, trouve_racine
 
 RACINE = trouve_racine()
-BERRY = RACINE / "lib/libesp32/berry/berry.exe"
+BERRY = RACINE / ("lib/libesp32/berry/berry.exe" if os.name == "nt" else "lib/libesp32/berry/berry")
 BANC = "outils_docs/scripts_python/berry/banc_energie.be"
 MODULE = RACINE / "data/fs/energieFonctions.be"
 

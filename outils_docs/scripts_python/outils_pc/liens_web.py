@@ -25,6 +25,8 @@ from pathlib import Path
 
 import genere_liens_web as gen
 
+import acces_web
+
 MAX_OCTETS = 40 * 1024 * 1024
 DELAI_RESEAU = 30
 DELAI_CHROME = 90
@@ -153,7 +155,7 @@ def _imprime_pdf(chrome, url, sortie):
         try:
             p.wait(DELAI_CHROME)
         except subprocess.TimeoutExpired:
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)   # Chrome et ses fils : pas d'orphelin
+            acces_web.tue_arbre(p.pid)   # Chrome et ses fils : pas d'orphelin
             raise ValueError("Chrome a depasse le delai")
 
 

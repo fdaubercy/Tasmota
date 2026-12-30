@@ -19,6 +19,7 @@ CE QU'IL FAIT
 Le rendu dans un navigateur est juge par outils_pc/test_qrcode_carte_chrome.py. Ni le serveur web de Tasmota (Referer),
 ni la RAM ne sont testes : un banc vert ne remplace pas l'essai sur une carte.
 """
+import os
 import sys as _sys, pathlib as _pl  # suivi de l'avancement sur la page Sondes en cours
 _sys.path.append(str(_pl.Path(__file__).resolve().parent.parent / "outils_pc"))
 import suivi_sondes as _suivi; _suivi.suit_si_script_test()
@@ -43,7 +44,7 @@ def trouve_racine() -> Path:
 
 def lance_berry(racine: Path, dossier: Path, sources: "Path | None" = None) -> tuple:
     """(vert, sortie) de la partie Berry ; verdict = derniere ligne."""
-    berry = next((c for c in (racine / "lib/libesp32/berry/berry.exe", racine / "lib/libesp32/berry/berry") if c.exists()), None)
+    berry = next((c for c in (racine / ("lib/libesp32/berry/berry.exe" if os.name == "nt" else "lib/libesp32/berry/berry"), racine / "lib/libesp32/berry/berry") if c.exists()), None)
     if berry is None:
         sys.exit("ERREUR : berry.exe introuvable sous lib/libesp32/berry/.")
     cmd = [str(berry), str(Path(__file__).with_suffix(".be")), str(dossier)] + ([str(sources)] if sources else [])

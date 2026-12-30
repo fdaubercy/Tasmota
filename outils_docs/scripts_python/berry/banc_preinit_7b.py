@@ -6,6 +6,7 @@ temoins sur des copies modifiees de preinit.be.
 Code de sortie 0 si tout est vert. Ne prouve ni l'ordre reel du firmware (preinit avant l'ecran : lu dans tasmota.ino),
 ni que l'expandeur reponde a ces registres, ni l'adresse du GT911 sur la vraie carte (essai du plan debits-deux-cartes, A8).
 """
+import os
 import sys as _sys, pathlib as _pl  # suivi de l'avancement sur la page Sondes en cours
 _sys.path.append(str(_pl.Path(__file__).resolve().parent.parent / "outils_pc"))
 import suivi_sondes as _suivi; _suivi.suit_si_script_test()
@@ -15,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[3]
-BERRY = RACINE / "lib/libesp32/berry/berry.exe"
+BERRY = RACINE / ("lib/libesp32/berry/berry.exe" if os.name == "nt" else "lib/libesp32/berry/berry")
 BANC = "outils_docs/scripts_python/berry/banc_preinit_7b.be"
 PREINIT = RACINE / "data/bureau/tasmota32s3-ecran-debits-pac/preinit.be"
 VERT = "BANC_PREINIT_7B: OK"

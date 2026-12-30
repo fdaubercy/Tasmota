@@ -20,7 +20,7 @@ Usage (Python de PlatformIO, qui fournit pyserial) :
     --port auto (defaut) : sonde par « ? » les ports USB Espressif / Raspberry Pi et garde le SEUL qui repond
     comme un sniffeur (une carte Tasmota branchee en USB est ecartee) ; sinon demarre port ferme.
 Depuis VS Code : pioarduino > Project Tasks > <env> > Custom > « Sniffeur I2C (HTTP 127.0.0.1) »
-(cible_sniffeur_i2c.py), ou l'annuaire des outils (http://127.0.0.1:7600). Arret : Ctrl+C.
+(cible_sniffeur_i2c.py), ou l'annuaire des outils (port 7600). Arret : Ctrl+C.
 """
 
 import argparse

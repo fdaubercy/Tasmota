@@ -11,6 +11,7 @@ Tout appel externe (PowerShell, vivant, horloge) est injectable : test_sondes_sc
 """
 
 import json
+import os
 import re
 import subprocess
 import time
@@ -27,8 +28,32 @@ _SCRIPT = re.compile(r"[\w.\-]*\b(?:test|banc)_[\w\-]*\.py", re.I)
 _SONDE = re.compile(r"sonde_[\w\-]*")
 
 
+def _proc_linux(pid=None):
+    """Meme liste que PowerShell, lue dans /proc ; noms rendus comme sous Windows (python.exe, chrome.exe)."""
+    sortie = []
+    for d in Path("/proc").glob(str(pid) if pid else "[0-9]*"):
+        try:
+            args = (d / "cmdline").read_bytes().decode("utf-8", "replace").rstrip("\0").split("\0")
+            champs = (d / "stat").read_text(errors="replace").rpartition(")")[2].split()
+        except OSError:                      # processus fini entre-temps
+            continue
+        nom = os.path.basename(args[0])
+        nom = "python.exe" if nom.startswith("python") else "chrome.exe" if nom.startswith("chrom") else nom
+        if champs[0] not in "ZX":
+            sortie.append({"pid": int(d.name), "parent": int(champs[1]), "nom": nom, "ligne": " ".join(args),
+                           "debut": int(_DEMARRAGE + int(champs[19]) / os.sysconf("SC_CLK_TCK"))})
+    return sortie
+
+
+# Lu une fois : l'heure de creation d'un processus doit etre la meme a chaque releve (meme_processus).
+_DEMARRAGE = 0 if os.name == "nt" else time.time() - time.clock_gettime(time.CLOCK_BOOTTIME)
+
+
 def lance_ps(commande=PS, delai=40):
     """Execute le releve PowerShell et rend la liste brute des processus ([] si impossible : la page le dit autrement par ses fichiers)."""
+    if os.name != "nt":
+        un = re.search(r"ProcessId=(\d+)", commande)
+        return _proc_linux(int(un[1]) if un else None)
     r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", commande], capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=delai)
     if r.returncode != 0:

@@ -21,6 +21,7 @@ import argparse
 import json
 import http.client
 import os
+import signal
 import socket
 import subprocess
 import sys
@@ -53,7 +54,7 @@ MSG_ARRET = "Arret non confirme : le processus vit encore"
 
 class Serveur(ThreadingHTTPServer):
     daemon_threads = True
-    allow_reuse_address = False
+    allow_reuse_address = os.name != "nt"    # Linux : redemarrer sans attendre la fin des anciennes connexions
 
     def server_bind(self):
         # Windows : adresse exclusive. Sans elle, un autre programme lie a 127.0.0.1:port n'empeche pas
@@ -284,7 +285,7 @@ def principal():
             # main), on ouvre sa page plutot que de rendre la main sans rien montrer.
             if not args.sans_navigateur:
                 print(f"Annuaire deja demarre : {acces.lien_local()} ouvert dans le navigateur", flush=True)
-                ouvre_navigateur(acces.lien_local())
+                ouvre_navigateur(acces.lien_a_ouvrir())
             return 0
         print(f"Port {args.http} deja utilise par un autre programme", flush=True)
         return 1
@@ -292,7 +293,9 @@ def principal():
     acces.partage = True                 # emetteur du jeton commun : accepte le cookie d'un outil frere (barre « Annuaire »)
     acces.publie_jeton_commun()          # outils survivants a un redemarrage : acceptent aussi ce jeton (acces_web)
     if not args.sans_navigateur:
-        ouvre_navigateur(acces.lien_local())
+        ouvre_navigateur(acces.lien_a_ouvrir())
+    if os.name != "nt":
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))     # arret du service : passer par ferme() et atexit
     print("Ctrl+C pour arreter (les outils lances par l'annuaire s'arretent avec lui).", flush=True)
     try:
         serveur.serve_forever()
@@ -300,6 +303,7 @@ def principal():
         pass
     finally:
         serveur.server_close()
+        lanceur.ferme()
     return 0
 
 

@@ -5,13 +5,14 @@ temoins (copies modifiees de logFonctions.be, chacune doit etre rouge).
 
 Code de sortie 0 si tout est vert. Ne teste pas une vraie carte (tasmota et persist simules).
 """
+import os
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[3]
-BERRY = RACINE / "lib/libesp32/berry/berry.exe"
+BERRY = RACINE / ("lib/libesp32/berry/berry.exe" if os.name == "nt" else "lib/libesp32/berry/berry")
 BANC = "outils_docs/scripts_python/berry/banc_log_declare.be"
 LOGS = RACINE / "data/fs/logFonctions.be"
 VERT = "BANC_LOG_DECLARE: OK"

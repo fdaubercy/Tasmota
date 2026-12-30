@@ -156,7 +156,7 @@ def outils():
     gcc = next((g for motif in ("xtensa-esp-elf-gcc.exe", "xtensa-esp-elf-gcc")
                 for g in pio.glob(f"packages/toolchain-xtensa-esp-elf/bin/{motif}")), None)
     py = next((p for p in (pio / "penv" / "Scripts" / "python.exe", pio / "penv" / "bin" / "python") if p.exists()), None)
-    bexe = next((p for p in (BERRY / "berry.exe", BERRY / "berry") if p.exists()), None)
+    bexe = next((p for p in (BERRY / ("berry.exe" if os.name == "nt" else "berry"), BERRY / "berry") if p.exists()), None)
     if not (gcc and py and bexe):
         sys.exit("ERREUR : toolchain xtensa, Python de PlatformIO ou berry.exe introuvable (un build doit etre passe une fois).")
     return gcc, gcc.with_name(gcc.name.replace("gcc", "size")), py, bexe

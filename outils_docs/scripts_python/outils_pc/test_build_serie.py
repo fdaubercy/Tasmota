@@ -139,6 +139,11 @@ def du_type(evenements, type_, **filtre):
 
 def vivant(pid):
     """Vrai si le processus `pid` tourne encore (Windows : OpenProcess + GetExitCodeProcess)."""
+    if os.name != "nt":
+        try:
+            return Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()[0] != "Z"
+        except OSError:
+            return False
     k = ctypes.windll.kernel32
     h = k.OpenProcess(0x1000, False, pid)          # PROCESS_QUERY_LIMITED_INFORMATION
     if not h:

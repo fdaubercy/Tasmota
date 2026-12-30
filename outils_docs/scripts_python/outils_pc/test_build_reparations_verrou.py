@@ -19,6 +19,10 @@ import tempfile
 import time
 from pathlib import Path
 
+if os.name != "nt":
+    print("SAUTE : banc du Restart Manager, propre a Windows")
+    sys.exit(0)
+
 import build_reparations_verrou as bv
 
 ECHECS = []

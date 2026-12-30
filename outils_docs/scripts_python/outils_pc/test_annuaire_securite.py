@@ -326,6 +326,9 @@ def section_route_occupee(banc, git):
 
 def section_navigateur():
     print("== navigateur hors du job ==")
+    if os.name != "nt":
+        print("SAUTE : cmd /c start, propre a Windows")
+        return
     url = "http://127.0.0.1:7600/"
     appels = []
 
@@ -350,7 +353,7 @@ def section_navigateur():
     ann.ouvre_navigateur(url, popen(FileNotFoundError(2, "cmd introuvable")))
     verifie(len(appels), 1, "TEMOIN FileNotFoundError : pas de relance, pas d'exception")
     src = inspect.getsource(ann.principal)
-    verifie(("acces.annonce(False)" in src, "ouvre_navigateur(acces.lien_local())" in src, "annonce(not" in src),
+    verifie(("acces.annonce(False)" in src, "ouvre_navigateur(acces.lien_a_ouvrir())" in src, "annonce(not" in src),
             (True, True, False), "principal : annonce(False) puis ouvre_navigateur")
 
 

@@ -94,8 +94,8 @@ end
 
 # ============================================================== orchestrateur : un processus par cas
 if CAS == nil
-    var exe = "lib/libesp32/berry/berry.exe"
-    if os.path.exists(exe)    exe = string.replace(exe, "/", string.char(92))    else    exe = "lib/libesp32/berry/berry"    end
+    var exe = "lib/libesp32/berry/berry"        # binaire Linux d'abord : berry.exe est suivi par Git, donc present partout
+    if !os.path.exists(exe)    exe = string.replace(exe + ".exe", "/", string.char(92))    end
     var options = (VERBEUX ? " --verbeux" : "")
     var rouges = []
     for n: 1 .. 8

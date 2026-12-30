@@ -6,8 +6,8 @@ Deux demandes : {"pid": N} ou {"orphelines": true}. Un pid n'est accepte que s'i
 """
 
 import os
-import subprocess
 
+import acces_web
 import sondes_scan
 
 VIVANTS = ("en_cours", "sans_suivi", "orpheline")
@@ -15,8 +15,7 @@ VIVANTS = ("en_cours", "sans_suivi", "orpheline")
 
 def taskkill(pid):
     """(ok, message) : arbre du processus tue par taskkill."""
-    r = subprocess.run(["taskkill", "/T", "/F", "/PID", str(int(pid))], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
-    return r.returncode == 0, (r.stdout or r.stderr).strip()[:200]
+    return acces_web.tue_arbre(pid)
 
 
 def _proteges(releve):

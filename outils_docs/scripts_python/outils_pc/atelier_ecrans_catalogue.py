@@ -204,7 +204,7 @@ def _fichiers(racine):
         if f.is_file() and not _exclu(ini, env, f.relative_to(racine).as_posix()):
             res.append(("carte", f, [env]))
     for source, dossier in (("perso", PERSO), ("amont", AMONT)):
-        res += [(source, f, []) for f in sorted((racine / dossier).glob("*.ini"))]
+        res += [(source, f, []) for f in sorted((racine / dossier).glob("*.ini"), key=lambda f: f.name.lower())]   # meme ordre sous Windows et Linux
     return res
 
 

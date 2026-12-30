@@ -2,7 +2,7 @@
 
 Tiré de `outils_docs/README.md` le 2026-11-23 (plan `binomes-berry`, A20). Aiguillage : `outils_docs/INDEX.md`.
 
-Port : 7600. Cible PlatformIO : `annuaire` (Custom). Tâche VS Code : « Outil : annuaire des outils (http://127.0.0.1:7600) ».
+Port : 7600. Cible PlatformIO : `annuaire` (Custom). Tâche VS Code : « Outil : annuaire des outils (port 7600) ».
 
 ## Lancer
 

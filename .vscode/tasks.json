@@ -120,6 +120,7 @@
             "label": "Outil : sniffeur ModBus (http://127.0.0.1:7300)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/sniffeur_modbus.py", "--port", "auto", "--debit", "19200", "--http", "7300"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -128,6 +129,7 @@
             "label": "Outil : sniffeur I2C (http://127.0.0.1:7350)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/sniffeur_i2c.py", "--port", "auto", "--http", "7350"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -136,6 +138,7 @@
             "label": "Outil : testeur UDP maitre/esclave (http://127.0.0.1:7400)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/testeur_udp.py", "--http", "7400"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -144,6 +147,7 @@
             "label": "Outil : sniffeur MQTT (http://127.0.0.1:7100)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/sniffeur_mqtt.py", "--http", "7100"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -152,6 +156,7 @@
             "label": "Outil : serveur syslog (http://127.0.0.1:7200)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/syslog_tasmota.py", "--http", "7200"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -160,6 +165,7 @@
             "label": "Outil : pont serie (port USB seul, tcp 7000)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/pont_serie.py", "--port", "auto", "--vitesse", "115200", "--tcp", "7000"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -187,9 +193,10 @@
             // l'ouverture du dossier et ouvre sa page dans le navigateur (decide le 2026-10-17) ; s'il
             // tourne deja (2e fenetre VS Code), il ouvre seulement la page. Premiere fois : "Tasks:
             // Manage Automatic Tasks" > Allow.
-            "label": "Outil : annuaire des outils (http://127.0.0.1:7600)",
+            "label": "Outil : annuaire des outils (port 7600)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/annuaire_outils.py"],
             "isBackground": true,
             "runOptions": { "runOn": "folderOpen" },
@@ -203,6 +210,7 @@
             "label": "Outil : build et televersement (http://127.0.0.1:7700)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/build_web.py", "--http", "7700"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -214,6 +222,7 @@
             "label": "Outil : fichiers Berry par env (http://127.0.0.1:7800)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/fichiers_berry_web.py", "--http", "7800"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -224,6 +233,7 @@
             "label": "Outil : assistant persist (http://127.0.0.1:7900)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/assistant_persist_web.py", "--http", "7900"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -234,6 +244,7 @@
             "label": "Outil : atelier des graphiques (http://127.0.0.1:7950)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/atelier_graphiques_web.py", "--http", "7950"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -244,6 +255,7 @@
             "label": "Outil : étiquettes QR code (http://127.0.0.1:7970)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/etiquettes_qr_web.py", "--http", "7970"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -254,6 +266,7 @@
             "label": "Outil : atelier des écrans (http://127.0.0.1:7960)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/atelier_ecrans_web.py", "--http", "7960"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -264,6 +277,7 @@
             "label": "Outil : atelier des visuels (http://127.0.0.1:7985)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/atelier_visuels_web.py", "--http", "7985"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -274,6 +288,7 @@
             "label": "Outil : fabrique d'extensions (http://127.0.0.1:7980)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/tapp_web.py", "--http", "7980"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -284,6 +299,7 @@
             "label": "Outil : menage du depot (http://127.0.0.1:7995)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/menage_web.py", "--http", "7995"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -294,6 +310,7 @@
             "label": "Outil : taches planifiees (http://127.0.0.1:7920)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/taches_planifiees_web.py", "--http", "7920"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -304,6 +321,7 @@
             "label": "Outil : sondes en cours (http://127.0.0.1:7910)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/sondes_web.py", "--http", "7910"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -314,6 +332,7 @@
             "label": "Outil : cartes simulees (http://127.0.0.1:7940)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/cartes_simulees_web.py", "--http", "7940"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -324,6 +343,7 @@
             "label": "Outil : catalogue d'icones (http://127.0.0.1:7930)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/icones_catalogue_web.py", "--http", "7930"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []
@@ -334,6 +354,7 @@
             "label": "Outil : navigateur FTP des cartes (http://127.0.0.1:7450)",
             "type": "process",
             "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+            "linux": { "command": "${env:HOME}/.platformio/penv/bin/python" },
             "args": ["-u", "outils_docs/scripts_python/outils_pc/ftp_cartes_web.py", "--http", "7450"],
             "presentation": { "reveal": "always", "panel": "dedicated" },
             "problemMatcher": []

@@ -28,8 +28,9 @@ from pathlib import Path
 
 VERSION_PAQUET = "16.0.0.0"
 DOSSIER = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "outils_tasmota" / "decode_config"
-PYTHON = DOSSIER / "venv" / "Scripts" / "python.exe"
-SCRIPT = DOSSIER / "venv" / "Scripts" / "decode-config.py"
+_BIN = DOSSIER / "venv" / ("Scripts" if os.name == "nt" else "bin")
+PYTHON = _BIN / ("python.exe" if os.name == "nt" else "python")
+SCRIPT = _BIN / "decode-config.py"
 GROUPES = Path(__file__).with_name("decode_config_groupes.py")
 VERSION_CONNUE = 0x10000000          # derniere disposition de Settings connue du paquet
 # Plus recentes : seulement si leur Settings a ete compare (tasmota_types.h et enum SettingsTextIndex de tasmota.h)

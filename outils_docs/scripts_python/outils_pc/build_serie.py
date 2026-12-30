@@ -73,6 +73,7 @@ import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+import acces_web
 import build_envs
 import build_memoire
 import build_partitions
@@ -89,7 +90,7 @@ from build_progression import (ETAPE_COMPILATION, ETAPE_EFFACEMENT, ETAPE_ENVOI,
 
 ICI = Path(__file__).resolve().parent
 DEPOT = ICI.parents[2]
-PIO_PENV = Path.home() / ".platformio" / "penv" / "Scripts" / "pio.exe"
+PIO_PENV = Path.home() / ".platformio" / "penv" / ("Scripts/pio.exe" if os.name == "nt" else "bin/pio")
 ORDRE = ("compiler", "upload", "erase_upload", "buildfs", "uploadfs", "fichiers")
 ENVOIS = {"upload", "erase_upload", "uploadfs", "fichiers"}
 # « fichiers » (onglet Fichiers, spec choix 24) : envoi OTA des fichiers choisis de l'image deja construite,
@@ -161,10 +162,8 @@ def commande_pio(pio=None):
 
 
 def tue_arbre(proc):
-    if sys.platform == "win32":
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
-    else:
-        proc.kill()
+    if proc.poll() is None:
+        acces_web.tue_arbre(proc.pid)
 
 
 # -- la serie ---------------------------------------------------------------------------------------
