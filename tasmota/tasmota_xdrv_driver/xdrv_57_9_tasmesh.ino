@@ -56,6 +56,14 @@ void CB_MESHDataSent(const esp_now_send_info_t *tx_info, esp_now_send_status_t s
 //void CB_MESHDataReceived(const uint8_t *MAC, const uint8_t *packet, int len) {
 void CB_MESHDataReceived(const esp_now_recv_info_t *esp_now_info, const uint8_t *packet, int len);
 void CB_MESHDataReceived(const esp_now_recv_info_t *esp_now_info, const uint8_t *packet, int len) {
+  if (MESH.rxQueue && (ROLE_BROKER != MESH.role)) {  // Node: we are in the Wi-Fi task, handle the packet in the loop
+    mesh_rx_t _rx = {};
+    memcpy(_rx.MAC, esp_now_info->src_addr, 6);
+    memcpy(&_rx.packet, packet, std::min((size_t)len, sizeof(_rx.packet)));
+    xQueueSend(MESH.rxQueue, &_rx, 0);
+    return;
+  }
+
   static bool _locked = false;
   if (_locked) { return; }
 
@@ -113,6 +121,12 @@ void CB_MESHDataSent(uint8_t *MAC, uint8_t sendStatus) {
 }
 
 void CB_MESHDataReceived(uint8_t *MAC, uint8_t *packet, uint8_t len) {
+  MESHnodeDataReceived(MAC, packet);
+}
+
+#endif  // ESP32
+
+void MESHnodeDataReceived(uint8_t *MAC, uint8_t *packet) {
   MESH.lmfap = millis(); //any peer
   if (memcmp(MAC, MESH.broker, 6) == 0) {
     MESH.lastMessageFromBroker = millis(); //directly from the broker
@@ -165,8 +179,6 @@ void CB_MESHDataReceived(uint8_t *MAC, uint8_t *packet, uint8_t len) {
   }
 }
 
-#endif  // ESP32
-
 /*********************************************************************************************\
  * init driver
 \*********************************************************************************************/
@@ -184,17 +196,20 @@ void MESHInit(void) {
   MESH.sendPacket.type = PACKET_TYPE_TIME;
   MESH.sendPacket.TTL = 2;
 
+#ifdef ESP8266
   MESHsetWifi(1);           // (Re-)enable wifi as long as Mesh is not enabled
+#else
+  // A node saves Wifi off in flash and ESP32 does not force it back on at boot. Both flags off/on means it was a node
+  if (!Settings->flag4.network_wifi && Settings->flag.global_state) { MESHsetWifi(1); }
+#endif  // ESP8266
 
   AddLog(LOG_LEVEL_INFO, PSTR("MSH: Initialized"));
 }
 
 void MESHdeInit(void) {
-#ifdef ESP8266  // only ESP8266, ESP32 as a broker should not use deepsleep
   AddLog(LOG_LEVEL_INFO, PSTR("MSH: Stopping"));
   // TODO: degister from the broker, so he can stop MQTT-proxy
   esp_now_deinit();
-#endif  // ESP8266
 }
 
 /*********************************************************************************************\
@@ -274,7 +289,7 @@ bool MESHinterceptMQTTonBroker(char* _topic, uint8_t* _data, unsigned int data_l
   return false;
 }
 
-#else  // ESP8266
+#endif  // ESP32
 
 void MESHreceiveMQTT(mesh_packet_t *_packet);
 void MESHreceiveMQTT(mesh_packet_t *_packet){
@@ -286,8 +301,6 @@ void MESHreceiveMQTT(mesh_packet_t *_packet){
     // TODO: reconstruct message in buffer or only handle short messages
   }
 }
-
-#endif  // ESP32
 
 bool MESHroleNode(void) {
   return (MESH.role > ROLE_BROKER);
@@ -381,14 +394,25 @@ void MESHregisterNode(uint8_t mode){
 \*********************************************************************************************/
 
 void MESHstartNode(int32_t _channel, uint8_t _role){ //we need a running broker with a known channel at that moment
-#ifdef ESP8266 // for now only ESP8266, might be added for the ESP32 later
   MESH.channel = _channel;
+#ifdef ESP32
+  if (!MESH.rxQueue) { MESH.rxQueue = xQueueCreate(MESH_RX_QUEUE, sizeof(mesh_rx_t)); }
+  if (!MESH.rxQueue) { return; }  // Out of memory, leave Wifi untouched
+  xQueueReset(MESH.rxQueue);
+  WiFi.setAutoReconnect(false);   // WifiBegin() enables it again
+  WiFi.mode(WIFI_STA);
+  WiFi.disconnect(false, true);
+  esp_wifi_set_promiscuous(true);
+  esp_wifi_set_channel(MESH.channel, WIFI_SECOND_CHAN_NONE);
+  esp_wifi_set_promiscuous(false);
+#else  // ESP8266
   WiFi.mode(WIFI_STA);
   WiFiHelper::begin("", "", MESH.channel, nullptr, false); //fake connection attempt to set channel
   wifi_promiscuous_enable(1);
   wifi_set_channel(MESH.channel);
   wifi_promiscuous_enable(0);
   WiFi.disconnect();
+#endif  // ESP32
   MESHsetWifi(0);
   esp_now_deinit();  // in case it was already initialized but disconnected
   int init_result = esp_now_init();
@@ -402,10 +426,12 @@ void MESHstartNode(int32_t _channel, uint8_t _role){ //we need a running broker 
   }
 
 //  AddLog(LOG_LEVEL_INFO, PSTR("MSH: Node initialized, channel: %u"),wifi_get_channel()); //check if we succesfully set the
-  Response_P(PSTR("{\"%s\":{\"Node\":1,\"Channel\":%u,\"Role\":%u}}"), D_CMND_MESH, wifi_get_channel(), _role);
+  Response_P(PSTR("{\"%s\":{\"Node\":1,\"Channel\":%u,\"Role\":%u}}"), D_CMND_MESH, WiFi.channel(), _role);
   XdrvRulesProcess(0);
 
+#ifdef ESP8266
   esp_now_set_self_role(ESP_NOW_ROLE_COMBO);
+#endif  // ESP8266
   esp_now_register_send_cb(CB_MESHDataSent);
   esp_now_register_recv_cb(CB_MESHDataReceived);
 
@@ -418,7 +444,6 @@ void MESHstartNode(int32_t _channel, uint8_t _role){ //we need a running broker 
   MESH.role = (0 == _role) ? ROLE_NODE_SMALL : ROLE_NODE_FULL;
   MESHsetSleep();
   MESHregisterNode(0);
-#endif  // ESP8266
 }
 
 void MESHstartBroker(void) {       // Must be called after WiFi is initialized!! Rule - on system#boot do meshbroker endon
@@ -631,10 +656,17 @@ void MESHEverySecond(void) {
 #endif // USE_TASMESH_HEARTBEAT
 }
 
-#else  // ESP8266
+#endif  // ESP32
 
-void MESHevery50MSecond(void) {
+void MESHnodeEvery50MSecond(void) {
   if (ROLE_NONE == MESH.role) { return; }
+
+#ifdef ESP32
+  mesh_rx_t _rx;
+  while (xQueueReceive(MESH.rxQueue, &_rx, 0)) {
+    MESHnodeDataReceived(_rx.MAC, (uint8_t*)&_rx.packet);
+  }
+#endif  // ESP32
 
   if (MESH.packetToResend.size() > 0) {
     AddLog(LOG_LEVEL_DEBUG, PSTR("MSH: Next packet %d to resend of type %u, TTL %u"),
@@ -678,7 +710,7 @@ void MESHevery50MSecond(void) {
   }
 }
 
-void MESHEverySecond(void) {
+void MESHnodeEverySecond(void) {
   if (MESH.role > ROLE_BROKER) {
     if (MESH.flags.brokerNeedsTopic == 1) {
       AddLog(LOG_LEVEL_DEBUG, PSTR("MSH: Broker wants topic"));
@@ -708,8 +740,6 @@ void MESHEverySecond(void) {
 #endif // USE_TASMESH_HEARTBEAT
   }
 }
-
-#endif  // ESP8266
 
 /*********************************************************************************************\
  * Presentation
@@ -800,7 +830,10 @@ void CmndMeshBroker(void) {
 }
 
 void CmndMeshNode(void) {
-#ifndef ESP32  // only ESP8266 current supported as node
+  if (ROLE_BROKER == MESH.role) {      // A running broker cannot turn into a node
+    ResponseCmndError();
+    return;
+  }
   if (XdrvMailbox.data_len > 0) {
     MESHHexStringToBytes(XdrvMailbox.data, MESH.broker);
     if (XdrvMailbox.index != 0) { XdrvMailbox.index = 1; }    // Everything not 0 is a full node
@@ -826,7 +859,6 @@ void CmndMeshNode(void) {
       AddLog(LOG_LEVEL_INFO, PSTR("MSH: No Mesh Broker found using MAC %s"), XdrvMailbox.data);
     }
   }
-#endif  // ESP32
 }
 
 void CmndMeshPeer(void) {
@@ -885,11 +917,23 @@ bool Xdrv57(uint32_t function) {
         static uint32_t mesh_transceive_msecond = 0;             // State 50msecond timer
         if (TimeReached(mesh_transceive_msecond)) {
           SetNextTimeInterval(mesh_transceive_msecond, MESH.interval);
-          MESHevery50MSecond();
+#ifdef ESP32
+          if (ROLE_BROKER == MESH.role) {
+            MESHevery50MSecond();
+            break;
+          }
+#endif  // ESP32
+          MESHnodeEvery50MSecond();
         }
         break;
       case FUNC_EVERY_SECOND:
-        MESHEverySecond();
+#ifdef ESP32
+        if (ROLE_BROKER == MESH.role) {
+          MESHEverySecond();
+          break;
+        }
+#endif  // ESP32
+        MESHnodeEverySecond();
         break;
 #ifdef USE_WEBSERVER
       case FUNC_WEB_SENSOR:

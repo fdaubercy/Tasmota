@@ -115,6 +115,14 @@ struct mesh_first_header_bytes {   // TODO: evaluate random 4-byte-value of pre-
   uint8_t raw[15];
 } __attribute__((packed));;
 
+#ifdef ESP32
+struct mesh_rx_t {                 // Packet received on a node, handed over from the Wi-Fi task to the loop
+  uint8_t MAC[6];
+  mesh_packet_t packet;
+};
+#define MESH_RX_QUEUE     8        // Packets waiting for the next 50 ms loop on an ESP32 node
+#endif //ESP32
+
 struct {
   uint32_t lastMessageFromBroker;  // Time of last message from broker
   uint32_t lmfap;                  // Yime of last message from any peer
@@ -134,6 +142,7 @@ struct {
   std::vector<mesh_packet_combined_t> multiPackets;
 #ifdef ESP32
   std::vector<std::string> lastTeleMsgs;
+  QueueHandle_t rxQueue = nullptr; // Only created on a node
 #endif //ESP32
 } MESH;
 
@@ -268,10 +277,10 @@ int MESHaddPeer(uint8_t *_MAC ) {
 #endif //ESP32
   int err;
 #ifdef ESP32
-  esp_now_peer_info_t _peer;
+  esp_now_peer_info_t _peer = {};
   _peer.channel = MESH.channel;
   _peer.encrypt = false;
-  _peer.ifidx = (wifi_interface_t)ESP_IF_WIFI_AP;
+  _peer.ifidx = (WiFi.getMode() & WIFI_MODE_AP) ? WIFI_IF_AP : WIFI_IF_STA;  // Broker runs AP+STA, node STA only
   memcpy(_peer.peer_addr, _MAC, 6);
   err = esp_now_add_peer(&_peer);
 #else
@@ -379,8 +388,7 @@ void MESHsetSleep(void) {
   }
 }
 
-void MESHsetWifi(bool state) {
-#ifdef ESP8266                         // Only ESP8266 as ESP32 is a broker and needs Wifi
+void MESHsetWifi(bool state) {         // Used by nodes only, a broker needs Wifi
   if (state) {                         // Wifi On
     Settings->flag4.network_wifi = 1;  // (Re-)enable wifi as long as Mesh is not enabled
 //    TasmotaGlobal.global_state.wifi_down = 0;
@@ -390,7 +398,6 @@ void MESHsetWifi(bool state) {
     TasmotaGlobal.global_state.wifi_down = 1;
     Settings->flag.global_state = 1;   // (Wifi, MQTT) Control link led blinking (1)
   }
-#endif  // ESP8266
 }
 
 uint32_t MESHmaxPayloadSize(void) {

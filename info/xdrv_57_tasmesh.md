@@ -55,7 +55,7 @@ To account for this, instead of (or in addition to) using a rule on the nodes, a
 ## Limitations
 
 The following limitations apply:
-- An ESP32 is only supported as a broker
+- An ESP32 is supported as a broker or as a node, a running broker cannot switch to node without a restart
 - An ESP8266 is only supported as a node
 - No command persistence is implemented so use rules to start a broker or a node after start up or deep sleep
 - Although node send queues are implemented there is no node receive queue so MQTT commands send to the node need to be as small as possible limited to a maximum of around 160 characters including the topic
