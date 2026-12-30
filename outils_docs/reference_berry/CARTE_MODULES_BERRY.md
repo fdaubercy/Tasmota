@@ -13,7 +13,7 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | Module | Famille | Bloc | Cout | bureau<br>tasmota32-interrupteur-energie | bureau<br>tasmota32s3-ecran-debits-pac | bureau<br>tasmota32s3-serveur-debits-pac | cave<br>tasmota32-serveur-rly | cave<br>tasmota32s3-ecran | cave<br>tasmota32s3-serveur-rly | etage2<br>tasmota32s3-grenier | garage<br>tasmota32-portail-jardin-modbus | garage<br>tasmota32p4-serveur-modbus | garage<br>tasmota32s3-capteurs-cuve-modbus | garage<br>tasmota32s3-portail-jardin-modbus | garage<br>tasmota32s3-rideau-garage-modbus | garage<br>tasmota32s3-serveur-modbus | jardin<br>tasmota32-projecteur-barbecue | jardin<br>tasmota32-projecteur-led | rdc<br>tasmota32s3-grenier |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `configDevices` | Socle |  | 9,8 / 11,8 | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON |
-| `configGlobal` | Socle |  | 7,4 / 11,9 | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON |
+| `configGlobal` | Socle |  | 7,6 / 12,1 | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON | S I C ON |
 | `configModules` | Socle |  | 2,7 / 3,8 | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON |
 | `controleGeneral` | Socle |  | 12,0 / 19,2 | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I | S I |
 | `controleLedTemoin` | Socle |  | 2,4 / 3,0 | S | S I | S I | S I | S I | S I | S I | S | S I | S I | S I | S I | S I | S | S | S I |
@@ -28,13 +28,13 @@ Legende : **S** solidifie dans l'env (`custom_berry_solidify`) - **I** importe p
 | `controleTCP` | Reseau | tcp | 1,3 / 1,5 | S | S | S | S I OFF | S | S I OFF | S I OFF | S | S | S | S | S | S I ON | S | S | S I OFF |
 | `controleUDP` | Reseau | udp | 1,7 / 2,2 | S | S I ON | S I ON | S I OFF | S I ON | S I ON | S I OFF | S | S I ON | S I ON | S I ON | S I ON | S I ON | S | S | S I ON |
 | `discoveryFonctions` | Reseau | discovery | 15,1 / 21,0 | S C OFF | S D | S D | S C OFF | S D | S C ON | S D | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S C ON | S D |
-| `rangeExtenderFonctions` | Reseau | rangeExtender | 6,8 / 10,2 | S D | S C ON | S D | S C OFF | S C ON | S C ON | S C ON | S D | S D | S D | S D | S D | S C ON | S C ON | S C ON | S C ON |
+| `rangeExtenderFonctions` | Reseau | rangeExtender | 7,1 / 10,5 | S D | S C ON | S D | S C OFF | S C ON | S C ON | S C ON | S D | S D | S D | S D | S D | S C ON | S C ON | S C ON | S C ON |
 | `tcpFonctions` | Reseau | tcp | 3,2 / 4,6 | S D | S D | S D | S C OFF | S D | S C OFF | S C OFF | S D | S D | S D | S D | S D | S C ON | S D | S D | S C OFF |
 | `udpFonctions` | Reseau | udp | 13,4 / 20,6 | S D | S C ON | S C ON | S C OFF | S C ON | S C ON | S C OFF | S D | S C ON | S C ON | S C ON | S C ON | S C ON | S D | S D | S C ON |
 | `controleModbus` | ModBus | modbus | 3,3 / 5,2 |  | S I ON | S I ON |  | S I ON | S I ON |  | S | S I ON | S I ON | S I ON | S I ON | S I ON |  |  | S I ON |
 | `modBus_Conn16channels` | ModBus | modbus | 7,4 / 11,2 |  | S I ON | S I ON |  | S I ON | S I ON |  | S | S I ON | S I ON | S I ON | S I ON | S I ON |  |  | S I ON |
 | `modBus_TasmotaSlaveModBus` | ModBus | modbus | 27,4 / 36,9 |  | S I ON | S I ON |  | S I ON | S I ON |  | S | S I ON | S I ON | S I ON | S I ON | S I ON |  |  | S I ON |
-| `modbusFonctions` | ModBus | modbus | 56,8 / 83,7 | D | S I | S I | D | S I | S I | D | S D | S I | S I | S I | S I | S I C ON | D | D | S I |
+| `modbusFonctions` | ModBus | modbus | 56,8 / 83,8 | D | S I | S I | D | S I | S I | D | S D | S I | S I | S I | S I | S I C ON | D | D | S I |
 | `controleES8311` | Peripheriques | i2s | 15,6 / 11,0 |  |  |  |  |  |  |  |  | S I ON |  |  |  |  |  |  |  |
 | `controleLeds` | Peripheriques | ruban, ledRGB | 1,6 / 2,1 |  |  | S I C ? |  |  | S I C OFF | S I C OFF | S |  | S I C ? | S I C OFF | S I C OFF | S I C OFF |  |  | S I C ? |
 | `controleLoRaWan` | Peripheriques | lorawan | 0,8 / 1,0 |  |  |  |  |  |  | S I OFF |  |  |  |  |  | S I ON |  |  |  |

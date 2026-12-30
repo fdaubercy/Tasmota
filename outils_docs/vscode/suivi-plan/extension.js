@@ -157,7 +157,12 @@ function brancheVue(panel) {
   E.panel = panel
   panel.webview.options = { enableScripts: true, localResourceRoots: [media()] }
   panel.webview.html = htmlComplet(panel)
+  // Journal de la vue : diagnostic d'une vue qui se ferme seule (20/12)
+  const debut = Date.now(), ongletActif = () => vscode.window.tabGroups.activeTabGroup?.activeTab?.label ?? '-'
+  journal(`vue branchee : colonne ${panel.viewColumn}, ${vscode.window.tabGroups.all.length} groupe(s), onglet actif « ${ongletActif()} »`)
+  panel.onDidChangeViewState(e => journal(`vue : visible ${e.webviewPanel.visible}, active ${e.webviewPanel.active}, colonne ${e.webviewPanel.viewColumn}`))
   panel.onDidDispose(() => {
+    journal(`vue fermee apres ${Date.now() - debut} ms, onglet actif « ${ongletActif()} », ${vscode.window.tabGroups.all.length} groupe(s)`)
     if (E.panel === panel) E.panel = null
     if (E.conv?.session) E.ouvertesAuto.add(E.conv.session)   // refermee a la main : pas rouverte pour elle
   })
@@ -172,6 +177,7 @@ function ouvreVue(fichier, conv) {
     E.ctx.workspaceState.update(CLE_CHOIX, fichier)
     rafraichit(true)
   }
+  journal(`ouverture demandee : ${fichier || '(plan courant)'}${conv ? ', conversation ' + conv.session : ''}${E.panel ? ', vue deja ouverte' : ''}`)
   if (E.panel) { E.panel.reveal(vscode.ViewColumn.Beside, true); majVue(); return }
   brancheVue(vscode.window.createWebviewPanel('suiviPlan.vue', 'Plan',
     { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
@@ -190,7 +196,7 @@ function ouvreAvecConversation(origine) {
 
 async function recoitMessage(m) {
   if (!m || typeof m !== 'object') return
-  if (m.type === 'pret') return majVue()           // la webview (re)chargee demande l'etat courant
+  if (m.type === 'pret') { journal('vue : page chargee'); return majVue() } // la webview (re)chargee demande l'etat courant
   if (m.type === 'choisir') return choisirPlan()
   if (m.type === 'ouvrir' && E.affiche) {
     const ligne = Math.trunc(Number(m.ligne))
@@ -498,7 +504,7 @@ async function activate(ctx) {
   ctx.subscriptions.push(vscode.window.registerWebviewPanelSerializer('suiviPlan.vue', {
     async deserializeWebviewPanel(panel) {
       await pret
-      if (E.panel && E.panel !== panel) { panel.dispose(); return }
+      if (E.panel && E.panel !== panel) { journal('vue restauree en double : fermee'); panel.dispose(); return }
       if (E.parseur) E.plans = listePlans()
       brancheVue(panel)
       majVue()

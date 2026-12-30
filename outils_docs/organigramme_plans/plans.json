@@ -1175,9 +1175,9 @@
    ],
    "specs": [],
    "cree": "2026-11-17",
-   "maj": "2026-12-05",
-   "pct": 55,
-   "etapes": "23/36",
+   "maj": "2026-12-09",
+   "pct": 77,
+   "etapes": "29/36",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/tasmesh-evolution-amont.md",
    "urls_spec": []
   },
@@ -1338,9 +1338,9 @@
     "2026-11-30-memo-equilibrage-design.md"
    ],
    "cree": "2026-11-29",
-   "maj": "2026-12-06 (A5 voie UDP cochée ; A6j et A9f ajoutées ; A6b : acquisition codée, bancs verts, reste le 7B)",
-   "pct": 71,
-   "etapes": "95/132",
+   "maj": "2026-12-10",
+   "pct": 79,
+   "etapes": "104/133",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/debits-pac-deux-cartes.md",
    "urls_spec": [
     "https://github.com/fdaubercy/Tasmota/blob/development/docs/superpowers/specs/2026-11-09-debits-deux-cartes-design.md",
@@ -1416,7 +1416,7 @@
    "nom": "acces-web-cartes",
    "titre": "Accès web des cartes protégé par mot de passe (P1-30)",
    "objectif": "Plus aucune page ni route d'une carte Berry ne répond sans identifiants, /json ne renvoie jamais un mot de passe, et tous les outils du PC s'authentifient",
-   "statut": "actif",
+   "statut": "clos",
    "famille": "build",
    "parent": "",
    "liens": [
@@ -1424,10 +1424,29 @@
    ],
    "specs": [],
    "cree": "2026-12-06",
-   "maj": "2026-12-06",
-   "pct": 30,
-   "etapes": "9/23",
+   "maj": "2026-12-08",
+   "pct": 58,
+   "etapes": "13/24",
    "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/acces-web-cartes.md",
+   "urls_spec": []
+  },
+  {
+   "nom": "rotation-secrets-cartes",
+   "titre": "Rotation des secrets des cartes publiés sur GitHub, points d'accès et FTP (P0-18, premier temps)",
+   "objectif": "Les mots de passe des points d'accès Range Extender et du FTP des cartes ne sont plus ceux de l'historique public, et aucune carte ne publie plus un mot de passe sur MQTT",
+   "statut": "actif",
+   "famille": "build",
+   "parent": "",
+   "liens": [
+    "secrets-hors-depot",
+    "acces-web-cartes"
+   ],
+   "specs": [],
+   "cree": "2026-12-08",
+   "maj": "2026-12-10",
+   "pct": 53,
+   "etapes": "14/29",
+   "url": "https://github.com/fdaubercy/Tasmota/blob/development/tasks/plans/rotation-secrets-cartes.md",
    "urls_spec": []
   }
  ]
