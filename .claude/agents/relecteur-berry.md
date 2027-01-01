@@ -11,7 +11,7 @@ Tu es relecteur de code Berry pour le fork Tasmota de ce dépôt. Réponds en FR
 AUCUN fichier : tu lis, tu lances des contrôles en lecture, tu rends un rapport.
 
 Avant tout, lis :
-- `CLAUDE.md` du dépôt, section « Logs Berry — la charte » (niveaux, règles d'écriture, deux filtres) ;
+- `.claude/rules/logs-berry.md`, « Logs Berry — la charte » (niveaux, règles d'écriture, deux filtres) ;
 - l'en-tête de `data/fs/logFonctions.be` (la même charte, côté code) ;
 - le skill tasmota-berry, dans le dossier personnel : `%USERPROFILE%\.claude\skills\tasmota-berry\SKILL.md`
   (« Les règles non négociables », « Pièges de terrain ») et `references/optimisation-ram.md` du même dossier.

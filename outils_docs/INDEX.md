@@ -1,6 +1,6 @@
 # Index des documents du fork (maître)
 
-Importé par `CLAUDE.md` (`@outils_docs/INDEX.md`), donc lu à chaque session. Un fichier déplacé ou renommé se
+Non importé par `CLAUDE.md` : à lire avant de chercher un document, un outil ou une procédure. Un fichier déplacé ou renommé se
 corrige ici dans le même commit (plan `tasks/plans/binomes-berry.md`, A19 et A20 : rangement en cours).
 
 Comment s'en servir : chercher la ligne de la situation, lire le fichier indiqué AVANT d'agir, et seulement lui.
@@ -30,7 +30,7 @@ banc ou piège principal). Jamais un paragraphe dans `CLAUDE.md`. Contrôle : `r
 | Pages web des cartes | `.doc_for_ai/TASMOTA_WEBUI_CODING_GUIDE.md` (amont) | conventions de la WebUI |
 | Écrans uDisplay, tactile | `.doc_for_ai/UDISPLAY_UTOUCH_GUIDE.md` (amont), skill `lvgl-haspmota` | `display.ini`, LVGL, HASPmota |
 | Quel module sur quelle carte | `outils_docs/reference_berry/CARTE_MODULES_BERRY.md` (généré, ne pas éditer) | solidifié, importé, gardes |
-| Logs Berry | `CLAUDE.md` § Logs Berry ; réglages `outils_docs/reference_berry/LOGS.md` ; en-tête de `data/fs/logFonctions.be` | 4 niveaux, `logFonctions.log`, jamais `log()` direct |
+| Logs Berry | `.claude/rules/logs-berry.md` ; réglages `outils_docs/reference_berry/LOGS.md` ; en-tête de `data/fs/logFonctions.be` | 4 niveaux, `logFonctions.log`, jamais `log()` direct |
 | Solidification ; persist ou `/json` | `outils_docs/reference_berry/SOLIDIFICATION_BERRY.md` | mécanisme, vérification §5, pièges §4 ; où ranger un paramètre (clé `"json"`) §3 bis |
 | ModBus : conception, registres, synchro | `outils_docs/reference_berry/PROTOCOLE_MODBUS.md` (§8 registres carte 16 relais, §9 synchro, §11 MQTT) | 3 transports, six pièges de la carte relais |
 | ModBus : commandes et trames | `outils_docs/reference_berry/MODBUS_MODE_EMPLOI.md` | mode d'emploi, « Fermeture » contre « Open » |
